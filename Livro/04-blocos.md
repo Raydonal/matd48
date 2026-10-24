@@ -1046,7 +1046,10 @@ linhas cinzas cruzam-se com frequência — poucos pacientes mantêm a mesma ord
 as três técnicas —, o que é visualmente coerente com a soma de postos pouco discrepante e o
 $p$-valor não significativo do teste.
 
-Com $\chi^2_2 = 2{,}09$ e $p=0{,}35$, não há evidência, nesta amostra simulada, de diferença
+
+
+Com $\chi^2_2 = 2,09$ e
+$p = 0,35$, não há evidência, nesta amostra simulada, de diferença
 sistemática entre as três técnicas — apesar de a soma de postos da ativação comportamental ser a
 maior (indicando a técnica mais frequentemente "melhor" em cada paciente), a diferença não é
 grande o bastante frente à variabilidade entre pacientes para ser distinguida de acaso com apenas
@@ -1054,6 +1057,79 @@ grande o bastante frente à variabilidade entre pacientes para ser distinguida d
 normalidade de fato vale) por robustez: não assume forma alguma para a distribuição dos erros,
 apenas que, sob $H_0$, qualquer ordenação dos $t$ tratamentos dentro de um bloco é igualmente
 provável.
+
+### E se o Friedman rejeitasse $H_0$? O pós-teste de Nemenyi {#nemenyi}
+
+Como o $F$ da ANOVA, o teste de Friedman diz *que* há diferença, não *onde*. O pós-teste padrão
+para postos em blocos completos é o de Nemenyi [@nemenyi1963]: com $R_i$ a soma de postos do
+tratamento $i$ em $b$ blocos, dois tratamentos diferem quando
+
+$$|R_i - R_j| > \frac{q_{\alpha;\,t,\infty}}{\sqrt 2}\,\sqrt{\frac{b\,t(t+1)}{6}},$$
+
+em que $q_{\alpha;\,t,\infty}$ é o quantil da amplitude estudentizada (a mesma distribuição do
+teste de Tukey, Seção \@ref(comparacoes-multiplas)) com $t$ médias e infinitos graus de liberdade.
+A justificativa é a mesma do Friedman: sob $H_0$, os postos de cada bloco são uma permutação
+uniforme de $1,\ldots,t$, com variância $(t^2-1)/12$, de modo que $R_i - R_j$ tem variância
+$b\,t(t+1)/6$ e, para $b$ moderado, a amplitude das $t$ somas padronizadas se comporta como a
+de $t$ normais independentes.
+
+
+``` r
+t_trat <- ncol(mat); b_bl <- nrow(mat)
+R_soma <- colSums(t(apply(mat, 1, rank)))
+dc_nemenyi <- qtukey(0.95, nmeans = t_trat, df = Inf) / sqrt(2) *
+  sqrt(b_bl * t_trat * (t_trat + 1) / 6)
+dif_R <- outer(R_soma, R_soma, "-")
+pares <- which(upper.tri(dif_R), arr.ind = TRUE)
+tibble(Par = paste(colnames(mat)[pares[, 1]], "×", colnames(mat)[pares[, 2]]),
+       `|R_i - R_j|` = abs(dif_R[pares]),
+       `Distância crítica` = dc_nemenyi,
+       Difere = ifelse(abs(dif_R[pares]) > dc_nemenyi, "sim", "não")) %>%
+  kable(digits = 2, caption = "Pós-teste de Nemenyi (5%) sobre as somas de postos das três técnicas") %>%
+  kable_styling(full_width = FALSE)
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:nemenyi)Pós-teste de Nemenyi (5%) sobre as somas de postos das três técnicas</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Par </th>
+   <th style="text-align:right;"> |R_i - R_j| </th>
+   <th style="text-align:right;"> Distância crítica </th>
+   <th style="text-align:left;"> Difere </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> TCC × Terapia_Interpessoal </td>
+   <td style="text-align:right;"> 1.0 </td>
+   <td style="text-align:right;"> 11.48 </td>
+   <td style="text-align:left;"> não </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> TCC × Ativacao_Comportamental </td>
+   <td style="text-align:right;"> 6.5 </td>
+   <td style="text-align:right;"> 11.48 </td>
+   <td style="text-align:left;"> não </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Terapia_Interpessoal × Ativacao_Comportamental </td>
+   <td style="text-align:right;"> 5.5 </td>
+   <td style="text-align:right;"> 11.48 </td>
+   <td style="text-align:left;"> não </td>
+  </tr>
+</tbody>
+</table>
+
+Com $t = 3$ técnicas e $b = 12$ pacientes, a distância crítica é
+11,48 pontos de soma de postos, e a maior diferença
+observada é 6,5: nenhum par difere,
+coerente com o Friedman global que não rejeitou $H_0$. A tabela foi calculada aqui só para mostrar
+o procedimento; com o global não significativo, a prática recomendada é **não** reportar o
+pós-teste. Há também um cuidado próprio do método: a distância de Nemenyi vem de uma aproximação
+diferente da usada no qui-quadrado do Friedman, e em amostras pequenas os dois podem discordar
+(Nemenyi aponta um par que o global não confirmou, ou o contrário). Trate essa discordância como
+sinal de que $b$ é pequeno demais para conclusões firmes par a par.
 
 ## Blocos incompletos balanceados {#bib}
 
@@ -2966,13 +3042,13 @@ balanceadas?</li>
   aleatorização —, e não um só: o diagrama de Hasse ganha um segundo nó de erro, e a esperança dos
   quadrados médios mostra por que o fator de parcela principal precisa do seu próprio erro no
   denominador do teste $F$, nunca o erro (mais preciso) da subparcela.
+- **Controlado × não controlado:** o bloco (e a linha e a coluna do quadrado latino) controla
+  as fontes de variação conhecidas; o sorteio dentro do bloco controla todo o resto. Dados
+  observacionais ajustados por bloco corrigem só a primeira parte.
 
 Até aqui, cada capítulo tratou de **um único fator de tratamento** (ainda que controlado por uma
 ou mais fontes de bloqueio). O Capítulo 5 introduz o caso em que **dois ou mais fatores de
 tratamento** são cruzados deliberadamente no mesmo experimento — os arranjos fatoriais —,
 permitindo não só estimar o efeito de cada fator, mas também se o efeito de um depende do nível do
 outro.
-- **Controlado × não controlado:** o bloco (e a linha e a coluna do quadrado latino) controla
-  as fontes de variação conhecidas; o sorteio dentro do bloco controla todo o resto. Dados
-  observacionais ajustados por bloco corrigem só a primeira parte.
 

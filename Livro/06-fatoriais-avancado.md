@@ -829,6 +829,82 @@ efeitos de tratamento em vez de ao bloco. O leitor interessado em construir gera
 maiores e tabelas de resolução encontra o tratamento completo em @montgomery2017design (Cap. 8) e
 @boxhunterhunter2005 (Cap. 6).
 
+### Mais de um gerador: a interação generalizada {#interacao-generalizada}
+
+Com $p \geq 2$ geradores, a relação definidora **não** tem $p$ palavras, e sim $2^p - 1$: além dos
+próprios geradores, entram todos os seus produtos, chamados **interações generalizadas**. Como
+cada letra satisfaz $A^2 = I$ (a coluna de sinais $\pm1$ multiplicada por ela mesma é a coluna de
+uns), o produto de duas palavras é obtido cancelando as letras repetidas. No $2^{5-2}$ de 8
+corridas com geradores $D = AB$ e $E = AC$, isto é, $I = ABD$ e $I = ACE$,
+
+$$(ABD)(ACE) = A^2BCDE = BCDE \qquad\Longrightarrow\qquad I = ABD = ACE = BCDE.$$
+
+A resolução é o comprimento da **menor** palavra de toda a relação definidora, não só dos
+geradores. Aqui ela é 3 (resolução III), e esquecer a interação generalizada leva o
+experimentador a acreditar que tem um desenho melhor do que tem: se as duas palavras escritas
+tivessem comprimento 4, uma interação generalizada de comprimento 3 ainda rebaixaria o desenho
+para resolução III. Em geral, cada efeito fica aliasado com $2^p - 1$ outros, e os $2^k$ efeitos
+se repartem em $2^{k-p}$ grupos, um por grau de liberdade das corridas.
+
+
+``` r
+base_frac <- expand_grid(A = c(-1, 1), B = c(-1, 1), C = c(-1, 1)) %>%
+  mutate(D = A * B, E = A * C)                       # os dois geradores
+
+letras <- c("A", "B", "C", "D", "E")
+efeitos <- list(I = rep(1, nrow(base_frac)))
+for (m in 1:5) for (cb in combn(letras, m, simplify = FALSE))
+  efeitos[[paste(cb, collapse = "")]] <- Reduce(`*`, base_frac[cb])
+# dois efeitos são aliases quando têm a mesma coluna de sinais (a menos do sinal global)
+chave  <- map_chr(efeitos, ~ paste(.x[1] * .x, collapse = ""))
+grupos <- split(names(efeitos), chave)
+
+tibble(`Efeitos com a mesma coluna de sinais` =
+         map_chr(grupos, ~ paste(sort(.x), collapse = " = "))) %>%
+  kable(caption = "Estrutura de aliases do fatorial fracionado 2^(5-2) com D = AB e E = AC") %>%
+  kable_styling(full_width = FALSE)
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:alias-2-5-2)Estrutura de aliases do fatorial fracionado 2^(5-2) com D = AB e E = AC</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Efeitos com a mesma coluna de sinais </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> ABC = ADE = BE = CD </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> ABE = ACD = BC = DE </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> ABDE = AC = BCD = E </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> ABCD = AE = BDE = C </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> AB = ACDE = BCE = D </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> ABCE = AD = B = CDE </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> A = ABCDE = BD = CE </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> ABD = ACE = BCDE = I </td>
+  </tr>
+</tbody>
+</table>
+
+Os $2^5 = 32$ efeitos (contando $I$) caem em 8 grupos de 4, um para cada uma das
+8 corridas. Lida linha a linha, a tabela confirma a conta feita à mão: o grupo de $I$ contém
+exatamente $ABD$, $ACE$ e $BCDE$, e o efeito principal $A$ está aliasado com as interações duplas
+$BD$ e $CE$. Fracionar não cria informação: só decide de antemão como ela será repartida.
+
 ## Rumo à otimização: superfície de resposta {#rumo-superficie-resposta}
 
 Tudo até aqui respondeu "quais fatores importam, e há interação?". O Capítulo 7 muda a
@@ -941,7 +1017,8 @@ desconhecida, com todos os efeitos?</li>
 - $3^k$ generaliza a lógica de $2^k$ para fatores de três níveis, com confusão via contrastes de
   grau único como $AB^2$; fracionados $2^{k-p}$ generalizam a lógica de confusão para os próprios
   efeitos de tratamento, classificados por resolução (III, IV, V) segundo a "qualidade" do
-  aliasamento resultante.
+  aliasamento resultante. Com $p \geq 2$ geradores, a relação definidora inclui as interações
+  generalizadas (os produtos dos geradores), e a resolução é a menor palavra de todas elas.
 - O Capítulo 7 retoma esses mesmos fatoriais para responder a uma pergunta diferente: não "o que
   importa?", mas "qual é o ótimo?".
 - **Controlado × não controlado:** a confusão planejada tem mapa (a relação definidora e a

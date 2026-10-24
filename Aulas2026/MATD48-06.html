@@ -468,20 +468,20 @@ feijao &lt;- read_csv("../Livro/data/feijao.csv", show_col_types = FALSE) %&gt;%
   mutate(Fertilizante = factor(Fertilizante, labels = paste0("F", 1:4)))
 mod_feijao_06 &lt;- aov(Producao ~ Fertilizante, data = feijao)
 
-bc_feijao &lt;- MASS::boxcox(mod_feijao_06, plotit = FALSE, lambda = seq(-2, 2, by = 0.01))
+bc_feijao &lt;- MASS::boxcox(mod_feijao_06, plotit = FALSE, lambda = seq(-2, 5, by = 0.01))
 lambda_feijao &lt;- bc_feijao$x[which.max(bc_feijao$y)]
-lambda_feijao
+ic_lambda &lt;- range(bc_feijao$x[bc_feijao$y &gt;= max(bc_feijao$y) - qchisq(0.95, 1) / 2])
+c(lambda = lambda_feijao, ic_lambda)
 ```
 
 ```
-## [1] 1.71
+## lambda               
+##   1.71   0.96   2.53
 ```
 
 --
 
-`\(\lambda\)` ótimo `\(\approx\)` 1.71 — perto de 1 (nenhuma transformação). O
-intervalo de verossimilhança de 95% para `\(\lambda\)` **inclui** 1: Box-Cox, que olha o modelo
-inteiro, discorda do veredito pontual do Shapiro-Wilk.
+`\(\hat\lambda \approx\)` 1,71, longe de 1, mas o intervalo de 95% (0,96 a 2,53) é largo e **inclui** 1, perto da borda: com 20 parcelas, Box-Cox não acha transformação claramente melhor que a escala original.
 
 ---
 

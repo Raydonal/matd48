@@ -171,6 +171,51 @@ semelhante nas quatro doses.
 
 ## Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado {#anova-axb}
 
+### Médias parciais admissíveis: da estrutura à tabela {#medias-admissiveis}
+
+Antes de escrever qualquer soma de quadrados, cabe uma pergunta de **estrutura**: quais médias
+parciais fazem sentido? Uma média parcial é **admissível** quando, sempre que o índice de um fator
+está presente, os índices de todos os fatores que o **embutem** (os que estão acima dele no
+diagrama de Hasse, Seção \@ref(hasse)) também estão. Com fatores cruzados, como irrigação e
+silício, todas são admissíveis: $\bar y_{ij\cdot}$, $\bar y_{i\cdot\cdot}$, $\bar y_{\cdot j\cdot}$
+e $\bar y_{\cdot\cdot\cdot}$. Se o segundo fator fosse uma turma **aninhada** na escola $i$,
+$\bar y_{\cdot j\cdot}$ seria a "média da turma 1 sobre todas as escolas", e não existe uma turma 1
+comum às escolas: o R calcula esse número sem reclamar, mas ele não quer dizer nada. A regra de
+admissibilidade é a estrutura do experimento impondo limite à aritmética.
+
+Dado o diagrama de Hasse, a decomposição da observação sai por um algoritmo de quatro passos:
+(1) listar todas as médias parciais admissíveis, da média geral até a observação; (2) em cada
+uma, localizar os índices de fatores que não embutem nenhum outro fator presente; (3) para cada
+média, somar os termos obtidos eliminando subconjuntos desses índices, com sinal negativo quando
+o número de índices eliminados é ímpar; (4) somar as parcelas. No fatorial A×B com $r$ réplicas,
+o resultado é a identidade
+
+$$y_{ijk}=\bar y_{\cdot\cdot\cdot}+\underbrace{(\bar y_{i\cdot\cdot}-\bar y_{\cdot\cdot\cdot})}_{A}+\underbrace{(\bar y_{\cdot j\cdot}-\bar y_{\cdot\cdot\cdot})}_{B}+\underbrace{(\bar y_{ij\cdot}-\bar y_{i\cdot\cdot}-\bar y_{\cdot j\cdot}+\bar y_{\cdot\cdot\cdot})}_{AB}+\underbrace{(y_{ijk}-\bar y_{ij\cdot})}_{\text{Erro}},$$
+
+e cada parcela, elevada ao quadrado e somada sobre todas as observações, já é uma linha da
+ANOVA. Nos dados do pepino:
+
+```{r identidade-axb}
+comp_axb <- pepino %>%
+  group_by(riego, silicio) %>% mutate(m_ij = mean(altura)) %>%
+  group_by(riego)          %>% mutate(m_i  = mean(altura)) %>%
+  group_by(silicio)        %>% mutate(m_j  = mean(altura)) %>%
+  ungroup() %>% mutate(m = mean(altura)) %>%
+  transmute(A = m_i - m, B = m_j - m, AB = m_ij - m_i - m_j + m,
+            Erro = altura - m_ij, recomposto = m + A + B + AB + Erro, altura)
+
+max(abs(comp_axb$recomposto - comp_axb$altura))     # a identidade fecha (zero numérico)
+sq_mao <- colSums(comp_axb[, c("A", "B", "AB", "Erro")]^2)
+sq_mao
+```
+
+As quatro somas, `r paste(round(sq_mao, 2), collapse = "; ")`, são exatamente as da coluna
+`Sum Sq` de `summary(modelo_axb)` (`r paste(round(summary(modelo_axb)[[1]][["Sum Sq"]], 2), collapse = "; ")`).
+Papel e lápis e a função do R chegam ao mesmo lugar, mas o caminho pelo diagrama também funciona
+para delineamentos que nenhuma função pronta cobre.
+
+### A decomposição em geral
+
 A soma de quadrados total se decompõe exatamente em quatro parcelas ortogonais:
 
 $$SQ_{Total} = SQ_A + SQ_B + SQ_{AB} + SQ_E,$$
@@ -943,13 +988,13 @@ funciona melhor. Por que essa crença, mesmo que correta, impede os dados histó
   entre dois fatores muda com o nível do terceiro.
 - Um fatorial em **blocos completos** soma um termo aditivo de bloco ao modelo — útil quando os
   blocos capturam heterogeneidade real; caso contrário, apenas consome graus de liberdade.
+- **Controlado × não controlado:** o fatorial controla o cruzamento dos fatores, e
+  $\sum_{ij}1/n_{ij}\ge 16/N$ mostra que o balanceamento minimiza a variância da interação. Nos
+  registros de processo, os fatores andam juntos, células ficam vazias e a interação deixa de ser
+  estimável.
 
 O Capítulo 6 aprofunda o caso especial (e extremamente comum na prática) em que todos os fatores
 têm exatamente dois níveis — os fatoriais $2^k$ — e as técnicas específicas para analisá-los sem
 repetição, confundi-los em blocos e fracioná-los [@finney1945fractional] quando o número de
 fatores é grande demais para rodar o fatorial completo.
-- **Controlado × não controlado:** o fatorial controla o cruzamento dos fatores, e
-  $\sum_{ij}1/n_{ij}\ge 16/N$ mostra que o balanceamento minimiza a variância da interação. Nos
-  registros de processo, os fatores andam juntos, células ficam vazias e a interação deixa de ser
-  estimável.
 

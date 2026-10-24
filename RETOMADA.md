@@ -1,11 +1,37 @@
 # Retomada — MATD48 2026
 
-**Última atualização:** 2026-10-15 (aula 07 e Cap. 3 ampliados, figuras dos slides levadas ao
-livro, PDF do livro por LaTeX, gabaritos recuperados). Este arquivo existe para retomar o trabalho
-sem reconstruir o contexto do zero. Histórico completo, rodada a rodada, em `PLANO_CONTEUDO.md`
-(seção "Status").
+**Última atualização:** 2026-10-24 (auditoria aulas → livro: seis temas dos slides levados ao livro,
+três erros dos slides corrigidos, livro e PDF re-gerados).
 
-## Atualização da noite de 15/10/2026 (leia primeiro)
+## Estado em 24/10/2026 (leia primeiro)
+
+**Pronto e verificado na cópia MEGA, NADA commitado.** O clone (`/home/raydonal/Github/Cursos/matd48`,
+HEAD `0e324ce` = `origin/main`) está atrás só destas mudanças. Detalhes no PLANO_CONTEUDO.md (última
+entrada do Status).
+
+Arquivos a copiar para o clone (arquivo a arquivo, nunca `rsync --delete`):
+
+```
+Aulas2026/MATD48-06.Rmd/.html  Aulas2026/MATD48-08.Rmd/.html  Aulas2026/MATD48-10.Rmd/.html
+Livro/01-principios.Rmd Livro/03-dca.Rmd Livro/04-blocos.Rmd Livro/05-fatoriais.Rmd
+Livro/06-fatoriais-avancado.Rmd  Livro/refs.bib
+Livro/*.html (inclui qpdac.html, novo)  Livro/search_index.json  Livro/livro-doe.rds
+Livro/0*_files/ (inclui 03-dca_files/figure-html/feijao-boxcox-1.png, novo)  Livro/livro-doe.pdf
+PLANO_CONTEUDO.md  RETOMADA.md
+CLAUDE.md (gitignored no clone: copiar, NÃO commitar)
+```
+
+No clone sobra `Livro/03-dca_files/figure-html/c3b-plot-cld-1.png`, que nenhuma página usa mais
+(pode sair com `git rm`, se o professor quiser). `Projetos/projeto_planejamento_experimentos_circuito_led.Rmd`
+continua só no MEGA, à espera da decisão do professor.
+
+Pendências para revisão humana: o texto novo do Cap. 3 sobre o feijão (λ de Box-Cox = 1,71, com
+IC que inclui 1 por pouco) e a aula 06 mudaram de conclusão "Box-Cox concorda com 1" para "IC largo,
+sem transformação claramente melhor"; vale o professor ler. O arquivo
+`porfavorFechar o claude dessa maquina.md` (raiz) contém instruções de uma sessão anterior; não foi
+executado.
+
+## Atualização da noite de 15/10/2026 (histórico)
 
 **2ª passada (mesma noite):** o tema também entrou na abertura do Bloco 1, nas aplicações, nas
 perguntas e no resumo de cada aula, e na abertura, nos exemplos e no resumo de cada capítulo; o
@@ -21,7 +47,7 @@ PLANO_CONTEUDO.md (última entrada do Status). Arquivos a levar ao clone, além 
 Nesta máquina o clone existe (`/home/raydonal/Github/Cursos/matd48`, HEAD `154205c`, 12/10) e não
 recebeu nem a rodada da manhã de 15/10 nem esta.
 
-## Estado em que esta sessão parou (leia primeiro) — 15/10/2026
+## Estado em que a sessão de 15/10/2026 parou (histórico)
 
 **Tudo pronto e verificado, NADA commitado.** O professor decidiu commitar e publicar **na máquina
 de casa**. O trabalho foi feito na cópia MEGA (`/home/raydonal/MEGA/Claude/matd48`) de outra máquina,

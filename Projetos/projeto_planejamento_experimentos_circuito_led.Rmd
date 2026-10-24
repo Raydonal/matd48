@@ -1,0 +1,452 @@
+---
+title: "Experimento de baixo custo para Planejamento de Experimentos"
+subtitle: "Circuito com LED: medição elétrica direta e versão com fotossensor"
+author: "Material didático — versão de trabalho"
+lang: pt-BR
+output:
+  pdf_document:
+    latex_engine: xelatex
+    toc: true
+    toc_depth: 3
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+    df_print: paged
+---
+
+# Objetivo e visão geral
+
+Este roteiro descreve duas montagens didáticas para uma aula de Planejamento de Experimentos:
+
+1. **Versão A — sem fotossensor:** mede-se a corrente elétrica do circuito por meio da tensão em um resistor sensor de baixo valor. É a opção mais simples e recomendada para a primeira montagem.
+2. **Versão B — com fotossensor:** um fotoresistor (LDR) mede indiretamente a luz emitida pelo LED. A resposta é a tensão de um divisor resistivo; sem calibração, ela é um **índice relativo de iluminação**, não uma medida em lux.
+
+As duas versões usam alimentação de baixa tensão, protoboard e componentes comuns. Não é necessário soldar nem programar um microcontrolador.
+
+> **Recomendação:** monte e teste primeiro a Versão A. Só compre material para a turma depois de confirmar o funcionamento do protótipo. A Versão B acrescenta controle de distância, alinhamento e iluminação ambiente.
+
+# 1. Segurança e convenções
+
+- Use somente fontes isoladas de baixa tensão, de **3 a 5 V em corrente contínua**. Nunca conecte a protoboard à rede elétrica.
+- Desconecte a fonte antes de mudar fios ou componentes.
+- Mantenha sempre um resistor limitador em série com o LED.
+- LED tem polaridade: normalmente a perna longa é o ânodo (+); a perna curta e o lado achatado da lente indicam o cátodo (-). Confirme a identificação do componente.
+- Não confie apenas na cor dos fios; siga o esquema e confira as ligações.
+- Não coloque o multímetro em modo de corrente diretamente entre os terminais da fonte. Isso pode causar curto-circuito. Neste roteiro, a corrente será obtida medindo-se uma tensão.
+- Se usar uma fonte USB, use um cabo/adaptador adequado para fornecer 5 V e terminais de baixa tensão acessíveis. Não corte nem improvise conexões enquanto a fonte estiver ligada.
+- A resistência nominal dos componentes e a tensão real da fonte podem variar. Registre os valores medidos quando possível.
+
+# 2. Lista de materiais
+
+## 2.1. Kit básico por grupo
+
+| Material | Quantidade sugerida | Especificação |
+|:--|--:|:--|
+| Protoboard | 1 | Pequena, sem solda |
+| LED vermelho | 2–4 | LED comum de 3 ou 5 mm |
+| Resistor limitador | 2–4 | 220 Ω e 470 Ω, 1/4 W |
+| Resistor sensor de corrente | 1 | 100 Ω, 1/4 W |
+| Fios jumper | 5–8 | Compatíveis com a protoboard |
+| Fonte DC | 1 | 5 V regulados, com conexão segura |
+| Multímetro digital | 1 compartilhado | Deve medir tensão DC |
+| Caderno/planilha | 1 | Registro dos ensaios |
+
+O multímetro pode ser compartilhado entre grupos. Se a turma for grande, comprar protoboards, LEDs, resistores e jumpers em quantidade costuma ser mais econômico do que montar kits individuais completos.
+
+## 2.2. Materiais adicionais para a versão com fotossensor
+
+| Material | Quantidade por grupo | Especificação |
+|:--|--:|:--|
+| Fotoresistor (LDR) | 1–2 | LDR comum, por exemplo série GL5528 |
+| Resistor fixo do divisor | 1 | 10 kΩ, 1/4 W |
+| Cartolina preta ou tubo opaco | 1 pedaço | Para reduzir luz ambiente |
+| Régua | 1 | Para fixar a distância LED–LDR |
+| Suporte simples | 1 | Papelão ou material reutilizado |
+
+O LDR não fornece diretamente a iluminância em lux. Para obter lux seria necessário um sensor calibrado ou uma calibração adequada. Nesta atividade, a tensão do divisor será usada como resposta instrumental relativa.
+
+## 2.3. Orçamento
+
+O preço depende do fornecedor, da quantidade comprada e do que já existe no laboratório. Não trate qualquer valor estimado como cotação atual. Antes de comprar para a turma, compare kits de protoboard, resistores, LEDs e jumpers em lojas de eletrônica. O multímetro e a fonte podem ser compartilhados.
+
+# 3. Protoboard: como ela funciona
+
+Uma protoboard tem grupos de furos eletricamente conectados. Em muitos modelos, os cinco furos de uma mesma coluna de cada lado da canaleta central estão conectados entre si; os dois lados da canaleta não estão conectados. Os trilhos laterais, se presentes, costumam servir para alimentação, mas alguns modelos têm trilhos interrompidos no meio.
+
+**Não presuma o padrão da sua protoboard:** antes de energizar, confira o manual ou teste continuidade com o multímetro, se houver essa função.
+
+Neste roteiro, `+5 V` representa o positivo da fonte e `GND` representa o negativo/retorno da fonte. A fonte deve estar desligada enquanto os componentes são inseridos.
+
+# 4. Versão A — medir a corrente sem fotossensor
+
+## 4.1. Pergunta experimental
+
+Como a resistência limitadora afeta a corrente que atravessa um LED vermelho, mantendo a alimentação fixa?
+
+Esta primeira experiência usa um fator deliberadamente simples:
+
+- **Fator:** resistência limitadora \(R\).
+- **Níveis:** \(220\,\Omega\) e \(470\,\Omega\).
+- **Resposta:** corrente \(I\), em miliampères.
+- **Fonte:** 5 V DC regulados.
+- **Componente emissor:** mesmo LED vermelho durante as comparações, sempre que possível.
+
+A expectativa física é que, em condições comparáveis, aumentar a resistência diminua a corrente. O LED não é um resistor ôhmico: sua tensão depende da corrente. Para o circuito em série,
+
+\[
+V_S = I(R + R_s) + V_{\mathrm{LED}}(I),
+\]
+
+onde \(V_S\) é a tensão da fonte, \(R\) é o resistor limitador, \(R_s=100\,\Omega\) é o resistor sensor e \(V_{\mathrm{LED}}(I)\) é a queda de tensão no LED.
+
+## 4.2. Esquema elétrico
+
+```text
+       +5 V DC
+          |
+          |
+       [ R ]          resistor limitador: 220 Ω ou 470 Ω
+          |
+          |       ânodo (+)
+          +--------|>|--------+
+                   LED        |
+                              |
+                         [ Rs = 100 Ω ]
+                              |
+                              |
+                             GND
+                     (negativo da fonte)
+```
+
+Todos os componentes estão em série. O resistor de 100 Ω é o **resistor sensor** usado para calcular a corrente.
+
+## 4.3. Ligações na protoboard
+
+Com a fonte desligada:
+
+1. Escolha duas linhas de conexão distintas para os terminais do LED; não insira suas duas pernas no mesmo grupo de furos eletricamente conectado.
+2. Conecte o positivo da fonte a uma extremidade do resistor limitador \(R\).
+3. Conecte a outra extremidade de \(R\) ao ânodo do LED.
+4. Conecte o cátodo do LED a uma extremidade do resistor sensor \(R_s=100\,\Omega\).
+5. Conecte a outra extremidade de \(R_s\) ao negativo da fonte.
+6. Confira o circuito de ponta a ponta: positivo → \(R\) → LED → \(R_s\) → negativo.
+7. Verifique se não há ligação direta entre o positivo e o negativo da fonte.
+8. Só então ligue a fonte.
+
+Os resistores não têm polaridade. O LED tem polaridade.
+
+## 4.4. Onde medir?
+
+A resposta será calculada medindo a **tensão DC nos terminais do resistor sensor de 100 Ω**.
+
+1. Coloque o multímetro em tensão contínua (V DC), numa escala apropriada para valores inferiores a 1 V ou em escala automática.
+2. Encoste a ponta preta no terminal do resistor sensor que está ligado ao GND.
+3. Encoste a ponta vermelha no outro terminal do resistor sensor, que está ligado ao cátodo do LED.
+4. Leia e registre \(V_{R_s}\), em volts.
+5. Calcule a corrente:
+
+\[
+I = \frac{V_{R_s}}{R_s}.
+\]
+
+Como \(R_s=100\,\Omega\),
+
+\[
+\boxed{I\text{ (mA)} = 10\,V_{R_s}\text{ (V)}}.
+\]
+
+**Exemplo ilustrativo:** se a leitura for \(0{,}62\) V, então \(I=0{,}62/100=0{,}0062\) A, isto é, \(6{,}2\) mA. Esse número é apenas um exemplo de cálculo, não um resultado garantido para a montagem.
+
+## 4.5. Verificações opcionais
+
+Se houver tempo, meça também:
+
+- a tensão real da fonte entre `+5 V` e `GND`;
+- a queda de tensão no LED, com uma ponta de prova em cada terminal do LED;
+- a tensão no resistor limitador.
+
+Em condições ideais, a soma das quedas de tensão nos três elementos será aproximadamente igual à tensão da fonte:
+
+\[
+V_S \approx V_R + V_{\mathrm{LED}} + V_{R_s}.
+\]
+
+Pequenas diferenças podem decorrer da precisão do multímetro, da variação da fonte e da estabilidade dos contatos.
+
+## 4.6. Plano experimental e blocos
+
+Para uma primeira demonstração, compare os dois valores de resistência com a mesma montagem. Isso ensina o procedimento, mas não constitui, por si só, um experimento completo em blocos.
+
+Para uma atividade formal de planejamento, uma opção simples é usar **LEDs individuais como blocos**: cada LED é medido sob os dois níveis de resistência. Com quatro LEDs, por exemplo, são oito ensaios (quatro blocos × dois tratamentos). Randomize a ordem dos dois tratamentos dentro de cada bloco e mantenha a fonte, o resistor sensor, o procedimento de medição e a geometria constantes.
+
+| Bloco (LED) | Ordem aleatória | \(R=220\,\Omega\) | \(R=470\,\Omega\) |
+|:--|:--|--:|--:|
+| 1 | A–B ou B–A | medir | medir |
+| 2 | A–B ou B–A | medir | medir |
+| 3 | A–B ou B–A | medir | medir |
+| 4 | A–B ou B–A | medir | medir |
+
+Aqui, \(A\) e \(B\) denotam os dois níveis de resistência. O LED é o bloco porque cada componente recebe ambos os tratamentos, controlando parcialmente a variabilidade entre LEDs.
+
+**Limitação didática:** com apenas dois níveis de um fator, essa versão não permite estimar interação entre dois fatores. É uma boa primeira aula de bloqueamento. Para estudar interação, use a extensão da seção 6.
+
+# 5. Versão B — medir a luz com um fotossensor (LDR)
+
+## 5.1. O que muda?
+
+Um LDR (light-dependent resistor, ou fotoresistor) muda sua resistência conforme a luz que incide sobre ele. Em geral, sua resistência diminui quando a iluminação aumenta.
+
+Como o multímetro mede tensão com facilidade, ligaremos o LDR em um **divisor de tensão**. A resposta será a tensão no ponto médio do divisor. Essa tensão funciona como um indicador relativo da luz que chega ao sensor.
+
+A medição depende não apenas da corrente do LED, mas também da distância e orientação entre LED e LDR, da iluminação ambiente, do LDR usado e da geometria do anteparo. Por isso, a posição deve ser fixada.
+
+## 5.2. Circuito emissor e circuito sensor
+
+O circuito emissor é o mesmo da Versão A, mas, para uma primeira montagem com LDR, pode-se simplificar e usar:
+
+```text
+CIRCUITO EMISSOR (LED)
+
+       +5 V DC
+          |
+       [ R_LED ]       começar com 470 Ω
+          |
+          +----|>|----+
+               LED    |
+                      |
+                     GND
+```
+
+O circuito sensor é independente eletricamente, mas usa a mesma alimentação de 5 V e o mesmo GND:
+
+```text
+CIRCUITO SENSOR (DIVISOR DE TENSÃO)
+
+       +5 V DC
+          |
+        [ LDR ]        recebe a luz do LED
+          |
+          +---------- Vout  ---> medir em relação ao GND
+          |
+        [ 10 kΩ ]
+          |
+         GND
+```
+
+A ligação acima produz, em geral, uma tensão \(V_{\text{out}}\) maior quando o LDR recebe mais luz, porque a resistência do LDR tende a diminuir. A relação exata depende do LDR e da iluminação.
+
+**Importante:** os dois circuitos podem compartilhar `+5 V` e `GND`, mas não ligue o LDR em série com o LED. O LDR pertence ao divisor de tensão; o resistor limitador pertence ao circuito do LED.
+
+## 5.3. Ligações na protoboard
+
+Com a fonte desligada:
+
+1. Monte o circuito emissor: `+5 V → resistor de 470 Ω → ânodo do LED → cátodo → GND`.
+2. Monte o divisor: `+5 V → LDR → nó Vout → resistor de 10 kΩ → GND`.
+3. O nó `Vout` é a junção entre o LDR e o resistor de 10 kΩ.
+4. Confira que o terminal inferior do resistor de 10 kΩ vai ao mesmo GND da fonte.
+5. Posicione o LED de frente para o LDR, inicialmente a uma distância fixa de cerca de 2–3 cm.
+6. Faça uma pequena cobertura opaca ao redor do conjunto para reduzir a luz ambiente, sem encostar nem sombrear de maneira variável o sensor.
+7. Ligue a fonte e confira se o LED acende.
+
+O valor de 2–3 cm é um ponto de partida para a montagem, não uma distância universal. Ajuste-a no teste-piloto para que a tensão medida varie de forma observável, sem ficar permanentemente próxima de 0 V ou 5 V.
+
+## 5.4. Onde medir?
+
+- Coloque o multímetro em tensão contínua (V DC).
+- Ponta preta: `GND`.
+- Ponta vermelha: `Vout`, a junção entre o LDR e o resistor fixo de 10 kΩ.
+- Registre a tensão \(V_{\text{out}}\).
+
+Não é necessário colocar o multímetro em modo de corrente.
+
+Para verificar se o sensor responde, compare duas situações mantendo tudo o mais constante:
+
+1. LED apagado: registre \(V_{\text{escuro}}\).
+2. LED aceso: registre \(V_{\text{aceso}}\).
+
+Se a diferença for muito pequena, verifique a orientação do LDR, a distância, a iluminação ambiente e as ligações do divisor.
+
+**Não interprete a tensão como lux.** Sem calibração, ela é apenas uma resposta instrumental relativa. Para comparar tratamentos, a geometria e a iluminação ambiente devem permanecer tão constantes quanto possível.
+
+## 5.5. Padronização da geometria
+
+Para cada leitura:
+
+- fixe a distância LED–LDR com régua e suporte;
+- mantenha os dois componentes alinhados;
+- evite sombras de mãos ou corpos;
+- use a mesma cobertura contra luz ambiente;
+- espere alguns segundos após ligar o LED antes de registrar a leitura;
+- não mude a posição da protoboard entre tratamentos;
+- registre se a luz ambiente mudou ou se alguém alterou a montagem.
+
+Essas condições são essenciais: caso contrário, a variação observada pode decorrer da geometria ou da iluminação ambiente, e não do tratamento experimental.
+
+# 6. Extensão para um fatorial \(2^2\) e análise de interação
+
+Depois de testar a montagem básica, a versão mais rica para Planejamento de Experimentos pode usar dois fatores:
+
+- **Fator A — resistência do LED:** 220 Ω e 470 Ω;
+- **Fator B — condição de iluminação do sensor:** por exemplo, uma distância curta e uma distância longa, previamente definidas e medidas com régua.
+
+A resposta pode ser a tensão \(V_{\text{out}}\) do divisor LDR. Essa escolha permite demonstrar efeitos principais e interação, mas a distância afeta a quantidade de luz que chega ao sensor; ela não é uma propriedade elétrica do LED.
+
+Uma alternativa é manter a distância fixa e usar a tensão de alimentação como segundo fator, desde que existam duas fontes reguladas e seguras de tensão DC. Não use “tipo de fonte” como substituto de “tensão” sem reconhecer que isso pode confundir o efeito da tensão com diferenças entre fontes.
+
+Para uma primeira aula, **não recomendo variar simultaneamente a tensão e a resistência antes de validar o circuito**. Primeiro confirme que a medição é estável; depois selecione os fatores.
+
+## 6.1. Exemplo de matriz de tratamentos
+
+Com resistência e distância como fatores, uma matriz possível é:
+
+| Tratamento | Resistência do LED | Distância LED–LDR |
+|:--|--:|--:|
+| 1 | 220 Ω | 2 cm |
+| 2 | 470 Ω | 2 cm |
+| 3 | 220 Ω | 5 cm |
+| 4 | 470 Ω | 5 cm |
+
+Os valores de distância são exemplos iniciais; devem ser ajustados no teste-piloto para evitar leituras saturadas ou quase indistinguíveis.
+
+Para bloquear, cada bloco pode ser uma sessão de montagem ou uma unidade de sensor/LED, desde que todos os tratamentos sejam realizados em cada bloco e a definição do bloco seja mantida consistente. Se cada bloco usar um LDR diferente, cada LDR deve receber os quatro tratamentos. Randomize a ordem dentro do bloco.
+
+## 6.2. Modelo estatístico
+
+Para um delineamento em blocos completos com dois fatores e interação, um modelo introdutório é
+
+\[
+Y_{ijk}=\mu+\alpha_i+\gamma_j+(\alpha\gamma)_{ij}+b_k+\varepsilon_{ijk},
+\]
+
+onde:
+
+- \(Y_{ijk}\) é a resposta observada;
+- \(\alpha_i\) é o efeito da resistência;
+- \(\gamma_j\) é o efeito da distância;
+- \((\alpha\gamma)_{ij}\) é a interação;
+- \(b_k\) é o efeito do bloco;
+- \(\varepsilon_{ijk}\) é o erro experimental.
+
+O bloco precisa ser definido de forma substantiva, e não apenas acrescentado ao modelo por conveniência. Por exemplo, o bloco pode ser o conjunto LED–LDR usado em todos os tratamentos. Se houver apenas uma unidade e uma única execução por tratamento, não haverá replicação independente suficiente para avaliar adequadamente a variabilidade entre unidades.
+
+# 7. Registro dos dados
+
+Use uma linha por execução experimental. Um formato CSV recomendado é:
+
+```text
+bloco,ordem,resistencia_ohm,distancia_cm,Vs_V,Vrs_V,corrente_mA,Vout_V,observacoes
+1,1,220,2,5.01,0.62,6.2,2.14,sem sombra
+1,2,470,2,5.01,0.38,3.8,1.72,sem sombra
+```
+
+Os números acima são **exemplos fictícios de preenchimento**, não dados previstos nem medições reais. Na Versão A, calcule `corrente_mA = 1000 * Vrs_V / 100`, isto é, `corrente_mA = 10 * Vrs_V` quando `Vrs_V` está em volts. Na Versão B, registre `Vout_V` e as condições de distância/ambiente.
+
+Não misture leituras repetidas da mesma montagem com novas unidades experimentais. Registre separadamente repetições técnicas e repetições de tratamento.
+
+# 8. Análise introdutória em R
+
+O código abaixo é um modelo de análise para a versão fatorial. Substitua `dados.csv` pelo arquivo realmente coletado.
+
+```{r, eval=FALSE}
+dados <- read.csv("dados.csv")
+
+dados$bloco <- factor(dados$bloco)
+dados$resistencia_ohm <- factor(dados$resistencia_ohm)
+dados$distancia_cm <- factor(dados$distancia_cm)
+
+# Para a versão com LDR:
+ajuste_ldr <- aov(
+  Vout_V ~ bloco + resistencia_ohm * distancia_cm,
+  data = dados
+)
+summary(ajuste_ldr)
+
+interaction.plot(
+  x.factor = dados$resistencia_ohm,
+  trace.factor = dados$distancia_cm,
+  response = dados$Vout_V,
+  fun = mean,
+  xlab = "Resistência limitadora (ohms)",
+  ylab = "Tensão no divisor LDR (V)",
+  trace.label = "Distância (cm)"
+)
+```
+
+Para a versão sem fotossensor, com um fator (resistência) e LEDs como blocos:
+
+```{r, eval=FALSE}
+dados <- read.csv("dados.csv")
+dados$bloco <- factor(dados$bloco)
+dados$resistencia_ohm <- factor(dados$resistencia_ohm)
+
+ajuste_corrente <- aov(
+  corrente_mA ~ bloco + resistencia_ohm,
+  data = dados
+)
+summary(ajuste_corrente)
+
+boxplot(
+  corrente_mA ~ resistencia_ohm,
+  data = dados,
+  xlab = "Resistência limitadora (ohms)",
+  ylab = "Corrente (mA)"
+)
+```
+
+Com poucos blocos, a inferência estatística será limitada. Use os resultados sobretudo para ensinar a lógica do delineamento, a estimação dos efeitos e a interpretação física. A resposta do LDR pode ser não linear; por isso, não se deve assumir que diferenças iguais em tensão correspondam a diferenças iguais em iluminância.
+
+# 9. Roteiro de validação antes da aula
+
+Faça esta sequência com um único kit:
+
+1. Confira o esquema e a protoboard com a fonte desligada.
+2. Monte a Versão A com resistor limitador de 470 Ω.
+3. Ligue a fonte de 5 V e confirme que o LED acende.
+4. Meça a tensão em \(R_s=100\,\Omega\) e calcule a corrente.
+5. Desligue a fonte, troque o resistor limitador por 220 Ω e repita a leitura.
+6. Confirme se a corrente aumenta com a resistência menor.
+7. Se o LED não acender, desligue a fonte e confira a polaridade do LED, a continuidade dos contatos e os trilhos da protoboard.
+8. Só depois monte o divisor LDR.
+9. Registre as leituras com o LED apagado e aceso, mantendo o sensor imóvel.
+10. Teste se a diferença é suficientemente estável para ser observada por estudantes.
+
+Se as leituras forem instáveis, não avance imediatamente para a coleta formal. Primeiro identifique a causa: contatos frouxos, luz ambiente, distância variável, alimentação instável ou procedimento de medição inconsistente.
+
+# 10. Plano de aula sugerido (120 minutos)
+
+| Etapa | Tempo | Atividade |
+|:--|--:|:--|
+| Contextualização | 10 min | Pergunta científica, fatores, resposta e unidade experimental |
+| Demonstração física | 15 min | LED, resistor e lei de Ohm; limites do modelo linear |
+| Montagem | 20 min | Construção e teste do circuito |
+| Planejamento | 15 min | Tratamentos, blocos, aleatorização e folha de registro |
+| Execução | 25 min | Coleta das medições |
+| Análise | 20 min | Tabelas, gráficos, efeitos e interação quando aplicável |
+| Discussão | 15 min | Mecanismo físico, fontes de variação e limitações |
+
+# 11. Questões para discussão com os estudantes
+
+1. Por que é necessário um resistor limitador em série com o LED?
+2. Por que o LED não pode ser tratado como um resistor ôhmico constante?
+3. Por que medir a tensão em um resistor de 100 Ω permite estimar a corrente?
+4. Qual é a unidade experimental? Qual é a unidade observacional?
+5. O que justifica a escolha dos blocos?
+6. Por que a ordem dos tratamentos deve ser aleatorizada?
+7. O que acontece se a distância entre o LED e o LDR mudar durante a coleta?
+8. A tensão do divisor LDR pode ser interpretada diretamente como iluminância em lux? Por quê?
+9. Qual é a diferença entre repetição técnica e replicação experimental?
+10. Que fatores externos poderiam explicar parte da variabilidade observada?
+
+# 12. Decisão prática
+
+Para a primeira oferta da atividade, a rota mais segura e econômica é:
+
+1. comprar um kit básico e montar a **Versão A**;
+2. confirmar as ligações e testar as medições;
+3. decidir se há tempo e orçamento para acrescentar o LDR;
+4. usar a Versão A como introdução ao bloqueamento;
+5. usar a Versão B como extensão para discutir controle de condições de medição e um fatorial com interação.
+
+O roteiro descreve o circuito e o procedimento, mas a lista de compras definitiva deve ser fechada após um teste-piloto com os componentes que serão efetivamente adquiridos. Isso evita comprar material desnecessário ou descobrir durante a aula que o sinal do sensor é pequeno demais.

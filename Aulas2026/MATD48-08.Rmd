@@ -292,7 +292,7 @@ do **mecanismo** pelo qual a dose age.
 
 ```{r mediador-08}
 set.seed(42)
-n <- 15; dose_num <- as.numeric(as.character(factor(rep(c(0, 50, 100), each = n))))
+n <- 50; dose_num <- as.numeric(as.character(factor(rep(c(0, 50, 100), each = n))))
 ansiedade_pos <- 20 + 0.08 * dose_num + rnorm(n * 3, 0, 4)     # afetada pela dose!
 atencao_med   <- 70 - 0.75 * ansiedade_pos + rnorm(n * 3, 0, 5) # dose so afeta via ansiedade
 
@@ -302,7 +302,7 @@ coef(lm(atencao_med ~ dose_num + ansiedade_pos))        # "ajustado" pelo mediad
 
 --
 
-O efeito de `dose_num` **vai praticamente a zero** (e até troca de sinal) no segundo modelo — não porque a
+O efeito de `dose_num` **vai praticamente a zero** no segundo modelo — não porque a
 dose deixou de importar, mas porque ansiedade **é** o canal pelo qual ela age: condicionar num
 mediador bloqueia justamente o caminho causal que queremos medir. A régua simples da Aula 1
 continua valendo: **covariável de ANCOVA tem que vir de antes do sorteio do tratamento**, sem

@@ -965,3 +965,26 @@ Ver memória de sessão `matd48-rigor-padrao` para o texto completo desta diretr
     correspondente na aula 01, com a referência escrita à mão.
   - **Verificação:** 14 decks sem transbordo e sem LaTeX cru; livro 115/115 imagens, 0 `\@ref`;
     PDF 248 páginas, 147/147 caixas, 0 caractere sem glifo. Nada commitado.
+- **2026-10-24 — auditoria aulas → livro (o que estava nos slides e faltava no livro)**
+  - **Pedido do professor:** conferir se as mudanças das aulas foram incorporadas ao livro,
+    renderizar e gerar o PDF. Método: títulos e termos-chave dos 14 decks procurados no capítulo
+    correspondente; cada ausência conferida com sinônimos antes de contar como lacuna.
+  - **Levado ao livro:** Cap. 1 `## Do princípio ao processo: o ciclo QPDAC` (aula 01); Cap. 3
+    `### Um resultado limítrofe: o feijão revisitado` (aula 06 — cumpre a promessa feita na seção
+    do feijão), `car::Anova(type = 2)` na ANCOVA e `### Covariável pós-tratamento` com o mediador
+    simulado (aula 08); Cap. 4 `### ... O pós-teste de Nemenyi` com distância crítica calculada
+    (aula 10; `nemenyi1963` em `refs.bib`) e os números do Friedman agora inline; Cap. 5
+    `### Médias parciais admissíveis` com a identidade conferida no pepino (aula 12); Cap. 6
+    `### Mais de um gerador: a interação generalizada` com a tabela de aliases do 2^(5-2) (aula 14).
+  - **Erros achados nos slides e corrigidos (slide e livro com os mesmos números):** aula 06 dizia
+    que o λ de Box-Cox do feijão era "perto de 1" — é 1,71, com IC 95% de 0,96 a 2,53 (a grade
+    -2..2 cortava o IC); aula 08: com n = 15 o IC do efeito total do mediador já incluía zero, e o
+    exemplo não mostrava o que dizia — agora n = 50 (efeito total −0,057, IC −0,079 a −0,035;
+    ajustado pelo mediador −0,007); aula 10: a fórmula de Nemenyi usava somas de postos com o
+    denominador das médias — agora em postos médios.
+  - **Resumos dos Caps. 1, 3, 4 e 5:** o item "Controlado × não controlado" estava depois do
+    parágrafo de fechamento, fora da lista; movido para dentro.
+  - **Verificação:** livro 116/116 imagens, 0 `\@ref` quebrado, 0 legenda em inglês; decks 06, 08
+    e 10 sem transbordo e sem LaTeX cru; PDF 254 páginas, 147/147 caixas, 116 figuras. Aviso
+    antigo, não tratado: label `tab:tabela-papel-variaveis-mojarra` duplicado no LaTeX. Nada
+    commitado.

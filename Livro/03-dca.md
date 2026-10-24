@@ -2263,6 +2263,58 @@ condições, sinal direto (mais informativo do que qualquer teste isolado) de qu
 cumpriu o que se propunha — estabilizar a variância sem distorcer a estrutura de tratamento que
 estamos tentando comparar.
 
+### Um resultado limítrofe: o feijão revisitado {#feijao-limitrofe}
+
+Na Seção \@ref(dca-feijao), o Shapiro-Wilk nos resíduos do experimento de fertilizantes deu
+$p \approx 0,046$,
+no limiar de $0{,}05$, e ficou prometido resolver o caso aqui. Um único teste pontual não é o
+veredito final. A família de Box-Cox olha o modelo inteiro e faz uma pergunta melhor: existe uma
+transformação claramente preferível à escala original?
+
+
+``` r
+bc_feijao <- MASS::boxcox(mod_feijao, plotit = FALSE, lambda = seq(-2, 5, by = 0.01))
+lambda_feijao <- bc_feijao$x[which.max(bc_feijao$y)]
+corte_95 <- max(bc_feijao$y) - qchisq(0.95, 1) / 2
+ic_lambda <- range(bc_feijao$x[bc_feijao$y >= corte_95])
+
+tibble(lambda = bc_feijao$x, loglik = bc_feijao$y) %>%
+  ggplot(aes(lambda, loglik)) +
+  geom_line(linewidth = 0.9, color = "#2c5f8a") +
+  geom_hline(yintercept = corte_95, linetype = "dotted", color = "grey40") +
+  geom_vline(xintercept = ic_lambda, linetype = "dotted", color = "grey40") +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "#b3392b") +
+  labs(x = "λ", y = "Log-verossimilhança perfilada") +
+  theme_minimal(base_size = 12)
+```
+
+<div class="figure" style="text-align: center">
+<img src="03-dca_files/figure-html/feijao-boxcox-1.png" alt="Log-verossimilhança perfilada de Box-Cox para o modelo do DCA do feijão. A linha vertical tracejada marca o valor λ = 1 (nenhuma transformação), que está dentro do intervalo de 95% de λ indicado pelas linhas pontilhadas." width="75%" />
+<p class="caption">(\#fig:feijao-boxcox)Log-verossimilhança perfilada de Box-Cox para o modelo do DCA do feijão. A linha vertical tracejada marca o valor λ = 1 (nenhuma transformação), que está dentro do intervalo de 95% de λ indicado pelas linhas pontilhadas.</p>
+</div>
+
+``` r
+c(lambda = lambda_feijao, li_95 = ic_lambda[1], ls_95 = ic_lambda[2])
+```
+
+```
+## lambda  li_95  ls_95 
+##   1.71   0.96   2.53
+```
+
+O $\lambda$ que maximiza a verossimilhança é
+1,71, longe de 1, mas o intervalo de 95%,
+de 0,96 a
+2,53, é largo e **inclui** $\lambda = 1$, ainda
+que perto da borda. Com tão poucas parcelas, Box-Cox não encontra uma transformação claramente
+melhor do que deixar os dados como estão. E a que ele aponta, uma potência maior que 1, nem é
+a correção usual (log ou raiz) para a assimetria que costuma motivar a pergunta. Com $n = 20$ (5 parcelas por fertilizante), o Shapiro-Wilk tem pouco poder e
+também oscila bastante: um $p$ perto de $0{,}05$ aparece com facilidade por acaso mesmo sob
+normalidade aproximada. A decisão defensável é **não transformar**. A ANOVA da produção na escala
+original já é a análise certa, e uma transformação desnecessária só complicaria a leitura das
+médias por fertilizante. A lição geral: diante de um teste pontual no limiar, olhe para um
+intervalo (aqui, o de $\lambda$) e para os gráficos, não só para o p-valor.
+
 Reunindo as três camadas desenvolvidas até aqui para o DCA a uma via: a camada **algébrica**
 (Seção \@ref(matricial-dca)) mostra que $SQ_{\text{Trat}}$ e $SQ_E$ são formas quadráticas em
 projeções ortogonais, herdadas diretamente do Capítulo 2; a camada **causal**
@@ -4974,6 +5026,29 @@ anova(mod_ancova)          # soma de quadrados sequencial: covariável entra pri
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
+Como `anova()` usa somas de quadrados **sequenciais** (Tipo I), a ordem dos termos importa: com
+`basal` primeiro, a linha de `dose` já é ajustada pela covariável, que é o que queremos. Para não
+depender da ordem, `car::Anova(type = 2)` dá a soma de quadrados **Tipo II** de cada termo,
+ajustada por todos os outros do mesmo nível. Sem interação no modelo, é a escolha natural (a
+Seção \@ref(tipos-sq) do Capítulo 5 compara os três tipos):
+
+
+``` r
+car::Anova(mod_ancova, type = 2)
+```
+
+```
+## Anova Table (Type II tests)
+## 
+## Response: atencao_pos
+##            Sum Sq Df F value    Pr(>F)    
+## basal      784.07  1  40.441 2.952e-07 ***
+## dose      3022.36  4  38.973 2.988e-12 ***
+## Residuals  659.18 34                      
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
 
 ``` r
 # médias de dose ajustadas para o valor médio de basal (emmeans faz o ajuste automaticamente)
@@ -5030,6 +5105,53 @@ menos eficiente?</li>
 </ol>
 </div>
 ```
+
+### Covariável pós-tratamento: o erro que a primeira pergunta antecipa {#ancova-pos-tratamento}
+
+A atenção basal é segura porque foi medida **antes** da dose. O que acontece se a "covariável" for
+medida **depois** e for afetada pelo próprio tratamento? Suponha que a cafeína aja sobre a atenção
+**através de** um mediador, a ansiedade pós-dose: dose alta, mais ansiedade, menos atenção.
+Ansiedade não é um confundidor a ajustar. É parte do **mecanismo** pelo qual a dose age. Na
+linguagem dos resultados potenciais (Seção \@ref(neyman-rubin)), a ansiedade tem ela própria
+resultados potenciais $M_i(0), M_i(50), M_i(100)$; condicionar no valor observado $M_i$ compara
+unidades que, por terem recebido doses diferentes, chegaram ao mesmo $M_i$ por caminhos
+diferentes, e essa comparação já não é protegida pelo sorteio.
+
+
+``` r
+set.seed(42)
+n_med <- 50
+dose_num      <- rep(c(0, 50, 100), each = n_med)
+ansiedade_pos <- 20 + 0.08 * dose_num + rnorm(3 * n_med, 0, 4)     # afetada pela dose
+atencao_med   <- 70 - 0.75 * ansiedade_pos + rnorm(3 * n_med, 0, 5) # dose age só via ansiedade
+
+mod_total   <- lm(atencao_med ~ dose_num)                   # efeito TOTAL (correto)
+mod_mediado <- lm(atencao_med ~ dose_num + ansiedade_pos)   # "ajustado" pelo mediador (errado)
+ef_total <- coef(mod_total)["dose_num"];   ic_total <- confint(mod_total)["dose_num", ]
+ef_mediado <- coef(mod_mediado)["dose_num"]; ic_mediado <- confint(mod_mediado)["dose_num", ]
+rbind(efeito_total = c(ef_total, ic_total), ajustado_pelo_mediador = c(ef_mediado, ic_mediado))
+```
+
+```
+##                            dose_num       2.5 %      97.5 %
+## efeito_total           -0.056780616 -0.07865063 -0.03491061
+## ajustado_pelo_mediador -0.007357856 -0.03167413  0.01695842
+```
+
+Pela construção da simulação, o efeito total verdadeiro da dose é $0{,}08 \times (-0{,}75) =
+-0{,}06$ ponto de atenção por mg. A regressão sem a ansiedade estima
+-0,057, com intervalo de 95% de
+-0,079 a
+-0,035, que contém o valor verdadeiro. Ao
+"ajustar" pela ansiedade, o coeficiente da dose vai a
+-0,007 (intervalo de
+-0,032 a
+0,017, centrado no zero), não
+porque a dose deixou de importar, mas porque a ansiedade **é** o canal pelo qual ela age:
+condicionar no mediador bloqueia exatamente o caminho causal que queremos medir. Num estudo
+observacional esse ajuste até pode ter sentido, se a pergunta for o efeito direto, mas exige
+hipóteses que o sorteio não garante. Num experimento a regra é simples: **a covariável da ANCOVA
+tem de ser medida antes do sorteio do tratamento**, ou ser comprovadamente não afetada por ele.
 
 ## Teste de Kruskal-Wallis {#kruskal-wallis}
 
@@ -5247,13 +5369,13 @@ Este capítulo cobriu o delineamento completamente aleatorizado (DCA) do início
   a blocagem faz para fatores categóricos.
 - O teste de **Kruskal-Wallis**, alternativa não paramétrica baseada em postos para quando os
   pressupostos da ANOVA não se sustentam.
+- **Controlado × não controlado:** o sorteio do DCA controla o que as unidades trazem de antes,
+  medido ou não. Sem ele, o teste $F$ continua calculável, mas a sua referência desaparece: com
+  autosseleção, rejeita $H_0$ verdadeira muito além dos 5%. O controle vale no nível em que o
+  sorteio aconteceu (o aquário, não o peixe), e controlar o FWER não corrige viés.
 
 Todo esse ferramental resolve comparações dentro de **um único** fator de classificação. O
 Capítulo 4 introduz uma segunda fonte de estrutura no delineamento — os **blocos** — mostrando
 como controlar formalmente uma fonte de variação sistemática conhecida (turma, dia, sujeito,
 talhão) sem sacrificar a validade da comparação entre tratamentos.
-- **Controlado × não controlado:** o sorteio do DCA controla o que as unidades trazem de antes,
-  medido ou não. Sem ele, o teste $F$ continua calculável, mas a sua referência desaparece: com
-  autosseleção, rejeita $H_0$ verdadeira muito além dos 5%. O controle vale no nível em que o
-  sorteio aconteceu (o aquário, não o peixe), e controlar o FWER não corrige viés.
 
