@@ -27,6 +27,13 @@ suppressPackageStartupMessages({
 })
 source("../Livro/controle_helpers.R")   # fio condutor: controlado x não controlado (Bloco 3)
 options(cnc.slide = TRUE)                # legenda dos gráficos em cima, numa linha
+fmt  <- function(x, d = 2) formatC(as.numeric(x), format = "f", digits = d, decimal.mark = ",", big.mark = ".")
+sci  <- function(x) { e <- floor(log10(x)); paste0(fmt(x / 10^e, 1), " × 10<sup>", e, "</sup>") }
+mfmt <- function(x, d = 2) gsub(",", "{,}", fmt(x, d), fixed = TRUE)   # dentro de $...$
+fmtp <- function(p) ifelse(p < 0.001, "< 0,001", paste0("= ", fmt(p, 3)))
+# tabela de resultados potenciais dos seis estudantes (Bloco 1)
+y0 <- c(62, 75, 58, 80, 66, 71); y1 <- c(70, 79, 69, 82, 75, 77)
+z_ex <- c(1, 0, 1, 0, 0, 1)
 ```
 
 class: inverse, center, middle
@@ -84,8 +91,6 @@ algum resultado observável que a contradiga.
 
 O delineamento de experimentos entra exatamente aqui: é a engenharia de **como coletar dados que
 de fato podem contradizer a hipótese**, caso ela seja falsa.
-
---
 
 Um desenho fraco (sem repetição, sem aleatorização, com confusão não controlada) produz dados que
 "confirmam" a hipótese do pesquisador quase independentemente de ela ser verdadeira — o oposto do
@@ -153,7 +158,7 @@ fundo (sazonalidade, aprendizado, mudança de público) se confunde com o tratam
 --
 
 Confusão por variável **medida** pode, em princípio, entrar no modelo como covariável (ANCOVA, análise de covariância;
-Capítulo 3). Confusão por variável **desconhecida** é o caso perigoso — e é exatamente aí que a
+Aula 08). Confusão por variável **desconhecida** é o caso perigoso — e é exatamente aí que a
 aleatorização mostra sua força: sorteando o tratamento, nenhuma variável, medida ou não, fica
 sistematicamente desbalanceada entre grupos, em expectativa (prova formal a seguir).
 
@@ -252,21 +257,24 @@ ganho_arvore <- peso_final_arvore - peso_inicial_arvore
 perda_solo   <- peso_inicial_solo - peso_final_solo
 c(ganho_arvore_kg = ganho_arvore, perda_solo_kg = perda_solo)
 ```
+```{r van-helmont-fmt, include=FALSE}
+vf <- function(x, d = 1) formatC(x, format = "f", digits = d, decimal.mark = ",")
+```
 ]
 
 ---
 
 ## Van Helmont — o que os números dizem
 
-O solo quase não mudou (**`r round(perda_solo,1)` kg** perdidos em 5 anos) enquanto a árvore ganhou
-**`r round(ganho_arvore,1)` kg**. Conclusão de van Helmont: a massa da árvore veio majoritariamente
+O solo quase não mudou (**`r vf(perda_solo)` kg** perdidos em 5 anos) enquanto a árvore ganhou
+**`r vf(ganho_arvore, 2)` kg**. Conclusão de van Helmont: a massa da árvore veio majoritariamente
 da água, não do solo (hoje sabemos que vem também do CO₂ do ar — o método é o que importa aqui, não
 a conclusão final).
 
 --
 
 **Sem quantificar, a comparação sequer existiria** — "a árvore cresceu" não é uma afirmação
-testável; "a árvore ganhou 73,85 kg enquanto o solo perdeu 0,1 kg" é.
+testável; "a árvore ganhou `r vf(ganho_arvore, 2)` kg enquanto o solo perdeu `r vf(perda_solo)` kg" é.
 
 ---
 
@@ -305,7 +313,7 @@ aconteceria de qualquer forma.
 
 Van Helmont deu o primeiro ingrediente (medir com precisão); Priestley, o segundo (comparar contra
 um controle). Nenhum dos dois basta sozinho — falta ainda **repetir** e **sortear**, não só
-comparar uma vez. Fisher, a seguir, combina os quatro numa só receita.
+comparar uma vez. Fisher, a seguir, combina tudo isso numa só receita.
 
 .pull-left[
 ### Repetição
@@ -416,7 +424,7 @@ notas possíveis, mas o experimento só revela uma.
 | 5 | 66 | 75 | 9 |
 | 6 | 71 | 77 | 6 |
 
-ATE (efeito médio do tratamento, *average treatment effect*) = média da última coluna = **6,67**.
+ATE (efeito médio do tratamento, *average treatment effect*) = média da última coluna = **`r fmt(mean(y1 - y0))`**.
 ]
 .pull-right[
 **O que um sorteio mostra** ($Z=(1,0,1,0,0,1)$)
@@ -430,7 +438,7 @@ ATE (efeito médio do tratamento, *average treatment effect*) = média da últim
 | 5 | 0 | 66 | ? |
 | 6 | 1 | ? | 77 |
 
-$\widehat{\text{ATE}} = 72{,}00 - 73{,}67 = -1{,}67$.
+$\widehat{\text{ATE}} = `r mfmt(mean(y1[z_ex == 1]))` - `r mfmt(mean(y0[z_ex == 0]))` = `r mfmt(mean(y1[z_ex == 1]) - mean(y0[z_ex == 0]))`$.
 ]
 
 ---
@@ -438,12 +446,11 @@ $\widehat{\text{ATE}} = 72{,}00 - 73{,}67 = -1{,}67$.
 ## Um sorteio erra; o sorteio, em média, não
 
 ```{r po-todos-sorteios, echo=FALSE}
-y0 <- c(62, 75, 58, 80, 66, 71); y1 <- c(70, 79, 69, 82, 75, 77)
 sorteios <- combn(6, 3)
 ate_hat <- apply(sorteios, 2, function(tr) mean(y1[tr]) - mean(y0[-tr]))
 ```
 
-O sorteio do slide anterior deu $\widehat{\text{ATE}}=-1{,}67$, longe do verdadeiro 6,67: a metade
+O sorteio do slide anterior deu $\widehat{\text{ATE}}=`r mfmt(mean(y1[z_ex == 1]) - mean(y0[z_ex == 0]))`$, longe do verdadeiro `r fmt(mean(y1 - y0))`: a metade
 "tratada" calhou de ter alunos que iriam mal de qualquer jeito. Mas há $\binom{6}{3}=20$ sorteios
 possíveis, e cada um é igualmente provável.
 
@@ -451,7 +458,7 @@ possíveis, e cada um é igualmente provável.
 tibble(ate_hat) %>% ggplot(aes(ate_hat)) +
   geom_dotplot(binwidth = 0.6, dotsize = 0.9, fill = "#3b5bdb", color = NA) +
   geom_vline(xintercept = mean(y1 - y0), linetype = 2, color = "#b3392b") +
-  labs(x = "ATE estimado em cada um dos 20 sorteios (tracejado: ATE verdadeiro = 6,67)", y = NULL) +
+  labs(x = paste0("ATE estimado em cada um dos 20 sorteios (tracejado: ATE verdadeiro = ", fmt(mean(y1 - y0)), ")"), y = NULL) +
   theme_minimal(base_size = 12) + theme(axis.text.y = element_blank(), panel.grid = element_blank())
 ```
 
@@ -505,16 +512,16 @@ Não há solução puramente estatística para validade externa — só o cuidad
 ## Do princípio ao processo: o ciclo QPDAC (Questão, Plano, Dados, Análise, Conclusão)
 
 Tudo que vimos neste bloco — quantificar, controlar, os três pilares, resultados potenciais — se
-organiza, na prática, num roteiro de cinco passos (Question, Plan, Data, Analysis, Conclusion):
+organiza, na prática, num roteiro de cinco passos (sigla do inglês *Question, Plan, Data, Analysis, Conclusion*):
 
-1. **Question** — qual pergunta causal, precisa e mensurável? (não "o tratamento funciona?", mas
+1. **Questão** — qual pergunta causal, precisa e mensurável? (não "o tratamento funciona?", mas
    "qual o ATE do tratamento X sobre a resposta Y, na população Z?")
-2. **Plan** — desenho de tratamentos, desenho para controle do erro (os três pilares), desenho
+2. **Plano** — desenho de tratamentos, desenho para controle do erro (os três pilares), desenho
    amostral: quantas UEs, subamostragem, blocagem.
-3. **Data** — coleta seguindo exatamente o plano (nenhum desvio ad-hoc do sorteio).
-4. **Analysis** — a ferramenta estatística certa para a estrutura de dados que o plano gerou (não
+3. **Dados** — coleta seguindo exatamente o plano (nenhum desvio ad-hoc do sorteio).
+4. **Análise** — a ferramenta estatística certa para a estrutura de dados que o plano gerou (não
    o inverso).
-5. **Conclusion** — interpretação em linguagem simples, com validade interna **e** externa
+5. **Conclusão** — interpretação em linguagem simples, com validade interna **e** externa
    explicitadas.
 
 Os dois exemplos do próximo bloco seguem esse roteiro passo a passo, em domínios diferentes.
@@ -529,10 +536,10 @@ class: inverse, center, middle
 
 ## Técnicas de estudo e desempenho em prova
 
-**Question:** releitura, flashcards e teste-prática diferem quanto à nota em uma prova de
+**Questão:** releitura, flashcards e teste-prática diferem quanto à nota em uma prova de
 vocabulário?
 
-**Plan:**
+**Plano:**
 
 - 30 estudantes, sorteados em 3 grupos de 10 (**UE = estudante**).
 - Cada estudante responde **duas provas paralelas** (A e B) sobre o mesmo material
@@ -559,7 +566,7 @@ Desenho amostral: 10 UEs por grupo, 2 subamostras por UE.
 
 ---
 
-## Data: os dados simulados
+## Dados: os dados simulados
 
 ```{r sim-dados}
 set.seed(2026)
@@ -582,8 +589,10 @@ dados_provas <- dados_estudantes %>%
 dados_provas %>%
   group_by(tecnica) %>%
   summarise(n_estudantes = n_distinct(estudante), n_provas = n(),
-            media = round(mean(nota), 1), .groups = "drop") %>%
-  kable(format = "html") %>% kable_styling(font_size = 18, full_width = FALSE)
+            media = fmt(mean(nota), 1), .groups = "drop") %>%
+  kable(format = "html", align = "lrrr",
+        col.names = c("Técnica", "Estudantes (UEs)", "Provas", "Nota média")) %>%
+  kable_styling(font_size = 18, full_width = FALSE)
 ```
 
 O *n* relevante para inferência é **10 por grupo** (estudantes), não 20 (provas). A linha `nota = ...`
@@ -595,8 +604,8 @@ O *n* relevante para inferência é **10 por grupo** (estudantes), não 20 (prov
 
 ```{r planilha-01, echo=FALSE}
 dados_provas %>% filter(estudante %in% c(1, 11)) %>%
-  dplyr::select(estudante, tecnica, prova, nota) %>% mutate(nota = round(nota, 1)) %>%
-  kable(format = "html") %>% kable_styling(font_size = 17, full_width = FALSE)
+  dplyr::select(estudante, tecnica, prova, nota) %>% mutate(nota = fmt(nota, 1)) %>%
+  kable(format = "html", align = "llcr") %>% kable_styling(font_size = 17, full_width = FALSE)
 ```
 
 - Cada estudante ocupa **duas linhas**, uma por prova. A coluna `estudante` identifica a UE; a
@@ -615,7 +624,7 @@ ggplot(dados_provas, aes(x = tecnica, y = nota, group = estudante)) +
   geom_line(alpha = 0.3) +
   geom_point(aes(color = tecnica, shape = prova), size = 2.6, alpha = 0.8) +
   scale_shape_manual(values = c(A = 16, B = 17)) +
-  labs(x = NULL, y = "Nota", shape = "Prova",
+  labs(x = NULL, y = "Nota", shape = "Prova", color = "Técnica",
        title = "Duas provas (A/B) por estudante (subamostragem)") +
   theme_minimal(base_size = 14) +
   theme(legend.position = "bottom", legend.title = element_text(size = 11))
@@ -628,16 +637,16 @@ estudantes diferentes. Isso é exatamente o que a distinção UE/unidade amostra
 
 ## Um segundo domínio: teste A/B em produto digital
 
-**Question:** uma loja *online* testa dois layouts da página de produto — **A** (lista) e **B**
+**Questão:** uma loja *online* testa dois layouts da página de produto — **A** (lista) e **B**
 (grade) — quanto à taxa de conversão em checkout. Layout B causa mudança na taxa?
 
-**Plan (os mesmos ingredientes, unidade diferente):**
+**Plano (os mesmos ingredientes, unidade diferente):**
 - **UE = sessão de usuário** (o tratamento — qual layout ver — é sorteado por sessão).
 - **Resultados potenciais:** $Y_i(0)\in\{0,1\}$ = converteria sob A; $Y_i(1)\in\{0,1\}$ = converteria
-  sob B. $\text{ATE} = p_B - p_A$, exatamente a definição da Seção anterior — só que aqui a
+  sob B. $\text{ATE} = p_B - p_A$, exatamente a definição do Bloco 1 — só que aqui a
   resposta é binária, não contínua.
 - **Repetição:** milhares de sessões por braço. **Aleatorização:** sorteio por sessão, não por
-  dia/horário (evita confundir layout com hora do dia — a lição da Seção "Confusão").
+  dia/horário (evita confundir layout com hora do dia — a lição do slide "Confusão").
 
 
 ---
@@ -653,7 +662,7 @@ Cada usuário cai em A ou B **por sorteio**, feito pelo sistema na hora do acess
 
 ---
 
-## Data: os dados simulados (taxa real conhecida, porque é simulação)
+## Dados: simulados, com taxa real conhecida
 
 ```{r ab-dados}
 set.seed(2026)
@@ -670,23 +679,36 @@ resumo_ab <- dados_ab %>%
   group_by(layout) %>%
   summarise(sessoes = n(), conversoes = sum(converteu),
             taxa = mean(converteu), .groups = "drop")
-resumo_ab %>% kable(digits = 4, format = "html") %>%
+resumo_ab %>% mutate(taxa = fmt(taxa, 4)) %>%
+  kable(format = "html", align = "lrrr", col.names = c("Layout", "Sessões", "Conversões", "Taxa")) %>%
   kable_styling(font_size = 18, full_width = FALSE)
 ```
 
 ---
 
-## Analysis: o teste de proporções
+## Análise: o teste de duas proporções
 
 ```{r ab-teste}
-teste_ab <- prop.test(x = resumo_ab$conversoes, n = resumo_ab$sessoes)
-broom::tidy(teste_ab) %>% select(estimate1, estimate2, p.value, conf.low, conf.high) %>%
-  kable(digits = 4, format = "html") %>% kable_styling(font_size = 17, full_width = FALSE)
+# ordem (B, A): a diferença e o IC saem como p_B - p_A
+teste_ab <- prop.test(x = rev(resumo_ab$conversoes), n = rev(resumo_ab$sessoes))
+teste_ab$conf.int     # IC de 95% para p_B - p_A
+teste_ab$p.value
 ```
+
+```{r ab-teste-tab, echo=FALSE}
+tibble(`p̂ A` = fmt(resumo_ab$taxa[1], 4), `p̂ B` = fmt(resumo_ab$taxa[2], 4),
+       `p̂ B − p̂ A` = fmt(diff(resumo_ab$taxa), 4),
+       `IC 95%` = paste0("[", fmt(teste_ab$conf.int[1], 4), "; ", fmt(teste_ab$conf.int[2], 4), "]"),
+       `valor-p` = fmtp(teste_ab$p.value)) %>%
+  kable(format = "html", escape = FALSE, align = "c") %>% kable_styling(font_size = 17, full_width = FALSE)
+```
+
+O $\chi^2$ de `prop.test()` (com correção de continuidade) compara as duas taxas; o intervalo é
+para a **diferença** $p_B-p_A$, o estimando causal do Bloco 1 com resposta binária.
 
 ---
 
-## Analysis e Conclusion: efeito, intervalo e interpretação
+## Análise e conclusão: efeito, intervalo e interpretação
 
 .pull-left[
 ```{r ab-plot, echo=FALSE, fig.width=4.6, fig.height=3.6}
@@ -702,11 +724,11 @@ resumo_ab %>%
 ```
 ]
 .pull-right[
-$\widehat{\text{ATE}} = \hat p_B-\hat p_A =$ `r round(diff(resumo_ab$taxa), 4)`, intervalo de confiança (IC) de 95%
-não inclui zero (p `r if (broom::tidy(teste_ab)$p.value < 0.001) "< 0,001" else paste("=", round(broom::tidy(teste_ab)$p.value,4))`).
+$\widehat{\text{ATE}} = \hat p_B-\hat p_A =$ `r fmt(diff(resumo_ab$taxa), 4)`, com intervalo de confiança (IC) de 95%
+[`r fmt(teste_ab$conf.int[1], 4)`; `r fmt(teste_ab$conf.int[2], 4)`], que não inclui zero (valor-*p* `r fmtp(teste_ab$p.value)`).
 
-**Conclusion (linguagem simples):** o layout em grade aumentou a conversão em
-$`r round(100*diff(resumo_ab$taxa),1)`$ pontos percentuais nesta amostra de usuários do site — efeito
+**Conclusão (linguagem simples):** o layout em grade aumentou a conversão em
+`r fmt(100*diff(resumo_ab$taxa), 1)` pontos percentuais nesta amostra de usuários do site — efeito
 pequeno, mas real e estatisticamente detectável com $n=$ `r scales::comma(2*n_por_grupo, big.mark=".", decimal.mark=",")`
 sessões. Validade interna: alta (aleatorização por sessão). Validade externa: limitada aos
 usuários deste site, neste período — não implica o mesmo ganho em outro produto.
@@ -720,17 +742,17 @@ usuários deste site, neste período — não implica o mesmo ganho em outro pro
 tibble(
   Ingrediente = c("Domínio", "UE", "Tratamento", "Resposta", "Resultados potenciais", "ATE estimado"),
   `Técnicas de estudo` = c("Psicologia", "Estudante", "Técnica (3 níveis)",
-                            "Nota (contínua)", "$Y_i(t)$, $t\\in\\{1,2,3\\}$",
-                            "diferenças de médias, Cap. 3"),
+                            "Nota (contínua)", "Yᵢ(t), t ∈ {1, 2, 3}",
+                            "diferenças de médias (Aula 04)"),
   `Teste A/B` = c("Ciência de dados", "Sessão de usuário", "Layout (2 níveis)",
-                  "Converteu (binária)", "$Y_i(0), Y_i(1)\\in\\{0,1\\}$",
-                  paste0(round(100*diff(resumo_ab$taxa),1), " p.p."))
+                  "Converteu (binária)", "Yᵢ(0), Yᵢ(1) ∈ {0, 1}",
+                  paste0(fmt(100*diff(resumo_ab$taxa), 1), " p.p. (pontos percentuais)"))
 ) %>%
   kable(format = "html", escape = FALSE) %>% kable_styling(font_size = 16, full_width = TRUE)
 ```
 
 Mesmos ingredientes (UE, tratamento, resposta, resultados potenciais), domínios diferentes — é
-esse o padrão que o curso repete em agricultura, psicologia e ciência de dados até o Capítulo 6.
+esse o padrão que o curso repete em agricultura, psicologia e ciência de dados até a Aula 14.
 
 ---
 
@@ -792,6 +814,146 @@ Este par de slides volta em **todas as aulas**: o que o delineamento do dia cont
 
 ---
 
+## Pergunta 4 em números: 60 notas não são 60 estudantes
+
+```{r pseudo-sim, include=FALSE}
+set.seed(101)
+tec30 <- factor(rep(1:3, each = 10)); tec60 <- rep(tec30, each = 2)
+rej_pseudo <- replicate(2000, {
+  hab  <- rnorm(30, 0, 6)                             # habilidade (fonte 2)
+  nota <- 65 + rep(hab, each = 2) + rnorm(60, 0, 3)   # H0: a técnica não tem efeito
+  med  <- colMeans(matrix(nota, nrow = 2))            # média das duas provas
+  c(anova(lm(nota ~ tec60))[1, 5] < 0.05, anova(lm(med ~ tec30))[1, 5] < 0.05)
+})
+taxa_pseudo <- rowMeans(rej_pseudo)
+rho_ic <- 36 / (36 + 9); def_ef <- 1 + (2 - 1) * rho_ic
+v_ing <- (36 + 9) / 20; v_cor <- (36 + 9 / 2) / 10
+```
+
+Mesmo modelo do Bloco 2 (habilidade com DP 6, ruído da prova com DP 3), mas com $H_0$
+**verdadeira**: a técnica não tem efeito. 2.000 experimentos simulados:
+
+```{r pseudo-tab, echo=FALSE}
+tibble(Análise = c("ANOVA nas 60 notas (ingênua)", "ANOVA nas 30 médias por estudante"),
+       `gl do erro` = c(57, 27), `Rejeita H₀ a 5%` = paste0(fmt(100 * taxa_pseudo, 1), "%")) %>%
+  kable(format = "html", align = "lcc") %>% kable_styling(font_size = 17, full_width = FALSE)
+```
+
+- As duas provas de um estudante partilham a habilidade: correlação intraclasse
+  $\rho = 36/(36+9) = `r mfmt(rho_ic)`$.
+- A ANOVA ingênua supõe $\mathrm{Var}(\bar Y_{i\cdot}) = 45/20 = `r mfmt(v_ing)`$; a verdadeira é
+  $(36 + 9/2)/10 = `r mfmt(v_cor)`$, isto é, $1+(m-1)\rho = `r mfmt(def_ef)`$ vezes maior (o
+  **efeito do delineamento**, com $m=2$ provas por UE).
+- Subestimar o erro em `r fmt(def_ef)`× faz o teste rejeitar $H_0$ verdadeira em
+  `r fmt(100 * taxa_pseudo[1], 1)`% das vezes, não em 5%.
+
+---
+
+## Pergunta 3 em números: o programa beta
+
+```{r beta-sim, include=FALSE}
+set.seed(7)
+N_pop <- 200000
+engajado <- rbinom(N_pop, 1, 0.2)
+p_A   <- ifelse(engajado == 1, 0.10, 0.04)     # conversão sob o layout A
+tau_i <- ifelse(engajado == 1, 0.025, 0.002)   # efeito de B: maior em quem é engajado
+u  <- runif(N_pop)
+Y0 <- as.integer(u < p_A); Y1 <- as.integer(u < p_A + tau_i)   # resultados potenciais
+volunt <- rbinom(N_pop, 1, ifelse(engajado == 1, 0.30, 0.03)) == 1
+ate_pop <- mean(Y1 - Y0); ate_vol <- mean(Y1[volunt] - Y0[volunt])
+iv <- which(volunt); zb <- sample(rep(0:1, length.out = length(iv)))   # A/B sorteado nos voluntários
+yb <- ifelse(zb == 1, Y1[iv], Y0[iv])
+tb <- prop.test(c(sum(yb[zb == 1]), sum(yb[zb == 0])), c(sum(zb == 1), sum(zb == 0)))
+est_vol <- mean(yb[zb == 1]) - mean(yb[zb == 0])
+```
+
+População simulada de `r fmt(N_pop / 1000, 0)` mil usuários; o layout B ajuda muito mais quem já é
+engajado, e engajados se voluntariam 10 vezes mais. Resultados potenciais conhecidos, então os
+dois ATE (efeitos médios do tratamento) verdadeiros são calculáveis:
+
+```{r beta-tab, echo=FALSE}
+tibble(Quantidade = c("ATE na população inteira", "ATE entre os voluntários do beta",
+                      "Teste A/B sorteado só entre voluntários (IC 95%)"),
+       `Pontos percentuais` = c(fmt(100 * ate_pop), fmt(100 * ate_vol),
+         paste0(fmt(100 * est_vol), "  [", fmt(100 * tb$conf.int[1]), "; ", fmt(100 * tb$conf.int[2]), "]"))) %>%
+  kable(format = "html", align = "lc") %>% kable_styling(font_size = 17, full_width = FALSE)
+```
+
+- O sorteio funcionou: o IC cobre o ATE **dos voluntários**. Validade interna: intacta.
+- Lançar B para todos renderia `r fmt(100 * ate_pop)` p.p., não `r fmt(100 * est_vol)`: o teste
+  superestima o ganho em `r fmt(est_vol / ate_pop, 1)`×. Validade externa: perdida, e **nenhum**
+  número do teste avisa isso.
+
+---
+
+## Um sorteio azarado: quão comum é, e o que o reduz
+
+```{r neyman-num, include=FALSE}
+v_enum   <- mean((ate_hat - mean(ate_hat))^2)        # variância exata sobre os 20 sorteios
+v_neyman <- var(y1) / 3 + var(y0) / 3 - var(y1 - y0) / 6
+n_neg    <- sum(ate_hat < 0)
+```
+
+Dos 20 sorteios dos seis estudantes, `r n_neg` dão $\widehat{\text{ATE}}$ **negativo** (sinal
+errado), embora todos os seis estudantes melhorem com o teste-prática. Não-viés é uma
+propriedade da **média sobre sorteios**, não de cada sorteio.
+
+A variância exata, sobre os 20 sorteios, é `r fmt(v_enum)`, e coincide com a fórmula de
+Neyman (1923):
+
+$$\mathrm{Var}\big(\widehat{\text{ATE}}\big)=\frac{S_1^2}{n_1}+\frac{S_0^2}{n_0}-\frac{S_\tau^2}{N}= `r mfmt(v_neyman)`$$
+
+com $S_1^2, S_0^2, S_\tau^2$ as variâncias (divisor $N-1$) de $Y_i(1)$, $Y_i(0)$ e $Y_i(1)-Y_i(0)$.
+
+- O DP do estimador (`r fmt(sqrt(v_enum))`) é da ordem do próprio ATE: com $N=6$, o sorteio
+  protege do **viés**, não do **azar**.
+- **Repetição** reduz $S^2/n$; **controle local** (blocos, Aula 09) proíbe os sorteios
+  desequilibrados. Os três pilares fazem coisas diferentes.
+
+---
+
+## Quantas xícaras? O desenho decide o que se pode concluir
+
+```{r cha-tamanho, echo=FALSE}
+tibble(k = 2:6) %>%
+  mutate(`Xícaras (k de cada)` = 2 * k, `Partições` = choose(2 * k, k),
+         `p se acertar tudo` = fmt(1 / choose(2 * k, k), 4),
+         `p se errar um par` = fmt((1 + k^2) / choose(2 * k, k), 4)) %>%
+  dplyr::select(-k) %>%
+  kable(format = "html", align = "c") %>% kable_styling(font_size = 17, full_width = FALSE)
+```
+
+- Com 6 xícaras, nem o acerto perfeito chega a $p<0{,}05$: o experimento **não pode** convencer
+  ninguém, qualquer que seja o resultado.
+- Com as 8 de Fisher, um único par trocado dá $p = 17/70 = `r mfmt(17/70, 3)`$. O desenho exige
+  perfeição.
+- Com 12, um erro ainda dá $p = `r mfmt(37/924, 3)`$. Mais repetição compra **tolerância a erro**,
+  a mesma conta que a Aula 04 faz com o poder do teste $F$.
+
+---
+
+## Teste A/B: detectável não é o mesmo que importante
+
+```{r ab-poder, include=FALSE}
+lift_rel <- diff(resumo_ab$taxa) / resumo_ab$taxa[1]
+pod_8000 <- power.prop.test(n = n_por_grupo, p1 = taxa_A, p2 = taxa_B)$power
+n_09 <- power.prop.test(p1 = taxa_A, p2 = taxa_B, power = 0.8)$n
+n_03 <- power.prop.test(p1 = taxa_A, p2 = taxa_A + 0.003, power = 0.8)$n
+```
+
+- O ganho estimado, `r fmt(100 * diff(resumo_ab$taxa), 1)` p.p., é `r fmt(100 * lift_rel, 0)`% da
+  taxa de A. O IC vai de `r fmt(100 * teste_ab$conf.int[1], 1)` a
+  `r fmt(100 * teste_ab$conf.int[2], 1)` p.p.: a decisão de negócio deve olhar o **limite
+  inferior** contra o custo da mudança, não o valor-*p*.
+- Com `r fmt(n_por_grupo, 0)` sessões por braço, o poder para detectar a diferença verdadeira
+  (0,9 p.p.) era `r fmt(100 * pod_8000, 0)`%. Para 80% bastariam `r fmt(ceiling(n_09), 0)` por
+  braço; para um efeito de 0,3 p.p., seriam `r fmt(ceiling(n_03), 0)`.
+- O tamanho do experimento é decidido **antes**, pelo menor efeito que importa. Decidir depois,
+  olhando o valor-*p* todo dia e parando quando ele cai abaixo de 5%, destrói o nível do teste
+  (Capítulo 8 do livro).
+
+---
+
 ## Perguntas para a turma: controlado × não controlado
 
 1. Uma escola compara as notas de turmas que **adotaram** uma plataforma de exercícios com as que não adotaram. Liste duas variáveis que podem ter decidido a adoção e que também afetam as notas.
@@ -803,6 +965,51 @@ Este par de slides volta em **todas as aulas**: o que o delineamento do dia cont
 class: inverse, center, middle
 
 # Bloco 4 — Uso do R
+
+---
+
+## Sorteando o plano antes da coleta
+
+```{r plano-sorteio}
+set.seed(48)   # a semente faz parte do protocolo: o sorteio pode ser auditado
+plano <- tibble(estudante = 1:30,
+                tecnica = sample(rep(c("Releitura", "Flashcards", "Teste-prática"), each = 10)))
+count(plano, tecnica)
+head(plano, 4)
+```
+
+O plano (e a semente) é salvo **antes** de qualquer nota existir. `sample()` sobre o vetor com
+10 rótulos de cada sorteia uma das $30!/(10!)^3$ alocações, todas com a mesma probabilidade: é
+a aleatorização completa da Aula 04.
+
+---
+
+## A senhora do chá por enumeração
+
+```{r cha-enum}
+leite_1o <- 1:4                      # xícaras que de fato tinham leite primeiro
+escolhas <- combn(8, 4)              # as 70 escolhas possíveis da provadora
+acertos  <- apply(escolhas, 2, function(e) sum(e %in% leite_1o))
+table(acertos)
+mean(acertos >= 4)                   # valor-p do acerto total = 1/70
+```
+
+Nenhuma fórmula: listar os sorteios possíveis **é** a distribuição de referência. A contagem
+1, 16, 36, 16, 1 reproduz a hipergeométrica do Bloco 1.
+
+---
+
+## Os 20 sorteios e a variância de Neyman
+
+```{r neyman-enum}
+sorteios <- combn(6, 3)                    # quais 3 dos 6 estudantes recebem teste-prática
+ate_hat  <- apply(sorteios, 2, function(tr) mean(y1[tr]) - mean(y0[-tr]))
+c(media_dos_sorteios = mean(ate_hat), ATE = mean(y1 - y0))
+c(var_enumerada = mean((ate_hat - mean(ate_hat))^2),
+  var_neyman    = var(y1)/3 + var(y0)/3 - var(y1 - y0)/6)
+```
+
+As duas linhas são a prova do Bloco 1 e a fórmula do Bloco 3, conferidas por força bruta.
 
 ---
 
@@ -821,7 +1028,7 @@ nrow(media_por_estudante)   # 30 unidades experimentais — o n correto
 
 ---
 
-## Uma prévia do que vem no Capítulo 3
+## Uma prévia da Aula 05: 60 notas ou 30 estudantes?
 
 ```{r uso-r-2}
 modelo_ingenuo  <- aov(nota ~ tecnica, data = dados_provas)          # errado: usa 60
@@ -831,9 +1038,15 @@ broom::tidy(modelo_ingenuo)[1, c("term","df","p.value")]
 broom::tidy(modelo_correto)[1, c("term","df","p.value")]
 ```
 
-Note a diferença nos graus de liberdade e no p-valor: tratar subamostras como réplicas
-independentes muda a conclusão. Formalizaremos por que isso acontece — e como corrigi-lo — ao
-estudar o **modelo de subamostragem em um DCA** (delineamento completamente aleatorizado), no Capítulo 3.
+```{r uso-r-2-num, include=FALSE}
+ti <- broom::tidy(modelo_ingenuo); tc <- broom::tidy(modelo_correto)
+```
+
+O modelo ingênuo tem `r ti$df[2]` graus de liberdade (gl) de erro; o correto, `r tc$df[2]`. Os valores-*p*
+(`r sci(ti$p.value[1])` contra `r sci(tc$p.value[1])`) diferem por um fator de cerca de `r fmt(signif(tc$p.value[1] / ti$p.value[1], 2), 0)`:
+o ingênuo trata as duas provas de um estudante como duas pessoas. Aqui o efeito é grande e os
+dois rejeitam; quando o efeito é pequeno, só o ingênuo rejeita (Bloco 3). O **modelo de
+subamostragem em um DCA** (delineamento completamente aleatorizado) da Aula 05 formaliza isso.
 
 ---
 
@@ -846,6 +1059,10 @@ estudar o **modelo de subamostragem em um DCA** (delineamento completamente alea
 - Resultados potenciais: cada UE tem $Y_i(0)$ e $Y_i(1)$, só um é visto; a aleatorização torna
   $\widehat{\text{ATE}}$ não viesado, na média sobre os sorteios possíveis.
 - A planilha tem uma linha por unidade **amostral**; a coluna da UE diz quantas réplicas existem.
+- Não-viés é sobre a média dos sorteios; a variância de Neyman mede o azar de um sorteio, e só
+  repetição e blocos a reduzem.
+- Subamostras tratadas como réplicas inflam o teste pelo efeito do delineamento $1+(m-1)\rho$.
+- Validade interna não garante validade externa: o programa beta estima bem o efeito errado.
 - Próxima aula: a maquinaria formal — o **modelo linear** — para expressar tudo isso com precisão.
 - **Controlado × não controlado:** o mesmo conjunto de números sustenta ou não uma conclusão causal conforme **quem decidiu** o tratamento. Sorteio: sim. Escolha do agricultor, do estudante ou do usuário: não.
 

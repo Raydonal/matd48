@@ -29,6 +29,9 @@ suppressPackageStartupMessages({
 })
 source("../Livro/controle_helpers.R")   # fio condutor: controlado x não controlado (Bloco 3)
 options(cnc.slide = TRUE)                # legenda dos gráficos em cima, numa linha
+fmt  <- function(x, d = 2) formatC(as.numeric(x), format = "f", digits = d, decimal.mark = ",", big.mark = ".")
+mfmt <- function(x, d = 2) gsub(",", "{,}", formatC(as.numeric(x), format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+fmtp <- function(p) ifelse(p < 0.001, "< 0,001", paste0("= ", fmt(p, 3)))
 ```
 
 class: inverse, center, middle
@@ -59,7 +62,7 @@ O Kruskal-Wallis troca normalidade por postos, mas continua precisando do sortei
 
 ## Duas situações, duas soluções
 
-Esta aula fecha o Capítulo 3 com duas ferramentas que resolvem problemas diferentes:
+Esta aula fecha o DCA (delineamento completamente aleatorizado) com duas ferramentas que resolvem problemas diferentes:
 
 - **ANCOVA** (análise de covariância) — os grupos foram aleatorizados, mas diferem por acaso em uma variável medida
   *antes* do tratamento. Como ajustar por isso e ganhar precisão?
@@ -91,7 +94,7 @@ A ideia de combinar regressão e ANOVA para ajustar por uma covariável remonta 
 
 ## ANCOVA em notação matricial
 
-Nenhuma teoria nova: a covariável é só **mais uma coluna** de $\mathbf X$ (Cap. 2).
+Nenhuma teoria nova: a covariável é só **mais uma coluna** de $\mathbf X$ (Aula 02).
 
 $$\mathbf Y = \mathbf X\boldsymbol\beta+\boldsymbol\varepsilon, \qquad
 \mathbf X=\big[\mathbf X_{\text{trat}} \mid \mathbf z\big], \qquad
@@ -116,7 +119,7 @@ Dois ganhos simultâneos:
    eliminou por completo (ela garante comparabilidade *em expectativa*, não em cada amostra).
 
 2. **Precisão**: remove do erro experimental a variação explicada pela covariável — o mesmo
-   espírito da blocagem (Capítulo 4), mas com uma variável contínua em vez de um agrupamento
+   espírito da blocagem (Aula 09), mas com uma variável contínua em vez de um agrupamento
    categórico (Montgomery, 2017).
 
 --
@@ -230,8 +233,8 @@ emmeans(mod_ancova, ~ dose)       # médias de dose já ajustadas para o basal m
 ```
 
 `basal` é altamente significativo, e o `QME` (Residuals) cai de
-`r round(anova(lm(atencao_pos ~ dose, data = cafeina))[2, 3], 1)` (ANOVA sem covariável, Aula 07)
-para `r round(anova(mod_ancova)[3, 3], 1)`: a comparação entre doses ficou mais precisa.
+`r fmt(anova(lm(atencao_pos ~ dose, data = cafeina))[2, 3], 1)` (ANOVA sem covariável, Aula 07)
+para `r fmt(anova(mod_ancova)[3, 3], 1)`: a comparação entre doses ficou mais precisa.
 
 ---
 
@@ -243,11 +246,11 @@ cafeina %>% group_by(dose) %>%
   summarise(`média bruta` = mean(atencao_pos), `basal médio` = mean(basal), .groups = "drop") %>%
   mutate(`correção` = -b_hat * (`basal médio` - mean(cafeina$basal)),
          `média ajustada` = `média bruta` + `correção`) %>%
-  mutate(across(where(is.numeric), ~ round(.x, 1))) %>%
-  kable(format = "html") %>% kable_styling(font_size = 17, full_width = FALSE)
+  mutate(across(where(is.numeric), ~ fmt(.x, 1))) %>%
+  kable(format = "html", align = "crrrr") %>% kable_styling(font_size = 17, full_width = FALSE)
 ```
 
-Com $\hat\beta=`r round(b_hat, 2)`$: o grupo de 50 mg calhou de receber participantes com atenção
+Com $\hat\beta=`r mfmt(b_hat)`$: o grupo de 50 mg calhou de receber participantes com atenção
 basal **alta** (o sorteio equilibra só em média). Parte da sua média bruta vem disso, não da dose,
 e a fórmula $\bar y_{i\cdot}-\hat\beta(\bar x_{i\cdot}-\bar x_{\cdot\cdot})$ desconta essa parte.
 Depois do ajuste, o grupo de 50 mg desce e o de 150 mg fica claramente no topo.
@@ -336,7 +339,7 @@ dados_scripts$tempo_ms[idx_lentos] <- dados_scripts$tempo_ms[idx_lentos] +
 
 ## Kruskal-Wallis vs. ANOVA sob outliers
 
-```{r plot-out, echo=FALSE, fig.width=7, fig.height=3.3}
+```{r plot-out, echo=FALSE, fig.width=7, fig.height=2.6}
 ggplot(dados_scripts, aes(config, tempo_ms, fill = config)) +
   geom_boxplot(alpha = 0.7, show.legend = FALSE) +
   labs(x = NULL, y = "Tempo (ms)", title = "Note os outliers acima do resto") +
@@ -347,6 +350,15 @@ ggplot(dados_scripts, aes(config, tempo_ms, fill = config)) +
 shapiro.test(residuals(aov(tempo_ms ~ config, data = dados_scripts)))$p.value
 kruskal.test(tempo_ms ~ config, data = dados_scripts)
 ```
+
+```{r kw-num, include=FALSE}
+p_anova_out <- anova(lm(tempo_ms ~ config, data = dados_scripts))[1, "Pr(>F)"]
+p_kw_out <- kruskal.test(tempo_ms ~ config, data = dados_scripts)$p.value
+```
+
+ANOVA: valor-*p* `r fmtp(p_anova_out)`; Kruskal-Wallis: valor-*p* `r fmtp(p_kw_out)`. Os 4 tempos
+lentos inflam o $QM_E$ da ANOVA; nos postos, eles são só "os maiores", e o sinal das configurações
+continua visível.
 
 ---
 
@@ -401,6 +413,91 @@ Kruskal-Wallis troca a normalidade por postos, mas também depende do sorteio pa
    sobre a interpretação de uma rejeição de $H_0$, quando os grupos podem diferir em variância
    e não só em posição central?
 
+
+---
+
+## Pergunta 3 em números: ANOVA ou Kruskal-Wallis?
+
+```{r anova-kw-sim, include=FALSE}
+set.seed(83)
+sim_kw <- function(lentos, efeito = TRUE) {
+  ef <- if (efeito) efeito_config else 0 * efeito_config
+  d <- tibble(config = factor(rep(config, each = 10), levels = config),
+              tempo = 900 + ef[as.character(config)] + rnorm(40, 0, 70))
+  if (lentos) { i <- sample(40, 4); d$tempo[i] <- d$tempo[i] + rexp(4, 1 / 2000) }
+  c(F = anova(lm(tempo ~ config, data = d))[1, "Pr(>F)"] < 0.05,
+    KW = kruskal.test(tempo ~ config, data = d)$p.value < 0.05)
+}
+tab_kw <- sapply(list(c(FALSE, FALSE), c(TRUE, FALSE), c(FALSE, TRUE), c(TRUE, TRUE)),
+                 function(a) rowMeans(replicate(1000, sim_kw(a[1], a[2]))))
+```
+
+1.000 experimentos de 40 carregamentos, com e sem 4 conexões lentas:
+
+| Cenário | ANOVA rejeita | Kruskal-Wallis rejeita |
+|---|---|---|
+| $H_0$ verdadeira, sem lentos | `r fmt(100 * tab_kw["F", 1], 1)`% | `r fmt(100 * tab_kw["KW", 1], 1)`% |
+| $H_0$ verdadeira, com lentos | `r fmt(100 * tab_kw["F", 2], 1)`% | `r fmt(100 * tab_kw["KW", 2], 1)`% |
+| Efeito real, sem lentos (poder) | `r fmt(100 * tab_kw["F", 3], 1)`% | `r fmt(100 * tab_kw["KW", 3], 1)`% |
+| Efeito real, com lentos (poder) | `r fmt(100 * tab_kw["F", 4], 1)`% | `r fmt(100 * tab_kw["KW", 4], 1)`% |
+
+Nenhum dos dois passa do nível de 5% (com os lentos, a ANOVA fica até conservadora). Sem lentos,
+os dois detectam o efeito; com eles, o poder da ANOVA cai para `r fmt(100 * tab_kw["F", 4], 1)`% e o
+do Kruskal-Wallis fica em `r fmt(100 * tab_kw["KW", 4], 1)`%. A decisão depende de **quanto** o desvio pesa, não do valor-*p* de
+um Shapiro-Wilk.
+
+---
+
+## Pergunta 4 em números: mesma mediana, variâncias diferentes
+
+```{r kw-escala, include=FALSE}
+set.seed(84)
+kw_esc <- sapply(c(1, 3), function(k) mean(replicate(2000, {
+  d <- tibble(g = factor(rep(1:3, c(30, 10, 10))),
+              y = rnorm(50, 0, rep(c(1, k, k), c(30, 10, 10))))
+  kruskal.test(y ~ g, data = d)$p.value < 0.05
+})))
+kw_assim <- mean(replicate(2000, {
+  d <- tibble(g = factor(rep(1:2, each = 25)),
+              y = c(rnorm(25), rexp(25) - log(2)))      # mesma mediana, formas diferentes
+  kruskal.test(y ~ g, data = d)$p.value < 0.05
+}))
+```
+
+Três grupos (30, 10, 10) com a **mesma** mediana, 2.000 experimentos:
+
+- Mesma variância: Kruskal-Wallis rejeita em `r fmt(100 * kw_esc[1], 1)`%, o nível nominal.
+- DP 3 vezes maior nos grupos pequenos: rejeita em `r fmt(100 * kw_esc[2], 1)`%.
+- Dois grupos com a mesma mediana, um normal e outro assimétrico: `r fmt(100 * kw_assim, 1)`%.
+
+Uma rejeição diz que as distribuições diferem, não necessariamente que as medianas diferem. Ler o
+resultado como "o grupo B tem tempos maiores" exige supor que as formas são iguais.
+
+---
+
+## Controlado × não controlado em números: o acaso desbalanceia, a ANCOVA conserta
+
+```{r ancova-sorteio, include=FALSE}
+set.seed(85)
+anc_sim <- replicate(2000, {
+  x <- rnorm(40, 60, 8); z <- sample(rep(0:1, 20))          # dose sorteada
+  y <- 40 + 0.5 * x + 5 * z + rnorm(40, 0, 5)
+  c(sem = coef(lm(y ~ z))[2], com = coef(lm(y ~ z + x))[2],
+    deseq = abs(mean(x[z == 1]) - mean(x[z == 0])))
+})
+grande <- anc_sim[3, ] > quantile(anc_sim[3, ], 0.9)           # 10% mais desbalanceados
+```
+
+Efeito verdadeiro: 5 pontos. Dose sorteada entre 40 pessoas, 2.000 experimentos:
+
+| | Sem covariável | Com covariável (ANCOVA) |
+|---|---|---|
+| Média da estimativa | `r fmt(mean(anc_sim[1, ]))` | `r fmt(mean(anc_sim[2, ]))` |
+| Desvio-padrão | `r fmt(sd(anc_sim[1, ]))` | `r fmt(sd(anc_sim[2, ]))` |
+| Erro médio absoluto nos 10% mais desbalanceados | `r fmt(mean(abs(anc_sim[1, grande] - 5)))` | `r fmt(mean(abs(anc_sim[2, grande] - 5)))` |
+
+Em média, os dois acertam: o sorteio já tirou o viés. Num experimento **particular** que calhou
+desbalanceado, a ANCOVA desconta o acaso; é ganho de precisão, não correção de viés.
 
 ---
 
@@ -477,7 +574,8 @@ kruskal.test(y ~ grupo)$statistic   # kruskal.test() ja aplica a correcao sozinh
 
 --
 
-`H` sem correção (`r round(H_sem_correcao, 3)`) e `H` corrigido, do `kruskal.test()`, diferem —
+`H` sem correção (`r fmt(H_sem_correcao, 3)`) e `H` corrigido, do `kruskal.test()`
+(`r fmt(kruskal.test(y ~ grupo)$statistic, 3)`), diferem —
 `kruskal.test()` já faz a correção automaticamente, mas **saber que ela existe** é o que a Lista 08
 pede: com respostas discretas, ignorar empates entrega um teste conservador demais.
 
@@ -491,7 +589,7 @@ pede: com respostas discretas, ignorar empates entrega um teste conservador dema
   A média ajustada desconta o que cada grupo deve ao seu valor médio de covariável.
 - Kruskal-Wallis ($H$ = dispersão dos postos médios dos grupos) testa igualdade de distribuições, sem supor normalidade — a
   alternativa quando os pressupostos da ANOVA falham e transformações não bastam.
-- Com isso, encerramos o Capítulo 3 (DCA, delineamento completamente aleatorizado). Próximo bloco de aulas: delineamentos com **blocos**.
+- Com isso, encerramos o DCA (delineamento completamente aleatorizado). Próximo bloco de aulas: delineamentos com **blocos**.
 - **Controlado × não controlado:** com tratamento sorteado, a ANCOVA compra **precisão**; com dados observacionais, ela corrige só o viés do que foi medido. Covariável medida depois do tratamento não se ajusta em nenhum dos dois.
 
 ---

@@ -1012,3 +1012,26 @@ Ver memória de sessão `matd48-rigor-padrao` para o texto completo desta diretr
     definidas no preâmbulo; tamanho de chunk em `px` não vale no LaTeX (use `%`).
   - **Verificação:** livro 215/215 imagens, 0 `\@ref` quebrado, 0 legenda em inglês, gráficos 3D
     visíveis no HTML; PDF 425 páginas, 128/128 caixas, 240 figuras. Nada commitado.
+- **2026-11-27 — revisão das aulas 01–08 e dos Caps. 1–3, aula por aula**
+  - **Pedido do professor:** os decks iniciais ainda tinham "errinhos e apresentação", e as
+    discussões não tinham sido expandidas. Ordem seguida: aula 01 → Cap. 1; aulas 02–03 → Cap. 2;
+    aulas 04–08 → Cap. 3.
+  - **Em cada deck:** números da interpretação calculados inline (`fmt`/`mfmt`/`fmtp` no setup, com
+    vírgula decimal), referências a "Capítulo N" trocadas por "Aula NN" (os slides não resolvem o
+    livro), `MS_E` → `QM_E`, valor-*p* padronizado, os dados mostrados antes de cada modelo, e
+    slides numéricos (simulações com semente) para as perguntas da discussão: ridge × Gauss-Markov,
+    termo irrelevante, cafeína sorteada × observada (03); sobreposição de ICs, variância combinada,
+    três tentativas por voluntário, IC por inversão do teste (04); orçamento de subamostragem, peixe
+    aninhado, outros clipes (05); poder do Levene, razão geométrica após log, Shapiro com n grande
+    (06); ANOVA × Kruskal-Wallis com tempos lentos, Kruskal-Wallis com mesma mediana e formas
+    diferentes, ANCOVA sob desbalanceamento por acaso (08). Aula 07: slide de abertura mostrava
+    `class: inverse` como texto (chunk `{css}` antes do `class:`), corrigido.
+  - **Erros de conteúdo corrigidos:** Shapiro-Wilk com valor-*p* 0,031 descrito como "nada
+    contradiz" (agora texto condicional e honesto); IC da Visual dito sem sobreposição (sobrepõe a
+    Sonora); valores digitados à mão (0,15, 0,49, ~20, "quase o triplo") agora calculados.
+  - **Livro:** cada discussão nova virou subseção nos Caps. 2 e 3 (`gauss-markov-ridge`,
+    `termo-irrelevante`, `fwl-sorteio`, `ic-inversao`, `ic-sobreposicao`, `variancia-combinada`,
+    `dca-tentativas`, `orcamento-subamostragem`, `peixe-aninhado`, `outros-clipes`, `poder-levene`,
+    `razao-geometrica`, `shapiro-n-grande`, `ancova-acaso`, `anova-kw-poder`, `kw-interpretacao`).
+  - **Armadilhas:** número inline ≥ 1e5 sai como `\times 10^` (use `fmt(x, 0)`); `fmtp()` já devolve
+    "= 0,007" ou "< 0,001" (não escrever "valor-*p*: `r fmtp(p)`"); `~20` no Markdown vira "-20".

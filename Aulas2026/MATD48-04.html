@@ -184,7 +184,7 @@ número da parcela diz qual fertilizante ela recebeu.
 --
 
 Estimadores de mínimos quadrados: `\(\hat\mu_i=\bar Y_{i\cdot}\)`,
-`\(\hat\sigma^2=MS_E=\dfrac{1}{N-t}\sum_{i,j}(Y_{ij}-\bar Y_{i\cdot})^2\)`.
+`\(\hat\sigma^2=QM_E=\dfrac{1}{N-t}\sum_{i,j}(Y_{ij}-\bar Y_{i\cdot})^2\)`.
 
 ---
 
@@ -216,7 +216,7 @@ Sob `\(H_0\)` (tratamento sem efeito), os rótulos de tratamento são **permutá
 unidades — foi o sorteio que escolheu uma entre muitas alocações igualmente prováveis.
 
 Um **teste de aleatorização**: reembaralha os rótulos muitas vezes, recalcula a estatística a
-cada vez, e o valor-$p$ é a proporção de reembaralhamentos tão extremos quanto o observado.
+cada vez, e o valor-*p* é a proporção de reembaralhamentos tão extremos quanto o observado.
 
 --
 
@@ -229,9 +229,9 @@ exato — sem exigir reembaralhamento computacional (Fisher, 1935; Edgington &am
 
 &lt;img src="MATD48-04_files/figure-html/fig-esquema-teste-aleatorizacao-04-1.png" alt="" width="504" /&gt;
 
-Dados → estatística observada; modelo de `\(H_0\)` → dados simulados → distribuição de referência →
-valor-$p$. O reembaralhamento de rótulos **é** esse esquema, com o "modelo de `\(H_0\)`" sendo o
-próprio mecanismo de aleatorização do delineamento (mesmo diagrama do Cap. 3 do livro-texto).
+O mecanismo de `\(H_0\)` gera os dados simulados e a distribuição de referência; a estatística observada
+`\(T^*\)` é comparada com ela, e a fração de valores tão extremos quanto `\(T^*\)` é o valor-*p*. O reembaralhamento de rótulos **é** esse esquema, com o "modelo de `\(H_0\)`" sendo o
+próprio mecanismo de aleatorização do delineamento (mesmo diagrama do Capítulo 3 do livro).
 
 ---
 
@@ -367,9 +367,9 @@ Elevando ao quadrado e somando, o termo cruzado se anula (os resíduos somam zer
 
 **Esperanças** (sob o modelo, com `\(\sum_i n_i\tau_i=0\)`):
 
-`$$E[MS_E]=\sigma^2,\qquad E[MS_{\text{Trat}}]=\sigma^2+\frac{\sum_i n_i\tau_i^2}{t-1}$$`
+`$$E[QM_E]=\sigma^2,\qquad E[QM_{\text{Trat}}]=\sigma^2+\frac{\sum_i n_i\tau_i^2}{t-1}$$`
 
-Sob `\(H_0:\tau_i=0\)` as duas esperanças coincidem, e `\(F=MS_{\text{Trat}}/MS_E\)` fica em torno de 1.
+Sob `\(H_0:\tau_i=0\)` as duas esperanças coincidem, e `\(F=QM_{\text{Trat}}/QM_E\)` fica em torno de 1.
 Quanto maiores os `\(\tau_i\)`, maior `\(F\)`. É esse raciocínio que a Aula 05 repete com dois níveis de erro.
 
 ---
@@ -389,13 +389,13 @@ Quanto maiores os `\(\tau_i\)`, maior `\(F\)`. É esse raciocínio que a Aula 05
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; Tratamento &lt;/td&gt;
    &lt;td style="text-align:left;"&gt; t - 1 &lt;/td&gt;
-   &lt;td style="text-align:left;"&gt; MS_Trat = SQ_Trat/(t-1) &lt;/td&gt;
-   &lt;td style="text-align:left;"&gt; MS_Trat / MS_E &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; QM_Trat = SQ_Trat/(t-1) &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; QM_Trat / QM_E &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; Erro &lt;/td&gt;
    &lt;td style="text-align:left;"&gt; N - t &lt;/td&gt;
-   &lt;td style="text-align:left;"&gt; MS_E = SQ_E/(N-t) &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; QM_E = SQ_E/(N-t) &lt;/td&gt;
    &lt;td style="text-align:left;"&gt;  &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
@@ -416,32 +416,32 @@ Quanto maiores os `\(\tau_i\)`, maior `\(F\)`. É esse raciocínio que a Aula 05
 
 **Média de um tratamento** (`\(100(1-\alpha)\%\)`):
 
-`$$\bar Y_{i\cdot} \pm t_{\alpha/2,\,N-t}\sqrt{MS_E/n_i}$$`
+`$$\bar Y_{i\cdot} \pm t_{\alpha/2,\,N-t}\sqrt{QM_E/n_i}$$`
 
 **Diferença entre duas médias**:
 
-`$$(\bar Y_{i\cdot}-\bar Y_{k\cdot}) \pm t_{\alpha/2,\,N-t}\sqrt{MS_E\left(\tfrac{1}{n_i}+\tfrac{1}{n_k}\right)}$$`
+`$$(\bar Y_{i\cdot}-\bar Y_{k\cdot}) \pm t_{\alpha/2,\,N-t}\sqrt{QM_E\left(\tfrac{1}{n_i}+\tfrac{1}{n_k}\right)}$$`
 
-Os dois usam o **mesmo** `\(MS_E\)` — a ANOVA combina (*pools*) a variabilidade dos `\(t\)` grupos em uma
+Os dois usam o **mesmo** `\(QM_E\)` — a ANOVA combina (*pools*) a variabilidade dos `\(t\)` grupos em uma
 única estimativa de `\(\sigma^2\)`.
 
 ---
 
 ## O diagrama de Hasse deste DCA
 
-Uma cadeia simples — Média `\(\prec\)` Tratamento `\(\prec\)` Erro —, com os graus de liberdade (`\(gl\)`) do nosso próprio
-exemplo (Bloco 2, adiante): `\(t=3\)` condições, `\(n=12\)` voluntários por condição, `\(N=36\)`.
+Uma cadeia simples — Média `\(\prec\)` Tratamento `\(\prec\)` Erro —, com os graus de liberdade (`\(gl\)`) do
+feijão do início da aula: `\(t=4\)` fertilizantes, `\(n=5\)` parcelas por fertilizante, `\(N=20\)`.
 
-![](../Livro/figuras/hasse/slide-dca-distracao.svg)&lt;!-- --&gt;
+![](../Livro/figuras/hasse/slide-dca-feijao.svg)&lt;!-- --&gt;
 
-`\(1+2+33=36=N\)` — sem nenhuma outra fonte estrutural de variação além do tratamento, exatamente
-como a tabela de ANOVA acima já dizia em símbolos.
+`\(1+3+16=20=N\)` — sem nenhuma outra fonte estrutural de variação além do tratamento, exatamente
+como a tabela de ANOVA acima já dizia em símbolos (`\(t-1=3\)`, `\(N-t=16\)`).
 
 ---
 
 ## Notação matricial: o DCA como caso do modelo linear geral
 
-O Capítulo 2 prometeu que `\(\mathbf{Y}=\mathbf{X}\boldsymbol\beta+\boldsymbol\varepsilon\)` reapareceria
+A Aula 02 prometeu que `\(\mathbf{Y}=\mathbf{X}\boldsymbol\beta+\boldsymbol\varepsilon\)` reapareceria
 aqui. Parametrização de **médias de célula**: `\(t\)` colunas indicadoras (sem intercepto),
 `\(\mathbf{X}_{[ij],i'}=\mathbb 1\{i'=i\}\)`, `\(\boldsymbol\beta=(\mu_1,\ldots,\mu_t)'\)` — sem a
 restrição `\(\sum_i n_i\tau_i=0\)` que a parametrização `\(\mu+\tau_i\)` exige.
@@ -449,12 +449,45 @@ restrição `\(\sum_i n_i\tau_i=0\)` que a parametrização `\(\mu+\tau_i\)` exi
 --
 
 Como as colunas de `\(\mathbf X\)` são indicadoras de grupos disjuntos, `\(\mathbf X'\mathbf X= \mathrm{diag}(n_1,\ldots,n_t)\)` — diagonal, posto completo `\(t\)` — logo **todo** `\(\mu_i\)` é trivialmente
-estimável (sem contrastes especiais, ao contrário do caso geral do Cap. 2), e
+estimável (sem contrastes especiais, ao contrário do caso geral da Aula 02), e
 
 `$$\hat{\boldsymbol\beta}=(\mathbf X'\mathbf X)^{-1}\mathbf X'\mathbf Y=(\bar Y_{1\cdot},\ldots,\bar Y_{t\cdot})',
 \qquad \mathrm{Cov}(\hat{\boldsymbol\beta})=\sigma^2\,\mathrm{diag}(1/n_1,\ldots,1/n_t)$$`
 
 Gauss-Markov (Aula 03) se aplica sem qualificações: cada `\(\hat\mu_i=\bar Y_{i\cdot}\)` é BLUE.
+
+---
+
+## A notação matricial com os dados do feijão
+
+
+``` r
+Xf &lt;- model.matrix(~ 0 + Fertilizante, data = feijao)   # médias de célula: sem intercepto
+crossprod(Xf)                                            # X'X = diag(n_1, ..., n_t)
+```
+
+```
+##                FertilizanteF1 FertilizanteF2 FertilizanteF3 FertilizanteF4
+## FertilizanteF1              5              0              0              0
+## FertilizanteF2              0              5              0              0
+## FertilizanteF3              0              0              5              0
+## FertilizanteF4              0              0              0              5
+```
+
+``` r
+drop(solve(crossprod(Xf), crossprod(Xf, feijao$Producao)))   # beta-chapéu = médias
+```
+
+```
+## FertilizanteF1 FertilizanteF2 FertilizanteF3 FertilizanteF4 
+##          4.952          7.318          5.546          9.188
+```
+
+
+
+`\(\mathbf X'\mathbf X = 5\,\mathbf I_4\)` e `\(\hat{\boldsymbol\beta}\)` é o vetor das quatro médias. Com
+`\(QM_E = 1{,}982\)`, cada média tem erro-padrão `\(\sqrt{QM_E/5} = 0{,}630\)` kg,
+a raiz da diagonal de `\(QM_E(\mathbf X'\mathbf X)^{-1}\)`.
 
 ---
 
@@ -485,6 +518,59 @@ dados_tr &lt;- tibble(
 )
 ```
 
+---
+
+## Os dados da distração, antes do modelo
+
+.pull-left[
+&lt;table class="table" style="font-size: 15px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Condição &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; n &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Média &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; DP &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Mín &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Máx &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Nenhuma &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 12 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 494,0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 60,9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 355 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 588 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Sonora &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 12 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 514,4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 50,4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 384 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 590 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Visual &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 12 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 564,3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 41,9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 481 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 616 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+
+
+Os desvios-padrão vão de 41,9 a 60,9 ms: compatíveis com uma
+variância comum, a suposição que o `\(QM_E\)` combinado usa.
+]
+.pull-right[
+&lt;img src="MATD48-04_files/figure-html/dados-04-fig-1.png" alt="" width="316.8" /&gt;
+]
+
 
 ---
 
@@ -495,7 +581,7 @@ dados_tr &lt;- tibble(
 **A versão não controlada:** deixar cada voluntário escolher em qual condição quer ser testado, ou usar os registros de um laboratório que testou a condição visual só às sextas à tarde.
 
 - Os mais lentos podem evitar as distrações; o cansaço de sexta à tarde anda junto com a condição visual.
-- A ANOVA continuaria saindo, com `\(F\)` e valor-$p$, mas a pergunta respondida passaria a ser "estes grupos de pessoas diferem?", não "a distração tem efeito?". O Bloco 3 mede o tamanho do problema.
+- A ANOVA continuaria saindo, com `\(F\)` e valor-*p*, mas a pergunta respondida passaria a ser "estes grupos de pessoas diferem?", não "a distração tem efeito?". O Bloco 3 mede o tamanho do problema.
 
 ---
 
@@ -515,52 +601,112 @@ summary(modelo_tr)
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
-O tipo de distração afeta o tempo de reação médio (`\(p &lt; 0{,}01\)`).
+
+
+`\(F = 5{,}87\)` com 2 e 33 gl, valor-*p* = 0,007.
+O `\(QM_E = 2671\)` estima `\(\sigma^2\)` (DP de 51,7 ms,
+perto dos 45 da simulação); o `\(QM_{\text{Trat}}\)` é 5,9 vezes maior. Como a
+condição foi **sorteada**, a conclusão é causal: o tipo de distração muda o tempo de reação médio.
+
+---
+
+## Os resíduos, antes de confiar no `\(F\)`
+
+&lt;img src="MATD48-04_files/figure-html/resid-04-1.png" alt="" width="612" /&gt;
+
+
+
+Dispersão parecida nos três grupos (teste de Levene: valor-*p* = 0,708). Shapiro-Wilk:
+valor-*p* = 0,031, rejeita a normalidade exata a 5%, mas o afastamento está só nos pontos extremos; com grupos iguais e variâncias parecidas o `\(F\)` é robusto, e o teste de aleatorização (Bloco 4), que não supõe normalidade, dá praticamente o mesmo valor-*p*. A Aula 06 trata do que fazer quando os pressupostos falham de verdade.
 
 ---
 
 ## Médias e intervalos de confiança
 
-&lt;table class="table" style="font-size: 18px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+&lt;table class="table" style="font-size: 16px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
  &lt;thead&gt;
   &lt;tr&gt;
-   &lt;th style="text-align:left;"&gt; condicao &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; media &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; n &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; ep &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; lwr &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; upr &lt;/th&gt;
+   &lt;th style="text-align:left;"&gt; Condição &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Média &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; n &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; EP &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; IC 95%: inf. &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; IC 95%: sup. &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; Nenhuma &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 494.0 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 12 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 14.9 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 463.7 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 524.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 494,0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 12 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 14,9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 463,7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 524,4 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; Sonora &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 514.4 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 12 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 14.9 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 484.1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 544.8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 514,4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 12 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 14,9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 484,1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 544,8 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; Visual &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 564.3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 12 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 14.9 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 534.0 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 594.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 564,3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 12 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 14,9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 534,0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 594,7 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
 &lt;img src="MATD48-04_files/figure-html/plot-ic-04-1.png" alt="" width="540" /&gt;
+
+---
+
+## Um segundo exemplo, com dado real: fertilizante em feijão
+
+O exemplo de distração foi simulado (efeito verdadeiro conhecido, controlado de propósito).
+Agora a mesma máquina num dado real, sem efeito verdadeiro conhecido de antemão.
+
+**Aplicação — Agricultura:** os dados do feijão do Bloco 1. 4 fertilizantes (F1–F4), 20 parcelas homogêneas sorteadas em 4 grupos
+de 5 (**UE = parcela**), produção de feijão (kg) medida na colheita.
+
+
+``` r
+# feijao já foi lido no Bloco 1
+mod_feijao &lt;- aov(Producao ~ Fertilizante, data = feijao)
+summary(mod_feijao)
+```
+
+```
+##              Df Sum Sq Mean Sq F value   Pr(&gt;F)    
+## Fertilizante  3  54.74  18.248   9.209 0.000897 ***
+## Residuals    16  31.70   1.982                     
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+---
+
+## Feijão: gráfico e honestidade estatística
+
+.pull-left[
+&lt;img src="MATD48-04_files/figure-html/feijao-plot-04-1.png" alt="" width="331.2" /&gt;
+]
+.pull-right[
+
+
+`\(F = 9{,}2\)` com 3 e 16 gl, valor-*p* &lt; 0,001:
+F4 supera F1 claramente, F2/F3 intermediários — a comparação múltipla da Aula 07 formaliza isso.
+
+Ao contrário do exemplo simulado, aqui os pressupostos **não** se sustentam perfeitamente:
+Shapiro-Wilk nos resíduos dá
+valor-*p* = 0,046, no limiar de 0,05. Dado
+real, sem garantia — o assunto da Aula 06.
+]
 
 ---
 
@@ -603,7 +749,7 @@ cnc3 %&gt;% filter(kappa %in% c(0, 0.5, 1, 2)) %&gt;%
 
 - O `\(F\)` não erra a conta: os grupos **diferem mesmo**, porque reúnem **pessoas diferentes**.
 - Ele testa "as médias dos grupos são iguais", não "a distração não tem efeito". **Só o sorteio** faz as duas frases coincidirem.
-- O valor-$p$ do DCA vem da distribuição sobre **todos os sorteios possíveis** (teste de aleatorização). Sem sorteio, não há referência.
+- O valor-*p* do DCA vem da distribuição sobre **todos os sorteios possíveis** (teste de aleatorização). Sem sorteio, não há referência.
 
 ---
 
@@ -613,10 +759,10 @@ cnc3 %&gt;% filter(kappa %in% c(0, 0.5, 1, 2)) %&gt;%
    concluir que as duas condições não diferem entre si? Por quê?
 
 2. Por que os dois intervalos de confiança da Teoria (média e diferença de médias) usam o mesmo
-   `\(MS_E\)`, em vez de cada grupo estimar sua própria variância separadamente?
+   `\(QM_E\)`, em vez de cada grupo estimar sua própria variância separadamente?
 
 3. Se o pesquisador tivesse medido o tempo de reação de cada voluntário em **três tentativas**
-   (não uma só), o que mudaria no cálculo do `\(N\)` usado na tabela de ANOVA? (dica: Capítulo 1 e
+   (não uma só), o que mudaria no cálculo do `\(N\)` usado na tabela de ANOVA? (dica: Aula 01 e
    próxima aula.)
 
 4. O teste de aleatorização da Teoria não pressupõe normalidade. O que a ANOVA "compra" ao
@@ -625,9 +771,103 @@ cnc3 %&gt;% filter(kappa %in% c(0, 0.5, 1, 2)) %&gt;%
 
 ---
 
+## Pergunta 1 em números: ICs que se sobrepõem
+
+
+
+- Os ICs de Sonora e Visual se sobrepõem em 10,8 ms.
+- A diferença Visual − Sonora é 49,9 ms, com IC 95% [6,9; 92,8].
+O IC **não** contém 0: as condições diferem a 5%, apesar da sobreposição.
+
+Por que a sobreposição engana: o erro-padrão da **diferença** é `\(\sqrt{2}\,\mathrm{EP}\)`, não
+`\(2\,\mathrm{EP}\)`. Dois ICs de 95% podem se sobrepor até cerca de 29% do seu comprimento e a
+diferença ainda ser significativa. Para comparar, olhe o IC da diferença (Aula 07).
+
+---
+
+## Pergunta 2 em números: variância combinada ou separada?
+
+
+
+Largura do IC 95% de cada média nestes dados:
+
+&lt;table class="table" style="font-size: 16px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Condição &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; DP &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; IC separado (11 gl) &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; IC combinado (33 gl) &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Nenhuma &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 60,9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 77,4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 60,7 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Sonora &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 50,4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 64,1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 60,7 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Visual &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 41,9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 53,3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 60,7 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+Em 4.000 simulações com variâncias iguais, os dois ICs cobrem
+94,6% e 95,0%, mas o combinado é
+mais estável: o desvio-padrão da sua largura é 6,4 ms contra
+11,8, e `\(t_{0{,}975;\,33} = 2{,}035\)` é menor que
+`\(t_{0{,}975;\,11} = 2{,}201\)`. O preço: se as variâncias **não** forem iguais, o
+combinado erra a cobertura (Aula 06).
+
+---
+
+## Pergunta 3 em números: três tentativas por voluntário
+
+
+
+`\(H_0\)` verdadeira; cada voluntário com seu nível próprio (DP 40 ms) e três tentativas com ruído de
+DP 20 ms. Em 2.000 experimentos:
+
+| Análise | `\(N\)` | gl do erro | Rejeita `\(H_0\)` a 5% |
+|---|---|---|---|
+| Cada tentativa como linha | 108 | 105 | 34,8% |
+| Média das 3 tentativas por voluntário | 36 | 33 | 5,5% |
+
+A UE continua sendo o voluntário: as tentativas são **subamostras**, e o `\(N\)` da ANOVA é 36. A
+próxima aula mostra o modelo com os dois níveis de erro.
+
+---
+
+## Pergunta 4 em números: o que a normalidade compra
+
+
+
+Nenhuma × Visual: diferença de 70,3 ms.
+
+- IC 95% do modelo normal: [26,0; 114,6], uma fórmula.
+- IC 95% por inversão do teste de aleatorização (todos os efeitos aditivos `\(\delta\)` que o teste não
+  rejeita, numa grade de 1 ms, 999 reembaralhamentos cada): [28; 116],
+  119.880 reembaralhamentos no total.
+
+Os dois concordam. O teste de aleatorização já dá a validade do **teste**; a normalidade compra
+**intervalos e generalizações baratos** (ICs, poder, contrastes) e um modelo que se estende a
+delineamentos onde reembaralhar fica difícil.
+
+---
+
 ## Perguntas para a turma: controlado × não controlado
 
-1. Por que o valor-$p$ do teste de aleatorização só tem sentido quando o sorteio realmente aconteceu? O que seriam as "4.000 permutações" num estudo observacional?
+1. Por que o valor-*p* do teste de aleatorização só tem sentido quando o sorteio realmente aconteceu? O que seriam as "2.000 permutações" num estudo observacional?
 2. Um aplicativo compara o tempo de reação de quem joga um jogo de treino cognitivo com o de quem não joga. Proponha um DCA que responda à mesma pergunta e diga o que o sorteio passaria a controlar.
 
 ---
@@ -652,10 +892,14 @@ c(p_teorico = pf(F_obs, 2, 33, lower.tail = FALSE), p_aleatorizacao = mean(F_per
 
 ```
 ##       p_teorico p_aleatorizacao 
-##     0.006580317     0.006000000
+##     0.006580317     0.007500000
 ```
 
-Os dois valores-$p$ ficam próximos: a aproximação normal-linear é razoável aqui.
+
+
+Valor-*p* do `\(F\)` = 0,007; do teste de aleatorização = 0,007 (com 2.000
+reembaralhamentos, a menor fração positiva possível é 1/2.000 = 0,0005). A aproximação
+normal-linear concorda com o teste exato.
 
 ---
 
@@ -664,7 +908,7 @@ Os dois valores-$p$ ficam próximos: a aproximação normal-linear é razoável 
 
 ``` r
 medias_grupo &lt;- tab_ic$media        # médias observadas (slide de ICs)
-f_cohen &lt;- sqrt(mean((medias_grupo - mean(medias_grupo))^2)) / sqrt(MS_E)
+f_cohen &lt;- sqrt(mean((medias_grupo - mean(medias_grupo))^2)) / sqrt(QM_E)
 f_cohen
 ```
 
@@ -689,50 +933,11 @@ pwr::pwr.anova.test(k = 3, f = f_cohen, sig.level = 0.05, power = 0.80)
 ## NOTE: n is number in each group
 ```
 
-Com o tamanho de efeito observado, ~11 réplicas por grupo bastariam para poder de 80% — as 12
-usadas já garantem poder pouco acima disso.
-
----
-
-## Um segundo exemplo, com dado real: fertilizante em feijão
-
-O exemplo de distração foi simulado (efeito verdadeiro conhecido, controlado de propósito).
-Fechamos com a mesma máquina rodando num dado real, sem efeito verdadeiro conhecido de antemão.
-
-**Aplicação — Agricultura:** os dados do feijão do Bloco 1. 4 fertilizantes (F1–F4), 20 parcelas homogêneas sorteadas em 4 grupos
-de 5 (**UE = parcela**), produção de feijão (kg) medida na colheita.
 
 
-``` r
-# feijao já foi lido no Bloco 1
-mod_feijao &lt;- aov(Producao ~ Fertilizante, data = feijao)
-summary(mod_feijao)
-```
-
-```
-##              Df Sum Sq Mean Sq F value   Pr(&gt;F)    
-## Fertilizante  3  54.74  18.248   9.209 0.000897 ***
-## Residuals    16  31.70   1.982                     
-## ---
-## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-```
-
----
-
-## Feijão: gráfico e honestidade estatística
-
-.pull-left[
-&lt;img src="MATD48-04_files/figure-html/feijao-plot-04-1.png" alt="" width="331.2" /&gt;
-]
-.pull-right[
-`\(F\)` rejeita `\(H_0\)` (`\(p&lt;0{,}001\)`): F4 supera F1 claramente, F2/F3 intermediários — a comparação
-múltipla da Aula 07 formaliza isso.
-
-Ao contrário do exemplo simulado, aqui os pressupostos **não** se sustentam perfeitamente:
-Shapiro-Wilk nos resíduos dá
-`\(p\approx 0.046\)` — no limiar de `\(0,05\)`. Dado
-real, sem garantia — o assunto da Aula 06.
-]
+Se o efeito verdadeiro fosse o observado (`\(f = 0{,}57\)`), 11 réplicas por grupo
+dariam poder de 80%; com as 12 usadas, o poder seria 84,2%. Cuidado: planejar
+com o efeito **observado** é otimista; no planejamento, use o menor efeito que importa.
 
 ---
 
@@ -740,12 +945,13 @@ real, sem garantia — o assunto da Aula 06.
 
 - DCA: `\(t\)` tratamentos sorteados sem restrição entre `\(N\)` UEs homogêneas. Planilha: uma linha por
   UE; a tabela tratamento × réplica guarda medidas, não contagens.
-- `\(SQ_{\text{Total}}=SQ_{\text{Trat}}+SQ_E\)`; sob `\(H_0\)`, `\(E[MS_{\text{Trat}}]=E[MS_E]=\sigma^2\)`.
+- `\(SQ_{\text{Total}}=SQ_{\text{Trat}}+SQ_E\)`; sob `\(H_0\)`, `\(E[QM_{\text{Trat}}]=E[QM_E]=\sigma^2\)`.
 - O teste `\(F\)` da ANOVA aproxima um teste de aleatorização exato, sem exigir reembaralhamento.
 - `\(Y_{ij}=\mu+\tau_i+\varepsilon_{ij}\)`: a tabela de ANOVA decompõe `\(SQ_{\text{Total}}\)` em
-  tratamento + erro; ICs para médias e diferenças usam o `\(MS_E\)` combinado.
+  tratamento + erro; ICs para médias e diferenças usam o `\(QM_E\)` combinado.
 - Número de réplicas: função de `\(\alpha\)`, poder desejado e do `\(f\)` de Cohen (via
   `pwr::pwr.anova.test()`), não há fórmula fechada.
+- ICs que se sobrepõem não provam igualdade: compare pelo IC da diferença. Medidas repetidas na mesma UE não aumentam o `\(N\)`.
 - Próxima aula: o que muda quando há **subamostragem** (mais de uma medição por unidade
   experimental) e quando os "tratamentos" são uma **amostra aleatória** de uma população maior.
 - **Controlado × não controlado:** o sorteio do DCA controla tudo o que as unidades trazem de antes, medido ou não. Sem sorteio, o `\(F\)` continua calculável, mas rejeita `\(H_0\)` verdadeira muito além dos 5%.

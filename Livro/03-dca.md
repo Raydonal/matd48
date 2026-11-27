@@ -47,7 +47,7 @@ Um **teste de aleatorização** (ou teste de permutação) explora essa ideia di
 2. Reembaralham-se os rótulos de tratamento entre as $N$ unidades, muitas vezes (idealmente, todas
    as permutações possíveis; na prática, um grande número delas sorteado aleatoriamente), e
    recalcula-se $T$ a cada reembaralhamento.
-3. O valor-$p$ de aleatorização é a proporção de reembaralhamentos que produziu um $T$ tão grande
+3. O valor-*p* de aleatorização é a proporção de reembaralhamentos que produziu um $T$ tão grande
    quanto (ou maior que) o observado.
 
 <div class="figure" style="text-align: center">
@@ -97,9 +97,9 @@ F_perm <- replicate(R_perm, {
 
 tibble(
   Método   = c("Teste F (teórico)", "Teste de aleatorização"),
-  `Valor-p` = c(pf(F_obs, 2, 33, lower.tail = FALSE), mean(F_perm >= F_obs))
+  `Valor-p` = fmt(c(pf(F_obs, 2, 33, lower.tail = FALSE), mean(F_perm >= F_obs)), 4)
 ) %>%
-  kable(digits = 4, caption = "Valor-p teórico vs. valor-p por aleatorização, mesmos dados") %>%
+  kable(align = "lc", caption = "Valor-p teórico vs. valor-p por aleatorização, mesmos dados") %>%
   kable_styling(full_width = FALSE)
 ```
 
@@ -108,17 +108,17 @@ tibble(
  <thead>
   <tr>
    <th style="text-align:left;"> Método </th>
-   <th style="text-align:right;"> Valor-p </th>
+   <th style="text-align:center;"> Valor-p </th>
   </tr>
  </thead>
 <tbody>
   <tr>
    <td style="text-align:left;"> Teste F (teórico) </td>
-   <td style="text-align:right;"> 0.0066 </td>
+   <td style="text-align:center;"> 0,0066 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Teste de aleatorização </td>
-   <td style="text-align:right;"> 0.0073 </td>
+   <td style="text-align:center;"> 0,0073 </td>
   </tr>
 </tbody>
 </table>
@@ -135,9 +135,50 @@ sem que nenhuma das duas dependa de suposição alguma sobre a forma de $Y$: a c
 sob normalidade dos erros; o histograma é válido apenas pelo mecanismo de aleatorização em si,
 qualquer que seja a distribuição verdadeira dos dados.
 
-Os dois valores-$p$ ficam muito próximos — é exatamente o comportamento esperado quando os
+Os dois valores-*p* ficam muito próximos — é exatamente o comportamento esperado quando os
 pressupostos do modelo normal-linear (que introduzimos a seguir) são razoáveis. A Seção
 \@ref(dca-pressupostos) trata de como verificar, na prática, se essa aproximação é confiável.
+
+#### O que a normalidade compra: um intervalo de confiança sem fórmula {#ic-inversao}
+
+Se o teste de aleatorização já é válido sem normalidade, o que o modelo normal acrescenta? Um
+teste dá um "sim ou não" para cada hipótese; um intervalo de confiança é o conjunto de todas as
+hipóteses que o teste **não** rejeita. Para um efeito aditivo $\delta$ (cada voluntário da
+condição Visual teria tempo $\delta$ ms maior do que teria sob Nenhuma), subtrai-se $\delta$ das
+respostas do grupo Visual e testa-se, por reembaralhamento, se a diferença restante é nula; o
+intervalo de 95% são os $\delta$ com valor-*p* acima de 0,05.
+
+
+``` r
+d2 <- dados_tr %>% filter(condicao %in% c("Nenhuma", "Visual")) %>% droplevels()
+dif_obs <- unname(diff(tapply(d2$tempo_reacao, d2$condicao, mean)))
+ic_t <- sort(-t.test(tempo_reacao ~ condicao, data = d2, var.equal = TRUE)$conf.int)
+
+set.seed(44)
+p_delta <- function(delta) {
+  y   <- d2$tempo_reacao - delta * (d2$condicao == "Visual")
+  obs <- diff(tapply(y, d2$condicao, mean))
+  perm <- replicate(999, diff(tapply(y, sample(d2$condicao), mean)))
+  mean(abs(perm) >= abs(obs))
+}
+grade   <- seq(floor(ic_t[1]) - 15, ceiling(ic_t[2]) + 15, by = 1)
+aceitos <- grade[sapply(grade, p_delta) > 0.05]
+c(dif = dif_obs, ic_normal = ic_t, ic_aleatorizacao = range(aceitos))
+```
+
+```
+##               dif        ic_normal1        ic_normal2 ic_aleatorizacao1 
+##          70.27747          26.00391         114.55103          28.00000 
+## ic_aleatorizacao2 
+##         116.00000
+```
+
+A diferença Visual − Nenhuma é de 70,3 ms. O intervalo de 95% do modelo normal,
+[26,0; 114,6], sai de uma fórmula; o da inversão do teste de aleatorização,
+[28; 116] (grade de 1 ms), custou 119.880
+reembaralhamentos e só existe para este contraste. Os dois concordam. A normalidade não compra a
+validade do teste, que o sorteio já dá; compra intervalos, cálculos de poder e contrastes baratos,
+e um modelo que se estende a delineamentos em que reembaralhar fica difícil.
 
 ### De onde vêm os graus de liberdade $(2,33)$: a ponte entre aleatorização, variância decomposta e $F$ {#randomizacao-df-f}
 
@@ -823,14 +864,14 @@ $$
    <td style="text-align:left;"> Tratamento </td>
    <td style="text-align:left;"> $t-1$ </td>
    <td style="text-align:left;"> $SQ_{\text{Trat}}$ </td>
-   <td style="text-align:left;"> $MS_{\text{Trat}} = SQ_{\text{Trat}}/(t-1)$ </td>
-   <td style="text-align:left;"> $MS_{\text{Trat}}/MS_E$ </td>
+   <td style="text-align:left;"> $QM_{\text{Trat}} = SQ_{\text{Trat}}/(t-1)$ </td>
+   <td style="text-align:left;"> $QM_{\text{Trat}}/QM_E$ </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Erro </td>
    <td style="text-align:left;"> $N-t$ </td>
    <td style="text-align:left;"> $SQ_E$ </td>
-   <td style="text-align:left;"> $MS_E = SQ_E/(N-t)$ </td>
+   <td style="text-align:left;"> $QM_E = SQ_E/(N-t)$ </td>
    <td style="text-align:left;">  </td>
   </tr>
   <tr>
@@ -878,7 +919,7 @@ estrutural além da condição experimental, exatamente como no exemplo genéric
 diferença entre os dois diagramas é só de escala ($t=3$ contra $t=4$), não de forma, porque os dois
 são o mesmo delineamento (um único fator, sem blocagem nem aninhamento).
 
-Sob $H_0: \tau_1 = \cdots = \tau_t = 0$ (nenhum efeito de tratamento), $F = MS_{\text{Trat}}/MS_E
+Sob $H_0: \tau_1 = \cdots = \tau_t = 0$ (nenhum efeito de tratamento), $F = QM_{\text{Trat}}/QM_E
 \sim F_{t-1,\,N-t}$; rejeita-se $H_0$ para valores grandes de $F$. Quando $H_0$ é falsa, $F$ segue
 uma distribuição $F$ **não central**, cujo parâmetro de não centralidade é
 
@@ -909,6 +950,51 @@ da Seção \@ref(numero-replicas-dca).
 <div class="caixa-r"><strong>Uso do R</strong> — ajustando o DCA e obtendo IC's</div>
 ```
 
+Antes do modelo, os dados: média, desvio-padrão e amplitude de cada condição.
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c3-dados-distracao)Tempo de reação (ms) por condição de distração, antes de qualquer modelo.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Condição </th>
+   <th style="text-align:center;"> n </th>
+   <th style="text-align:center;"> Média </th>
+   <th style="text-align:center;"> DP </th>
+   <th style="text-align:center;"> Mín </th>
+   <th style="text-align:center;"> Máx </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> Nenhuma </td>
+   <td style="text-align:center;"> 12 </td>
+   <td style="text-align:center;"> 494,0 </td>
+   <td style="text-align:center;"> 60,9 </td>
+   <td style="text-align:center;"> 355 </td>
+   <td style="text-align:center;"> 588 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Sonora </td>
+   <td style="text-align:center;"> 12 </td>
+   <td style="text-align:center;"> 514,4 </td>
+   <td style="text-align:center;"> 50,4 </td>
+   <td style="text-align:center;"> 384 </td>
+   <td style="text-align:center;"> 590 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Visual </td>
+   <td style="text-align:center;"> 12 </td>
+   <td style="text-align:center;"> 564,3 </td>
+   <td style="text-align:center;"> 41,9 </td>
+   <td style="text-align:center;"> 481 </td>
+   <td style="text-align:center;"> 616 </td>
+  </tr>
+</tbody>
+</table>
+
+Os desvios-padrão vão de 41,9 a 60,9 ms, compatíveis com a variância
+comum que o quadrado médio do erro combinado supõe.
+
 
 ``` r
 modelo_tr <- aov(tempo_reacao ~ condicao, data = dados_tr)
@@ -936,12 +1022,12 @@ dados_tr %>%
     lwr = media - t_crit * ep,
     upr = media + t_crit * ep
   ) %>%
-  kable(digits = 1, caption = "Médias por condição com IC de 95% (pooled MS_E)") %>%
+  kable(digits = 1, caption = "Médias por condição com IC de 95% (quadrado médio do erro combinado)") %>%
   kable_styling(full_width = FALSE)
 ```
 
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>(\#tab:ajuste-dca)Médias por condição com IC de 95% (pooled MS_E)</caption>
+<caption>(\#tab:ajuste-dca)Médias por condição com IC de 95% (quadrado médio do erro combinado)</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> condicao </th>
@@ -980,10 +1066,23 @@ dados_tr %>%
 </tbody>
 </table>
 
-O teste $F$ rejeita $H_0$ ($p = 0.0066$): o tipo de
-distração afeta o tempo de reação médio. Os intervalos de confiança individuais mostram que a
-condição visual se destaca das demais, um ponto que será formalizado com comparações múltiplas
-(próxima seção do capítulo, além do escopo deste texto).
+
+
+$F = 5{,}87$ com 2 e 33 graus de liberdade, valor-*p*
+= 0,007. O $QM_E = 2671$ estima $\sigma^2$ (desvio-padrão de
+51,7 ms, perto dos 45 ms da simulação). Como a condição foi **sorteada**, a conclusão
+é causal: o tipo de distração muda o tempo de reação médio. Antes de confiar no $F$, os resíduos:
+
+<div class="figure" style="text-align: center">
+<img src="03-dca_files/figure-html/c3-resid-distracao-1.png" alt="Resíduos do DCA de distração. Esquerda: resíduo contra valor ajustado (a média do grupo), com dispersão parecida nas três condições. Direita: gráfico quantil-quantil normal dos resíduos, com os pontos próximos da reta." width="90%" />
+<p class="caption">(\#fig:c3-resid-distracao)Resíduos do DCA de distração. Esquerda: resíduo contra valor ajustado (a média do grupo), com dispersão parecida nas três condições. Direita: gráfico quantil-quantil normal dos resíduos, com os pontos próximos da reta.</p>
+</div>
+
+
+
+O teste de Levene dá valor-*p* = 0,708: nada indica variâncias diferentes. O de Shapiro-Wilk
+dá valor-*p* = 0,031, abaixo de 0,05: rejeita a normalidade exata, embora o gráfico Q-Q mostre o afastamento só nos pontos extremos. Com grupos do mesmo tamanho e variâncias parecidas, o teste $F$ é robusto a isso, e o teste de aleatorização, que não supõe normalidade, deu praticamente o mesmo valor-*p* (Seção \@ref(principios-aleatorizacao)).
+A Seção \@ref(dca-pressupostos) trata do que fazer quando os pressupostos falham de verdade.
 
 <div class="figure" style="text-align: center">
 <img src="03-dca_files/figure-html/plot-medias-ic-dca-1.png" alt="Médias de tempo de reação por condição, com intervalos de confiança de 95% construídos a partir do quadrado médio do erro (QME) comum às três condições." width="75%" />
@@ -991,12 +1090,96 @@ condição visual se destaca das demais, um ponto que será formalizado com comp
 </div>
 
 O gráfico traduz visualmente a tabela anterior: os três intervalos usam a mesma largura, porque
-todos compartilham o mesmo $QME$ (o erro-padrão pooled da ANOVA, não um erro-padrão calculado
+todos compartilham o mesmo $QME$ (o erro-padrão combinado da ANOVA, não um erro-padrão calculado
 grupo a grupo), o que é, por si só, a suposição de variância homogênea em ação. A condição visual
-se destaca claramente das demais — seu intervalo não se sobrepõe ao das outras duas —, enquanto os
-intervalos de "Nenhuma" e "Sonora" se tocam, sugerindo que a diferença entre elas é mais tênue.
-Essa leitura visual antecipa exatamente o que os procedimentos de comparação múltipla da Seção
-\@ref(contrastes) vão formalizar com rigor estatístico.
+fica acima das demais, mas o seu intervalo ainda se sobrepõe ao de Sonora em
+10,8 ms. Isso não quer dizer que as duas não difiram,
+como mostra a seção seguinte; quem formaliza a comparação são os procedimentos de comparação
+múltipla da Seção \@ref(contrastes).
+
+#### Intervalos que se sobrepõem não provam igualdade {#ic-sobreposicao}
+
+
+``` r
+dif_sv <- ic_("Visual")$media - ic_("Sonora")$media
+ep_dif <- sqrt(MS_E * (1 / 12 + 1 / 12))
+ic_dif <- dif_sv + c(-1, 1) * t_crit * ep_dif
+c(diferenca = dif_sv, ic_inf = ic_dif[1], ic_sup = ic_dif[2])
+```
+
+```
+## diferenca    ic_inf    ic_sup 
+## 49.856611  6.932873 92.780349
+```
+
+A diferença Visual − Sonora é 49,9 ms, com intervalo de 95%
+[6,9; 92,8], que **não** contém 0: as duas condições diferem a 5%, apesar da sobreposição dos intervalos individuais.
+A razão é geométrica: com erros-padrão iguais, o erro-padrão da **diferença** é
+$\sqrt 2\,\mathrm{EP}$, não $2\,\mathrm{EP}$. Dois intervalos de 95% deixam de se sobrepor só quando
+$|\bar Y_i - \bar Y_k| > 2 \times 1{,}96\,\mathrm{EP} = 3{,}92\,\mathrm{EP}$, mas a diferença já é
+significativa a partir de $1{,}96\sqrt2\,\mathrm{EP} \approx 2{,}77\,\mathrm{EP}$. Entre esses dois
+limites os intervalos se sobrepõem em até $1{,}15\,\mathrm{EP}$, cerca de 29% do comprimento de
+cada um, e a diferença é significativa mesmo assim. Comparações se leem no intervalo da diferença.
+
+#### Variância combinada ou separada? {#variancia-combinada}
+
+Os dois intervalos acima usam o **mesmo** $QM_E$, com $N-t = 33$ graus de liberdade, em vez de
+estimar a variância de cada grupo só com os seus 12 valores (11 graus de liberdade).
+
+
+``` r
+dp_sep    <- tapply(dados_tr$tempo_reacao, dados_tr$condicao, sd)
+larg_sep  <- 2 * qt(0.975, 11) * dp_sep / sqrt(12)
+larg_comb <- 2 * t_crit * sqrt(MS_E / 12)
+
+set.seed(41)                      # 4.000 experimentos com variâncias iguais
+cob <- replicate(4000, {
+  y <- rnorm(12, 0, 45); yy <- matrix(rnorm(24, 0, 45), 12)
+  qm <- (var(y) + sum(apply(yy, 2, var))) / 3
+  c(sep  = abs(mean(y)) <= qt(0.975, 11) * sd(y) / sqrt(12),
+    comb = abs(mean(y)) <= qt(0.975, 33) * sqrt(qm / 12),
+    lsep = 2 * qt(0.975, 11) * sd(y) / sqrt(12), lcomb = 2 * qt(0.975, 33) * sqrt(qm / 12))
+})
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c3-combinada-tab)Largura (ms) do intervalo de 95% de cada média: com a variância do próprio grupo (11 graus de liberdade) e com o quadrado médio do erro combinado (33 graus de liberdade).</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Condição </th>
+   <th style="text-align:center;"> DP </th>
+   <th style="text-align:center;"> IC separado (11 gl) </th>
+   <th style="text-align:center;"> IC combinado (33 gl) </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> Nenhuma </td>
+   <td style="text-align:center;"> 60,9 </td>
+   <td style="text-align:center;"> 77,4 </td>
+   <td style="text-align:center;"> 60,7 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Sonora </td>
+   <td style="text-align:center;"> 50,4 </td>
+   <td style="text-align:center;"> 64,1 </td>
+   <td style="text-align:center;"> 60,7 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Visual </td>
+   <td style="text-align:center;"> 41,9 </td>
+   <td style="text-align:center;"> 53,3 </td>
+   <td style="text-align:center;"> 60,7 </td>
+  </tr>
+</tbody>
+</table>
+
+Com variâncias iguais, os dois intervalos cobrem a média verdadeira na taxa nominal
+(94,6% e 95,0% nas 4.000 simulações), mas o
+combinado é mais estável: o desvio-padrão da sua largura é 6,4 ms, contra
+11,8 ms do separado, e o quantil $t_{0{,}975;\,33} = 2{,}035$
+é menor que $t_{0{,}975;\,11} = 2{,}201$. O preço é a suposição: com variâncias
+desiguais, o intervalo combinado erra a cobertura, assunto da Seção \@ref(dca-pressupostos).
 
 ### Número de réplicas necessário {#numero-replicas-dca}
 
@@ -1053,9 +1236,12 @@ pwr::pwr.anova.test(k = 3, f = f_cohen, sig.level = 0.05, power = 0.80)
 ## NOTE: n is number in each group
 ```
 
-Com o tamanho de efeito observado neste estudo ($f \approx 0.57$), seriam
-necessárias cerca de 11 unidades por grupo para poder de 80% — as 12 efetivamente usadas já
-garantem poder ligeiramente superior a 80%. Na prática, essa conta deve ser feita **antes** da
+
+
+Com o tamanho de efeito observado neste estudo ($f = 0{,}57$), seriam necessárias
+11 unidades por grupo para poder de 80%; com as 12 efetivamente usadas, o poder seria
+84,0%. Planejar com o efeito **observado** é otimista: ele mesmo é uma estimativa
+ruidosa, e tende a ser exagerado justamente nos estudos que deram significativos. Na prática, essa conta deve ser feita **antes** da
 coleta de dados, com $f$ estimado a partir de um piloto, da literatura, ou de uma diferença
 mínima de interesse prático especificada pelo próprio pesquisador (por exemplo, "uma diferença de
 40 ms ou mais entre condições é relevante clinicamente").
@@ -1097,6 +1283,32 @@ glimpse(feijao)
 ## $ Producao     <dbl> 5.91, 3.76, 8.31, 4.04, 6.81, 1.69, 8.46, 8.51, 5.69, 5.3…
 ```
 
+Na parametrização de médias de célula (Seção \@ref(matricial-dca)), as colunas de $\mathbf X$ são
+as indicadoras dos quatro fertilizantes:
+
+
+``` r
+Xf <- model.matrix(~ 0 + Fertilizante, data = feijao)
+crossprod(Xf)                                                  # X'X = 5 I_4
+```
+
+```
+##                FertilizanteF1 FertilizanteF2 FertilizanteF3 FertilizanteF4
+## FertilizanteF1              5              0              0              0
+## FertilizanteF2              0              5              0              0
+## FertilizanteF3              0              0              5              0
+## FertilizanteF4              0              0              0              5
+```
+
+``` r
+drop(solve(crossprod(Xf), crossprod(Xf, feijao$Producao)))     # beta-chapéu = médias
+```
+
+```
+## FertilizanteF1 FertilizanteF2 FertilizanteF3 FertilizanteF4 
+##          4.952          7.318          5.546          9.188
+```
+
 
 ``` r
 mod_feijao <- aov(Producao ~ Fertilizante, data = feijao)
@@ -1111,12 +1323,20 @@ summary(mod_feijao)
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
+
+
+$\mathbf X'\mathbf X = 5\,\mathbf I_4$, e $\hat{\boldsymbol\beta} = (\mathbf X'\mathbf X)^{-1}\mathbf X'\mathbf Y$
+é o vetor das quatro médias. Com $QM_E = 1{,}982$, a matriz de covariância estimada
+$QM_E(\mathbf X'\mathbf X)^{-1}$ é diagonal, e cada média tem erro-padrão
+$\sqrt{QM_E/5} = 0{,}630$ kg.
+
 <div class="figure" style="text-align: center">
 <img src="03-dca_files/figure-html/feijao-plot-1.png" alt="Produção de feijão por fertilizante: pontos individuais (parcelas) e média por grupo com intervalo de confiança de 95%, construído a partir do QME comum." width="75%" />
 <p class="caption">(\#fig:feijao-plot)Produção de feijão por fertilizante: pontos individuais (parcelas) e média por grupo com intervalo de confiança de 95%, construído a partir do QME comum.</p>
 </div>
 
-O teste $F$ rejeita $H_0$ ($p<0{,}001$): há diferença real entre fertilizantes. F4 (média
+O teste $F$ rejeita $H_0$ ($F = 9{,}21$ com 3 e 16
+graus de liberdade, valor-*p* < 0,001): há diferença real entre fertilizantes. F4 (média
 9.2 kg) supera claramente F1 (média
 5 kg), com F2 e F3 numa faixa
 intermediária — leitura visual confirmada pelos intervalos de confiança do gráfico, que já
@@ -1124,8 +1344,8 @@ antecipa o que uma comparação múltipla (Seção \@ref(comparacoes-multiplas))
 
 Honestidade estatística: ao contrário do exemplo simulado, aqui não há garantia de que os
 pressupostos do modelo se sustentam — e de fato não se sustentam perfeitamente. O teste de
-Shapiro-Wilk nos resíduos dá $p\approx 0.046$
-— no limiar de $0{,}05$, uma normalidade duvidosa com só 20 observações. É exatamente o tipo de
+Shapiro-Wilk nos resíduos dá valor-*p* = 0,046,
+no limiar de 0,05: uma normalidade duvidosa com só 20 observações. É exatamente o tipo de
 situação real que a Seção \@ref(dca-pressupostos), a seguir, ensina a diagnosticar e tratar (em
 vez de ignorar).
 
@@ -1185,6 +1405,40 @@ O controle aqui vale no nível em que o sorteio aconteceu: o **aquário**. Os pe
 aquário compartilham água, temperatura e alimentação, e não foram sorteados um a um. Tratá-los como
 unidades experimentais seria fingir um controle que não houve, e, com o probiótico sem efeito,
 o teste $F$ rejeitaria $H_0$ em cerca de metade dos experimentos.
+
+### Três tentativas por voluntário: o $N$ da ANOVA {#dca-tentativas}
+
+O mesmo erro aparece no exemplo de distração se cada voluntário fizer a tarefa **três vezes**.
+O sorteio continua sendo do voluntário; as tentativas são subamostras. Simulamos 2.000 experimentos
+com $H_0$ verdadeira (nenhum efeito da distração), um nível próprio de cada voluntário com
+desvio-padrão de 40 ms e ruído de 20 ms entre tentativas.
+
+
+``` r
+set.seed(43)
+tres <- replicate(2000, {
+  u <- rnorm(36, 0, 40)                                     # nível de cada voluntário
+  d <- tibble(vol  = factor(rep(1:36, each = 3)),
+              cond = factor(rep(rep(1:3, each = 12), each = 3)),
+              y    = rep(u, each = 3) + rnorm(108, 0, 20))
+  p_err <- anova(lm(y ~ cond, data = d))[1, "Pr(>F)"]       # 108 linhas como se fossem UEs
+  dm <- d %>% group_by(vol, cond) %>% summarise(y = mean(y), .groups = "drop")
+  p_cer <- anova(lm(y ~ cond, data = dm))[1, "Pr(>F)"]      # 36 médias, uma por UE
+  c(errado = p_err < 0.05, certo = p_cer < 0.05)
+})
+rowMeans(tres)
+```
+
+```
+## errado  certo 
+## 0.3485 0.0545
+```
+
+Tratando as 108 tentativas como unidades (105 graus de liberdade de erro), o teste rejeita a
+hipótese nula verdadeira em 34,8% dos experimentos; com uma média
+por voluntário ($N = 36$, 33 graus de liberdade), em 5,5%, o nível
+nominal. O $N$ da ANOVA conta unidades experimentais, não medições; o modelo a seguir mostra como
+usar as subamostras sem fingir que são unidades.
 
 ### Como são os dados: uma linha por subamostra {#dados-submuestreo}
 
@@ -1502,10 +1756,10 @@ O ponto crucial está na coluna de esperanças de quadrados médios (E[QM]): o t
 efeito do tratamento é
 
 $$
-F = \frac{MS_{\text{Trat}}}{MS_{\text{Erro experimental}}} \sim F_{t-1,\, t(r-1)} \text{ sob } H_0,
+F = \frac{QM_{\text{Trat}}}{QM_{\text{Erro experimental}}} \sim F_{t-1,\, t(r-1)} \text{ sob } H_0,
 $$
 
-**não** $MS_{\text{Trat}}/MS_{\text{Erro de amostragem}}$. Usar o erro de amostragem no
+**não** $QM_{\text{Trat}}/QM_{\text{Erro de amostragem}}$. Usar o erro de amostragem no
 denominador — como aconteceria ao rodar a ANOVA diretamente nas $trq$ observações individuais,
 ignorando a estrutura de aquários — é exatamente o erro de pseudorreplicação descrito no
 Capítulo 1: o denominador fica artificialmente pequeno (baseado em $tr(q-1)$ graus de liberdade
@@ -1697,17 +1951,104 @@ tibble(q = c(1, 2, 5, 10, 20, 50)) %>%
 
 
 
-Com $\hat\sigma_\delta^2 \approx 6.1$ e $\hat\sigma_\varepsilon^2 \approx
-17.7$, passar de $q=5$ (o desenho usado) para $q=20$ reduziria a variância da
-média de UE em cerca de 27%
-(de 9.67 para 7.02) — uma melhora real, mas limitada pelo piso
+Com $\hat\sigma_\delta^2 = 6{,}1$ e $\hat\sigma_\varepsilon^2 =
+17{,}7$, passar de $q=5$ (o desenho usado) para $q=20$ reduziria a variância da
+média de UE em 27%
+(de 9,67 para 7,02) — uma melhora real, mas limitada pelo piso
 $\sigma_\delta^2$. Já passar de $r=5$ para $r=20$ aquários por tratamento (o mesmo fator de
 aumento, $4\times$) reduziria a variância da **média de tratamento**, que decresce como
-$\sigma_\delta^2/r$ sem nenhum piso, em exatos 75% ($1 - 1/4$) — quase o triplo da redução obtida
-investindo o mesmo fator de aumento em subamostras. Sempre que o custo por UE adicional for
+$(\sigma_\delta^2+\sigma_\varepsilon^2/q)/r$ sem nenhum piso, em exatos 75% ($1 - 1/4$) —
+2,7 vezes a redução obtida investindo o mesmo fator de aumento em
+subamostras. Sempre que o custo por UE adicional for
 comparável ao custo por subamostra adicional, investir em mais UEs é a escolha mais eficiente —
 uma recomendação de delineamento amostral que decorre diretamente da estrutura do modelo, não de
 intuição.
+
+#### O mesmo orçamento, duas escolhas {#orcamento-subamostragem}
+
+Suponha que o orçamento permita pesar 25 peixes a mais. Eles podem chegar em 5 aquários novos
+(com 5 peixes cada, distribuídos entre os 4 probióticos: $r$ passa de 5 para 6,25 em média) ou ser
+divididos entre os 20 aquários que já existem ($q$ passa de 5 para 6,25).
+
+
+``` r
+var_prob <- function(r, q) (sigma2_delta + sigma2_eps / q) / r
+opc <- tibble(
+  Opção = c("Atual: 5 aquários × 5 peixes", "+ 5 aquários novos", "+ 25 peixes nos aquários atuais"),
+  r = c(5, 5 + 5 / 4, 5), q = c(5, 5, 5 + 25 / 20)) %>%
+  mutate(var_media = var_prob(r, q), gl_erro = 4 * (r - 1))
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c3-orcamento-tab)Os mesmos 25 peixes a mais, em aquários novos ou nos aquários existentes: variância da média de um probiótico e graus de liberdade do erro experimental, com as variâncias estimadas na tilápia.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Opção </th>
+   <th style="text-align:center;"> r </th>
+   <th style="text-align:center;"> q </th>
+   <th style="text-align:center;"> Var(média do probiótico) </th>
+   <th style="text-align:center;"> gl do erro experimental </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> Atual: 5 aquários × 5 peixes </td>
+   <td style="text-align:center;"> 5,00 </td>
+   <td style="text-align:center;"> 5,00 </td>
+   <td style="text-align:center;"> 1,934 </td>
+   <td style="text-align:center;"> 16 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> + 5 aquários novos </td>
+   <td style="text-align:center;"> 6,25 </td>
+   <td style="text-align:center;"> 5,00 </td>
+   <td style="text-align:center;"> 1,547 </td>
+   <td style="text-align:center;"> 21 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> + 25 peixes nos aquários atuais </td>
+   <td style="text-align:center;"> 5,00 </td>
+   <td style="text-align:center;"> 6,25 </td>
+   <td style="text-align:center;"> 1,793 </td>
+   <td style="text-align:center;"> 16 </td>
+  </tr>
+</tbody>
+</table>
+
+Em aquários novos, os 25 peixes reduzem a variância da média de um probiótico em
+20% e acrescentam
+5 graus de liberdade ao erro experimental; nos aquários
+existentes, reduzem só 7% e não acrescentam
+nenhum grau de liberdade. Aquário novo é réplica; peixe novo é subamostra.
+
+#### "Peixe" não é um fator cruzado {#peixe-aninhado}
+
+A planilha numera os peixes de 1 a 5 dentro de cada aquário. Nada impede o R de tratar essa coluna
+como um fator cruzado com o probiótico:
+
+
+``` r
+ap <- anova(lm(ganho ~ probiotico + factor(peixe), data = mojarra))
+ap
+```
+
+```
+## Analysis of Variance Table
+## 
+## Response: ganho
+##               Df Sum Sq Mean Sq F value    Pr(>F)    
+## probiotico     3 1844.9  614.98 26.3689 2.699e-12 ***
+## factor(peixe)  4   42.0   10.50  0.4502     0.772    
+## Residuals     89 2075.7   23.32                      
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+O $F$ de "peixe" (0,45, valor-*p*
+= 0,772) não tem significado: o "peixe 2" do aquário 1 e o do aquário
+6 só compartilham a ordem em que foram pesados. E o $F$ do probiótico desta tabela usa os
+89 graus de liberdade entre peixes como erro, que é a pseudorrepetição de
+novo. Um fator aninhado não se cruza: o número do peixe só identifica a linha da planilha.
 
 ## O modelo de efeitos aleatórios {#dca-efeitos-aleatorios}
 
@@ -1789,12 +2130,12 @@ não mudam — a diferença está só na interpretação e nas esperanças de qu
 </tbody>
 </table>
 
-O teste $F = MS_{\text{Entre}}/MS_E$ é numericamente idêntico ao do modelo fixo, mas a estimativa
+O teste $F = QM_{\text{Entre}}/QM_E$ é numericamente idêntico ao do modelo fixo, mas a estimativa
 de interesse passa a ser o **componente de variância** $\sigma_\tau^2$, obtido pelo método dos
 momentos a partir da tabela de ANOVA (método de Henderson tipo I):
 
 $$
-\hat\sigma^2 = MS_E, \qquad \hat\sigma_\tau^2 = \frac{MS_{\text{Entre}} - MS_E}{n}.
+\hat\sigma^2 = QM_E, \qquad \hat\sigma_\tau^2 = \frac{QM_{\text{Entre}} - QM_E}{n}.
 $$
 
 ```{=html}
@@ -1844,7 +2185,7 @@ MS_entre <- tab_cl[["Mean Sq"]][1]; MS_erro <- tab_cl[["Mean Sq"]][2]
 sigma2_tau_hat <- (MS_entre - MS_erro) / n_por_nivel
 
 tibble(
-  Componente = c("Entre clipes (sigma_tau^2)", "Erro (sigma^2)", "ICC"),
+  Componente = c("Entre clipes (σ²τ)", "Erro (σ²)", "ICC"),
   Estimativa = c(sigma2_tau_hat, MS_erro, sigma2_tau_hat / (sigma2_tau_hat + MS_erro))
 ) %>%
   kable(digits = 3, caption = "Componentes de variância estimados") %>%
@@ -1861,11 +2202,11 @@ tibble(
  </thead>
 <tbody>
   <tr>
-   <td style="text-align:left;"> Entre clipes (sigma_tau^2) </td>
+   <td style="text-align:left;"> Entre clipes (σ²τ) </td>
    <td style="text-align:right;"> 242.222 </td>
   </tr>
   <tr>
-   <td style="text-align:left;"> Erro (sigma^2) </td>
+   <td style="text-align:left;"> Erro (σ²) </td>
    <td style="text-align:right;"> 1407.053 </td>
   </tr>
   <tr>
@@ -1875,14 +2216,18 @@ tibble(
 </tbody>
 </table>
 
-O ICC estimado de cerca de 0,15 sugere que a *identidade do clipe sonoro* explica uma fração
+
+
+O coeficiente de correlação intraclasse (ICC) estimado, 0,15 (o verdadeiro da
+simulação é 300/1.500 = 0,20), com $\hat\sigma_\tau^2 = 242$ (verdadeiro:
+300) e $\hat\sigma^2 = 1407$ (verdadeiro: 1.200), sugere que a *identidade do clipe sonoro* explica uma fração
 modesta, mas não desprezível, da variabilidade do tempo de reação — informação que o modelo de
 efeitos fixos, ao tratar os cinco clipes como se fossem os únicos de interesse, simplesmente não
 poderia fornecer.
 
 <div class="figure" style="text-align: center">
-<img src="03-dca_files/figure-html/plot-clipe-icc-1.png" alt="Tempo de reação por clipe sonoro (pontos), com a média de cada clipe (losango preto). A dispersão dos losangos em torno da média geral estima sigma_tau^2 (entre clipes); a dispersão dos pontos em torno do próprio losango estima sigma^2 (dentro de clipe)." width="75%" />
-<p class="caption">(\#fig:plot-clipe-icc)Tempo de reação por clipe sonoro (pontos), com a média de cada clipe (losango preto). A dispersão dos losangos em torno da média geral estima sigma_tau^2 (entre clipes); a dispersão dos pontos em torno do próprio losango estima sigma^2 (dentro de clipe).</p>
+<img src="03-dca_files/figure-html/plot-clipe-icc-1.png" alt="Tempo de reação por clipe sonoro (pontos), com a média de cada clipe (losango preto). A dispersão dos losangos em torno da média geral estima a variância entre clipes; a dispersão dos pontos em torno do próprio losango estima a variância dentro de clipe." width="75%" />
+<p class="caption">(\#fig:plot-clipe-icc)Tempo de reação por clipe sonoro (pontos), com a média de cada clipe (losango preto). A dispersão dos losangos em torno da média geral estima a variância entre clipes; a dispersão dos pontos em torno do próprio losango estima a variância dentro de clipe.</p>
 </div>
 
 A linha tracejada marca a média geral. Os losangos (médias de cada clipe) se espalham em torno
@@ -1892,6 +2237,63 @@ individuais (voluntários) se espalham em torno do losango do seu próprio clipe
 forma sistemática: é exatamente esse padrão, em que os cinco níveis observados parecem uma amostra
 de uma população maior de clipes possíveis, que justifica tratá-los como efeitos aleatórios em vez
 de fixos.
+
+#### Outros cinco clipes, outra pergunta {#outros-clipes}
+
+Por que a pergunta deixa de ser "o clipe 3 difere do clipe 1?" Repetimos o estudo com **outros**
+cinco clipes sorteados do mesmo banco ($\sigma_\tau^2 = 300$, $\sigma^2 = 1.200$):
+
+
+``` r
+set.seed(78)
+outros <- map_dfr(1:4, function(e) {
+  ef <- rnorm(5, 0, sqrt(300))
+  d  <- tibble(clipe = factor(rep(1:5, each = 8)),
+               y = 520 + rep(ef, each = 8) + rnorm(40, 0, sqrt(1200)))
+  qm <- summary(aov(y ~ clipe, data = d))[[1]][["Mean Sq"]]
+  tibble(Estudo = e, `Ordem dos clipes (menor → maior média)` =
+           paste(order(tapply(d$y, d$clipe, mean)), collapse = "-"),
+         `σ²τ estimado` = round(max(0, (qm[1] - qm[2]) / 8)))
+})
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c3-outros-clipes-tab)Quatro repetições do estudo dos clipes, cada uma com cinco clipes diferentes sorteados do mesmo banco: a ordem dos clipes muda de um estudo para outro, e a estimativa da variância entre clipes oscila em torno do valor verdadeiro, 300.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:center;"> Estudo </th>
+   <th style="text-align:center;"> Ordem dos clipes (menor → maior média) </th>
+   <th style="text-align:center;"> σ²τ estimado </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:center;"> 1 </td>
+   <td style="text-align:center;"> 5-2-4-1-3 </td>
+   <td style="text-align:center;"> 193 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 2 </td>
+   <td style="text-align:center;"> 2-1-4-3-5 </td>
+   <td style="text-align:center;"> 252 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 3 </td>
+   <td style="text-align:center;"> 2-5-1-3-4 </td>
+   <td style="text-align:center;"> 85 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 4 </td>
+   <td style="text-align:center;"> 4-2-3-5-1 </td>
+   <td style="text-align:center;"> 71 </td>
+  </tr>
+</tbody>
+</table>
+
+"O clipe 3 difere do clipe 1?" muda de resposta a cada estudo, porque cada estudo tem **outro**
+clipe 3. O que todos estimam é o mesmo parâmetro, $\sigma_\tau^2$, e é ele que se generaliza para
+o banco de clipes. As estimativas, de 71 a 252, também mostram o
+preço de ter só cinco níveis: $\hat\sigma_\tau^2$ se apoia em 4 graus de liberdade.
 
 ### Tamanho de amostra no modelo de efeitos aleatórios {#amostra-aleatorio}
 
@@ -1927,12 +2329,12 @@ poder_n <- function(n) {
 
 tibble(n = c(8, 10, 15, 20, 25, 30)) %>%
   mutate(poder = map_dbl(n, poder_n)) %>%
-  kable(digits = 3, caption = "Poder para detectar gamma = 0,25 com t = 5 níveis") %>%
+  kable(digits = 3, caption = "Poder para detectar γ = 0,25 com t = 5 níveis") %>%
   kable_styling(full_width = FALSE)
 ```
 
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>(\#tab:amostra-aleatorio-r)Poder para detectar gamma = 0,25 com t = 5 níveis</caption>
+<caption>(\#tab:amostra-aleatorio-r)Poder para detectar γ = 0,25 com t = 5 níveis</caption>
  <thead>
   <tr>
    <th style="text-align:right;"> n </th>
@@ -1967,8 +2369,10 @@ tibble(n = c(8, 10, 15, 20, 25, 30)) %>%
 </tbody>
 </table>
 
+
+
 Com apenas 8 réplicas por clipe (o desenho do exemplo), o poder para detectar $\gamma=0{,}25$ é de
-apenas cerca de 0,49 — seriam necessárias por volta de 20 réplicas por nível para atingir poder de
+0,49; seriam necessárias 20 réplicas por nível para atingir poder de
 0,80. O modelo aleatório costuma exigir mais réplicas por nível do que o modelo fixo para o mesmo
 poder nominal, porque a variabilidade entre níveis ($\sigma_\tau^2$) se soma à incerteza da
 estimativa, em vez de ser um efeito fixo perfeitamente estimável.
@@ -2050,7 +2454,8 @@ shapiro.test(residuals(modelo_het))
 ## W = 0.84551, p-value = 2.812e-05
 ```
 
-O teste de **Shapiro-Wilk** [@shapirowilk1965] rejeita a normalidade dos resíduos ($p < 0{,}001$),
+O teste de **Shapiro-Wilk** [@shapirowilk1965] dá valor-*p*
+< 0,001 e rejeita a normalidade dos resíduos,
 consistente com o Q-Q plot.
 
 ### Homogeneidade de variância {#homocedasticidade-dca}
@@ -2104,6 +2509,59 @@ tem pouco poder para detectar diferenças de variância moderadas, mesmo quando,
 (erro multiplicativo) e como o gráfico acima já deixou claro, a variância populacional realmente
 cresce com a média. É outro lembrete de que ausência de significância não é evidência de que o
 pressuposto vale — sobretudo em amostras pequenas, a inspeção gráfica continua indispensável.
+
+#### Quanto poder tem o teste de Levene aqui? {#poder-levene}
+
+O "pouco poder" pode ser medido. Geramos 1.000 experimentos do mesmo modelo dos dados (erro
+multiplicativo com coeficiente de variação 0,28) para três tamanhos de grupo:
+
+
+``` r
+set.seed(61)
+sim_het <- function(n_g) {
+  d <- tibble(condicao = factor(rep(1:3, each = n_g)),
+              tempo = rep(media_base, each = n_g) * exp(rnorm(3 * n_g, 0, cv)))
+  c(levene  = car::leveneTest(tempo ~ condicao, data = d)[1, "Pr(>F)"] < 0.05,
+    shapiro = shapiro.test(residuals(aov(tempo ~ condicao, data = d)))$p.value < 0.05)
+}
+poder_diag <- sapply(c(15, 50, 150), function(k) rowMeans(replicate(1000, sim_het(k))))
+dp_verd <- media_base * sqrt(exp(cv^2) * (exp(cv^2) - 1))   # DP verdadeiro de cada condição
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c3-poder-levene-tab)Proporção de rejeições a 5% dos testes de Levene e de Shapiro-Wilk em 1.000 experimentos simulados com erro multiplicativo (variância que cresce com a média), para três tamanhos de grupo.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:center;"> n por condição </th>
+   <th style="text-align:center;"> Levene rejeita </th>
+   <th style="text-align:center;"> Shapiro-Wilk rejeita </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:center;"> 15 </td>
+   <td style="text-align:center;"> 7,6% </td>
+   <td style="text-align:center;"> 42,3% </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 50 </td>
+   <td style="text-align:center;"> 28,2% </td>
+   <td style="text-align:center;"> 93,8% </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 150 </td>
+   <td style="text-align:center;"> 73,9% </td>
+   <td style="text-align:center;"> 100,0% </td>
+  </tr>
+</tbody>
+</table>
+
+Os desvios-padrão verdadeiros das três condições são 125, 140, 166 ms,
+e mesmo assim, com 15 por grupo, o Levene só detecta a diferença em
+8% dos experimentos; o Shapiro-Wilk, que reage à assimetria
+do erro multiplicativo, rejeita em 42%. Os dois diagnósticos
+não se contradizem: medem coisas diferentes com poderes muito diferentes. Não rejeitar não é
+confirmar.
 
 ### Independência: resíduos contra a ordem de execução {#independencia-dca}
 
@@ -2207,8 +2665,11 @@ lambda_otimo
 ## [1] -0.6
 ```
 
-O valor que maximiza a verossimilhança perfilada é $\hat\lambda \approx -0.6$,
-mas o intervalo de verossimilhança de 95% ao redor desse máximo é largo o bastante para incluir
+
+
+O valor que maximiza a verossimilhança perfilada é $\hat\lambda = -0{,}60$,
+mas o intervalo de verossimilhança de 95% ao redor desse máximo,
+[-1,34; 0,14], é largo o bastante para incluir
 $\lambda=0$ — ou seja, a transformação **logarítmica**, mais simples de interpretar (diferenças
 na escala log correspondem a razões, não diferenças, na escala original), é estatisticamente
 compatível com os dados e é a escolha usual nesse tipo de situação:
@@ -2240,13 +2701,33 @@ car::leveneTest(log_tempo ~ condicao, data = dados_het)
 ##       42
 ```
 
-Depois de transformar, o teste de Shapiro-Wilk deixa de rejeitar a normalidade ($p \approx
-0.084$) e a homogeneidade de variância
+Depois de transformar, o teste de Shapiro-Wilk deixa de rejeitar a normalidade (valor-*p*
+= 0,084) e a homogeneidade de variância
 permanece não rejeitada — evidência de que a escala logarítmica é adequada para a ANOVA neste
 conjunto de dados. As conclusões substantivas devem então ser reportadas na escala transformada
 (por exemplo, "a condição visual aumenta o tempo de reação em um fator estimado de..."), com
 cuidado ao traduzir de volta diferenças na escala log para razões multiplicativas na escala
 original.
+
+#### Da escala log de volta: razões de médias geométricas {#razao-geometrica}
+
+
+``` r
+m_log <- lm(log_tempo ~ condicao, data = dados_het)
+razao  <- exp(coef(m_log)[-1])                 # Sonora/Nenhuma e Visual/Nenhuma
+ic_raz <- exp(confint(m_log)[-1, ])
+media_geom <- tapply(dados_het$tempo, dados_het$condicao, function(x) exp(mean(log(x))))
+```
+
+Na escala log, o contraste Visual − Nenhuma é 0,206. Com a exponencial, ele
+vira a **razão das médias geométricas**: Visual/Nenhuma = 1,23, com intervalo de 95%
+[1,02; 1,49], isto é, tempos
+23% maiores sob distração visual (o valor da simulação é
+560/420 = 1,33); Sonora/Nenhuma = 1,14
+[0,95; 1,39]. As médias geométricas são
+Nenhuma 382; Sonora 438; Visual 470 ms. A pergunta deixou de ser
+"quantos milissegundos a mais" e passou a ser "quantos por cento a mais"; num erro multiplicativo,
+é a escala em que o efeito foi de fato gerado.
 
 ```{=html}
 <div class="caixa-r"><strong>Uso do R</strong> — antes e depois da transformação, lado a lado</div>
@@ -2266,8 +2747,7 @@ estamos tentando comparar.
 ### Um resultado limítrofe: o feijão revisitado {#feijao-limitrofe}
 
 Na Seção \@ref(dca-feijao), o Shapiro-Wilk nos resíduos do experimento de fertilizantes deu
-$p \approx 0,046$,
-no limiar de $0{,}05$, e ficou prometido resolver o caso aqui. Um único teste pontual não é o
+valor-*p* = 0,046, no limiar de 0,05, e ficou prometido resolver o caso aqui. Um único teste pontual não é o
 veredito final. A família de Box-Cox olha o modelo inteiro e faz uma pergunta melhor: existe uma
 transformação claramente preferível à escala original?
 
@@ -2309,11 +2789,39 @@ de 0,96 a
 que perto da borda. Com tão poucas parcelas, Box-Cox não encontra uma transformação claramente
 melhor do que deixar os dados como estão. E a que ele aponta, uma potência maior que 1, nem é
 a correção usual (log ou raiz) para a assimetria que costuma motivar a pergunta. Com $n = 20$ (5 parcelas por fertilizante), o Shapiro-Wilk tem pouco poder e
-também oscila bastante: um $p$ perto de $0{,}05$ aparece com facilidade por acaso mesmo sob
+também oscila bastante: um valor-*p* perto de 0,05 aparece com facilidade por acaso mesmo sob
 normalidade aproximada. A decisão defensável é **não transformar**. A ANOVA da produção na escala
 original já é a análise certa, e uma transformação desnecessária só complicaria a leitura das
 médias por fertilizante. A lição geral: diante de um teste pontual no limiar, olhe para um
-intervalo (aqui, o de $\lambda$) e para os gráficos, não só para o p-valor.
+intervalo (aqui, o de $\lambda$) e para os gráficos, não só para o valor-*p*.
+
+#### O outro extremo: $n$ grande e desvios irrelevantes {#shapiro-n-grande}
+
+Com $n$ pequeno o Shapiro-Wilk perde desvios importantes; com $n$ grande, ele acha desvios que não
+importam. Simulamos 1.000 experimentos com 501 observações em 3 grupos, $H_0$ verdadeira e erros
+$t$ com 10 graus de liberdade (quase normais, caudas um pouco mais pesadas):
+
+
+``` r
+set.seed(64)
+n500 <- replicate(1000, {
+  d <- tibble(g = factor(rep(1:3, length.out = 501)), y = rt(501, df = 10))
+  c(shapiro = shapiro.test(residuals(aov(y ~ g, data = d)))$p.value < 0.05,
+    F       = anova(lm(y ~ g, data = d))[1, "Pr(>F)"] < 0.05)
+})
+rowMeans(n500)
+```
+
+```
+## shapiro       F 
+##   0.651   0.051
+```
+
+O Shapiro-Wilk rejeita a normalidade em 65,1% dos experimentos,
+enquanto o teste $F$ rejeita a hipótese nula verdadeira em 5,1%, o nível
+nominal: o $F$ se apoia em médias, e o teorema central do limite cuida do resto. A pergunta útil
+não é "os dados são normais?", e sim "o desvio é grande o bastante para mudar a conclusão?", que o
+gráfico Q-Q e uma análise de sensibilidade respondem melhor do que um valor-*p*.
 
 Reunindo as três camadas desenvolvidas até aqui para o DCA a uma via: a camada **algébrica**
 (Seção \@ref(matricial-dca)) mostra que $SQ_{\text{Trat}}$ e $SQ_E$ são formas quadráticas em
@@ -5083,8 +5591,8 @@ $\hat\beta$, só com interceptos diferentes por dose:
 <p class="caption">(\#fig:c3b-plot-ancova)ANCOVA da atenção pós-dose com a atenção basal como covariável. Pontos: participantes, coloridos pela dose de cafeína; retas: o modelo ajustado, com a mesma inclinação para todas as doses e interceptos diferentes. A distância vertical entre as retas é o efeito da dose ajustado pela atenção basal.</p>
 </div>
 
-As cinco retas sobem juntas (inclinação comum $\hat\beta \approx$
-0.62: cada ponto a mais de atenção basal está associado, em
+As cinco retas sobem juntas (inclinação comum $\hat\beta =$
+0,62: cada ponto a mais de atenção basal está associado, em
 média, a esse mesmo ganho de atenção pós-dose, **qualquer que seja a dose**), mas partem de
 alturas diferentes — é essa separação vertical entre as retas, e não a inclinação, que representa
 o efeito ajustado da dose. Visualmente, a reta da dose de 150 mg fica acima das demais mesmo
@@ -5105,6 +5613,59 @@ menos eficiente?</li>
 </ol>
 </div>
 ```
+
+### O acaso desbalanceia, a ANCOVA conserta {#ancova-acaso}
+
+Num experimento sorteado, a covariável fica equilibrada **em média**, mas um experimento
+particular pode calhar desbalanceado, como o grupo de 50 mg acima. Simulamos 2.000 experimentos com
+40 pessoas, metade sorteada para uma dose com efeito verdadeiro de 5 pontos, e estimamos o efeito
+com e sem a atenção basal no modelo:
+
+
+``` r
+set.seed(85)
+anc_sim <- replicate(2000, {
+  x <- rnorm(40, 60, 8); z <- sample(rep(0:1, 20))       # z sorteado
+  y <- 40 + 0.5 * x + 5 * z + rnorm(40, 0, 5)
+  c(sem = unname(coef(lm(y ~ z))[2]), com = unname(coef(lm(y ~ z + x))[2]),
+    deseq = abs(mean(x[z == 1]) - mean(x[z == 0])))
+})
+grande <- anc_sim["deseq", ] > quantile(anc_sim["deseq", ], 0.9)   # 10% mais desbalanceados
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c3-ancova-acaso-tab)Estimativa do efeito de uma dose sorteada (verdadeiro: 5 pontos) em 2.000 experimentos de 40 pessoas, sem e com a atenção basal como covariável.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Medida </th>
+   <th style="text-align:center;"> Sem covariável </th>
+   <th style="text-align:center;"> Com covariável (ANCOVA) </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> Média da estimativa </td>
+   <td style="text-align:center;"> 5,12 </td>
+   <td style="text-align:center;"> 5,08 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Desvio-padrão </td>
+   <td style="text-align:center;"> 1,97 </td>
+   <td style="text-align:center;"> 1,60 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Erro médio absoluto nos 10% mais desbalanceados </td>
+   <td style="text-align:center;"> 2,54 </td>
+   <td style="text-align:center;"> 1,28 </td>
+  </tr>
+</tbody>
+</table>
+
+Em média, as duas estimativas acertam: o sorteio já tirou o viés. A ANCOVA reduz o desvio-padrão de
+1,97 para 1,60, e nos experimentos que calharam mais
+desbalanceados o erro médio cai de 2,54 para
+1,28 pontos. Num experimento sorteado, a ANCOVA desconta o
+acaso daquele sorteio particular: é ganho de precisão, não correção de viés.
 
 ### Covariável pós-tratamento: o erro que a primeira pergunta antecipa {#ancova-pos-tratamento}
 
@@ -5160,8 +5721,8 @@ homogênea entre grupos — pressupostos que a seção sobre verificação de pr
 checar. Quando esses pressupostos falham de forma severa (assimetria acentuada, valores atípicos
 influentes, amostras muito pequenas) e nenhuma transformação os resolve satisfatoriamente, o
 **teste de Kruskal-Wallis** oferece uma alternativa não paramétrica à ANOVA de um fator
-[@kruskalwallis1952], testando se as $t$ populações têm a mesma distribuição (em particular, a
-mesma mediana) sem assumir normalidade.
+[@kruskalwallis1952], testando se as $t$ populações têm a mesma distribuição sem assumir
+normalidade (e, quando as formas são iguais, se têm a mesma mediana; ver Seção \@ref(kw-interpretacao)).
 
 
 ``` r
@@ -5254,12 +5815,104 @@ comparações par a par por postos (Wilcoxon com correção de Bonferroni) mant�
 conclusões da Seção \@ref(comparacoes-multiplas), com um pouco menos de nitidez nas diferenças
 mais sutis, o preço esperado por abrir mão do pressuposto de normalidade.
 
+### ANOVA ou Kruskal-Wallis: nível e poder {#anova-kw-poder}
+
+Um Shapiro-Wilk que rejeita não basta para escolher. O que importa é o comportamento dos dois
+testes no cenário em questão, que se pode simular: 1.000 experimentos de 40 carregamentos, com e sem
+os 4 tempos de conexão lenta, sob $H_0$ e sob o efeito das configurações usado acima.
+
+
+``` r
+set.seed(83)
+sim_kw <- function(lentos, efeito) {
+  ef <- if (efeito) efeito_config else 0 * efeito_config
+  d <- tibble(config = factor(rep(config, each = 10), levels = config),
+              tempo  = 900 + ef[as.character(config)] + rnorm(40, 0, 70))
+  if (lentos) { i <- sample(40, 4); d$tempo[i] <- d$tempo[i] + rexp(4, 1 / 2000) }
+  c(F  = anova(lm(tempo ~ config, data = d))[1, "Pr(>F)"] < 0.05,
+    KW = kruskal.test(tempo ~ config, data = d)$p.value < 0.05)
+}
+cen <- list(c(FALSE, FALSE), c(TRUE, FALSE), c(FALSE, TRUE), c(TRUE, TRUE))
+tab_kw <- sapply(cen, function(a) rowMeans(replicate(1000, sim_kw(a[1], a[2]))))
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c3-anova-kw-tab)Proporção de rejeições a 5% da ANOVA e do teste de Kruskal-Wallis em 1.000 experimentos simulados de carregamento, com e sem quatro tempos de conexão lenta. As duas primeiras linhas medem o nível do teste; as duas últimas, o poder.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Cenário </th>
+   <th style="text-align:center;"> ANOVA rejeita </th>
+   <th style="text-align:center;"> Kruskal-Wallis rejeita </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> H0 verdadeira, sem lentos </td>
+   <td style="text-align:center;"> 6,1% </td>
+   <td style="text-align:center;"> 4,7% </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> H0 verdadeira, com lentos </td>
+   <td style="text-align:center;"> 2,3% </td>
+   <td style="text-align:center;"> 3,5% </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Efeito real, sem lentos </td>
+   <td style="text-align:center;"> 100,0% </td>
+   <td style="text-align:center;"> 100,0% </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Efeito real, com lentos </td>
+   <td style="text-align:center;"> 7,1% </td>
+   <td style="text-align:center;"> 98,3% </td>
+  </tr>
+</tbody>
+</table>
+
+Nenhum dos dois passa do nível de 5% (com os tempos lentos, a ANOVA fica até conservadora). Sem
+tempos lentos, os dois detectam o efeito; com eles, o poder da ANOVA cai para
+7,1%, porque os quatro valores extremos inflam o $QM_E$, enquanto o do
+Kruskal-Wallis fica em 98,3%. A decisão depende de quanto o desvio pesa
+nos dados, não do valor-*p* de um teste de normalidade.
+
+### O que uma rejeição do Kruskal-Wallis afirma {#kw-interpretacao}
+
+A hipótese nula do Kruskal-Wallis é a igualdade das **distribuições**. Ele só se lê como um teste de
+medianas quando as distribuições têm a mesma forma e diferem, no máximo, por um deslocamento.
+
+
+``` r
+set.seed(84)
+kw_esc <- sapply(c(1, 3), function(k) mean(replicate(2000, {
+  d <- tibble(g = factor(rep(1:3, c(30, 10, 10))),
+              y = rnorm(50, 0, rep(c(1, k, k), c(30, 10, 10))))   # mesma mediana, 0
+  kruskal.test(y ~ g, data = d)$p.value < 0.05
+})))
+kw_assim <- mean(replicate(2000, {
+  d <- tibble(g = factor(rep(1:2, each = 25)),
+              y = c(rnorm(25), rexp(25) - log(2)))                  # mesma mediana, formas diferentes
+  kruskal.test(y ~ g, data = d)$p.value < 0.05
+}))
+c(mesma_variancia = kw_esc[1], dp_3x_nos_pequenos = kw_esc[2], formas_diferentes = kw_assim)
+```
+
+```
+##    mesma_variancia dp_3x_nos_pequenos  formas_diferentes 
+##             0.0405             0.1360             0.0990
+```
+
+Com três grupos de mesma mediana e mesma variância, o teste rejeita em
+4,0% dos experimentos, o nível nominal; com desvio-padrão três vezes maior nos
+dois grupos pequenos, em 13,6%; e com dois grupos de mesma mediana, um normal e
+outro assimétrico, em 9,9%. Uma rejeição diz que as distribuições diferem; ler
+"o grupo B tem tempos maiores" exige supor, além do teste, que as formas são iguais.
+
 ## Controlado × não controlado: o teste $F$ quando ninguém sorteou {#cnc-cap3}
 
 O capítulo começou deduzindo o delineamento completamente aleatorizado (DCA) do próprio sorteio
 (Seção \@ref(principios-aleatorizacao)): a distribuição de referência do teste é a distribuição da
 estatística sobre **todos os sorteios possíveis**, e o teste $F$ é uma aproximação dela. Daí uma
-consequência que costuma passar despercebida: **sem sorteio, o valor-$p$ do teste $F$ não tem
+consequência que costuma passar despercebida: **sem sorteio, o valor-*p* do teste $F$ não tem
 referência.** A tabela de ANOVA pode ser calculada com qualquer planilha, mas a frase "se os
 tratamentos não tivessem efeito, uma diferença deste tamanho apareceria em só 5% das vezes" só faz
 sentido quando as "vezes" são sorteios que o pesquisador realmente fez.

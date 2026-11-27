@@ -27,6 +27,9 @@ suppressPackageStartupMessages({
 })
 source("../Livro/controle_helpers.R")   # fio condutor: controlado x não controlado (Bloco 3)
 options(cnc.slide = TRUE)                # legenda dos gráficos em cima, numa linha
+fmt  <- function(x, d = 2) formatC(as.numeric(x), format = "f", digits = d, decimal.mark = ",", big.mark = ".")
+mfmt <- function(x, d = 2) gsub(",", "{,}", formatC(as.numeric(x), format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+fmtp <- function(p) ifelse(p < 0.001, "< 0,001", paste0("= ", fmt(p, 3)))
 ```
 
 class: inverse, center, middle
@@ -88,8 +91,8 @@ tilapia <- read_csv("../Livro/data/mojarra.csv", show_col_types = FALSE) %>%
 
 ```{r planilha-05, echo=FALSE}
 tilapia %>% filter(aquario %in% c(1, 6)) %>% slice(c(1:3, 6:8)) %>%
-  dplyr::select(probiotico, aquario, peixe, ganho) %>%
-  kable(format = "html", col.names = c("probiotico (i)", "aquario (j)", "peixe (k)",
+  dplyr::select(probiotico, aquario, peixe, ganho) %>% mutate(ganho = fmt(ganho, 1)) %>%
+  kable(format = "html", align = "cccr", col.names = c("probiótico (i)", "aquário (j)", "peixe (k)",
                                        "ganho em g (Y<sub>ijk</sub>)"), escape = FALSE) %>%
   kable_styling(font_size = 15, full_width = FALSE)
 ```
@@ -108,7 +111,8 @@ probiótico × réplica:
 tilapia %>% group_by(probiotico, aquario) %>% summarise(m = round(mean(ganho), 1), .groups = "drop") %>%
   group_by(probiotico) %>% mutate(replica = paste("réplica", row_number())) %>% ungroup() %>%
   dplyr::select(-aquario) %>% pivot_wider(names_from = replica, values_from = m) %>%
-  kable(format = "html") %>% kable_styling(font_size = 15, full_width = FALSE)
+  mutate(across(starts_with("réplica"), ~ fmt(.x, 1))) %>% rename(probiótico = probiotico) %>%
+  kable(format = "html", align = "crrrrr") %>% kable_styling(font_size = 15, full_width = FALSE)
 ```
 
 - Numa **tabela de contingência**, cada célula **conta** quantas unidades caíram numa combinação
@@ -237,19 +241,20 @@ $H_0$ seria $1+q\sigma_\delta^2/\sigma_\varepsilon^2>1$: falsos positivos por co
 tibble(
   Fonte = c("Tratamento", "Erro experimental (entre UEs)", "Erro de amostragem (dentro de UE)", "Total"),
   Gl = c("t - 1", "t(r-1)", "tr(q-1)", "trq - 1"),
-  `E[QM]` = c("σ²_ε + qσ²_δ + qr Στ²/(t-1)", "σ²_ε + qσ²_δ", "σ²_ε", "")
-) %>% kable(format = "html") %>% kable_styling(font_size = 18, full_width = FALSE)
+  `E[QM]` = c("σ<sup>2</sup><sub>ε</sub> + qσ<sup>2</sup><sub>δ</sub> + qr Σ<sub>i</sub>τ<sub>i</sub><sup>2</sup>/(t − 1)",
+              "σ<sup>2</sup><sub>ε</sub> + qσ<sup>2</sup><sub>δ</sub>", "σ<sup>2</sup><sub>ε</sub>", "")
+) %>% kable(format = "html", escape = FALSE) %>% kable_styling(font_size = 18, full_width = FALSE)
 ```
 
 Teste correto: $F = QM_{\text{trat}}/QM_{\text{exp}}$ com $t-1$ e $t(r-1)$ gl. Usar o erro de
-amostragem no denominador é **pseudorreplicação** (Aula 01/Capítulo 1): conta peixes como se
+amostragem no denominador é **pseudorreplicação** (Aula 01): conta peixes como se
 fossem aquários, infla $F$ e a taxa de falso positivo.
 
 ---
 
 ## Notação matricial: por que $\sigma^2\mathbf{I}$ não basta
 
-Empilhando as $N=trq$ observações em $\mathbf{Y}$ (Capítulo 2), a subamostragem quebra a suposição
+Empilhando as $N=trq$ observações em $\mathbf{Y}$ (Aula 02), a subamostragem quebra a suposição
 de erros i.i.d.:
 
 $$\mathrm{Cov}(\mathbf{Y}) = \mathbf{V} = \sigma_\delta^2\,\mathbf{Z}\mathbf{Z}' + \sigma_\varepsilon^2\mathbf{I}_N$$
@@ -259,7 +264,7 @@ $$\mathrm{Cov}(\mathbf{Y}) = \mathbf{V} = \sigma_\delta^2\,\mathbf{Z}\mathbf{Z}'
 - $\mathbf{Z}\mathbf{Z}'$ tem blocos de $1$'s de tamanho $q\times q$ (peixes do mesmo aquário):
   $\mathrm{Cov}(Y_{ijk},Y_{ijk'})=\sigma_\delta^2$ para $k\neq k'$.
 - $\mathbf{V}$ tem estrutura de **simetria composta** por bloco, então a suposição
-  $\mathrm{Cov}=\sigma^2\mathbf{I}$ do teorema de Gauss-Markov (Cap. 2) **está violada**.
+  $\mathrm{Cov}=\sigma^2\mathbf{I}$ do teorema de Gauss-Markov (Aula 03) **está violada**.
 
 --
 
@@ -469,7 +474,7 @@ f_med <- summary(aov(ganho ~ probiotico, data = med_aq))[[1]][["F value"]][1]
 f_lmm <- anova(m_tilapia)[["F value"]][1]
 tibble(Análise = c("DCA nas médias dos aquários", "lmer (modelo misto)",
                    "aov(... + Error(probiotico:aquario))"),
-       F = round(c(f_med, f_lmm, f_err), 2),
+       F = fmt(c(f_med, f_lmm, f_err)),
        `Válida aqui?` = c("sim (aproximação: q quase constante)", "sim",
                           "não: avisa 'Error() model is singular'")) %>%
   kable(format = "html") %>% kable_styling(font_size = 16, full_width = FALSE)
@@ -505,7 +510,7 @@ knitr::include_graphics(
 ```
 
 $1+3+16+77=97=N$: os 16 gl de "UE" são os $t(r-1)$ da tabela simbólica, e os 77 gl de
-"Subamostra" são o que sobra depois de explicar probiótico e aquário (regra de subtração do Cap. 2).
+"Subamostra" são o que sobra depois de explicar probiótico e aquário (regra de subtração da Aula 02).
 
 ---
 
@@ -530,7 +535,14 @@ c(sigma2_tau = sigma2_tau_hat, sigma2 = tab_cl[["Mean Sq"]][2],
   ICC = sigma2_tau_hat / (sigma2_tau_hat + tab_cl[["Mean Sq"]][2]))
 ```
 
-O ICC é a fração da variância total do tempo de reação que se deve a diferenças entre clipes.
+```{r clipe-num, include=FALSE}
+icc_hat <- sigma2_tau_hat / (sigma2_tau_hat + tab_cl[["Mean Sq"]][2])
+```
+
+$\hat\sigma_\tau^2 = `r round(sigma2_tau_hat)`$ (verdadeiro: 300) e $\hat\sigma^2 = `r round(tab_cl[["Mean Sq"]][2])`$
+(verdadeiro: 1.200): ICC (coeficiente de correlação intraclasse) $= `r mfmt(icc_hat)`$, contra 0,20
+verdadeiro. Cerca de `r fmt(100 * icc_hat, 0)`% da variância do tempo de reação se deve a diferenças
+entre clipes. Com só 5 clipes, $\hat\sigma_\tau^2$ tem 4 gl: é uma estimativa muito imprecisa.
 
 ---
 
@@ -579,6 +591,80 @@ cnc_aula05()      # 2.000 experimentos; proporção de rejeições de H0 a 5%
 
 ---
 
+## Pergunta 2 em números: 5 aquários a mais ou 25 peixes a mais?
+
+```{r orcamento, include=FALSE}
+vc <- as.data.frame(lme4::VarCorr(m_tilapia))
+sigma2_delta <- vc$vcov[vc$grp == "aquario"]; sigma2_eps <- vc$vcov[vc$grp == "Residual"]
+var_prob <- function(r, q) (sigma2_delta + sigma2_eps / q) / r
+opc <- tibble(
+  Opção = c("Atual: 5 aquários × 5 peixes", "+ 5 aquários (≈ 6 por probiótico), 5 peixes",
+            "+ 25 peixes (5 aquários × 6,25 peixes)"),
+  r = c(5, 5 + 5 / 4, 5), q = c(5, 5, 5 + 25 / 20)) %>%
+  mutate(v = var_prob(r, q), gl = 4 * (r - 1))
+```
+
+Com as variâncias estimadas na tilápia ($\hat\sigma_\delta^2 = `r mfmt(sigma2_delta, 1)`$,
+$\hat\sigma_\varepsilon^2 = `r mfmt(sigma2_eps, 1)`$), a variância da média de um probiótico é
+$(\sigma_\delta^2 + \sigma_\varepsilon^2/q)/r$:
+
+```{r orcamento-tab, echo=FALSE}
+opc %>% transmute(Opção, r = fmt(r, 2), q = fmt(q, 2), `Var(média do probiótico)` = fmt(v, 3),
+                  `gl do erro` = fmt(gl, 0)) %>%
+  kable(format = "html", align = "lcccc") %>% kable_styling(font_size = 15, full_width = FALSE)
+```
+
+Os mesmos 25 peixes reduzem a variância `r fmt(100 * (1 - opc$v[2] / opc$v[1]), 0)`% quando chegam
+em aquários novos e só `r fmt(100 * (1 - opc$v[3] / opc$v[1]), 0)`% quando entram nos aquários que já
+existem, que também não ganham nenhum gl de erro. Aquário novo é réplica; peixe novo é subamostra.
+
+---
+
+## Pergunta 3 em números: "peixe" como fator cruzado
+
+```{r peixe-cruzado}
+anova(lm(ganho ~ probiotico + factor(peixe), data = tilapia))
+```
+
+```{r peixe-num, include=FALSE}
+ap <- anova(lm(ganho ~ probiotico + factor(peixe), data = tilapia))
+```
+
+O R calcula um $F$ de `r fmt(ap["factor(peixe)", "F value"])` para "peixe" (valor-*p*
+`r fmtp(ap["factor(peixe)", "Pr(>F)"])`), mas o termo não tem significado: o "peixe 2" do aquário 1 e
+o do aquário 6 só compartilham a ordem em que foram pesados. E o $F$ do probiótico desta tabela usa
+os `r ap["Residuals", "Df"]` gl entre peixes como erro: é a pseudorrepetição de novo. Fator aninhado
+não se cruza; o número do peixe só identifica a linha.
+
+---
+
+## Pergunta 4 em números: os cinco clipes não são o ponto
+
+```{r clipes-rep, include=FALSE}
+set.seed(78)
+outros <- replicate(4, {
+  ef <- rnorm(5, 0, sqrt(300))
+  d <- tibble(clipe = factor(rep(1:5, each = 8)), y = 520 + rep(ef, each = 8) + rnorm(40, 0, sqrt(1200)))
+  tb <- summary(aov(y ~ clipe, data = d))[[1]][["Mean Sq"]]
+  c(ordem = paste(order(tapply(d$y, d$clipe, mean)), collapse = "-"), s2tau = max(0, (tb[1] - tb[2]) / 8))
+})
+```
+
+Repetindo o estudo com **outros** 5 clipes sorteados do mesmo banco ($\sigma_\tau^2 = 300$):
+
+| Estudo | Ordem dos clipes (menor → maior média) | $\hat\sigma_\tau^2$ |
+|---|---|---|
+| 1 | `r outros[1, 1]` | `r round(as.numeric(outros[2, 1]))` |
+| 2 | `r outros[1, 2]` | `r round(as.numeric(outros[2, 2]))` |
+| 3 | `r outros[1, 3]` | `r round(as.numeric(outros[2, 3]))` |
+| 4 | `r outros[1, 4]` | `r round(as.numeric(outros[2, 4]))` |
+
+"O clipe 3 difere do clipe 1?" muda de resposta a cada estudo, porque cada estudo tem **outro**
+clipe 3. O que todos os estudos estimam é o mesmo parâmetro, $\sigma_\tau^2$, e é ele que se
+generaliza para o banco de clipes. As estimativas variam muito: 5 clipes dão 4 gl.
+
+---
+
 ## Perguntas para a turma: controlado × não controlado
 
 1. Uma rede de escolas atribui um novo material didático a **escolas inteiras**, mas a análise compara os **alunos**. Qual é a unidade experimental? O que acontece com os graus de liberdade do erro?
@@ -600,13 +686,13 @@ sigma2_delta <- vc$vcov[vc$grp == "aquario"]
 sigma2_eps   <- vc$vcov[vc$grp == "Residual"]
 
 tibble(q = c(1, 5, 10, 20, 50)) %>%
-  mutate(`Var(média do aquário)`      = round(sigma2_delta + sigma2_eps / q, 2),
-         `Var(média do probiótico), r=5` = round((sigma2_delta + sigma2_eps / q) / 5, 2)) %>%
-  kable(format = "html") %>% kable_styling(font_size = 18, full_width = FALSE)
+  mutate(`Var(média do aquário)`      = fmt(sigma2_delta + sigma2_eps / q),
+         `Var(média do probiótico), r=5` = fmt((sigma2_delta + sigma2_eps / q) / 5)) %>%
+  kable(format = "html", align = "crr") %>% kable_styling(font_size = 18, full_width = FALSE)
 ```
 
 É a ponte em números: $\mathrm{Var}(\bar Y_{ij\cdot})=\sigma_\delta^2+\sigma_\varepsilon^2/q$ tem
-piso $\hat\sigma_\delta^2\approx `r round(sigma2_delta,1)`$. Mais peixes não passam disso; só mais
+piso $\hat\sigma_\delta^2 = `r mfmt(sigma2_delta, 1)`$. Mais peixes não passam disso; só mais
 aquários (o $r$ no denominador da última coluna) reduzem a incerteza sobre o probiótico sem limite.
 
 ---
@@ -619,12 +705,17 @@ poder_n <- function(n, t = 5, alpha = 0.05) {
   Fc <- qf(1 - alpha, t - 1, t * (n - 1))
   pf(Fc / (1 + n * gamma_alvo), t - 1, t * (n - 1), lower.tail = FALSE)
 }
-tibble(n = c(8, 15, 20, 30)) %>% mutate(poder = round(map_dbl(n, poder_n), 3)) %>%
-  kable(format = "html") %>% kable_styling(font_size = 20, full_width = FALSE)
+tibble(n = c(8, 15, 20, 30)) %>% mutate(poder = fmt(map_dbl(n, poder_n), 3)) %>%
+  kable(format = "html", align = "cc") %>% kable_styling(font_size = 20, full_width = FALSE)
 ```
 
-Com 8 réplicas por clipe, o poder é ≈ 0,49 para detectar $\gamma=\sigma_\tau^2/\sigma^2=0{,}25$;
-seriam necessárias ~20.
+```{r amostra-num, include=FALSE}
+n80 <- min(which(sapply(2:100, poder_n) >= 0.80)) + 1
+```
+
+Com 8 réplicas por clipe, o poder é `r fmt(poder_n(8), 2)` para detectar $\gamma=\sigma_\tau^2/\sigma^2=0{,}25$;
+seriam necessárias `r n80` réplicas por clipe para 80%. Com $t$ fixo em 5, o poder tem teto: mais
+réplicas não ensinam muito sobre a variância **entre** clipes, que tem só 4 gl.
 
 ---
 
@@ -638,6 +729,7 @@ seriam necessárias ~20.
   $F=QM_{\text{trat}}/QM_{\text{exp}}$.
 - Balanceado: ANOVA das médias é exata (Zyskind). Desbalanceado: `lmer`.
 - Efeitos aleatórios: mesma estrutura de covariância; o alvo passa a ser $\sigma_\tau^2$ (ICC).
+- Mais UEs reduzem a incerteza sem limite; mais subamostras, só até o piso $\sigma_\delta^2$. Fator aninhado não se cruza.
 - Próxima aula: verificação dos pressupostos e transformações.
 - **Controlado × não controlado:** o controle vale no nível em que o sorteio aconteceu (o aquário). Tratar a subamostra (o peixe) como UE é fingir um controle inexistente: com $H_0$ verdadeira, rejeita-se em cerca de metade dos experimentos.
 

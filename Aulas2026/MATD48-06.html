@@ -77,13 +77,13 @@ estimados", e normalidade e homocedasticidade se checam neles (Montgomery, 2017)
 
 Nem toda violação custa o mesmo:
 
-- **Independência** é a mais grave. Erros correlacionados enviesam o `\(MS_E\)`, e o teste `\(F\)`
+- **Independência** é a mais grave. Erros correlacionados enviesam o `\(QM_E\)`, e o teste `\(F\)`
   perde a referência (é a pseudorreplicação da Aula 05). Não há correção depois dos dados: a
   proteção é o desenho, isto é, sortear e identificar corretamente a unidade experimental (UE).
 - **Normalidade:** o teste `\(F\)` é razoavelmente robusto, sobretudo em desenhos balanceados com `\(n\)`
   moderado, porque compara **médias**, e médias tendem à normal. O maior risco são caudas pesadas e
-  pontos discrepantes, que inflam `\(MS_E\)` e tiram poder.
-- **Homocedasticidade:** o `\(MS_E\)` é uma média ponderada das variâncias dos grupos (Aula 04). Com
+  pontos discrepantes, que inflam `\(QM_E\)` e tiram poder.
+- **Homocedasticidade:** o `\(QM_E\)` é uma média ponderada das variâncias dos grupos (Aula 04). Com
   `\(n_i\)` iguais, o `\(F\)` sofre pouco. Com `\(n_i\)` diferentes, se os grupos **menores** têm a variância
   **maior**, o nível real do teste passa do nominal (Box, 1954), e os ICs dos grupos mais variáveis
   ficam curtos demais.
@@ -135,7 +135,7 @@ estimar quanto a variância cresce com a média.
 
 ## Transformações usuais e Box-Cox
 
-- **Log** (`\(\log Y\)`): variância `\(\propto\)` média$^2$ (erro multiplicativo) — tempos, contagens
+- **Log** (`\(\log Y\)`): variância `\(\propto\)` média² (erro multiplicativo) — tempos, contagens
   grandes, dados positivos assimétricos à direita.
 - **Raiz quadrada** (`\(\sqrt Y\)`, ou `\(\sqrt{Y+1/2}\)`): variância `\(\propto\)` média — contagens.
 - **Box-Cox** (Box &amp; Cox, 1964): família `\(Y^{(\lambda)}=(Y^\lambda-1)/\lambda\)` (`\(\log Y\)` se
@@ -214,7 +214,7 @@ Os itens 1, 2 e 4 são *verificação*. O **item 3 é descoberta** — e é o ma
 
 O item 4 da lista de descoberta, "resíduos grandes merecem investigação", precisa de uma régua.
 **Resíduo estudentizado** `\(r_i = e_i / \big(s\sqrt{1-h_{ii}}\big)\)`, com `\(h_{ii}\)` a alavancagem
-(diagonal da matriz de projeção `\(\mathbf{P}_X\)`, Capítulo 2): divide o resíduo bruto pelo seu
+(diagonal da matriz de projeção `\(\mathbf{P}_X\)`, Aula 03): divide o resíduo bruto pelo seu
 próprio desvio-padrão, o que o torna comparável entre observações com alavancagens diferentes —
 um resíduo bruto grande numa observação de alta alavancagem pode ser menos extremo, em termos
 relativos, que um resíduo bruto menor numa observação comum.
@@ -247,7 +247,7 @@ which(abs(r_estud) &gt; 2)
 ## 7
 ```
 
-A observação 7, onde somamos 12 unidades, aparece com `\(r_7\approx3.7\)`. Se outra observação também passar de 2, é o esperado por acaso: com 40 resíduos, cerca de 5% deles passam de 2 mesmo sem nada de errado.
+A observação 7, onde somamos 12 unidades, aparece com `\(r_7 = 3{,}7\)`. Se outra observação também passar de 2, é o esperado por acaso: com 40 resíduos, cerca de 5% deles passam de 2 mesmo sem nada de errado.
 
 ---
 
@@ -336,9 +336,11 @@ car::leveneTest(tempo ~ condicao, data = dados_het)
 ##       42
 ```
 
-Shapiro-Wilk rejeita normalidade (`\(p&lt;0{,}001\)`); Levene não rejeita — mas com `\(n=15\)`/grupo o teste
-tem pouco poder, mesmo havendo heterocedasticidade por construção (como o gráfico anterior já
-deixava claro visualmente).
+
+
+Shapiro-Wilk: valor-*p* &lt; 0,001, rejeita a normalidade.
+Levene: valor-*p* = 0,893, não rejeita
+— mas com `\(n=15\)` por grupo o teste tem pouco poder, e a heterocedasticidade existe por construção (o gráfico anterior a mostrava). Bloco 3 mede esse poder.
 
 ---
 
@@ -380,6 +382,58 @@ Ordem **sistemática** (todo A, depois B, depois C): a deriva vira "efeito de tr
 
 ---
 
+## Pergunta 1 em números: quanto poder tem o Levene aqui?
+
+
+
+O mesmo modelo dos dados (erro multiplicativo, coeficiente de variação 0,28): os DPs verdadeiros
+das três condições são 125, 140, 166 ms. Em 1.000 experimentos:
+
+| `\(n\)` por condição | Levene rejeita | Shapiro-Wilk rejeita |
+|---|---|---|
+| 15 | 7,6% | 42,3% |
+| 50 | 28,2% | 93,8% |
+| 150 | 73,9% | 100,0% |
+
+Os dois diagnósticos não se contradizem: a heterocedasticidade existe, mas com 15 por grupo o
+Levene a detecta só em 8% das vezes. Não rejeitar não é confirmar; o
+gráfico de resíduos × ajustados, que mostrava o leque, merece mais peso que o teste.
+
+---
+
+## Pergunta 2 em números: o que o log faz com "diferença entre médias"
+
+
+
+Na escala log, o contraste Visual − Nenhuma é 0,206. Voltando com a exponencial, vira uma
+**razão** de médias geométricas:
+
+- Visual / Nenhuma = 1,23, IC 95% [1,02; 1,49]: tempos
+  23% maiores (verdadeiro: 560/420 = 1,33).
+- Sonora / Nenhuma = 1,14, IC 95% [0,95; 1,39].
+
+Médias geométricas: Nenhuma 382; Sonora 438; Visual 470 ms. A pergunta
+deixou de ser "quantos ms a mais" e passou a ser "quantos por cento a mais", e o resultado deve
+ser relatado assim. É também a escala em que o efeito foi gerado.
+
+---
+
+## Pergunta 4 em números: `\(n = 500\)` e uma cauda um pouco pesada
+
+
+
+Erros `\(t\)` com 10 graus de liberdade (quase normais, caudas um pouco mais pesadas), 501
+observações em 3 grupos, `\(H_0\)` verdadeira, 1.000 experimentos:
+
+- Shapiro-Wilk rejeita a normalidade em 65,1% das vezes.
+- O teste `\(F\)` rejeita `\(H_0\)` em 5,1%: o nível nominal de 5%.
+
+Com `\(n\)` grande, o Shapiro-Wilk detecta desvios que não fazem diferença para o `\(F\)`, que se apoia
+em médias (teorema central do limite). A pergunta útil não é "os dados são normais?", mas "o desvio
+é grande o bastante para mudar a conclusão?", e o Q-Q plot responde melhor a ela.
+
+---
+
 ## Perguntas para a turma: controlado × não controlado
 
 1. Por que "os resíduos parecem independentes" não substitui "a ordem foi sorteada"? Dê um exemplo de dependência que nenhum gráfico de resíduos detectaria.
@@ -404,11 +458,13 @@ bc &lt;- MASS::boxcox(modelo_het, plotit = TRUE, lambda = seq(-2, 2, by = 0.01))
 
 ``` r
 lambda_otimo &lt;- bc$x[which.max(bc$y)]
-lambda_otimo
+ic_lambda06 &lt;- range(bc$x[bc$y &gt;= max(bc$y) - qchisq(0.95, 1) / 2])
+c(lambda = lambda_otimo, ic95 = ic_lambda06)
 ```
 
 ```
-## [1] -0.6
+## lambda  ic951  ic952 
+##  -0.60  -1.34   0.14
 ```
 
 ---
@@ -442,8 +498,11 @@ car::leveneTest(log_tempo ~ condicao, data = dados_het)
 ##       42
 ```
 
-O intervalo de confiança (IC) de verossimilhança de `\(\lambda\)` inclui 0: a transformação log, mais interpretável, é
-compatível com os dados — e resolve a não normalidade detectada antes.
+
+
+`\(\hat\lambda = -0{,}60\)`, com intervalo de confiança (IC) de verossimilhança de 95%
+[-1,34; 0,14], que inclui 0: a transformação log, mais interpretável, é compatível com os dados.
+Depois do log: Shapiro-Wilk valor-*p* = 0,084, Levene valor-*p* = 0,974.
 
 ---
 
@@ -459,8 +518,9 @@ transformação estabilizou a variância sem distorcer a estrutura de tratamento
 
 ## Um resultado limítrofe: revisitando o feijão da Aula 04
 
-Na Aula 04, o Shapiro-Wilk nos resíduos do experimento de fertilizante deu `\(p\approx0{,}046\)` —
-"no limiar de `\(0,05\)`", prometemos resolver aqui. Um único teste pontual não é o veredito final.
+Na Aula 04, o Shapiro-Wilk nos resíduos do experimento de fertilizante deu valor-*p*
+= 0,046,
+no limiar de 0,05; prometemos resolver aqui. Um único teste pontual não é o veredito final.
 
 
 ``` r
@@ -485,22 +545,24 @@ c(lambda = lambda_feijao, ic_lambda)
 
 ---
 
-## A lição: olhe o intervalo, não só o p-valor pontual
+## A lição: olhe o intervalo, não só o valor-*p* pontual
 
-Com `\(n=20\)` (5 por fertilizante), o Shapiro-Wilk tem pouco poder — um `\(p\)` perto de `\(0,05\)` é fácil
+Com `\(n=20\)` (5 por fertilizante), o Shapiro-Wilk tem pouco poder — um valor-*p* perto de 0,05 é fácil
 de obter por acaso mesmo sob normalidade aproximada. O IC de `\(\lambda\)` responde a uma pergunta
 melhor: "existe uma transformação claramente melhor que a escala original?" — aqui, não. **Não
-transformar** é a decisão defensável: a ANOVA (análise de variância) em Producao já é a análise certa, e complicar a
+transformar** é a decisão defensável: a ANOVA (análise de variância) na produção em kg já é a análise certa, e complicar a
 interpretação com uma transformação desnecessária teria custo (a discussão da Aula 04 sobre
 médias por fertilizante fica mais direta na escala original).
 
 ---
 
+class: compacto
+
 ## Resumo da aula
 
 - Resíduos `\(\mathbf e=(\mathbf I-\mathbf P_X)\mathbf Y\)` substituem os erros não observáveis.
   Independência é a violação mais grave e só o desenho a protege.
-- Normalidade: Q-Q plot (onde o desvio ocorre) + Shapiro-Wilk (confirmação formal).
+- Normalidade: Q-Q plot (onde o desvio ocorre) + Shapiro-Wilk (confirmação formal). Com `\(n\)` pequeno os testes têm pouco poder; com `\(n\)` grande, rejeitam desvios irrelevantes.
 - Homocedasticidade: Levene, robusto a não normalidade; ausência de rejeição não é prova de que o
   pressuposto vale, sobretudo em `\(n\)` pequeno.
 - Transformação estabilizadora: `\(\mathrm{Var}(Y)\propto\mu^{2a}\Rightarrow Y^{1-a}\)` (log se `\(a=1\)`).
@@ -508,11 +570,11 @@ médias por fertilizante fica mais direta na escala original).
   verossimilhança perfilada, mas interpretabilidade pode justificar arredondar para 0, 1/2 ou 1.
 - Resíduos estudentizados `\(r_i\)` dão uma régua comparável para "resíduo grande" — `\(|r_i|&gt;3\)` pede
   investigação, não descarte automático.
-- Um único teste com `\(p\)` perto de `\(0,05\)` não é veredito final, sobretudo em `\(n\)` pequeno: o IC de
+- Um único teste com valor-*p* perto de 0,05 não é veredito final, sobretudo em `\(n\)` pequeno: o IC de
   `\(\lambda\)` de Box-Cox pode discordar do Shapiro-Wilk pontual — o feijão da Aula 04 ilustrou isso.
-- Isso fecha a primeira metade do Capítulo 3 (DCA, delineamento completamente aleatorizado). A próxima seção trata de contrastes,
-  polinômios ortogonais, comparações múltiplas, ANCOVA (análise de covariância) e Kruskal-Wallis (Kruskal &amp; Wallis, 1952) —
-  quando nem a transformação basta.
+- Isso fecha a análise básica do DCA (delineamento completamente aleatorizado). As Aulas 07 e 08
+  tratam de contrastes, polinômios ortogonais, comparações múltiplas, ANCOVA (análise de
+  covariância) e Kruskal-Wallis (Kruskal &amp; Wallis, 1952) — quando nem a transformação basta.
 - **Controlado × não controlado:** normalidade e variância constante se **verificam**; a independência se **planeja**, sorteando a ordem de execução. Com a ordem sistemática, uma deriva do equipamento vira "efeito de tratamento".
 
 ---

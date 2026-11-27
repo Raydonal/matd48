@@ -8,6 +8,8 @@
     <link href="libs/remark-css-0.0.1/default.css" rel="stylesheet" />
     <link href="libs/remark-css-0.0.1/metropolis.css" rel="stylesheet" />
     <link href="libs/remark-css-0.0.1/metropolis-fonts.css" rel="stylesheet" />
+    <script src="libs/kePrint-0.0.1/kePrint.js"></script>
+    <link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
     <link rel="stylesheet" href="assets/custom-styles.css" type="text/css" />
   </head>
   <body>
@@ -148,11 +150,10 @@ Com SQE = soma de quadrados dos erros (resíduos):
 
 --
 
-`$$F = \frac{[\mathrm{SQE}(\text{red.}) - \mathrm{SQE}(\text{compl.})]/(p-p_1)}{\mathrm{SQE}(\text{compl.})/(n-p)}
-\ \sim\ F_{p-p_1,\, n-p} \text{ sob } H_0$$`
+`$$F = \frac{[\mathrm{SQE}(\text{red.}) - \mathrm{SQE}(\text{compl.})]/(p-p_1)}{\mathrm{SQE}(\text{compl.})/(n-p)}\ \sim\ F_{p-p_1,\, n-p} \text{ sob } H_0$$`
 
-É exatamente o que `anova(reduzido, completo)` calcula — e o mesmo mecanismo por trás da ANOVA do
-Capítulo 3.
+É exatamente o que `anova(reduzido, completo)` calcula — e o mesmo mecanismo por trás da ANOVA da
+Aula 04.
 
 ---
 
@@ -204,7 +205,7 @@ substituindo na segunda linha de blocos e usando `\(\mathbf{P}_{X_1} = \mathbf{X
 
 ## FWL (Frisch-Waugh-Lovell) e planejamento: por que a ANCOVA (análise de covariância) funciona
 
-Sob **aleatorização** (Capítulo 1), o tratamento `\(\mathbf{X}_1\)` é independente de qualquer
+Sob **aleatorização** (Aula 01), o tratamento `\(\mathbf{X}_1\)` é independente de qualquer
 covariável pré-tratamento `\(\mathbf{X}_2\)` — residualizar uma na outra quase não muda nada.
 
 --
@@ -237,7 +238,7 @@ Como `\(\mathbf{I}_n - \mathbf{P}_X\)` é idempotente e `\((\mathbf{I}_n - \math
 
 `$$\frac{\mathrm{SQE}}{\sigma^2} \sim \chi^2_{\,n-\mathrm{posto}(\mathbf{X})} \quad \text{(central)}$$`
 
-A base algébrica exata de toda tabela de ANOVA do Capítulo 3.
+A base algébrica exata de toda tabela de ANOVA, a partir da Aula 04.
 
 ---
 
@@ -344,6 +345,66 @@ dados_sono &lt;- tibble(
   mutate(tempo_reacao = 480 - 18 * horas_sono + 0.22 * cafeina_mg + rnorm(n, 0, 22))
 ```
 
+---
+
+## A planilha, antes de qualquer modelo
+
+&lt;table class="table" style="font-size: 16px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:right;"&gt; id &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Horas de sono &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Cafeína (mg) &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Tempo de reação (ms) &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 7,5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 60 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 355,1 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 6,8 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 179 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 400,7 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 4,7 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 113 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 415,9 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 5,4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 91 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 396,4 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 6,8 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 80 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 337,0 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 4,1 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 17 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 403,9 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+
+
+60 participantes, uma linha cada. Sono entre 4,0 e
+8,9 horas, cafeína entre 10 e
+196 mg, e correlação entre as duas de -0,04: nesta simulação as
+duas foram geradas independentes, o que **não** se pode supor em dados reais.
+
 
 ---
 
@@ -368,7 +429,7 @@ cafeína) tendem a ficar acima da reta para a mesma quantidade de sono — um in
 
 ---
 
-## Testando o submodelo
+## As duas matrizes de delineamento
 
 
 ``` r
@@ -393,6 +454,14 @@ model.matrix(~ horas_sono + cafeina_mg, data = dados_sono)[1:3, ]    # X = [X1 X
 ## 3           1        4.7        113
 ```
 
+`\(\mathbf X_1\)` tem `\(p_1=2\)` colunas e `\(\mathbf X\)` tem `\(p=3\)`: o teste de `\(H_0:\beta_{\text{cafeína}}=0\)` tem
+`\(p-p_1=1\)` grau de liberdade no numerador e `\(n-p=57\)` no denominador.
+
+---
+
+## Testando o submodelo
+
+
 ``` r
 mod_reduzido &lt;- lm(tempo_reacao ~ horas_sono, data = dados_sono)
 mod_completo &lt;- lm(tempo_reacao ~ horas_sono + cafeina_mg, data = dados_sono)
@@ -412,8 +481,12 @@ anova(mod_reduzido, mod_completo)
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
-Rejeitamos
-`\(H_0: \beta_{\text{cafeína}} = 0\)`: a cafeína contribui além das horas de sono.
+
+
+`\(F = 7{,}73\)` com 1 e 57 gl, valor-*p* = 0,007:
+rejeitamos `\(H_0: \beta_{\text{cafeína}} = 0\)`.
+Mantido o sono fixo, cada 100 mg de cafeína somam 14,9 ms ao tempo de reação
+(na simulação, 22 ms). É uma **associação ajustada**: ninguém sorteou a cafeína.
 
 ---
 
@@ -476,6 +549,116 @@ Gauss-Markov continua valendo, mas para o parâmetro **do modelo ajustado**, que
    `\(\tilde{\mathbf{X}}_2\)` em relação a `\(\mathbf{X}_2\)` original? Que implicação isso tem para a
    necessidade de incluir `horas_sono` no modelo, se o objetivo é só estimar o efeito da cafeína?
 
+
+---
+
+## Pergunta 1 em números: "melhor" só entre os não viesados
+
+
+
+Duas covariáveis com correlação 0,95, `\(n=30\)`, `\(\beta_1=\beta_2=1\)`, `\(\sigma=3\)`; 2.000 amostras.
+Estimativa de `\(\beta_1\)`:
+
+&lt;table class="table" style="font-size: 17px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Estimador &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Viés &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Variância &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; EQM &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; MQO (Gauss-Markov) &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,001 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3,720 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3,720 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Ridge, λ = 10 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -0,155 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,113 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,137 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+- MQO é não viesado e, entre os lineares **não viesados**, o de menor variância. Mesmo assim, o
+  ridge, viesado, tem erro quadrático médio (EQM) 27,1
+  vezes menor: troca um pouco de viés por muita variância.
+- Gauss-Markov não diz "o melhor estimador": diz "o melhor numa classe". Em delineamento, a classe
+  importa: queremos não-viés para o **efeito causal**, e o desenho ortogonal (Aula 04 em diante)
+  tira a colinearidade que faz o ridge ganhar.
+
+---
+
+## Pergunta 2 em números: uma variável irrelevante sorteada
+
+
+
+O dia da semana do teste é **sorteado** e não afeta o tempo de reação; ele entra no modelo
+completo com 4 gl. Em 2.000 conjuntos de dados simulados do modelo verdadeiro (`\(\sigma=22\)`):
+
+- O quadrado médio extra do dia tem média 488, perto de
+  `\(\sigma^2 = 484\)`: `\(E[\mathrm{SQ}_{\text{extra}}] = (p-p_1)\sigma^2\)` quando o termo é irrelevante.
+- O teste `\(F\)` do dia rejeita `\(H_0\)` em 5,4% das vezes: o nível
+  nominal de 5%. Continua válido.
+- O coeficiente da cafeína tem média 0,219 sem o dia e
+  0,219 com ele, e desvio-padrão
+  0,0504 contra 0,0521: o preço do
+  termo inútil são 4 gl de erro, não viés.
+
+---
+
+## Pergunta 3 (cont.) em números: cafeína sorteada, com ou sem o sono
+
+
+
+Efeito verdadeiro: 0,22 ms por mg. 2.000 estudos de 60 pessoas em cada regime:
+
+&lt;table class="table" style="font-size: 16px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Regime &lt;/th&gt;
+   &lt;th style="text-align:left;"&gt; Modelo &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Média &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; DP &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Cafeína sorteada &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; tr ~ cafeína &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,220 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,078 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Cafeína sorteada &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; tr ~ sono + cafeína &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,220 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,051 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Cafeína observada (quem dorme menos toma mais) &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; tr ~ cafeína &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,630 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,063 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Cafeína observada (quem dorme menos toma mais) &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; tr ~ sono + cafeína &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,223 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0,098 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+- **Sorteada:** com ou sem o sono, a média acerta (FWL: `\(\tilde{\mathbf X}_2 \approx \mathbf X_2\)`
+  centrado). Incluir o sono só reduz o DP, 1,5 vezes: é a ANCOVA.
+- **Observada:** sem o sono, a média sai 0,630, viesada; com o sono, volta a
+  0,223. Aqui o controle estatístico funcionou **porque** o sono era a única
+  variável que ligava as duas, e alguém a mediu.
 
 ---
 
@@ -599,14 +782,14 @@ stats &lt;- replicate(3000, {
 ggplot(tibble(stats), aes(stats)) +
   geom_histogram(aes(y = after_stat(density)), bins = 35, fill = "#3b5bdb", alpha = 0.6) +
   stat_function(fun = dchisq, args = list(df = gl_res2), color = "#d98324", linewidth = 1) +
+  labs(x = "SQE / σ² simulado", y = "Densidade") +
   theme_minimal(base_size = 13)
 ```
 
 &lt;img src="MATD48-03_files/figure-html/uso-r-montecarlo-1.png" alt="" width="540" /&gt;
 
-O histograma de 3.000 réplicas de Monte Carlo acompanha de perto a densidade qui-quadrado teórica
-(linha laranja) com 57 graus de liberdade — a confirmação empírica de que
-`\(\mathrm{SQE}/\sigma^2\)` se comporta exatamente como o teorema prevê.
+As 3.000 réplicas acompanham a densidade `\(\chi^2_{57}\)` (laranja): média
+57,18 (teoria: 57), variância 116,2 (teoria: 114).
 
 ---
 
@@ -623,7 +806,8 @@ O histograma de 3.000 réplicas de Monte Carlo acompanha de perto a densidade qu
   simples entre resíduos — a base algébrica da ANCOVA em experimentos aleatorizados.
 - Sob normalidade, formas quadráticas idempotentes de `\(\mathbf{Y}\)` são qui-quadrado — a base exata
   da ANOVA.
-- Próximo capítulo: aplicamos tudo isso ao delineamento completamente aleatorizado (DCA).
+- Gauss-Markov ordena só os não viesados (o ridge pode ter EQM menor); termo irrelevante custa gl, não viés.
+- Próxima aula: aplicamos tudo isso ao delineamento completamente aleatorizado (DCA).
 - **Controlado × não controlado:** "controlar" por uma covariável no modelo corrige só o que foi medido; sortear a variável de interesse controla também o que não foi. Viés de variável omitida `\(=\gamma\,\boldsymbol\delta\)`, e o sorteio faz `\(E[\boldsymbol\delta]=\mathbf 0\)`.
 
 ---

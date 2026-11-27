@@ -28,6 +28,9 @@ suppressPackageStartupMessages({
 })
 source("../Livro/controle_helpers.R")   # fio condutor: controlado x não controlado (Bloco 3)
 options(cnc.slide = TRUE)                # legenda dos gráficos em cima, numa linha
+fmt  <- function(x, d = 2) formatC(as.numeric(x), format = "f", digits = d, decimal.mark = ",", big.mark = ".")
+mfmt <- function(x, d = 2) gsub(",", "{,}", fmt(x, d), fixed = TRUE)   # dentro de $...$
+fmtp <- function(p) ifelse(p < 0.001, "< 0,001", paste0("= ", fmt(p, 3)))
 ```
 
 class: inverse, center, middle
@@ -125,7 +128,7 @@ $$Y_{ij} = \mu + \tau_i + \varepsilon_{ij}, \qquad \varepsilon_{ij}\overset{iid}
 --
 
 Estimadores de mínimos quadrados: $\hat\mu_i=\bar Y_{i\cdot}$,
-$\hat\sigma^2=MS_E=\dfrac{1}{N-t}\sum_{i,j}(Y_{ij}-\bar Y_{i\cdot})^2$.
+$\hat\sigma^2=QM_E=\dfrac{1}{N-t}\sum_{i,j}(Y_{ij}-\bar Y_{i\cdot})^2$.
 
 ---
 
@@ -157,7 +160,7 @@ Sob $H_0$ (tratamento sem efeito), os rótulos de tratamento são **permutáveis
 unidades — foi o sorteio que escolheu uma entre muitas alocações igualmente prováveis.
 
 Um **teste de aleatorização**: reembaralha os rótulos muitas vezes, recalcula a estatística a
-cada vez, e o valor-$p$ é a proporção de reembaralhamentos tão extremos quanto o observado.
+cada vez, e o valor-*p* é a proporção de reembaralhamentos tão extremos quanto o observado.
 
 --
 
@@ -173,12 +176,13 @@ caixas <- tibble(
   passo  = 1:4,
   rotulo = c("Dados observados\n→ estatística T*", "Mecanismo de\naleatorização (H0)",
              "Reembaralhamentos:\nT recalculado", "Distribuição de\nreferência → valor-p"),
-  x = c(1, 1, 2, 3),
+  x = c(3, 1, 2, 3),
   y = c(2, 1, 1, 1)
 )
+# setas saem da borda de uma caixa e terminam na borda da seguinte
 setas <- tibble(
-  x = c(1, 1, 2), y = c(2, 1, 1),
-  xend = c(1, 2, 3), yend = c(1.25, 1, 1)
+  x = c(1.36, 2.36, 3), y = c(1, 1, 1.72),
+  xend = c(1.64, 2.64, 3), yend = c(1, 1, 1.3)
 )
 ggplot() +
   geom_segment(data = setas, aes(x = x, y = y, xend = xend, yend = yend),
@@ -189,9 +193,9 @@ ggplot() +
   theme_void(base_size = 13)
 ```
 
-Dados → estatística observada; modelo de $H_0$ → dados simulados → distribuição de referência →
-valor-$p$. O reembaralhamento de rótulos **é** esse esquema, com o "modelo de $H_0$" sendo o
-próprio mecanismo de aleatorização do delineamento (mesmo diagrama do Cap. 3 do livro-texto).
+O mecanismo de $H_0$ gera os dados simulados e a distribuição de referência; a estatística observada
+$T^*$ é comparada com ela, e a fração de valores tão extremos quanto $T^*$ é o valor-*p*. O reembaralhamento de rótulos **é** esse esquema, com o "modelo de $H_0$" sendo o
+próprio mecanismo de aleatorização do delineamento (mesmo diagrama do Capítulo 3 do livro).
 
 ---
 
@@ -329,9 +333,9 @@ $SQ_E=\lVert(\mathbf I-\mathbf P_X)\mathbf Y\rVert^2$.
 
 **Esperanças** (sob o modelo, com $\sum_i n_i\tau_i=0$):
 
-$$E[MS_E]=\sigma^2,\qquad E[MS_{\text{Trat}}]=\sigma^2+\frac{\sum_i n_i\tau_i^2}{t-1}$$
+$$E[QM_E]=\sigma^2,\qquad E[QM_{\text{Trat}}]=\sigma^2+\frac{\sum_i n_i\tau_i^2}{t-1}$$
 
-Sob $H_0:\tau_i=0$ as duas esperanças coincidem, e $F=MS_{\text{Trat}}/MS_E$ fica em torno de 1.
+Sob $H_0:\tau_i=0$ as duas esperanças coincidem, e $F=QM_{\text{Trat}}/QM_E$ fica em torno de 1.
 Quanto maiores os $\tau_i$, maior $F$. É esse raciocínio que a Aula 05 repete com dois níveis de erro.
 
 ---
@@ -342,8 +346,8 @@ Quanto maiores os $\tau_i$, maior $F$. É esse raciocínio que a Aula 05 repete 
 tibble(
   Fonte = c("Tratamento", "Erro", "Total"),
   Gl = c("t - 1", "N - t", "N - 1"),
-  QM = c("MS_Trat = SQ_Trat/(t-1)", "MS_E = SQ_E/(N-t)", ""),
-  F = c("MS_Trat / MS_E", "", "")
+  QM = c("QM_Trat = SQ_Trat/(t-1)", "QM_E = SQ_E/(N-t)", ""),
+  F = c("QM_Trat / QM_E", "", "")
 ) %>% kable(format = "html") %>% kable_styling(font_size = 20, full_width = FALSE)
 ```
 
@@ -356,44 +360,44 @@ $\phi^2 = \dfrac{\sum_i n_i\tau_i^2}{t\sigma^2}$ — a chave do número de répl
 
 **Média de um tratamento** ($100(1-\alpha)\%$):
 
-$$\bar Y_{i\cdot} \pm t_{\alpha/2,\,N-t}\sqrt{MS_E/n_i}$$
+$$\bar Y_{i\cdot} \pm t_{\alpha/2,\,N-t}\sqrt{QM_E/n_i}$$
 
 **Diferença entre duas médias**:
 
-$$(\bar Y_{i\cdot}-\bar Y_{k\cdot}) \pm t_{\alpha/2,\,N-t}\sqrt{MS_E\left(\tfrac{1}{n_i}+\tfrac{1}{n_k}\right)}$$
+$$(\bar Y_{i\cdot}-\bar Y_{k\cdot}) \pm t_{\alpha/2,\,N-t}\sqrt{QM_E\left(\tfrac{1}{n_i}+\tfrac{1}{n_k}\right)}$$
 
-Os dois usam o **mesmo** $MS_E$ — a ANOVA combina (*pools*) a variabilidade dos $t$ grupos em uma
+Os dois usam o **mesmo** $QM_E$ — a ANOVA combina (*pools*) a variabilidade dos $t$ grupos em uma
 única estimativa de $\sigma^2$.
 
 ---
 
 ## O diagrama de Hasse deste DCA
 
-Uma cadeia simples — Média $\prec$ Tratamento $\prec$ Erro —, com os graus de liberdade ($gl$) do nosso próprio
-exemplo (Bloco 2, adiante): $t=3$ condições, $n=12$ voluntários por condição, $N=36$.
+Uma cadeia simples — Média $\prec$ Tratamento $\prec$ Erro —, com os graus de liberdade ($gl$) do
+feijão do início da aula: $t=4$ fertilizantes, $n=5$ parcelas por fertilizante, $N=20$.
 
 ```{r hasse-dca-04, echo=FALSE}
 source("../Livro/hasse_helpers.R")
 
 knitr::include_graphics(
   hasse_svg(
-    tibble(termo   = c("Média", "Condição", "Erro"),
-           classes = c(1, 3, 36)),
-    tibble(de = c("Média", "Condição"), para = c("Condição", "Erro")),
-    arquivo = "../Livro/figuras/hasse/slide-dca-distracao.svg",
-    titulo  = "DCA: t=3, n=12 (N=36)",
+    tibble(termo   = c("Média", "Fertilizante", "Erro"),
+           classes = c(1, 4, 20)),
+    tibble(de = c("Média", "Fertilizante"), para = c("Fertilizante", "Erro")),
+    arquivo = "../Livro/figuras/hasse/slide-dca-feijao.svg",
+    titulo  = "DCA: t=4, n=5 (N=20)",
     tamanho = c(2.9, 3.0))
 )
 ```
 
-$1+2+33=36=N$ — sem nenhuma outra fonte estrutural de variação além do tratamento, exatamente
-como a tabela de ANOVA acima já dizia em símbolos.
+$1+3+16=20=N$ — sem nenhuma outra fonte estrutural de variação além do tratamento, exatamente
+como a tabela de ANOVA acima já dizia em símbolos ($t-1=3$, $N-t=16$).
 
 ---
 
 ## Notação matricial: o DCA como caso do modelo linear geral
 
-O Capítulo 2 prometeu que $\mathbf{Y}=\mathbf{X}\boldsymbol\beta+\boldsymbol\varepsilon$ reapareceria
+A Aula 02 prometeu que $\mathbf{Y}=\mathbf{X}\boldsymbol\beta+\boldsymbol\varepsilon$ reapareceria
 aqui. Parametrização de **médias de célula**: $t$ colunas indicadoras (sem intercepto),
 $\mathbf{X}_{[ij],i'}=\mathbb 1\{i'=i\}$, $\boldsymbol\beta=(\mu_1,\ldots,\mu_t)'$ — sem a
 restrição $\sum_i n_i\tau_i=0$ que a parametrização $\mu+\tau_i$ exige.
@@ -401,12 +405,31 @@ restrição $\sum_i n_i\tau_i=0$ que a parametrização $\mu+\tau_i$ exige.
 --
 
 Como as colunas de $\mathbf X$ são indicadoras de grupos disjuntos, $\mathbf X'\mathbf X= \mathrm{diag}(n_1,\ldots,n_t)$ — diagonal, posto completo $t$ — logo **todo** $\mu_i$ é trivialmente
-estimável (sem contrastes especiais, ao contrário do caso geral do Cap. 2), e
+estimável (sem contrastes especiais, ao contrário do caso geral da Aula 02), e
 
 $$\hat{\boldsymbol\beta}=(\mathbf X'\mathbf X)^{-1}\mathbf X'\mathbf Y=(\bar Y_{1\cdot},\ldots,\bar Y_{t\cdot})',
 \qquad \mathrm{Cov}(\hat{\boldsymbol\beta})=\sigma^2\,\mathrm{diag}(1/n_1,\ldots,1/n_t)$$
 
 Gauss-Markov (Aula 03) se aplica sem qualificações: cada $\hat\mu_i=\bar Y_{i\cdot}$ é BLUE.
+
+---
+
+## A notação matricial com os dados do feijão
+
+```{r feijao-matriz}
+Xf <- model.matrix(~ 0 + Fertilizante, data = feijao)   # médias de célula: sem intercepto
+crossprod(Xf)                                            # X'X = diag(n_1, ..., n_t)
+drop(solve(crossprod(Xf), crossprod(Xf, feijao$Producao)))   # beta-chapéu = médias
+```
+
+```{r feijao-matriz-num, include=FALSE}
+mf <- tapply(feijao$Producao, feijao$Fertilizante, mean)
+qmf <- sum((feijao$Producao - mf[feijao$Fertilizante])^2) / (20 - 4)
+```
+
+$\mathbf X'\mathbf X = 5\,\mathbf I_4$ e $\hat{\boldsymbol\beta}$ é o vetor das quatro médias. Com
+$QM_E = `r mfmt(qmf, 3)`$, cada média tem erro-padrão $\sqrt{QM_E/5} = `r mfmt(sqrt(qmf / 5), 3)`$ kg,
+a raiz da diagonal de $QM_E(\mathbf X'\mathbf X)^{-1}$.
 
 ---
 
@@ -436,6 +459,35 @@ dados_tr <- tibble(
 )
 ```
 
+---
+
+## Os dados da distração, antes do modelo
+
+.pull-left[
+```{r dados-04-tab, echo=FALSE}
+dados_tr %>% group_by(condicao) %>%
+  summarise(n = n(), Média = fmt(mean(tempo_reacao), 1), DP = fmt(sd(tempo_reacao), 1),
+            Mín = fmt(min(tempo_reacao), 0), Máx = fmt(max(tempo_reacao), 0), .groups = "drop") %>%
+  rename(Condição = condicao) %>%
+  kable(format = "html", align = "lccccc") %>% kable_styling(font_size = 15, full_width = FALSE)
+```
+
+```{r dados-04-num, include=FALSE}
+dp_g <- tapply(dados_tr$tempo_reacao, dados_tr$condicao, sd)
+```
+
+Os desvios-padrão vão de `r fmt(min(dp_g), 1)` a `r fmt(max(dp_g), 1)` ms: compatíveis com uma
+variância comum, a suposição que o $QM_E$ combinado usa.
+]
+.pull-right[
+```{r dados-04-fig, echo=FALSE, fig.width=4.4, fig.height=3.8}
+ggplot(dados_tr, aes(condicao, tempo_reacao)) +
+  geom_jitter(width = 0.08, alpha = 0.6, size = 2, color = "#0B4F6C") +
+  stat_summary(fun = mean, geom = "crossbar", width = 0.45, color = "#d98324") +
+  labs(x = NULL, y = "Tempo de reação (ms)") + theme_minimal(base_size = 12)
+```
+]
+
 
 ---
 
@@ -446,7 +498,7 @@ dados_tr <- tibble(
 **A versão não controlada:** deixar cada voluntário escolher em qual condição quer ser testado, ou usar os registros de um laboratório que testou a condição visual só às sextas à tarde.
 
 - Os mais lentos podem evitar as distrações; o cansaço de sexta à tarde anda junto com a condição visual.
-- A ANOVA continuaria saindo, com $F$ e valor-$p$, mas a pergunta respondida passaria a ser "estes grupos de pessoas diferem?", não "a distração tem efeito?". O Bloco 3 mede o tamanho do problema.
+- A ANOVA continuaria saindo, com $F$ e valor-*p*, mas a pergunta respondida passaria a ser "estes grupos de pessoas diferem?", não "a distração tem efeito?". O Bloco 3 mede o tamanho do problema.
 
 ---
 
@@ -457,32 +509,110 @@ modelo_tr <- aov(tempo_reacao ~ condicao, data = dados_tr)
 summary(modelo_tr)
 ```
 
-O tipo de distração afeta o tempo de reação médio ($p < 0{,}01$).
+```{r anova-04-num, include=FALSE}
+at <- summary(modelo_tr)[[1]]
+```
+
+$F = `r mfmt(at[1, "F value"])`$ com `r at$Df[1]` e `r at$Df[2]` gl, valor-*p* `r fmtp(at[1, "Pr(>F)"])`.
+O $QM_E = `r round(at[2, "Mean Sq"])`$ estima $\sigma^2$ (DP de `r fmt(sqrt(at[2, "Mean Sq"]), 1)` ms,
+perto dos 45 da simulação); o $QM_{\text{Trat}}$ é `r fmt(at[1, "F value"], 1)` vezes maior. Como a
+condição foi **sorteada**, a conclusão é causal: o tipo de distração muda o tempo de reação médio.
+
+---
+
+## Os resíduos, antes de confiar no $F$
+
+```{r resid-04, echo=FALSE, fig.width=8.5, fig.height=3.2}
+dr <- tibble(ajustado = fitted(modelo_tr), residuo = residuals(modelo_tr), condicao = dados_tr$condicao)
+p1 <- ggplot(dr, aes(ajustado, residuo, color = condicao)) + geom_hline(yintercept = 0, linetype = 2) +
+  geom_jitter(width = 2, alpha = 0.7) + labs(x = "Ajustado (média do grupo)", y = "Resíduo", color = NULL) +
+  theme_minimal(base_size = 11) + theme(legend.position = "top")
+p2 <- ggplot(dr, aes(sample = residuo)) + stat_qq(color = "#0B4F6C") + stat_qq_line(color = "#d98324") +
+  labs(x = "Quantil normal", y = "Quantil dos resíduos") + theme_minimal(base_size = 11)
+gridExtra::grid.arrange(p1, p2, ncol = 2)
+```
+
+```{r resid-04-num, include=FALSE}
+sw <- shapiro.test(residuals(modelo_tr))$p.value
+lev <- car::leveneTest(tempo_reacao ~ condicao, data = dados_tr)[1, "Pr(>F)"]
+```
+
+Dispersão parecida nos três grupos (teste de Levene: valor-*p* `r fmtp(lev)`). Shapiro-Wilk:
+valor-*p* `r fmtp(sw)`, `r ifelse(sw < 0.05, "rejeita a normalidade exata a 5%, mas o afastamento está só nos pontos extremos; com grupos iguais e variâncias parecidas o $F$ é robusto, e o teste de aleatorização (Bloco 4), que não supõe normalidade, dá praticamente o mesmo valor-*p*", "sem evidência contra a normalidade")`. A Aula 06 trata do que fazer quando os pressupostos falham de verdade.
 
 ---
 
 ## Médias e intervalos de confiança
 
 ```{r ic-04, echo=FALSE}
-MS_E <- summary(modelo_tr)[[1]][["Mean Sq"]][2]
+QM_E <- summary(modelo_tr)[[1]][["Mean Sq"]][2]
 df_E <- summary(modelo_tr)[[1]][["Df"]][2]
 t_crit <- qt(0.975, df_E)
 
 tab_ic <- dados_tr %>%
   group_by(condicao) %>%
   summarise(media = mean(tempo_reacao), n = n(), .groups = "drop") %>%
-  mutate(ep = sqrt(MS_E / n), lwr = media - t_crit * ep, upr = media + t_crit * ep)
+  mutate(ep = sqrt(QM_E / n), lwr = media - t_crit * ep, upr = media + t_crit * ep)
 
-tab_ic %>% kable(digits = 1, format = "html") %>% kable_styling(font_size = 18, full_width = FALSE)
+tab_ic %>% mutate(across(c(media, ep, lwr, upr), ~ fmt(.x, 1))) %>%
+  kable(format = "html", align = "lccccc",
+        col.names = c("Condição", "Média", "n", "EP", "IC 95%: inf.", "IC 95%: sup.")) %>%
+  kable_styling(font_size = 16, full_width = FALSE)
 ```
 
 ```{r plot-ic-04, echo=FALSE, fig.width=7.5, fig.height=3.6}
 ggplot(tab_ic, aes(condicao, media)) +
   geom_point(size = 3, color = "#0B4F6C") +
   geom_errorbar(aes(ymin = lwr, ymax = upr), width = 0.15, color = "#0B4F6C") +
-  labs(x = NULL, y = "Tempo de reação (ms)", title = "Médias e IC 95% (MS_E combinado)") +
+  labs(x = NULL, y = "Tempo de reação (ms)", title = "Médias e IC 95% (QM do erro combinado)") +
   theme_minimal(base_size = 14)
 ```
+
+---
+
+## Um segundo exemplo, com dado real: fertilizante em feijão
+
+O exemplo de distração foi simulado (efeito verdadeiro conhecido, controlado de propósito).
+Agora a mesma máquina num dado real, sem efeito verdadeiro conhecido de antemão.
+
+**Aplicação — Agricultura:** os dados do feijão do Bloco 1. 4 fertilizantes (F1–F4), 20 parcelas homogêneas sorteadas em 4 grupos
+de 5 (**UE = parcela**), produção de feijão (kg) medida na colheita.
+
+```{r feijao-04}
+# feijao já foi lido no Bloco 1
+mod_feijao <- aov(Producao ~ Fertilizante, data = feijao)
+summary(mod_feijao)
+```
+
+---
+
+## Feijão: gráfico e honestidade estatística
+
+.pull-left[
+```{r feijao-plot-04, echo=FALSE, fig.width=4.6, fig.height=3.8}
+emm_feijao <- emmeans::emmeans(mod_feijao, "Fertilizante") %>% as_tibble()
+ggplot(feijao, aes(Fertilizante, Producao)) +
+  geom_jitter(width = 0.08, alpha = 0.45, size = 2) +
+  geom_pointrange(data = emm_feijao,
+                   aes(y = emmean, ymin = lower.CL, ymax = upper.CL),
+                   color = "#0B4F6C", linewidth = 0.9, size = 0.7) +
+  labs(x = "Fertilizante", y = "Produção (kg)") +
+  theme_minimal(base_size = 12)
+```
+]
+.pull-right[
+```{r feijao-num, include=FALSE}
+af <- summary(mod_feijao)[[1]]
+```
+
+$F = `r mfmt(af[1, "F value"], 1)`$ com `r af$Df[1]` e `r af$Df[2]` gl, valor-*p* `r fmtp(af[1, "Pr(>F)"])`:
+F4 supera F1 claramente, F2/F3 intermediários — a comparação múltipla da Aula 07 formaliza isso.
+
+Ao contrário do exemplo simulado, aqui os pressupostos **não** se sustentam perfeitamente:
+Shapiro-Wilk nos resíduos dá
+valor-*p* `r fmtp(shapiro.test(residuals(mod_feijao))$p.value)`, no limiar de 0,05. Dado
+real, sem garantia — o assunto da Aula 06.
+]
 
 ---
 
@@ -517,7 +647,7 @@ cnc3 %>% filter(kappa %in% c(0, 0.5, 1, 2)) %>%
 
 - O $F$ não erra a conta: os grupos **diferem mesmo**, porque reúnem **pessoas diferentes**.
 - Ele testa "as médias dos grupos são iguais", não "a distração não tem efeito". **Só o sorteio** faz as duas frases coincidirem.
-- O valor-$p$ do DCA vem da distribuição sobre **todos os sorteios possíveis** (teste de aleatorização). Sem sorteio, não há referência.
+- O valor-*p* do DCA vem da distribuição sobre **todos os sorteios possíveis** (teste de aleatorização). Sem sorteio, não há referência.
 
 ---
 
@@ -527,10 +657,10 @@ cnc3 %>% filter(kappa %in% c(0, 0.5, 1, 2)) %>%
    concluir que as duas condições não diferem entre si? Por quê?
 
 2. Por que os dois intervalos de confiança da Teoria (média e diferença de médias) usam o mesmo
-   $MS_E$, em vez de cada grupo estimar sua própria variância separadamente?
+   $QM_E$, em vez de cada grupo estimar sua própria variância separadamente?
 
 3. Se o pesquisador tivesse medido o tempo de reação de cada voluntário em **três tentativas**
-   (não uma só), o que mudaria no cálculo do $N$ usado na tabela de ANOVA? (dica: Capítulo 1 e
+   (não uma só), o que mudaria no cálculo do $N$ usado na tabela de ANOVA? (dica: Aula 01 e
    próxima aula.)
 
 4. O teste de aleatorização da Teoria não pressupõe normalidade. O que a ANOVA "compra" ao
@@ -539,9 +669,121 @@ cnc3 %>% filter(kappa %in% c(0, 0.5, 1, 2)) %>%
 
 ---
 
+## Pergunta 1 em números: ICs que se sobrepõem
+
+```{r sobrepoe, include=FALSE}
+ic_s <- tab_ic %>% filter(condicao == "Sonora"); ic_v <- tab_ic %>% filter(condicao == "Visual")
+dif_sv  <- ic_v$media - ic_s$media
+ep_dif  <- sqrt(QM_E * (1 / 12 + 1 / 12))
+ic_dif  <- dif_sv + c(-1, 1) * t_crit * ep_dif
+sobrep  <- ic_s$upr - ic_v$lwr
+```
+
+- Os ICs de Sonora e Visual se sobrepõem em `r fmt(sobrep, 1)` ms.
+- A diferença Visual − Sonora é `r fmt(dif_sv, 1)` ms, com IC 95% [`r fmt(ic_dif[1], 1)`; `r fmt(ic_dif[2], 1)`].
+`r if (ic_dif[1] > 0) "O IC **não** contém 0: as condições diferem a 5%, apesar da sobreposição." else "O IC contém 0: com estes dados, não dá para afirmar que difiram."`
+
+Por que a sobreposição engana: o erro-padrão da **diferença** é $\sqrt{2}\,\mathrm{EP}$, não
+$2\,\mathrm{EP}$. Dois ICs de 95% podem se sobrepor até cerca de 29% do seu comprimento e a
+diferença ainda ser significativa. Para comparar, olhe o IC da diferença (Aula 07).
+
+---
+
+## Pergunta 2 em números: variância combinada ou separada?
+
+```{r combinada, include=FALSE}
+dp_sep <- tapply(dados_tr$tempo_reacao, dados_tr$condicao, sd)
+larg_sep <- 2 * qt(0.975, 11) * dp_sep / sqrt(12)
+larg_comb <- 2 * t_crit * sqrt(QM_E / 12)
+set.seed(41)
+cob <- replicate(4000, {
+  y <- rnorm(12, 0, 45); yy <- matrix(rnorm(24, 0, 45), 12)
+  qm <- (var(y) + sum(apply(yy, 2, var))) / 3
+  c(sep = abs(mean(y)) <= qt(0.975, 11) * sd(y) / sqrt(12),
+    comb = abs(mean(y)) <= qt(0.975, 33) * sqrt(qm / 12),
+    lsep = 2 * qt(0.975, 11) * sd(y) / sqrt(12), lcomb = 2 * qt(0.975, 33) * sqrt(qm / 12))
+})
+```
+
+Largura do IC 95% de cada média nestes dados:
+
+```{r combinada-tab, echo=FALSE}
+tibble(Condição = names(dp_sep), DP = fmt(dp_sep, 1), `IC separado (11 gl)` = fmt(larg_sep, 1),
+       `IC combinado (33 gl)` = fmt(larg_comb, 1)) %>%
+  kable(format = "html", align = "lccc") %>% kable_styling(font_size = 16, full_width = FALSE)
+```
+
+Em 4.000 simulações com variâncias iguais, os dois ICs cobrem
+`r fmt(100 * mean(cob["sep", ]), 1)`% e `r fmt(100 * mean(cob["comb", ]), 1)`%, mas o combinado é
+mais estável: o desvio-padrão da sua largura é `r fmt(sd(cob["lcomb", ]), 1)` ms contra
+`r fmt(sd(cob["lsep", ]), 1)`, e $t_{0{,}975;\,33} = `r mfmt(qt(0.975, 33), 3)`$ é menor que
+$t_{0{,}975;\,11} = `r mfmt(qt(0.975, 11), 3)`$. O preço: se as variâncias **não** forem iguais, o
+combinado erra a cobertura (Aula 06).
+
+---
+
+## Pergunta 3 em números: três tentativas por voluntário
+
+```{r tres-tent, include=FALSE}
+set.seed(43)
+tres <- replicate(2000, {
+  u <- rnorm(36, 0, 40)                                   # nível de cada voluntário
+  d <- tibble(vol = factor(rep(1:36, each = 3)), cond = factor(rep(rep(1:3, each = 12), each = 3)),
+              y = rep(u, each = 3) + rnorm(108, 0, 20))   # H0 verdadeira: sem efeito
+  p_err <- anova(lm(y ~ cond, data = d))[1, "Pr(>F)"]     # N = 108 (errado)
+  dm <- d %>% group_by(vol, cond) %>% summarise(y = mean(y), .groups = "drop")
+  p_cer <- anova(lm(y ~ cond, data = dm))[1, "Pr(>F)"]    # N = 36 (médias por voluntário)
+  c(errado = p_err < 0.05, certo = p_cer < 0.05)
+})
+```
+
+$H_0$ verdadeira; cada voluntário com seu nível próprio (DP 40 ms) e três tentativas com ruído de
+DP 20 ms. Em 2.000 experimentos:
+
+| Análise | $N$ | gl do erro | Rejeita $H_0$ a 5% |
+|---|---|---|---|
+| Cada tentativa como linha | 108 | 105 | `r fmt(100 * mean(tres["errado", ]), 1)`% |
+| Média das 3 tentativas por voluntário | 36 | 33 | `r fmt(100 * mean(tres["certo", ]), 1)`% |
+
+A UE continua sendo o voluntário: as tentativas são **subamostras**, e o $N$ da ANOVA é 36. A
+próxima aula mostra o modelo com os dois níveis de erro.
+
+---
+
+## Pergunta 4 em números: o que a normalidade compra
+
+```{r ic-perm, include=FALSE}
+d2 <- dados_tr %>% filter(condicao %in% c("Nenhuma", "Visual")) %>% droplevels()
+dif_obs <- diff(tapply(d2$tempo_reacao, d2$condicao, mean))
+ic_t <- t.test(tempo_reacao ~ condicao, data = d2, var.equal = TRUE)$conf.int * -1
+# IC por inversão do teste de aleatorização: os deltas que o teste não rejeita
+set.seed(44)
+p_delta <- function(delta) {
+  y <- d2$tempo_reacao - delta * (d2$condicao == "Visual")
+  obs <- diff(tapply(y, d2$condicao, mean))
+  perm <- replicate(999, diff(tapply(y, sample(d2$condicao), mean)))
+  mean(abs(perm) >= abs(obs))
+}
+grade <- seq(floor(ic_t[2]) - 15, ceiling(ic_t[1]) + 15, by = 1)
+aceitos <- grade[sapply(grade, p_delta) > 0.05]
+```
+
+Nenhuma × Visual: diferença de `r fmt(dif_obs, 1)` ms.
+
+- IC 95% do modelo normal: [`r fmt(min(ic_t), 1)`; `r fmt(max(ic_t), 1)`], uma fórmula.
+- IC 95% por inversão do teste de aleatorização (todos os efeitos aditivos $\delta$ que o teste não
+  rejeita, numa grade de 1 ms, 999 reembaralhamentos cada): [`r min(aceitos)`; `r max(aceitos)`],
+  `r fmt(length(grade) * 999, 0)` reembaralhamentos no total.
+
+Os dois concordam. O teste de aleatorização já dá a validade do **teste**; a normalidade compra
+**intervalos e generalizações baratos** (ICs, poder, contrastes) e um modelo que se estende a
+delineamentos onde reembaralhar fica difícil.
+
+---
+
 ## Perguntas para a turma: controlado × não controlado
 
-1. Por que o valor-$p$ do teste de aleatorização só tem sentido quando o sorteio realmente aconteceu? O que seriam as "4.000 permutações" num estudo observacional?
+1. Por que o valor-*p* do teste de aleatorização só tem sentido quando o sorteio realmente aconteceu? O que seriam as "2.000 permutações" num estudo observacional?
 2. Um aplicativo compara o tempo de reação de quem joga um jogo de treino cognitivo com o de quem não joga. Proponha um DCA que responda à mesma pergunta e diga o que o sorteio passaria a controlar.
 
 ---
@@ -563,7 +805,13 @@ F_perm <- replicate(2000, {
 c(p_teorico = pf(F_obs, 2, 33, lower.tail = FALSE), p_aleatorizacao = mean(F_perm >= F_obs))
 ```
 
-Os dois valores-$p$ ficam próximos: a aproximação normal-linear é razoável aqui.
+```{r randomizacao-04-num, include=FALSE}
+p_teo <- pf(F_obs, 2, 33, lower.tail = FALSE); p_ale <- mean(F_perm >= F_obs)
+```
+
+Valor-*p* do $F$ `r fmtp(p_teo)`; do teste de aleatorização `r fmtp(p_ale)` (com 2.000
+reembaralhamentos, a menor fração positiva possível é 1/2.000 = 0,0005). A aproximação
+normal-linear concorda com o teste exato.
 
 ---
 
@@ -571,56 +819,20 @@ Os dois valores-$p$ ficam próximos: a aproximação normal-linear é razoável 
 
 ```{r pwr-04}
 medias_grupo <- tab_ic$media        # médias observadas (slide de ICs)
-f_cohen <- sqrt(mean((medias_grupo - mean(medias_grupo))^2)) / sqrt(MS_E)
+f_cohen <- sqrt(mean((medias_grupo - mean(medias_grupo))^2)) / sqrt(QM_E)
 f_cohen
 
 pwr::pwr.anova.test(k = 3, f = f_cohen, sig.level = 0.05, power = 0.80)
 ```
 
-Com o tamanho de efeito observado, ~`r ceiling(pwr::pwr.anova.test(k = 3, f = f_cohen, sig.level = 0.05, power = 0.80)$n)` réplicas por grupo bastariam para poder de 80% — as 12
-usadas já garantem poder pouco acima disso.
-
----
-
-## Um segundo exemplo, com dado real: fertilizante em feijão
-
-O exemplo de distração foi simulado (efeito verdadeiro conhecido, controlado de propósito).
-Fechamos com a mesma máquina rodando num dado real, sem efeito verdadeiro conhecido de antemão.
-
-**Aplicação — Agricultura:** os dados do feijão do Bloco 1. 4 fertilizantes (F1–F4), 20 parcelas homogêneas sorteadas em 4 grupos
-de 5 (**UE = parcela**), produção de feijão (kg) medida na colheita.
-
-```{r feijao-04}
-# feijao já foi lido no Bloco 1
-mod_feijao <- aov(Producao ~ Fertilizante, data = feijao)
-summary(mod_feijao)
+```{r pwr-04-num, include=FALSE}
+n80 <- ceiling(pwr::pwr.anova.test(k = 3, f = f_cohen, sig.level = 0.05, power = 0.80)$n)
+pod12 <- pwr::pwr.anova.test(k = 3, n = 12, f = f_cohen, sig.level = 0.05)$power
 ```
 
----
-
-## Feijão: gráfico e honestidade estatística
-
-.pull-left[
-```{r feijao-plot-04, echo=FALSE, fig.width=4.6, fig.height=3.8}
-emm_feijao <- emmeans::emmeans(mod_feijao, "Fertilizante") %>% as_tibble()
-ggplot(feijao, aes(Fertilizante, Producao)) +
-  geom_jitter(width = 0.08, alpha = 0.45, size = 2) +
-  geom_pointrange(data = emm_feijao,
-                   aes(y = emmean, ymin = lower.CL, ymax = upper.CL),
-                   color = "#0B4F6C", linewidth = 0.9, size = 0.7) +
-  labs(x = "Fertilizante", y = "Produção (kg)") +
-  theme_minimal(base_size = 12)
-```
-]
-.pull-right[
-$F$ rejeita $H_0$ ($p<0{,}001$): F4 supera F1 claramente, F2/F3 intermediários — a comparação
-múltipla da Aula 07 formaliza isso.
-
-Ao contrário do exemplo simulado, aqui os pressupostos **não** se sustentam perfeitamente:
-Shapiro-Wilk nos resíduos dá
-$p\approx `r round(shapiro.test(residuals(mod_feijao))$p.value, 3)`$ — no limiar de $0,05$. Dado
-real, sem garantia — o assunto da Aula 06.
-]
+Se o efeito verdadeiro fosse o observado ($f = `r mfmt(f_cohen)`$), `r n80` réplicas por grupo
+dariam poder de 80%; com as 12 usadas, o poder seria `r fmt(100 * pod12, 1)`%. Cuidado: planejar
+com o efeito **observado** é otimista; no planejamento, use o menor efeito que importa.
 
 ---
 
@@ -628,12 +840,13 @@ real, sem garantia — o assunto da Aula 06.
 
 - DCA: $t$ tratamentos sorteados sem restrição entre $N$ UEs homogêneas. Planilha: uma linha por
   UE; a tabela tratamento × réplica guarda medidas, não contagens.
-- $SQ_{\text{Total}}=SQ_{\text{Trat}}+SQ_E$; sob $H_0$, $E[MS_{\text{Trat}}]=E[MS_E]=\sigma^2$.
+- $SQ_{\text{Total}}=SQ_{\text{Trat}}+SQ_E$; sob $H_0$, $E[QM_{\text{Trat}}]=E[QM_E]=\sigma^2$.
 - O teste $F$ da ANOVA aproxima um teste de aleatorização exato, sem exigir reembaralhamento.
 - $Y_{ij}=\mu+\tau_i+\varepsilon_{ij}$: a tabela de ANOVA decompõe $SQ_{\text{Total}}$ em
-  tratamento + erro; ICs para médias e diferenças usam o $MS_E$ combinado.
+  tratamento + erro; ICs para médias e diferenças usam o $QM_E$ combinado.
 - Número de réplicas: função de $\alpha$, poder desejado e do $f$ de Cohen (via
   `pwr::pwr.anova.test()`), não há fórmula fechada.
+- ICs que se sobrepõem não provam igualdade: compare pelo IC da diferença. Medidas repetidas na mesma UE não aumentam o $N$.
 - Próxima aula: o que muda quando há **subamostragem** (mais de uma medição por unidade
   experimental) e quando os "tratamentos" são uma **amostra aleatória** de uma população maior.
 - **Controlado × não controlado:** o sorteio do DCA controla tudo o que as unidades trazem de antes, medido ou não. Sem sorteio, o $F$ continua calculável, mas rejeita $H_0$ verdadeira muito além dos 5%.

@@ -516,6 +516,46 @@ variável relevante, mas isso não produz um padrão visível no gráfico de res
 é sorteado independentemente de `requisicoes` neste conjunto simulado — um lembrete de que a
 ausência de padrão nos resíduos não é, sozinha, prova de que o modelo está bem especificado.
 
+### Resíduos que somam zero não provam bom ajuste {#residuos-soma-zero}
+
+Como $\mathbf 1$ está no espaço-coluna de qualquer modelo com intercepto, $\mathbf 1'\mathbf e = \sum_i e_i = 0$
+é uma identidade algébrica: vale para o modelo certo e para o errado. Para ver isso, simulamos um
+tempo de resposta que **satura** com a carga, $\text{tempo} = 40 + 60\,(1-e^{-\text{req}/150}) + \varepsilon$,
+e ajustamos uma reta.
+
+
+``` r
+set.seed(11)
+d_sat <- tibble(req = runif(80, 10, 500),
+                tempo = 40 + 60 * (1 - exp(-req / 150)) + rnorm(80, 0, 3))
+m_lin <- lm(tempo ~ req, data = d_sat)
+d_sat <- d_sat %>% mutate(e = residuals(m_lin),
+                          faixa = cut(req, c(0, 170, 340, 500), labels = c("baixa", "média", "alta")))
+med_faixa <- d_sat %>% group_by(faixa) %>% summarise(media_residuo = mean(e))
+med_faixa
+```
+
+```
+## # A tibble: 3 × 2
+##   faixa media_residuo
+##   <fct>         <dbl>
+## 1 baixa         -2.17
+## 2 média          4.25
+## 3 alta          -5.38
+```
+
+<div class="figure" style="text-align: center">
+<img src="02-modelos-lineares_files/figure-html/c2-saturacao-fig-1.png" alt="Resíduos de uma reta ajustada a um tempo de resposta que satura com a carga, coloridos pela faixa de carga. A soma dos resíduos é zero, mas eles são negativos nas cargas baixas e altas e positivos nas médias: o erro é sistemático." width="75%" />
+<p class="caption">(\#fig:c2-saturacao-fig)Resíduos de uma reta ajustada a um tempo de resposta que satura com a carga, coloridos pela faixa de carga. A soma dos resíduos é zero, mas eles são negativos nas cargas baixas e altas e positivos nas médias: o erro é sistemático.</p>
+</div>
+
+A soma dos resíduos é zero (0 a menos de arredondamento),
+mas a média dos resíduos é -2,2 na faixa baixa,
+4,3 na média e -5,4 na alta.
+A reta superestima nas pontas e subestima no meio: o erro é sistemático, e $\sum_i e_i = 0$ não o
+denuncia. O que o denuncia é o resíduo contra a covariável ou contra o valor ajustado, o
+diagnóstico que o Capítulo 3 sistematiza.
+
 ## Estimabilidade de funções lineares dos parâmetros {#estimabilidade}
 
 Quando $\mathbf{X}$ não tem posto coluna completo, nem todo parâmetro individual de
@@ -713,6 +753,52 @@ média do grupo A) coincidem exatamente. Essa invariância é a garantia formal 
 Capítulo 3 produz as mesmas conclusões independentemente de qual codificação de contrastes o
 software usa internamente.
 
+### Colunas quase colineares: estimável, mas impreciso {#colinearidade}
+
+Estimabilidade é uma questão de tudo ou nada: uma coluna exatamente redundante tira o posto de
+$\mathbf X$, e o `lm()` simplesmente devolve `NA` para ela. A situação prática mais comum é outra:
+uma coluna **quase** redundante. Tudo continua estimável, mas
+$\mathrm{Var}(\hat{\boldsymbol\beta}) = \sigma^2(\mathbf X'\mathbf X)^{-1}$ explode, porque
+$\mathbf X'\mathbf X$ fica próxima de singular.
+
+
+``` r
+d_col <- dados_api
+set.seed(5)
+d_col$carga_proxy <- d_col$requisicoes + rnorm(nrow(d_col), 0, 5)   # outra medida da carga, com ruído
+m_req <- lm(tempo_resposta ~ requisicoes, data = d_col)
+m_dup <- lm(tempo_resposta ~ requisicoes + I(requisicoes / 1000), data = d_col)   # exata
+m_qua <- lm(tempo_resposta ~ requisicoes + carga_proxy, data = d_col)              # quase
+coef(m_dup)                                    # a coluna redundante sai NA
+```
+
+```
+##         (Intercept)         requisicoes I(requisicoes/1000) 
+##          43.0996693           0.3504591                  NA
+```
+
+``` r
+r2_aux <- summary(lm(requisicoes ~ carga_proxy, data = d_col))$r.squared
+ep <- function(m) summary(m)$coefficients["requisicoes", "Std. Error"]
+c(EP_sozinha = ep(m_req), EP_com_proxy = ep(m_qua), VIF = 1 / (1 - r2_aux))
+```
+
+```
+##   EP_sozinha EP_com_proxy          VIF 
+##   0.01350778   0.38289810 806.79730891
+```
+
+O coeficiente de determinação entre `requisicoes` e a outra medida da carga é
+$R^2 = 0{,}9988$, e o erro-padrão (EP) da inclinação passa de 0,0135 para
+0,3829, 28 vezes maior. O fator é a raiz do
+**fator de inflação da variância** (VIF, *variance inflation factor*),
+$$\text{VIF}_j = \frac{1}{1-R_j^2} = 807,$$
+em que $R_j^2$ é o coeficiente de determinação da regressão da coluna $j$ nas demais. A identidade
+$\mathrm{Var}(\hat\beta_j) = \sigma^2\,\text{VIF}_j / \sum_i (x_{ij}-\bar x_j)^2$ sai do modelo
+particionado da Seção \@ref(modelo-particionado). Num experimento, o pesquisador **escolhe** as
+colunas de $\mathbf X$, e os delineamentos balanceados dos capítulos seguintes as fazem ortogonais:
+$R_j^2 = 0$ e $\text{VIF}_j = 1$ por construção.
+
 ### A pseudoinversa de Moore-Penrose via decomposição em valores singulares {#svd-moore-penrose}
 
 O chunk anterior usou `MASS::ginv()` para obter *uma* inversa generalizada de $\mathbf{X}'\mathbf{X}$
@@ -806,6 +892,45 @@ estável para lidar com matrizes próximas de deficientes em posto (por exemplo,
 covariáveis são quase, mas não exatamente, colineares), e é o algoritmo que pacotes de álgebra
 linear (R, `numpy`, `MATLAB`) de fato usam por trás de rotinas como `MASS::ginv()`.
 
+Há também um algoritmo de papel e lápis, útil para ver que a inversa generalizada não é única.
+Para uma matriz simétrica $\mathbf A$ de posto $r$: (1) escolha uma submatriz $r\times r$ de posto
+completo; (2) inverta-a; (3) transponha; (4) devolva-a às posições originais e preencha o resto com
+zeros. O resultado $\mathbf G$ satisfaz $\mathbf A\mathbf G\mathbf A=\mathbf A$, e escolhas
+diferentes de submatriz dão inversas diferentes.
+
+
+``` r
+A <- matrix(c(4,2,2, 2,2,0, 2,0,2), 3, 3, byrow = TRUE)   # X'X de um DCA, 2 tratamentos, 2 réplicas
+g_inv <- function(A, idx) {
+  G <- matrix(0, nrow(A), ncol(A))
+  G[idx, idx] <- t(solve(A[idx, idx]))
+  G
+}
+G1 <- g_inv(A, c(2, 3)); G2 <- g_inv(A, c(1, 2))
+c(posto = qr(A)$rank, G1_valida = isTRUE(all.equal(A %*% G1 %*% A, A)),
+  G2_valida = isTRUE(all.equal(A %*% G2 %*% A, A)), iguais = isTRUE(all.equal(G1, G2)))
+```
+
+```
+##     posto G1_valida G2_valida    iguais 
+##         2         1         1         0
+```
+
+``` r
+lam <- A[2, ]                                              # combinação das linhas: estimável
+rbind(`λ'G1A` = drop(lam %*% G1 %*% A), `λ'G2A` = drop(lam %*% G2 %*% A))
+```
+
+```
+##       [,1] [,2] [,3]
+## λ'G1A    2    2    0
+## λ'G2A    2    2    0
+```
+
+As duas inversas são válidas e diferentes, e para um $\boldsymbol\lambda'$ no espaço-linha de
+$\mathbf A$ as duas devolvem o próprio $\boldsymbol\lambda'$: é o critério de estimabilidade,
+verificado com duas escolhas arbitrárias.
+
 ## O teorema de Gauss-Markov e o BLUE (melhor estimador linear não viesado) {#gauss-markov}
 
 Sob as suposições de Gauss-Markov ($\mathrm{E}[\boldsymbol{\varepsilon}] = \mathbf{0}$,
@@ -870,6 +995,62 @@ vcov(mod_simples)
 As duas matrizes coincidem: `vcov()` do R não faz nada além de aplicar
 $\hat{\sigma}^2(\mathbf{X}'\mathbf{X})^{-1}$.
 
+### "Melhor" só entre os não viesados: um contraexemplo com ridge {#gauss-markov-ridge}
+
+Gauss-Markov ordena os estimadores **lineares não viesados**; fora dessa classe pode haver coisa
+melhor em erro quadrático médio (EQM). Com duas covariáveis de correlação 0,95, $n=30$,
+$\beta_1=\beta_2=1$ e $\sigma=3$, comparamos mínimos quadrados ordinários (MQO) com a regressão
+*ridge*, $\hat{\boldsymbol\beta}_\lambda = (\mathbf X'\mathbf X+\lambda\mathbf I)^{-1}\mathbf X'\mathbf Y$
+(covariáveis centradas, $\lambda=10$), em 2.000 amostras.
+
+
+``` r
+set.seed(31)
+ridge_sim <- replicate(2000, {
+  x1 <- rnorm(30); x2 <- 0.95 * x1 + sqrt(1 - 0.95^2) * rnorm(30)
+  y  <- x1 + x2 + rnorm(30, 0, 3)
+  Xc <- scale(cbind(x1, x2), scale = FALSE); yc <- y - mean(y)
+  c(mqo   = solve(crossprod(Xc), crossprod(Xc, yc))[1],
+    ridge = solve(crossprod(Xc) + 10 * diag(2), crossprod(Xc, yc))[1])
+})
+tab_ridge <- tibble(Estimador = c("MQO", "Ridge, λ = 10"),
+                    Viés = rowMeans(ridge_sim) - 1, Variância = apply(ridge_sim, 1, var)) %>%
+  mutate(EQM = Viés^2 + Variância)
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c2-ridge-tab)Estimação de β1 com duas covariáveis de correlação 0,95: MQO é não viesado, mas o ridge, viesado, tem erro quadrático médio muito menor.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Estimador </th>
+   <th style="text-align:center;"> Viés </th>
+   <th style="text-align:center;"> Variância </th>
+   <th style="text-align:center;"> EQM </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> MQO </td>
+   <td style="text-align:center;"> 0,001 </td>
+   <td style="text-align:center;"> 3,720 </td>
+   <td style="text-align:center;"> 3,720 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Ridge, λ = 10 </td>
+   <td style="text-align:center;"> -0,155 </td>
+   <td style="text-align:center;"> 0,113 </td>
+   <td style="text-align:center;"> 0,137 </td>
+  </tr>
+</tbody>
+</table>
+
+O ridge troca um viés de -0,155 por uma variância
+33 vezes menor, e seu EQM é
+27,1 vezes menor que o de MQO. Gauss-Markov não é
+desmentido: o ridge está fora da classe. Em delineamento de experimentos insistimos no não-viés
+porque o alvo é o efeito causal, e os desenhos balanceados tornam as colunas ortogonais, o que
+elimina a colinearidade que dá vantagem ao ridge (Seção \@ref(colinearidade)).
+
 ## A matriz de projeção {#matriz-projecao}
 
 Os valores ajustados $\hat{\mathbf{Y}} = \mathbf{X}\hat{\boldsymbol{\beta}}$ podem ser escritos
@@ -896,6 +1077,50 @@ que a Seção \@ref(matriz-projecao) formaliza: $\hat{\mathbf{Y}}$ é a "sombra"
 $\mathbf{Y}$ sobre o subespaço, e o resíduo $\mathbf{e}$ é, por construção, perpendicular a esse
 subespaço inteiro — nunca correlacionado com nenhuma coluna de $\mathbf{X}$, o fato algébrico
 $\mathbf{X}'\mathbf{e}=\mathbf{0}$ já usado na Seção \@ref(minimos-quadrados).
+
+Com $n=3$ observações e $p=2$ colunas o desenho deixa de ser esquemático: $\mathbb R^3$ cabe numa
+figura, e o espaço-coluna é um plano. Tome $\mathbf Y=(1,3,2)'$ e $\mathbf X$ com colunas
+$(1,1,1)'$ e $(1,2,3)'$.
+
+
+``` r
+Xg <- cbind(1, c(1, 2, 3)); Yg <- c(1, 3, 2)
+Hg <- Xg %*% solve(crossprod(Xg)) %*% t(Xg)    # a matriz de projeção
+Yh <- drop(Hg %*% Yg); eg <- Yg - Yh
+rbind(Y_chapeu = Yh, residuo = eg)
+```
+
+```
+##          [,1] [,2] [,3]
+## Y_chapeu  1.5    2  2.5
+## residuo  -0.5    1 -0.5
+```
+
+``` r
+c(Xte = z0(drop(crossprod(Xg, eg))), norma2_Y = sum(Yg^2), norma2_Yh = sum(Yh^2), norma2_e = sum(eg^2))
+```
+
+```
+##      Xte1      Xte2  norma2_Y norma2_Yh  norma2_e 
+##       0.0       0.0      14.0      12.5       1.5
+```
+
+<div class="figure" style="text-align: center">
+
+```{=html}
+<div class="plotly html-widget html-fill-item" id="htmlwidget-5e18240ccd4e5dafefaa" style="width:70%;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-5e18240ccd4e5dafefaa">{"x":{"visdat":{"1bbe34b60df62":["function () ","plotlyVisDat"]},"cur_data":"1bbe34b60df62","attrs":{"1bbe34b60df62":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"mesh3d","x":[-0.5,-0.23333333333333328,0.033333333333333437,0.3000000000000001,0.56666666666666687,0.83333333333333348,1.1000000000000003,1.3666666666666671,1.6333333333333337,1.9000000000000001,-0.34444444444444444,-0.077777777777777724,0.18888888888888899,0.45555555555555566,0.72222222222222254,0.98888888888888915,1.255555555555556,1.5222222222222228,1.7888888888888894,2.0555555555555558,-0.18888888888888888,0.077777777777777835,0.34444444444444455,0.61111111111111116,0.87777777777777799,1.1444444444444446,1.4111111111111114,1.6777777777777783,1.9444444444444449,2.2111111111111112,-0.033333333333333326,0.23333333333333339,0.50000000000000011,0.76666666666666683,1.0333333333333337,1.3000000000000003,1.5666666666666671,1.8333333333333339,2.1000000000000005,2.3666666666666667,0.12222222222222223,0.38888888888888895,0.65555555555555567,0.92222222222222228,1.1888888888888891,1.4555555555555557,1.7222222222222225,1.9888888888888894,2.255555555555556,2.5222222222222226,0.27777777777777779,0.54444444444444451,0.81111111111111123,1.0777777777777779,1.3444444444444448,1.6111111111111114,1.8777777777777782,2.1444444444444448,2.4111111111111114,2.677777777777778,0.43333333333333329,0.69999999999999996,0.96666666666666679,1.2333333333333334,1.5000000000000002,1.7666666666666668,2.0333333333333337,2.3000000000000007,2.5666666666666673,2.8333333333333335,0.58888888888888902,0.85555555555555562,1.1222222222222225,1.3888888888888891,1.6555555555555559,1.9222222222222225,2.1888888888888891,2.4555555555555562,2.7222222222222228,2.9888888888888889,0.74444444444444446,1.0111111111111111,1.2777777777777779,1.5444444444444445,1.8111111111111113,2.0777777777777779,2.344444444444445,2.6111111111111116,2.8777777777777782,3.1444444444444448,0.90000000000000013,1.1666666666666667,1.4333333333333336,1.7000000000000002,1.966666666666667,2.2333333333333334,2.5000000000000004,2.7666666666666675,3.0333333333333341,3.3000000000000003],"y":[-0.80000000000000004,-0.53333333333333321,-0.26666666666666655,1.1102230246251565e-16,0.26666666666666694,0.53333333333333355,0.80000000000000038,1.0666666666666673,1.3333333333333339,1.6000000000000001,-0.48888888888888887,-0.22222222222222215,0.044444444444444564,0.31111111111111123,0.57777777777777806,0.84444444444444466,1.1111111111111116,1.3777777777777782,1.6444444444444448,1.9111111111111114,-0.17777777777777776,0.088888888888888962,0.35555555555555568,0.62222222222222234,0.88888888888888917,1.1555555555555559,1.4222222222222225,1.6888888888888896,1.9555555555555562,2.2222222222222223,0.13333333333333336,0.40000000000000008,0.66666666666666674,0.93333333333333346,1.2000000000000002,1.4666666666666668,1.7333333333333338,2.0000000000000004,2.2666666666666671,2.5333333333333337,0.44444444444444448,0.71111111111111125,0.97777777777777786,1.2444444444444445,1.5111111111111115,1.7777777777777781,2.0444444444444447,2.3111111111111118,2.5777777777777784,2.8444444444444446,0.75555555555555554,1.0222222222222224,1.288888888888889,1.5555555555555558,1.8222222222222224,2.088888888888889,2.3555555555555561,2.6222222222222227,2.8888888888888893,3.1555555555555559,1.0666666666666667,1.3333333333333333,1.6000000000000001,1.8666666666666667,2.1333333333333337,2.4000000000000004,2.666666666666667,2.9333333333333336,3.2000000000000002,3.4666666666666668,1.377777777777778,1.6444444444444446,1.9111111111111114,2.177777777777778,2.4444444444444446,2.7111111111111112,2.9777777777777783,3.2444444444444454,3.511111111111112,3.7777777777777781,1.6888888888888889,1.9555555555555555,2.2222222222222223,2.4888888888888889,2.7555555555555555,3.0222222222222221,3.2888888888888892,3.5555555555555562,3.8222222222222229,4.0888888888888886,2,2.2666666666666671,2.5333333333333337,2.8000000000000003,3.0666666666666673,3.3333333333333339,3.6000000000000005,3.8666666666666671,4.1333333333333337,4.4000000000000004],"z":[-1.0999999999999999,-0.83333333333333326,-0.56666666666666643,-0.29999999999999982,-0.033333333333332993,0.23333333333333361,0.50000000000000044,0.76666666666666727,1.0333333333333339,1.3000000000000003,-0.6333333333333333,-0.36666666666666659,-0.099999999999999867,0.1666666666666668,0.43333333333333363,0.70000000000000018,0.96666666666666701,1.2333333333333338,1.5000000000000004,1.7666666666666668,-0.16666666666666663,0.10000000000000009,0.36666666666666681,0.63333333333333353,0.90000000000000036,1.166666666666667,1.4333333333333338,1.7000000000000006,1.9666666666666672,2.2333333333333334,0.29999999999999999,0.56666666666666665,0.83333333333333348,1.1000000000000001,1.3666666666666669,1.6333333333333335,1.9000000000000004,2.166666666666667,2.4333333333333336,2.7000000000000002,0.76666666666666683,1.0333333333333334,1.3000000000000003,1.5666666666666669,1.8333333333333337,2.1000000000000005,2.3666666666666671,2.6333333333333337,2.9000000000000004,3.166666666666667,1.2333333333333334,1.5,1.7666666666666668,2.0333333333333332,2.3000000000000003,2.5666666666666669,2.8333333333333339,3.1000000000000005,3.3666666666666671,3.6333333333333337,1.7,1.9666666666666666,2.2333333333333334,2.5,2.7666666666666666,3.0333333333333332,3.3000000000000003,3.5666666666666673,3.8333333333333339,4.0999999999999996,2.166666666666667,2.433333333333334,2.7000000000000006,2.9666666666666672,3.2333333333333343,3.5000000000000009,3.7666666666666675,4.0333333333333341,4.3000000000000007,4.5666666666666673,2.6333333333333329,2.8999999999999999,3.1666666666666665,3.4333333333333331,3.7000000000000002,3.9666666666666668,4.2333333333333334,4.5,4.7666666666666666,5.0333333333333332,3.1000000000000001,3.3666666666666671,3.6333333333333337,3.9000000000000004,4.166666666666667,4.4333333333333336,4.7000000000000011,4.9666666666666677,5.2333333333333343,5.5],"opacity":0.25,"color":["#3b5bdb"],"name":"espaço-coluna de X","showlegend":true,"inherit":true},"1bbe34b60df62.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d","mode":"lines+markers","x":[0,1],"y":[0,3],"z":[0,2],"name":"Y","line":{"color":"#222222","width":7},"marker":{"size":3,"color":"#222222"},"inherit":true},"1bbe34b60df62.2":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d","mode":"lines+markers","x":[0,1.5000000000000009],"y":[0,2.0000000000000009],"z":[0,2.5000000000000009],"name":"Ŷ = HY","line":{"color":"#1d3fa8","width":7},"marker":{"size":3,"color":"#1d3fa8"},"inherit":true},"1bbe34b60df62.3":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d","mode":"lines+markers","x":[1.5000000000000009,1],"y":[2.0000000000000009,3],"z":[2.5000000000000009,2],"name":"e = Y − Ŷ","line":{"color":"#d98324","width":7},"marker":{"size":3,"color":"#d98324"},"inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"scene":{"xaxis":{"title":"obs 1"},"yaxis":{"title":"obs 2"},"zaxis":{"title":"obs 3"},"camera":{"eye":{"x":1.25,"y":-1.1000000000000001,"z":0.55000000000000004}}},"legend":{"orientation":"h"},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displayModeBar":false},"data":[{"type":"mesh3d","x":[-0.5,-0.23333333333333328,0.033333333333333437,0.3000000000000001,0.56666666666666687,0.83333333333333348,1.1000000000000003,1.3666666666666671,1.6333333333333337,1.9000000000000001,-0.34444444444444444,-0.077777777777777724,0.18888888888888899,0.45555555555555566,0.72222222222222254,0.98888888888888915,1.255555555555556,1.5222222222222228,1.7888888888888894,2.0555555555555558,-0.18888888888888888,0.077777777777777835,0.34444444444444455,0.61111111111111116,0.87777777777777799,1.1444444444444446,1.4111111111111114,1.6777777777777783,1.9444444444444449,2.2111111111111112,-0.033333333333333326,0.23333333333333339,0.50000000000000011,0.76666666666666683,1.0333333333333337,1.3000000000000003,1.5666666666666671,1.8333333333333339,2.1000000000000005,2.3666666666666667,0.12222222222222223,0.38888888888888895,0.65555555555555567,0.92222222222222228,1.1888888888888891,1.4555555555555557,1.7222222222222225,1.9888888888888894,2.255555555555556,2.5222222222222226,0.27777777777777779,0.54444444444444451,0.81111111111111123,1.0777777777777779,1.3444444444444448,1.6111111111111114,1.8777777777777782,2.1444444444444448,2.4111111111111114,2.677777777777778,0.43333333333333329,0.69999999999999996,0.96666666666666679,1.2333333333333334,1.5000000000000002,1.7666666666666668,2.0333333333333337,2.3000000000000007,2.5666666666666673,2.8333333333333335,0.58888888888888902,0.85555555555555562,1.1222222222222225,1.3888888888888891,1.6555555555555559,1.9222222222222225,2.1888888888888891,2.4555555555555562,2.7222222222222228,2.9888888888888889,0.74444444444444446,1.0111111111111111,1.2777777777777779,1.5444444444444445,1.8111111111111113,2.0777777777777779,2.344444444444445,2.6111111111111116,2.8777777777777782,3.1444444444444448,0.90000000000000013,1.1666666666666667,1.4333333333333336,1.7000000000000002,1.966666666666667,2.2333333333333334,2.5000000000000004,2.7666666666666675,3.0333333333333341,3.3000000000000003],"y":[-0.80000000000000004,-0.53333333333333321,-0.26666666666666655,1.1102230246251565e-16,0.26666666666666694,0.53333333333333355,0.80000000000000038,1.0666666666666673,1.3333333333333339,1.6000000000000001,-0.48888888888888887,-0.22222222222222215,0.044444444444444564,0.31111111111111123,0.57777777777777806,0.84444444444444466,1.1111111111111116,1.3777777777777782,1.6444444444444448,1.9111111111111114,-0.17777777777777776,0.088888888888888962,0.35555555555555568,0.62222222222222234,0.88888888888888917,1.1555555555555559,1.4222222222222225,1.6888888888888896,1.9555555555555562,2.2222222222222223,0.13333333333333336,0.40000000000000008,0.66666666666666674,0.93333333333333346,1.2000000000000002,1.4666666666666668,1.7333333333333338,2.0000000000000004,2.2666666666666671,2.5333333333333337,0.44444444444444448,0.71111111111111125,0.97777777777777786,1.2444444444444445,1.5111111111111115,1.7777777777777781,2.0444444444444447,2.3111111111111118,2.5777777777777784,2.8444444444444446,0.75555555555555554,1.0222222222222224,1.288888888888889,1.5555555555555558,1.8222222222222224,2.088888888888889,2.3555555555555561,2.6222222222222227,2.8888888888888893,3.1555555555555559,1.0666666666666667,1.3333333333333333,1.6000000000000001,1.8666666666666667,2.1333333333333337,2.4000000000000004,2.666666666666667,2.9333333333333336,3.2000000000000002,3.4666666666666668,1.377777777777778,1.6444444444444446,1.9111111111111114,2.177777777777778,2.4444444444444446,2.7111111111111112,2.9777777777777783,3.2444444444444454,3.511111111111112,3.7777777777777781,1.6888888888888889,1.9555555555555555,2.2222222222222223,2.4888888888888889,2.7555555555555555,3.0222222222222221,3.2888888888888892,3.5555555555555562,3.8222222222222229,4.0888888888888886,2,2.2666666666666671,2.5333333333333337,2.8000000000000003,3.0666666666666673,3.3333333333333339,3.6000000000000005,3.8666666666666671,4.1333333333333337,4.4000000000000004],"z":[-1.0999999999999999,-0.83333333333333326,-0.56666666666666643,-0.29999999999999982,-0.033333333333332993,0.23333333333333361,0.50000000000000044,0.76666666666666727,1.0333333333333339,1.3000000000000003,-0.6333333333333333,-0.36666666666666659,-0.099999999999999867,0.1666666666666668,0.43333333333333363,0.70000000000000018,0.96666666666666701,1.2333333333333338,1.5000000000000004,1.7666666666666668,-0.16666666666666663,0.10000000000000009,0.36666666666666681,0.63333333333333353,0.90000000000000036,1.166666666666667,1.4333333333333338,1.7000000000000006,1.9666666666666672,2.2333333333333334,0.29999999999999999,0.56666666666666665,0.83333333333333348,1.1000000000000001,1.3666666666666669,1.6333333333333335,1.9000000000000004,2.166666666666667,2.4333333333333336,2.7000000000000002,0.76666666666666683,1.0333333333333334,1.3000000000000003,1.5666666666666669,1.8333333333333337,2.1000000000000005,2.3666666666666671,2.6333333333333337,2.9000000000000004,3.166666666666667,1.2333333333333334,1.5,1.7666666666666668,2.0333333333333332,2.3000000000000003,2.5666666666666669,2.8333333333333339,3.1000000000000005,3.3666666666666671,3.6333333333333337,1.7,1.9666666666666666,2.2333333333333334,2.5,2.7666666666666666,3.0333333333333332,3.3000000000000003,3.5666666666666673,3.8333333333333339,4.0999999999999996,2.166666666666667,2.433333333333334,2.7000000000000006,2.9666666666666672,3.2333333333333343,3.5000000000000009,3.7666666666666675,4.0333333333333341,4.3000000000000007,4.5666666666666673,2.6333333333333329,2.8999999999999999,3.1666666666666665,3.4333333333333331,3.7000000000000002,3.9666666666666668,4.2333333333333334,4.5,4.7666666666666666,5.0333333333333332,3.1000000000000001,3.3666666666666671,3.6333333333333337,3.9000000000000004,4.166666666666667,4.4333333333333336,4.7000000000000011,4.9666666666666677,5.2333333333333343,5.5],"opacity":0.25,"name":"espaço-coluna de X","showlegend":true,"frame":null},{"type":"scatter3d","mode":"lines+markers","x":[0,1],"y":[0,3],"z":[0,2],"name":"Y","line":{"color":"#222222","width":7},"marker":{"color":"#222222","size":3,"line":{"color":"rgba(255,127,14,1)"}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"frame":null},{"type":"scatter3d","mode":"lines+markers","x":[0,1.5000000000000009],"y":[0,2.0000000000000009],"z":[0,2.5000000000000009],"name":"Ŷ = HY","line":{"color":"#1d3fa8","width":7},"marker":{"color":"#1d3fa8","size":3,"line":{"color":"rgba(44,160,44,1)"}},"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"frame":null},{"type":"scatter3d","mode":"lines+markers","x":[1.5000000000000009,1],"y":[2.0000000000000009,3],"z":[2.5000000000000009,2],"name":"e = Y − Ŷ","line":{"color":"#d98324","width":7},"marker":{"color":"#d98324","size":3,"line":{"color":"rgba(214,39,40,1)"}},"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+```
+
+<p class="caption">(\#fig:c2-proj-3d)A projeção ortogonal em três dimensões (gire com o mouse na versão HTML): o plano azul é o espaço-coluna de X, gerado por (1,1,1)' e (1,2,3)'; Y = (1,3,2)' (preto) é projetado em Y-chapéu (azul escuro), e o resíduo e (laranja) é perpendicular ao plano.</p>
+</div>
+
+$\hat{\mathbf Y} = (1{,}50;\ 2{,}00;\ 2{,}50)'$ é o pé da perpendicular
+baixada de $\mathbf Y$ ao plano, $\mathbf e = (-0{,}50;\ 1{,}00;\ -0{,}50)'$
+é ortogonal às duas colunas ($\mathbf X'\mathbf e = \mathbf 0$), e o teorema de Pitágoras dá
+$\lVert\mathbf Y\rVert^2 = 14{,}00 = 12{,}50 + 1{,}50 = \lVert\hat{\mathbf Y}\rVert^2 + \lVert\mathbf e\rVert^2$.
+A tabela de análise de variância (ANOVA) do Capítulo 3 é esta identidade, com o espaço-coluna
+partido em pedaços ortogonais.
 
 $\mathbf{P}_X$ tem três propriedades algébricas que a caracterizam como projeção ortogonal, e as
 duas primeiras se demonstram diretamente da definição:
@@ -1241,6 +1466,42 @@ c(sq_extra = sq_extra, gl_extra = gl_extra, F = F_extra,
 Os valores batem exatamente com a saída de `anova()` — o modelo particionado é, literalmente, a
 conta que o R faz internamente.
 
+### Um termo irrelevante sorteado: o que a soma de quadrados extra faz em média {#termo-irrelevante}
+
+Se o termo $\mathbf X_2$ não afeta a resposta ($\boldsymbol\beta_2=\mathbf 0$), a soma de quadrados
+extra tem esperança $(p-p_1)\sigma^2$, o teste $F$ mantém o nível nominal e os coeficientes de
+$\mathbf X_1$ continuam não viesados; o custo é perder $p-p_1$ graus de liberdade (gl) de erro.
+Verificamos com o exemplo do sono e da cafeína, acrescentando um **dia da semana sorteado** (5
+níveis, 4 gl) que não tem efeito nenhum.
+
+
+``` r
+set.seed(32)
+n_s <- nrow(dados_sono)
+Xbase <- model.matrix(~ horas_sono + cafeina_mg, data = dados_sono)
+irr <- replicate(2000, {
+  y   <- drop(Xbase %*% c(480, -18, 0.22)) + rnorm(n_s, 0, 22)
+  dia <- factor(sample(rep(1:5, length.out = n_s)))
+  m0 <- lm(y ~ horas_sono + cafeina_mg, data = dados_sono)
+  m1 <- lm(y ~ horas_sono + cafeina_mg + dia, data = dados_sono)
+  a  <- anova(m0, m1)
+  c(rej = a[2, "Pr(>F)"] < 0.05, qm_extra = a[2, "Sum of Sq"] / 4,
+    b0 = unname(coef(m0)["cafeina_mg"]), b1 = unname(coef(m1)["cafeina_mg"]))
+})
+rowMeans(irr)
+```
+
+```
+##         rej    qm_extra          b0          b1 
+##   0.0540000 488.3641815   0.2193996   0.2192486
+```
+
+O quadrado médio extra do dia tem média 488, perto de
+$\sigma^2 = 22^2 = 484$; o teste $F$ rejeita $H_0$ em 5,4% das
+vezes, o nível nominal de 5%; e o coeficiente da cafeína tem média 0,219 sem
+o dia e 0,219 com ele, com desvios-padrão 0,0504 e
+0,0521. O termo inútil custa graus de liberdade, não viés.
+
 ## O teorema de Frisch-Waugh-Lovell {#fwl}
 
 A seção anterior respondeu "a covariável extra ($\mathbf{X}_2$) ajuda a explicar $\mathbf{Y}$?"
@@ -1377,6 +1638,76 @@ cafeína e tempo de reação depois de remover tudo o que horas de sono já expl
 de pontos, e sua inclinação, que a regressão múltipla completa está de fato usando para estimar
 $\hat\beta_{\text{cafeína}}$, mesmo que `lm(tempo_reacao ~ horas_sono + cafeina_mg)` nunca calcule
 esses resíduos explicitamente.
+
+### Cafeína sorteada ou observada, com ou sem o sono {#fwl-sorteio}
+
+O FWL diz o que muda quando a variável de interesse é **sorteada**: o resíduo $\tilde{\mathbf X}_2$
+fica praticamente igual a $\mathbf X_2$ centrado, e incluir $\mathbf X_1$ não muda a esperança do
+coeficiente, só a sua variância. Comparamos quatro situações em 2.000 estudos de 60 pessoas, com
+efeito verdadeiro de 0,22 ms por mg: cafeína sorteada ou observada (quem dorme menos toma mais
+café) e modelo com ou sem o sono.
+
+
+``` r
+set.seed(33)
+sim_caf <- function(sorteada) {
+  sono <- runif(60, 4, 9)
+  caf  <- if (sorteada) runif(60, 0, 200) else pmax(0, 320 - 30 * sono + rnorm(60, 0, 30))
+  tr   <- 480 - 18 * sono + 0.22 * caf + rnorm(60, 0, 22)
+  c(sem_sono = unname(coef(lm(tr ~ caf))[2]), com_sono = unname(coef(lm(tr ~ sono + caf))[3]))
+}
+cs <- replicate(2000, sim_caf(TRUE)); co <- replicate(2000, sim_caf(FALSE))
+tab_caf <- tibble(Regime = rep(c("Cafeína sorteada", "Cafeína observada"), each = 2),
+                  Modelo = rep(c("tr ~ cafeína", "tr ~ sono + cafeína"), 2),
+                  Média = c(rowMeans(cs), rowMeans(co)), DP = c(apply(cs, 1, sd), apply(co, 1, sd)))
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c2-caf-tab)Coeficiente da cafeína em 2.000 estudos por cenário (efeito verdadeiro: 0,22 ms por mg). Com a cafeína sorteada, o sono só muda a precisão; com a cafeína observada, ele corrige o viés porque é a única variável que liga cafeína e tempo de reação.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Regime </th>
+   <th style="text-align:left;"> Modelo </th>
+   <th style="text-align:center;"> Média </th>
+   <th style="text-align:center;"> DP </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> Cafeína sorteada </td>
+   <td style="text-align:left;"> tr ~ cafeína </td>
+   <td style="text-align:center;"> 0,220 </td>
+   <td style="text-align:center;"> 0,078 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Cafeína sorteada </td>
+   <td style="text-align:left;"> tr ~ sono + cafeína </td>
+   <td style="text-align:center;"> 0,220 </td>
+   <td style="text-align:center;"> 0,051 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Cafeína observada </td>
+   <td style="text-align:left;"> tr ~ cafeína </td>
+   <td style="text-align:center;"> 0,630 </td>
+   <td style="text-align:center;"> 0,063 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Cafeína observada </td>
+   <td style="text-align:left;"> tr ~ sono + cafeína </td>
+   <td style="text-align:center;"> 0,223 </td>
+   <td style="text-align:center;"> 0,098 </td>
+  </tr>
+</tbody>
+</table>
+
+Com a cafeína sorteada, as duas médias acertam e incluir o sono reduz o desvio-padrão
+1,5 vezes: é a lógica da análise de covariância (ANCOVA). Com a
+cafeína observada, o modelo sem o sono dá 0,630, quase o triplo do efeito;
+com o sono, 0,223. O controle estatístico funcionou aqui **porque** o sono
+era a única variável que ligava as duas e alguém a mediu; note ainda que o desvio-padrão com o sono
+(0,098) é maior que no regime sorteado, porque a cafeína observada, depois de
+residualizada no sono, varia menos. O sorteio dá as duas coisas: não-viés sem depender do que foi
+medido, e a maior variação útil da variável de interesse.
 
 ## Distribuição de formas lineares e quadráticas {#formas-quadraticas}
 
@@ -1624,6 +1955,54 @@ $\widehat{\text{Cov}}(x,z)/\widehat{\text{Var}}(x)$. O que o sorteio faz com o n
 </ol>
 </div>
 ```
+
+### O mesmo $\mathbf X$ num teste de carga e nos registros de produção {#cnc-cap2-carga}
+
+O exemplo da API (Seção \@ref(modelo-geral)) usou dados de produção. Suponha que o congestionamento
+da rede, não medido, atrase a resposta em 0,6 ms por unidade e que, em produção, ele suba com a
+carga (0,08 unidade por requisição), enquanto num **teste de carga** planejado a equipe fixa os
+níveis de carga (50, 100, …, 500 requisições), sorteia a ordem das rodadas e o congestionamento não
+tem relação com o nível escolhido. O efeito verdadeiro da carga é 0,35 ms por requisição.
+
+
+``` r
+set.seed(21)
+sim_carga <- function(planejado) {
+  req <- if (planejado) sample(rep(seq(50, 500, by = 50), 6)) else round(runif(60, 10, 500))
+  congest <- if (planejado) rnorm(60, 0, 10) else 0.08 * req + rnorm(60, 0, 10)
+  tempo <- 42 + 0.35 * req + 0.6 * congest + rnorm(60, 0, 12)
+  coef(lm(tempo ~ req))[2]
+}
+inc_plan <- replicate(1000, sim_carga(TRUE)); inc_prod <- replicate(1000, sim_carga(FALSE))
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c2-carga-tab)Inclinação da carga estimada por lm(tempo ~ requisições) em 1.000 conjuntos de dados de cada origem; o efeito verdadeiro é 0,35 ms por requisição.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Origem </th>
+   <th style="text-align:center;"> Inclinação média </th>
+   <th style="text-align:center;"> Desvio-padrão </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> Teste de carga planejado (níveis fixos, ordem sorteada) </td>
+   <td style="text-align:center;"> 0,350 </td>
+   <td style="text-align:center;"> 0,012 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Registros de produção </td>
+   <td style="text-align:center;"> 0,399 </td>
+   <td style="text-align:center;"> 0,013 </td>
+  </tr>
+</tbody>
+</table>
+
+Os dois regimes usam a mesma regressão e matrizes $\mathbf X$ da mesma forma. No teste planejado,
+a inclinação média é 0,350; em produção, 0,399, perto de
+$0{,}35 + 0{,}6\times0{,}08 = 0{,}398$, o efeito da carga somado ao
+viés $\gamma\delta$ da fórmula da variável omitida acima, agora com $\gamma = 0{,}6$ e $\delta = 0{,}08$.
 
 ## Resumo do capítulo
 

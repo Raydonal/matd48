@@ -289,6 +289,50 @@ O número de réplicas legítimo para inferência sobre o efeito da técnica é 
 número de estudantes), não 20 (o número de provas) — este é exatamente o ponto que retomaremos
 com rigor ao estudar o desenho completamente aleatorizado com subamostragem.
 
+### Quanto custa contar provas como estudantes {#pseudorreplicacao}
+
+O que acontece se a análise de variância (ANOVA) for feita diretamente nas 60 notas, como se
+cada prova fosse um estudante? Com o mesmo modelo gerador (habilidade com desvio-padrão 6, ruído da prova com desvio-padrão
+3), mas com a hipótese nula **verdadeira** (a técnica não tem efeito nenhum), podemos simular 2.000
+experimentos e contar quantas vezes cada análise rejeita $H_0$ ao nível de 5%.
+
+
+``` r
+set.seed(101)
+tec30 <- factor(rep(1:3, each = 10)); tec60 <- rep(tec30, each = 2)
+rej_pseudo <- replicate(2000, {
+  hab  <- rnorm(30, 0, 6)                             # habilidade (fonte 2)
+  nota <- 65 + rep(hab, each = 2) + rnorm(60, 0, 3)   # H0: a técnica não tem efeito
+  med  <- colMeans(matrix(nota, nrow = 2))            # média das duas provas de cada estudante
+  c(ingenua = anova(lm(nota ~ tec60))[1, 5] < 0.05,
+    correta = anova(lm(med ~ tec30))[1, 5] < 0.05)
+})
+taxa_pseudo <- rowMeans(rej_pseudo)
+taxa_pseudo
+```
+
+```
+## ingenua correta 
+##  0.2015  0.0475
+```
+
+
+
+A análise das 30 médias rejeita a hipótese nula verdadeira em 4,8%
+dos experimentos, como deve; a análise ingênua das 60 notas, em 20,2%.
+A conta que explica a diferença é curta. As duas provas de um estudante partilham a habilidade,
+e a correlação entre elas (a **correlação intraclasse**) é
+$\rho = \sigma^2_{\text{hab}}/(\sigma^2_{\text{hab}}+\sigma^2_{\text{prova}}) = 36/(36+9) = 0{,}80$.
+A média de um grupo, calculada sobre 20 notas, tem variância verdadeira
+$$\mathrm{Var}(\bar Y_{i\cdot}) = \frac{\sigma^2_{\text{hab}} + \sigma^2_{\text{prova}}/m}{n} = \frac{36 + 9/2}{10} = 4{,}05,$$
+com $n=10$ estudantes e $m=2$ provas por estudante, enquanto a ANOVA ingênua a trata como média de
+20 observações independentes, $(36+9)/20 = 2{,}25$. A razão entre as duas é o **efeito do
+delineamento** (*design effect*),
+$$\frac{\mathrm{Var}_{\text{verdadeira}}}{\mathrm{Var}_{\text{ingênua}}} = 1 + (m-1)\rho = 1{,}80,$$
+e é por esse fator que o teste ingênuo subestima o erro e infla a estatística $F$. O fator cresce
+com $m$: com 10 provas por estudante e a mesma $\rho$, seria 8{,}20. Mais
+medições da mesma unidade experimental **não** são mais réplicas.
+
 <div class="figure" style="text-align: center">
 <img src="01-principios_files/figure-html/plot-submuestreo-1.png" alt="Duas notas (provas A e B) por estudante, uma linha ligando as duas subamostras da mesma unidade experimental. Cada cor é uma técnica de estudo; a forma do ponto (círculo vs. triângulo) distingue a prova A da prova B." width="75%" />
 <p class="caption">(\#fig:plot-submuestreo)Duas notas (provas A e B) por estudante, uma linha ligando as duas subamostras da mesma unidade experimental. Cada cor é uma técnica de estudo; a forma do ponto (círculo vs. triângulo) distingue a prova A da prova B.</p>
@@ -808,6 +852,91 @@ fechada de Neyman batem a menos do ruído de simulação esperado — confirmand
 só uma aproximação assintótica, mas a variância **exata** do desenho completamente aleatorizado
 para qualquer $N$ finito.
 
+#### Todos os sorteios possíveis: seis estudantes {#neyman-enumeracao}
+
+Com $N$ pequeno não é preciso simular: dá para listar **todos** os sorteios. Tome seis estudantes
+com os resultados potenciais da Tabela \@ref(tab:c1-seis-tab), em que todos melhoram com o
+teste-prática ($Z_i=1$) em relação à releitura ($Z_i=0$), e sorteie 3 para o teste-prática.
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c1-seis-tab)Resultados potenciais de seis estudantes (nota sob releitura e sob teste-prática). Uma tabela que nenhum experimento real mostra inteira.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:center;"> Estudante </th>
+   <th style="text-align:center;"> Y(0) </th>
+   <th style="text-align:center;"> Y(1) </th>
+   <th style="text-align:center;"> Y(1) − Y(0) </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:center;"> 1 </td>
+   <td style="text-align:center;"> 62 </td>
+   <td style="text-align:center;"> 70 </td>
+   <td style="text-align:center;"> 8 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 2 </td>
+   <td style="text-align:center;"> 75 </td>
+   <td style="text-align:center;"> 79 </td>
+   <td style="text-align:center;"> 4 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 3 </td>
+   <td style="text-align:center;"> 58 </td>
+   <td style="text-align:center;"> 69 </td>
+   <td style="text-align:center;"> 11 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 4 </td>
+   <td style="text-align:center;"> 80 </td>
+   <td style="text-align:center;"> 82 </td>
+   <td style="text-align:center;"> 2 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 5 </td>
+   <td style="text-align:center;"> 66 </td>
+   <td style="text-align:center;"> 75 </td>
+   <td style="text-align:center;"> 9 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 6 </td>
+   <td style="text-align:center;"> 71 </td>
+   <td style="text-align:center;"> 77 </td>
+   <td style="text-align:center;"> 6 </td>
+  </tr>
+</tbody>
+</table>
+
+
+``` r
+sorteios6 <- combn(6, 3)                  # os 20 sorteios: quais 3 recebem teste-prática
+ate6 <- apply(sorteios6, 2, function(tr) mean(y1s[tr]) - mean(y0s[-tr]))
+v_enum6   <- mean((ate6 - mean(ate6))^2)  # variância exata sobre os 20 sorteios
+v_neyman6 <- var(y1s) / 3 + var(y0s) / 3 - var(y1s - y0s) / 6
+c(ATE = mean(y1s - y0s), media_20_sorteios = mean(ate6),
+  var_enumerada = v_enum6, var_Neyman = v_neyman6)
+```
+
+```
+##               ATE media_20_sorteios     var_enumerada        var_Neyman 
+##          6.666667          6.666667         29.400000         29.400000
+```
+
+<div class="figure" style="text-align: center">
+<img src="01-principios_files/figure-html/c1-seis-graf-1.png" alt="As estimativas do efeito médio do tratamento nos 20 sorteios possíveis de 3 entre 6 estudantes. A linha tracejada é o ATE verdadeiro; a média dos 20 pontos coincide com ele, mas vários sorteios dão estimativa negativa." width="75%" />
+<p class="caption">(\#fig:c1-seis-graf)As estimativas do efeito médio do tratamento nos 20 sorteios possíveis de 3 entre 6 estudantes. A linha tracejada é o ATE verdadeiro; a média dos 20 pontos coincide com ele, mas vários sorteios dão estimativa negativa.</p>
+</div>
+
+A média dos 20 valores é exatamente 6,67, o ATE, e a variância sobre os 20 sorteios,
+29,40, coincide com a fórmula de Neyman sem nenhum erro de simulação. Mas
+2 dos 20 sorteios dão estimativa **negativa**, embora os seis estudantes melhorem
+com o teste-prática, e o desvio-padrão do estimador (5,42) é da ordem do próprio
+efeito. Não-viés é uma propriedade da média sobre os sorteios, não de cada sorteio: o sorteio
+protege contra o **viés**, não contra o **azar**. Contra o azar agem os outros dois pilares: a
+repetição reduz os termos $S^2/n$, e o controle local (blocos, Capítulo 4) simplesmente proíbe os
+sorteios mais desequilibrados.
+
 ### Um terceiro domínio: resultados potenciais binários em um teste A/B {#ate-binario}
 
 Os dois exemplos anteriores (técnicas de estudo, variedades de semente) têm resposta contínua. O
@@ -883,11 +1012,12 @@ resumo_ab %>%
 </div>
 
 O estimador do ATE é a diferença de proporções observadas,
-$\widehat{\text{ATE}} = \hat p_B - \hat p_A \approx 0.0139$, com intervalo de confiança (IC) de
-95% que **não inclui zero** ($-0.0212$, $-0.0065$)
-e $p < 0{,}001$.
+$\widehat{\text{ATE}} = \hat p_B - \hat p_A \approx 0,0139$, com intervalo de confiança (IC) de
+95% que **não inclui zero**, [0,0065; 0,0212]
+(o `prop.test()` acima compara A com B, então o intervalo de $p_B-p_A$ é o simétrico do que ele
+imprime), e valor-*p* < 0,001.
 Em linguagem simples: o layout em grade aumentou a conversão em
-$1.4$ pontos percentuais nesta amostra de sessões — efeito
+1,4 pontos percentuais nesta amostra de sessões — efeito
 pequeno em magnitude absoluta, mas real e estatisticamente detectável com $n=$
 16.000 sessões, exatamente porque a
 variância de uma proporção com $n$ na casa dos milhares é pequena. Validade interna: alta, pela
@@ -896,6 +1026,33 @@ geral acima. Validade externa: restrita aos usuários deste site, neste período
 \@ref(validade-externa), a seguir, formaliza exatamente essa distinção. O Capítulo 8 retoma este
 mesmo tipo de experimento (conversão binária em produto digital) para tratar dos riscos de checar
 o resultado repetidamente antes do fim planejado do experimento (*peeking*).
+
+#### Detectável não é o mesmo que importante {#ab-tamanho}
+
+
+``` r
+lift_rel <- diff(resumo_ab$taxa) / resumo_ab$taxa[1]          # ganho relativo
+pod_8000 <- power.prop.test(n = n_por_grupo, p1 = taxa_A, p2 = taxa_B)$power
+n_09 <- power.prop.test(p1 = taxa_A, p2 = taxa_B, power = 0.8)$n           # 0,9 p.p.
+n_03 <- power.prop.test(p1 = taxa_A, p2 = taxa_A + 0.003, power = 0.8)$n   # 0,3 p.p.
+c(lift_relativo = lift_rel, poder_com_8000 = pod_8000, n_para_0.9pp = n_09, n_para_0.3pp = n_03)
+```
+
+```
+##  lift_relativo poder_com_8000   n_para_0.9pp   n_para_0.3pp 
+##   2.733990e-01   6.933873e-01   1.032984e+04   8.832096e+04
+```
+
+O ganho estimado, 1,4 pontos percentuais (p.p.), é
+27% da taxa de A: pequeno em termos absolutos, grande em termos relativos.
+O valor-*p* não diz se ele **importa**; o que importa é comparar o intervalo, e em particular o seu
+**limite inferior** (0,7 p.p.), com o ganho mínimo que pagaria
+o custo da mudança. Note também o planejamento: com 8.000 sessões por braço, o
+poder para detectar a diferença verdadeira de 0,9 p.p. era de 69%. Para
+80% bastariam 10.330 sessões por braço; para um efeito de 0,3 p.p., seriam
+88.321. O tamanho do experimento decide-se **antes**, a partir do menor efeito
+que importa; decidi-lo depois, olhando o valor-*p* a cada dia e parando quando ele cai abaixo de
+5%, destrói o nível do teste (Capítulo 8).
 
 ### Validade interna e validade externa {#validade-externa}
 
@@ -915,6 +1072,62 @@ do novo layout *entre eles* pode não valer para o público inteiro. Estudantes 
 psicologia, o pool mais comum de sujeitos de pesquisa em experimentos de laboratório
 [@kirk2012experimental], não são uma amostra aleatória da população humana. Parcelas de uma única
 estação experimental não representam todos os tipos de solo de uma região.
+
+#### O programa beta em números {#programa-beta}
+
+O argumento pode ser posto em números com uma população simulada em que os resultados potenciais
+são conhecidos. O layout B ajuda muito mais quem já é engajado (2,5 p.p. contra 0,2 p.p.), e os
+engajados se voluntariam para o beta dez vezes mais. O teste A/B é então feito, com sorteio
+impecável, **só entre os voluntários**.
+
+
+``` r
+set.seed(7)
+N_pop <- 200000
+engajado <- rbinom(N_pop, 1, 0.2)
+p_A0  <- ifelse(engajado == 1, 0.10, 0.04)     # conversão sob o layout A
+tau_i <- ifelse(engajado == 1, 0.025, 0.002)   # efeito individual de B
+u  <- runif(N_pop)
+Y0b <- as.integer(u < p_A0); Y1b <- as.integer(u < p_A0 + tau_i)   # resultados potenciais
+volunt <- rbinom(N_pop, 1, ifelse(engajado == 1, 0.30, 0.03)) == 1
+ate_pop <- mean(Y1b - Y0b)                     # ATE da população inteira
+ate_vol <- mean(Y1b[volunt] - Y0b[volunt])     # ATE dos voluntários
+iv <- which(volunt); zb <- sample(rep(0:1, length.out = length(iv)))   # A/B sorteado
+yb <- ifelse(zb == 1, Y1b[iv], Y0b[iv])
+tb <- prop.test(c(sum(yb[zb == 1]), sum(yb[zb == 0])), c(sum(zb == 1), sum(zb == 0)))
+est_vol <- mean(yb[zb == 1]) - mean(yb[zb == 0])
+```
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c1-beta-tab)Validade interna sem validade externa: o teste A/B feito só com os voluntários estima bem o efeito médio dos voluntários, que não é o da população.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Quantidade </th>
+   <th style="text-align:center;"> Pontos percentuais </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> ATE na população inteira </td>
+   <td style="text-align:center;"> 0,65 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> ATE entre os voluntários do beta </td>
+   <td style="text-align:center;"> 1,95 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> Teste A/B sorteado só entre voluntários (IC 95%) </td>
+   <td style="text-align:center;"> 1,67  [0,79; 2,55] </td>
+  </tr>
+</tbody>
+</table>
+
+O intervalo cobre o ATE **dos voluntários** (1,95 p.p.): a validade interna está
+intacta, exatamente como a demonstração de Neyman garante. Mas quem lançar o layout B para todos
+os usuários com base nesse teste esperará um ganho de 1,67 p.p. e obterá
+0,65 p.p., 2,6 vezes menos. A validade externa foi
+perdida, e nenhum número do próprio teste avisa disso: o problema está em **quem entrou** no
+experimento, não em como o tratamento foi atribuído.
 
 Não há solução puramente estatística para a validade externa — ela depende de julgamento sobre o
 domínio, não de mais uma fórmula. O que o delineamento experimental pode e deve fazer é **deixar
@@ -987,7 +1200,8 @@ plausíveis poderiam contaminar a comparação entre técnicas?</li>
 temperatura e luminosidade distintas), o que a blocagem por dia consegue — e o que ela
 <em>não</em> consegue — controlar?</li>
 <li>Um time de produto testa um novo layout de site apenas com usuários que se voluntariam para
-o "programa beta". Isso é aleatorização? Que population é representada pela conclusão do teste?</li>
+o "programa beta". Isso é aleatorização? Que população é representada pela conclusão do teste?
+(A seção "O programa beta em números", acima, faz essa conta.)</li>
 </ol>
 </div>
 ```
@@ -1039,6 +1253,92 @@ matriz `cha` é uma **tabela de contingência** — cada célula conta xícaras 
 experimentos dos próximos capítulos cada célula de uma tabela de tratamentos guardará **medidas**
 de uma unidade experimental; a lógica do sorteio é a mesma, mas o modelo estatístico muda.
 
+#### Quantas xícaras? O desenho decide o que se pode concluir {#quantas-xicaras}
+
+A distribuição de referência também mostra o que o experimento **pode** concluir antes de ele ser
+feito. Com $2k$ xícaras, $k$ de cada tipo, o acerto total tem valor-*p* $1/\binom{2k}{k}$, e trocar
+um único par (acertar $k-1$) tem valor-*p* $P(X\ge k-1) = (1+k^2)/\binom{2k}{k}$, porque há
+$\binom{k}{k-1}\binom{k}{1}=k^2$ maneiras de errar exatamente um par.
+
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>(\#tab:c1-cha-tamanho)Valor-p do teste exato de Fisher em função do número de xícaras: acerto total e erro de um único par.</caption>
+ <thead>
+  <tr>
+   <th style="text-align:center;"> k (de cada tipo) </th>
+   <th style="text-align:center;"> Xícaras </th>
+   <th style="text-align:center;"> Partições </th>
+   <th style="text-align:center;"> p se acertar tudo </th>
+   <th style="text-align:center;"> p se errar um par </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:center;"> 2 </td>
+   <td style="text-align:center;"> 4 </td>
+   <td style="text-align:center;"> 6 </td>
+   <td style="text-align:center;"> 0,1667 </td>
+   <td style="text-align:center;"> 0,8333 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 3 </td>
+   <td style="text-align:center;"> 6 </td>
+   <td style="text-align:center;"> 20 </td>
+   <td style="text-align:center;"> 0,0500 </td>
+   <td style="text-align:center;"> 0,5000 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 4 </td>
+   <td style="text-align:center;"> 8 </td>
+   <td style="text-align:center;"> 70 </td>
+   <td style="text-align:center;"> 0,0143 </td>
+   <td style="text-align:center;"> 0,2429 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 5 </td>
+   <td style="text-align:center;"> 10 </td>
+   <td style="text-align:center;"> 252 </td>
+   <td style="text-align:center;"> 0,0040 </td>
+   <td style="text-align:center;"> 0,1032 </td>
+  </tr>
+  <tr>
+   <td style="text-align:center;"> 6 </td>
+   <td style="text-align:center;"> 12 </td>
+   <td style="text-align:center;"> 924 </td>
+   <td style="text-align:center;"> 0,0011 </td>
+   <td style="text-align:center;"> 0,0400 </td>
+  </tr>
+</tbody>
+</table>
+
+Com 6 xícaras, nem o acerto perfeito chega a $p<0{,}05$: esse experimento não poderia convencer
+ninguém, qualquer que fosse o resultado. Com as 8 de Fisher, um único par trocado dá
+$p = 17/70 = 0{,}243$: o desenho exige perfeição da provadora. Com 12 xícaras, um erro
+ainda dá $p = 37/924 = 0{,}040$. Repetição compra **tolerância a erro**, a mesma conta
+que o Capítulo 3 faz com o poder do teste $F$. A distribuição, de novo, sai da simples enumeração
+dos sorteios possíveis:
+
+
+``` r
+leite_1o <- 1:4                      # xícaras que de fato tinham leite primeiro
+escolhas <- combn(8, 4)              # as 70 escolhas possíveis da provadora
+acertos  <- apply(escolhas, 2, function(e) sum(e %in% leite_1o))
+table(acertos)                       # 1, 16, 36, 16, 1: a hipergeométrica
+```
+
+```
+## acertos
+##  0  1  2  3  4 
+##  1 16 36 16  1
+```
+
+``` r
+mean(acertos >= 3)                   # valor-p de errar um par = 17/70
+```
+
+```
+## [1] 0.2428571
+```
+
 ## Do princípio ao processo: o ciclo QPDAC {#qpdac}
 
 Tudo o que este capítulo apresentou (quantificar, controlar, os três pilares, os resultados
@@ -1054,6 +1354,25 @@ QPDAC (*Question, Plan, Data, Analysis, Conclusion*: questão, plano, dados, an�
 3. **Dados:** a coleta segue exatamente o plano, sem desvio *ad hoc* do sorteio. Cada unidade
    experimental recebe um identificador único e explícito na planilha, que é o que permite, na
    análise, agregar as unidades amostrais da mesma unidade experimental (Seção \@ref(unidades)).
+
+   O próprio sorteio é feito e guardado antes da coleta, com a semente registrada no protocolo,
+   para que possa ser auditado:
+   
+   ``` r
+   set.seed(48)
+   plano <- tibble(estudante = 1:30,
+                   tecnica = sample(rep(c("Releitura", "Flashcards", "Teste-prática"), each = 10)))
+   count(plano, tecnica)
+   ```
+   
+   ```
+   ## # A tibble: 3 × 2
+   ##   tecnica           n
+   ##   <chr>         <int>
+   ## 1 Flashcards       10
+   ## 2 Releitura        10
+   ## 3 Teste-prática    10
+   ```
 4. **Análise:** a ferramenta estatística certa para a estrutura de dados que o plano gerou, e não
    o inverso. É o plano que diz, por exemplo, que o $n$ do teste é o número de estudantes, não o de
    provas.

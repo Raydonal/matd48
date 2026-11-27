@@ -12,6 +12,10 @@ suppressPackageStartupMessages({
 })
 source("hasse_helpers.R")
 source("controle_helpers.R")   # fio condutor: controlado x não controlado (seção ao fim do capítulo)
+# números na prosa: vírgula decimal, sempre calculados
+fmt  <- function(x, d = 2) formatC(as.numeric(x), format = "f", digits = d, decimal.mark = ",", big.mark = ".")
+mfmt <- function(x, d = 2) gsub(",", "{,}", fmt(x, d), fixed = TRUE)   # dentro de $...$
+z0   <- function(x) round(x, 10) + 0                                   # sem "-0,00"
 ```
 
 O Capítulo 1 tratou de *desenho*: como atribuir tratamentos a unidades experimentais para que uma
@@ -429,6 +433,40 @@ variável relevante, mas isso não produz um padrão visível no gráfico de res
 é sorteado independentemente de `requisicoes` neste conjunto simulado — um lembrete de que a
 ausência de padrão nos resíduos não é, sozinha, prova de que o modelo está bem especificado.
 
+### Resíduos que somam zero não provam bom ajuste {#residuos-soma-zero}
+
+Como $\mathbf 1$ está no espaço-coluna de qualquer modelo com intercepto, $\mathbf 1'\mathbf e = \sum_i e_i = 0$
+é uma identidade algébrica: vale para o modelo certo e para o errado. Para ver isso, simulamos um
+tempo de resposta que **satura** com a carga, $\text{tempo} = 40 + 60\,(1-e^{-\text{req}/150}) + \varepsilon$,
+e ajustamos uma reta.
+
+```{r c2-saturacao}
+set.seed(11)
+d_sat <- tibble(req = runif(80, 10, 500),
+                tempo = 40 + 60 * (1 - exp(-req / 150)) + rnorm(80, 0, 3))
+m_lin <- lm(tempo ~ req, data = d_sat)
+d_sat <- d_sat %>% mutate(e = residuals(m_lin),
+                          faixa = cut(req, c(0, 170, 340, 500), labels = c("baixa", "média", "alta")))
+med_faixa <- d_sat %>% group_by(faixa) %>% summarise(media_residuo = mean(e))
+med_faixa
+```
+
+```{r c2-saturacao-fig, echo=FALSE, fig.width=6.5, fig.height=3.8, fig.cap="Resíduos de uma reta ajustada a um tempo de resposta que satura com a carga, coloridos pela faixa de carga. A soma dos resíduos é zero, mas eles são negativos nas cargas baixas e altas e positivos nas médias: o erro é sistemático."}
+ggplot(d_sat, aes(req, e, color = faixa)) +
+  geom_hline(yintercept = 0, linetype = 2, color = "grey50") +
+  geom_point(alpha = 0.8) +
+  scale_color_manual(values = c("#3b5bdb", "#d98324", "#2f9e78")) +
+  labs(x = "Requisições simultâneas", y = "Resíduo da reta", color = "Faixa de carga") +
+  theme_minimal(base_size = 13)
+```
+
+A soma dos resíduos é zero (`r fmt(abs(round(sum(d_sat$e), 10)), 0)` a menos de arredondamento),
+mas a média dos resíduos é `r fmt(med_faixa$media_residuo[1], 1)` na faixa baixa,
+`r fmt(med_faixa$media_residuo[2], 1)` na média e `r fmt(med_faixa$media_residuo[3], 1)` na alta.
+A reta superestima nas pontas e subestima no meio: o erro é sistemático, e $\sum_i e_i = 0$ não o
+denuncia. O que o denuncia é o resíduo contra a covariável ou contra o valor ajustado, o
+diagnóstico que o Capítulo 3 sistematiza.
+
 ## Estimabilidade de funções lineares dos parâmetros {#estimabilidade}
 
 Quando $\mathbf{X}$ não tem posto coluna completo, nem todo parâmetro individual de
@@ -537,6 +575,38 @@ média do grupo A) coincidem exatamente. Essa invariância é a garantia formal 
 Capítulo 3 produz as mesmas conclusões independentemente de qual codificação de contrastes o
 software usa internamente.
 
+### Colunas quase colineares: estimável, mas impreciso {#colinearidade}
+
+Estimabilidade é uma questão de tudo ou nada: uma coluna exatamente redundante tira o posto de
+$\mathbf X$, e o `lm()` simplesmente devolve `NA` para ela. A situação prática mais comum é outra:
+uma coluna **quase** redundante. Tudo continua estimável, mas
+$\mathrm{Var}(\hat{\boldsymbol\beta}) = \sigma^2(\mathbf X'\mathbf X)^{-1}$ explode, porque
+$\mathbf X'\mathbf X$ fica próxima de singular.
+
+```{r c2-colinearidade}
+d_col <- dados_api
+set.seed(5)
+d_col$carga_proxy <- d_col$requisicoes + rnorm(nrow(d_col), 0, 5)   # outra medida da carga, com ruído
+m_req <- lm(tempo_resposta ~ requisicoes, data = d_col)
+m_dup <- lm(tempo_resposta ~ requisicoes + I(requisicoes / 1000), data = d_col)   # exata
+m_qua <- lm(tempo_resposta ~ requisicoes + carga_proxy, data = d_col)              # quase
+coef(m_dup)                                    # a coluna redundante sai NA
+r2_aux <- summary(lm(requisicoes ~ carga_proxy, data = d_col))$r.squared
+ep <- function(m) summary(m)$coefficients["requisicoes", "Std. Error"]
+c(EP_sozinha = ep(m_req), EP_com_proxy = ep(m_qua), VIF = 1 / (1 - r2_aux))
+```
+
+O coeficiente de determinação entre `requisicoes` e a outra medida da carga é
+$R^2 = `r mfmt(r2_aux, 4)`$, e o erro-padrão (EP) da inclinação passa de `r fmt(ep(m_req), 4)` para
+`r fmt(ep(m_qua), 4)`, `r fmt(ep(m_qua) / ep(m_req), 0)` vezes maior. O fator é a raiz do
+**fator de inflação da variância** (VIF, *variance inflation factor*),
+$$\text{VIF}_j = \frac{1}{1-R_j^2} = `r mfmt(1 / (1 - r2_aux), 0)`,$$
+em que $R_j^2$ é o coeficiente de determinação da regressão da coluna $j$ nas demais. A identidade
+$\mathrm{Var}(\hat\beta_j) = \sigma^2\,\text{VIF}_j / \sum_i (x_{ij}-\bar x_j)^2$ sai do modelo
+particionado da Seção \@ref(modelo-particionado). Num experimento, o pesquisador **escolhe** as
+colunas de $\mathbf X$, e os delineamentos balanceados dos capítulos seguintes as fazem ortogonais:
+$R_j^2 = 0$ e $\text{VIF}_j = 1$ por construção.
+
 ### A pseudoinversa de Moore-Penrose via decomposição em valores singulares {#svd-moore-penrose}
 
 O chunk anterior usou `MASS::ginv()` para obter *uma* inversa generalizada de $\mathbf{X}'\mathbf{X}$
@@ -619,6 +689,30 @@ estável para lidar com matrizes próximas de deficientes em posto (por exemplo,
 covariáveis são quase, mas não exatamente, colineares), e é o algoritmo que pacotes de álgebra
 linear (R, `numpy`, `MATLAB`) de fato usam por trás de rotinas como `MASS::ginv()`.
 
+Há também um algoritmo de papel e lápis, útil para ver que a inversa generalizada não é única.
+Para uma matriz simétrica $\mathbf A$ de posto $r$: (1) escolha uma submatriz $r\times r$ de posto
+completo; (2) inverta-a; (3) transponha; (4) devolva-a às posições originais e preencha o resto com
+zeros. O resultado $\mathbf G$ satisfaz $\mathbf A\mathbf G\mathbf A=\mathbf A$, e escolhas
+diferentes de submatriz dão inversas diferentes.
+
+```{r c2-ginv-passos}
+A <- matrix(c(4,2,2, 2,2,0, 2,0,2), 3, 3, byrow = TRUE)   # X'X de um DCA, 2 tratamentos, 2 réplicas
+g_inv <- function(A, idx) {
+  G <- matrix(0, nrow(A), ncol(A))
+  G[idx, idx] <- t(solve(A[idx, idx]))
+  G
+}
+G1 <- g_inv(A, c(2, 3)); G2 <- g_inv(A, c(1, 2))
+c(posto = qr(A)$rank, G1_valida = isTRUE(all.equal(A %*% G1 %*% A, A)),
+  G2_valida = isTRUE(all.equal(A %*% G2 %*% A, A)), iguais = isTRUE(all.equal(G1, G2)))
+lam <- A[2, ]                                              # combinação das linhas: estimável
+rbind(`λ'G1A` = drop(lam %*% G1 %*% A), `λ'G2A` = drop(lam %*% G2 %*% A))
+```
+
+As duas inversas são válidas e diferentes, e para um $\boldsymbol\lambda'$ no espaço-linha de
+$\mathbf A$ as duas devolvem o próprio $\boldsymbol\lambda'$: é o critério de estimabilidade,
+verificado com duas escolhas arbitrárias.
+
 ## O teorema de Gauss-Markov e o BLUE (melhor estimador linear não viesado) {#gauss-markov}
 
 Sob as suposições de Gauss-Markov ($\mathrm{E}[\boldsymbol{\varepsilon}] = \mathbf{0}$,
@@ -666,6 +760,41 @@ vcov(mod_simples)
 
 As duas matrizes coincidem: `vcov()` do R não faz nada além de aplicar
 $\hat{\sigma}^2(\mathbf{X}'\mathbf{X})^{-1}$.
+
+### "Melhor" só entre os não viesados: um contraexemplo com ridge {#gauss-markov-ridge}
+
+Gauss-Markov ordena os estimadores **lineares não viesados**; fora dessa classe pode haver coisa
+melhor em erro quadrático médio (EQM). Com duas covariáveis de correlação 0,95, $n=30$,
+$\beta_1=\beta_2=1$ e $\sigma=3$, comparamos mínimos quadrados ordinários (MQO) com a regressão
+*ridge*, $\hat{\boldsymbol\beta}_\lambda = (\mathbf X'\mathbf X+\lambda\mathbf I)^{-1}\mathbf X'\mathbf Y$
+(covariáveis centradas, $\lambda=10$), em 2.000 amostras.
+
+```{r c2-ridge}
+set.seed(31)
+ridge_sim <- replicate(2000, {
+  x1 <- rnorm(30); x2 <- 0.95 * x1 + sqrt(1 - 0.95^2) * rnorm(30)
+  y  <- x1 + x2 + rnorm(30, 0, 3)
+  Xc <- scale(cbind(x1, x2), scale = FALSE); yc <- y - mean(y)
+  c(mqo   = solve(crossprod(Xc), crossprod(Xc, yc))[1],
+    ridge = solve(crossprod(Xc) + 10 * diag(2), crossprod(Xc, yc))[1])
+})
+tab_ridge <- tibble(Estimador = c("MQO", "Ridge, λ = 10"),
+                    Viés = rowMeans(ridge_sim) - 1, Variância = apply(ridge_sim, 1, var)) %>%
+  mutate(EQM = Viés^2 + Variância)
+```
+
+```{r c2-ridge-tab, echo=FALSE}
+tab_ridge %>% mutate(across(-Estimador, ~ fmt(.x, 3))) %>%
+  kable(align = "lccc", caption = "Estimação de β1 com duas covariáveis de correlação 0,95: MQO é não viesado, mas o ridge, viesado, tem erro quadrático médio muito menor.") %>%
+  kable_styling(full_width = FALSE)
+```
+
+O ridge troca um viés de `r fmt(tab_ridge$Viés[2], 3)` por uma variância
+`r fmt(tab_ridge$Variância[1] / tab_ridge$Variância[2], 0)` vezes menor, e seu EQM é
+`r fmt(tab_ridge$EQM[1] / tab_ridge$EQM[2], 1)` vezes menor que o de MQO. Gauss-Markov não é
+desmentido: o ridge está fora da classe. Em delineamento de experimentos insistimos no não-viés
+porque o alvo é o efeito causal, e os desenhos balanceados tornam as colunas ortogonais, o que
+elimina a colinearidade que dá vantagem ao ridge (Seção \@ref(colinearidade)).
 
 ## A matriz de projeção {#matriz-projecao}
 
@@ -722,6 +851,47 @@ que a Seção \@ref(matriz-projecao) formaliza: $\hat{\mathbf{Y}}$ é a "sombra"
 $\mathbf{Y}$ sobre o subespaço, e o resíduo $\mathbf{e}$ é, por construção, perpendicular a esse
 subespaço inteiro — nunca correlacionado com nenhuma coluna de $\mathbf{X}$, o fato algébrico
 $\mathbf{X}'\mathbf{e}=\mathbf{0}$ já usado na Seção \@ref(minimos-quadrados).
+
+Com $n=3$ observações e $p=2$ colunas o desenho deixa de ser esquemático: $\mathbb R^3$ cabe numa
+figura, e o espaço-coluna é um plano. Tome $\mathbf Y=(1,3,2)'$ e $\mathbf X$ com colunas
+$(1,1,1)'$ e $(1,2,3)'$.
+
+```{r c2-proj-num}
+Xg <- cbind(1, c(1, 2, 3)); Yg <- c(1, 3, 2)
+Hg <- Xg %*% solve(crossprod(Xg)) %*% t(Xg)    # a matriz de projeção
+Yh <- drop(Hg %*% Yg); eg <- Yg - Yh
+rbind(Y_chapeu = Yh, residuo = eg)
+c(Xte = z0(drop(crossprod(Xg, eg))), norma2_Y = sum(Yg^2), norma2_Yh = sum(Yh^2), norma2_e = sum(eg^2))
+```
+
+```{r c2-proj-3d, echo=FALSE, fig.cap="A projeção ortogonal em três dimensões (gire com o mouse na versão HTML): o plano azul é o espaço-coluna de X, gerado por (1,1,1)' e (1,2,3)'; Y = (1,3,2)' (preto) é projetado em Y-chapéu (azul escuro), e o resíduo e (laranja) é perpendicular ao plano.", out.width="70%"}
+if (!knitr::is_latex_output()) {
+  gr  <- expand.grid(a = seq(-0.2, 2.2, length.out = 10), b = seq(-0.3, 1.1, length.out = 10))
+  pts <- t(Xg %*% rbind(gr$a, gr$b))
+  seg <- function(p, q, cor, nome) list(type = "scatter3d", mode = "lines+markers",
+    x = c(p[1], q[1]), y = c(p[2], q[2]), z = c(p[3], q[3]), name = nome,
+    line = list(color = cor, width = 7), marker = list(size = 3, color = cor))
+  add_seg <- function(p, ...) do.call(plotly::add_trace, c(list(p), seg(...)))
+  plotly::plot_ly() %>%
+    plotly::add_trace(type = "mesh3d", x = pts[, 1], y = pts[, 2], z = pts[, 3], opacity = 0.25,
+                      color = I("#3b5bdb"), name = "espaço-coluna de X", showlegend = TRUE) %>%
+    add_seg(c(0, 0, 0), Yg, "#222222", "Y") %>%
+    add_seg(c(0, 0, 0), Yh, "#1d3fa8", "Ŷ = HY") %>%
+    add_seg(Yh, Yg, "#d98324", "e = Y − Ŷ") %>%
+    plotly::layout(scene = list(xaxis = list(title = "obs 1"), yaxis = list(title = "obs 2"),
+                                zaxis = list(title = "obs 3"),
+                                camera = list(eye = list(x = 1.25, y = -1.1, z = 0.55))),
+                   legend = list(orientation = "h")) %>%
+    plotly::config(displayModeBar = FALSE)
+}
+```
+
+$\hat{\mathbf Y} = (`r mfmt(Yh[1])`;\ `r mfmt(Yh[2])`;\ `r mfmt(Yh[3])`)'$ é o pé da perpendicular
+baixada de $\mathbf Y$ ao plano, $\mathbf e = (`r mfmt(eg[1])`;\ `r mfmt(eg[2])`;\ `r mfmt(eg[3])`)'$
+é ortogonal às duas colunas ($\mathbf X'\mathbf e = \mathbf 0$), e o teorema de Pitágoras dá
+$\lVert\mathbf Y\rVert^2 = `r mfmt(sum(Yg^2))` = `r mfmt(sum(Yh^2))` + `r mfmt(sum(eg^2))` = \lVert\hat{\mathbf Y}\rVert^2 + \lVert\mathbf e\rVert^2$.
+A tabela de análise de variância (ANOVA) do Capítulo 3 é esta identidade, com o espaço-coluna
+partido em pedaços ortogonais.
 
 $\mathbf{P}_X$ tem três propriedades algébricas que a caracterizam como projeção ortogonal, e as
 duas primeiras se demonstram diretamente da definição:
@@ -1011,6 +1181,36 @@ c(sq_extra = sq_extra, gl_extra = gl_extra, F = F_extra,
 Os valores batem exatamente com a saída de `anova()` — o modelo particionado é, literalmente, a
 conta que o R faz internamente.
 
+### Um termo irrelevante sorteado: o que a soma de quadrados extra faz em média {#termo-irrelevante}
+
+Se o termo $\mathbf X_2$ não afeta a resposta ($\boldsymbol\beta_2=\mathbf 0$), a soma de quadrados
+extra tem esperança $(p-p_1)\sigma^2$, o teste $F$ mantém o nível nominal e os coeficientes de
+$\mathbf X_1$ continuam não viesados; o custo é perder $p-p_1$ graus de liberdade (gl) de erro.
+Verificamos com o exemplo do sono e da cafeína, acrescentando um **dia da semana sorteado** (5
+níveis, 4 gl) que não tem efeito nenhum.
+
+```{r c2-irrelevante}
+set.seed(32)
+n_s <- nrow(dados_sono)
+Xbase <- model.matrix(~ horas_sono + cafeina_mg, data = dados_sono)
+irr <- replicate(2000, {
+  y   <- drop(Xbase %*% c(480, -18, 0.22)) + rnorm(n_s, 0, 22)
+  dia <- factor(sample(rep(1:5, length.out = n_s)))
+  m0 <- lm(y ~ horas_sono + cafeina_mg, data = dados_sono)
+  m1 <- lm(y ~ horas_sono + cafeina_mg + dia, data = dados_sono)
+  a  <- anova(m0, m1)
+  c(rej = a[2, "Pr(>F)"] < 0.05, qm_extra = a[2, "Sum of Sq"] / 4,
+    b0 = unname(coef(m0)["cafeina_mg"]), b1 = unname(coef(m1)["cafeina_mg"]))
+})
+rowMeans(irr)
+```
+
+O quadrado médio extra do dia tem média `r fmt(mean(irr["qm_extra", ]), 0)`, perto de
+$\sigma^2 = 22^2 = 484$; o teste $F$ rejeita $H_0$ em `r fmt(100 * mean(irr["rej", ]), 1)`% das
+vezes, o nível nominal de 5%; e o coeficiente da cafeína tem média `r fmt(mean(irr["b0", ]), 3)` sem
+o dia e `r fmt(mean(irr["b1", ]), 3)` com ele, com desvios-padrão `r fmt(sd(irr["b0", ]), 4)` e
+`r fmt(sd(irr["b1", ]), 4)`. O termo inútil custa graus de liberdade, não viés.
+
 ## O teorema de Frisch-Waugh-Lovell {#fwl}
 
 A seção anterior respondeu "a covariável extra ($\mathbf{X}_2$) ajuda a explicar $\mathbf{Y}$?"
@@ -1146,6 +1346,43 @@ cafeína e tempo de reação depois de remover tudo o que horas de sono já expl
 de pontos, e sua inclinação, que a regressão múltipla completa está de fato usando para estimar
 $\hat\beta_{\text{cafeína}}$, mesmo que `lm(tempo_reacao ~ horas_sono + cafeina_mg)` nunca calcule
 esses resíduos explicitamente.
+
+### Cafeína sorteada ou observada, com ou sem o sono {#fwl-sorteio}
+
+O FWL diz o que muda quando a variável de interesse é **sorteada**: o resíduo $\tilde{\mathbf X}_2$
+fica praticamente igual a $\mathbf X_2$ centrado, e incluir $\mathbf X_1$ não muda a esperança do
+coeficiente, só a sua variância. Comparamos quatro situações em 2.000 estudos de 60 pessoas, com
+efeito verdadeiro de 0,22 ms por mg: cafeína sorteada ou observada (quem dorme menos toma mais
+café) e modelo com ou sem o sono.
+
+```{r c2-caf-sim}
+set.seed(33)
+sim_caf <- function(sorteada) {
+  sono <- runif(60, 4, 9)
+  caf  <- if (sorteada) runif(60, 0, 200) else pmax(0, 320 - 30 * sono + rnorm(60, 0, 30))
+  tr   <- 480 - 18 * sono + 0.22 * caf + rnorm(60, 0, 22)
+  c(sem_sono = unname(coef(lm(tr ~ caf))[2]), com_sono = unname(coef(lm(tr ~ sono + caf))[3]))
+}
+cs <- replicate(2000, sim_caf(TRUE)); co <- replicate(2000, sim_caf(FALSE))
+tab_caf <- tibble(Regime = rep(c("Cafeína sorteada", "Cafeína observada"), each = 2),
+                  Modelo = rep(c("tr ~ cafeína", "tr ~ sono + cafeína"), 2),
+                  Média = c(rowMeans(cs), rowMeans(co)), DP = c(apply(cs, 1, sd), apply(co, 1, sd)))
+```
+
+```{r c2-caf-tab, echo=FALSE}
+tab_caf %>% mutate(Média = fmt(Média, 3), DP = fmt(DP, 3)) %>%
+  kable(align = "llcc", caption = "Coeficiente da cafeína em 2.000 estudos por cenário (efeito verdadeiro: 0,22 ms por mg). Com a cafeína sorteada, o sono só muda a precisão; com a cafeína observada, ele corrige o viés porque é a única variável que liga cafeína e tempo de reação.") %>%
+  kable_styling(full_width = FALSE)
+```
+
+Com a cafeína sorteada, as duas médias acertam e incluir o sono reduz o desvio-padrão
+`r fmt(tab_caf$DP[1] / tab_caf$DP[2], 1)` vezes: é a lógica da análise de covariância (ANCOVA). Com a
+cafeína observada, o modelo sem o sono dá `r fmt(tab_caf$Média[3], 3)`, quase o triplo do efeito;
+com o sono, `r fmt(tab_caf$Média[4], 3)`. O controle estatístico funcionou aqui **porque** o sono
+era a única variável que ligava as duas e alguém a mediu; note ainda que o desvio-padrão com o sono
+(`r fmt(tab_caf$DP[4], 3)`) é maior que no regime sorteado, porque a cafeína observada, depois de
+residualizada no sono, varia menos. O sorteio dá as duas coisas: não-viés sem depender do que foi
+medido, e a maior variação útil da variável de interesse.
 
 ## Distribuição de formas lineares e quadráticas {#formas-quadraticas}
 
@@ -1347,6 +1584,38 @@ $\widehat{\text{Cov}}(x,z)/\widehat{\text{Var}}(x)$. O que o sorteio faz com o n
 </ol>
 </div>
 ```
+
+### O mesmo $\mathbf X$ num teste de carga e nos registros de produção {#cnc-cap2-carga}
+
+O exemplo da API (Seção \@ref(modelo-geral)) usou dados de produção. Suponha que o congestionamento
+da rede, não medido, atrase a resposta em 0,6 ms por unidade e que, em produção, ele suba com a
+carga (0,08 unidade por requisição), enquanto num **teste de carga** planejado a equipe fixa os
+níveis de carga (50, 100, …, 500 requisições), sorteia a ordem das rodadas e o congestionamento não
+tem relação com o nível escolhido. O efeito verdadeiro da carga é 0,35 ms por requisição.
+
+```{r c2-carga-cnc}
+set.seed(21)
+sim_carga <- function(planejado) {
+  req <- if (planejado) sample(rep(seq(50, 500, by = 50), 6)) else round(runif(60, 10, 500))
+  congest <- if (planejado) rnorm(60, 0, 10) else 0.08 * req + rnorm(60, 0, 10)
+  tempo <- 42 + 0.35 * req + 0.6 * congest + rnorm(60, 0, 12)
+  coef(lm(tempo ~ req))[2]
+}
+inc_plan <- replicate(1000, sim_carga(TRUE)); inc_prod <- replicate(1000, sim_carga(FALSE))
+```
+
+```{r c2-carga-tab, echo=FALSE}
+tibble(Origem = c("Teste de carga planejado (níveis fixos, ordem sorteada)", "Registros de produção"),
+       `Inclinação média` = fmt(c(mean(inc_plan), mean(inc_prod)), 3),
+       `Desvio-padrão` = fmt(c(sd(inc_plan), sd(inc_prod)), 3)) %>%
+  kable(align = "lcc", caption = "Inclinação da carga estimada por lm(tempo ~ requisições) em 1.000 conjuntos de dados de cada origem; o efeito verdadeiro é 0,35 ms por requisição.") %>%
+  kable_styling(full_width = FALSE)
+```
+
+Os dois regimes usam a mesma regressão e matrizes $\mathbf X$ da mesma forma. No teste planejado,
+a inclinação média é `r fmt(mean(inc_plan), 3)`; em produção, `r fmt(mean(inc_prod), 3)`, perto de
+$0{,}35 + 0{,}6\times0{,}08 = `r mfmt(0.35 + 0.6 * 0.08, 3)`$, o efeito da carga somado ao
+viés $\gamma\delta$ da fórmula da variável omitida acima, agora com $\gamma = 0{,}6$ e $\delta = 0{,}08$.
 
 ## Resumo do capítulo
 

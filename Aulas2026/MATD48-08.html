@@ -59,7 +59,7 @@ O Kruskal-Wallis troca normalidade por postos, mas continua precisando do sortei
 
 ## Duas situações, duas soluções
 
-Esta aula fecha o Capítulo 3 com duas ferramentas que resolvem problemas diferentes:
+Esta aula fecha o DCA (delineamento completamente aleatorizado) com duas ferramentas que resolvem problemas diferentes:
 
 - **ANCOVA** (análise de covariância) — os grupos foram aleatorizados, mas diferem por acaso em uma variável medida
   *antes* do tratamento. Como ajustar por isso e ganhar precisão?
@@ -91,7 +91,7 @@ A ideia de combinar regressão e ANOVA para ajustar por uma covariável remonta 
 
 ## ANCOVA em notação matricial
 
-Nenhuma teoria nova: a covariável é só **mais uma coluna** de `\(\mathbf X\)` (Cap. 2).
+Nenhuma teoria nova: a covariável é só **mais uma coluna** de `\(\mathbf X\)` (Aula 02).
 
 `$$\mathbf Y = \mathbf X\boldsymbol\beta+\boldsymbol\varepsilon, \qquad
 \mathbf X=\big[\mathbf X_{\text{trat}} \mid \mathbf z\big], \qquad
@@ -116,7 +116,7 @@ Dois ganhos simultâneos:
    eliminou por completo (ela garante comparabilidade *em expectativa*, não em cada amostra).
 
 2. **Precisão**: remove do erro experimental a variação explicada pela covariável — o mesmo
-   espírito da blocagem (Capítulo 4), mas com uma variável contínua em vez de um agrupamento
+   espírito da blocagem (Aula 09), mas com uma variável contínua em vez de um agrupamento
    categórico (Montgomery, 2017).
 
 --
@@ -267,8 +267,8 @@ emmeans(mod_ancova, ~ dose)       # médias de dose já ajustadas para o basal m
 ```
 
 `basal` é altamente significativo, e o `QME` (Residuals) cai de
-41.2 (ANOVA sem covariável, Aula 07)
-para 19.4: a comparação entre doses ficou mais precisa.
+41,2 (ANOVA sem covariável, Aula 07)
+para 19,4: a comparação entre doses ficou mais precisa.
 
 ---
 
@@ -277,7 +277,7 @@ para 19.4: a comparação entre doses ficou mais precisa.
 &lt;table class="table" style="font-size: 17px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
  &lt;thead&gt;
   &lt;tr&gt;
-   &lt;th style="text-align:left;"&gt; dose &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; dose &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; média bruta &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; basal médio &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; correção &lt;/th&gt;
@@ -286,44 +286,44 @@ para 19.4: a comparação entre doses ficou mais precisa.
  &lt;/thead&gt;
 &lt;tbody&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; 0 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 89.4 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 58.7 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 2.2 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 91.6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 89,4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 58,7 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2,2 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 91,6 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; 50 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 112.0 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 70.4 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -5.1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 106.8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 50 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 112,0 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 70,4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -5,1 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 106,8 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; 100 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 112.3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 61.2 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.6 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 112.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 100 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 112,3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 61,2 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0,6 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 112,9 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; 150 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 117.0 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 61.4 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.5 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 117.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 150 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 117,0 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 61,4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0,5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 117,4 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; 200 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 105.3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 59.1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1.9 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 107.3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 200 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 105,3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 59,1 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1,9 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 107,3 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
-Com `\(\hat\beta=0.62\)`: o grupo de 50 mg calhou de receber participantes com atenção
+Com `\(\hat\beta=0{,}62\)`: o grupo de 50 mg calhou de receber participantes com atenção
 basal **alta** (o sorteio equilibra só em média). Parte da sua média bruta vem disso, não da dose,
 e a fórmula `\(\bar y_{i\cdot}-\hat\beta(\bar x_{i\cdot}-\bar x_{\cdot\cdot})\)` desconta essa parte.
 Depois do ajuste, o grupo de 50 mg desce e o de 150 mg fica claramente no topo.
@@ -436,6 +436,12 @@ kruskal.test(tempo_ms ~ config, data = dados_scripts)
 ## Kruskal-Wallis chi-squared = 22.026, df = 3, p-value = 6.443e-05
 ```
 
+
+
+ANOVA: valor-*p* &lt; 0,001; Kruskal-Wallis: valor-*p* &lt; 0,001. Os 4 tempos
+lentos inflam o `\(QM_E\)` da ANOVA; nos postos, eles são só "os maiores", e o sinal das configurações
+continua visível.
+
 ---
 
 ## Comparações par a par não paramétricas
@@ -501,6 +507,58 @@ Kruskal-Wallis troca a normalidade por postos, mas também depende do sorteio pa
    sobre a interpretação de uma rejeição de `\(H_0\)`, quando os grupos podem diferir em variância
    e não só em posição central?
 
+
+---
+
+## Pergunta 3 em números: ANOVA ou Kruskal-Wallis?
+
+
+
+1.000 experimentos de 40 carregamentos, com e sem 4 conexões lentas:
+
+| Cenário | ANOVA rejeita | Kruskal-Wallis rejeita |
+|---|---|---|
+| `\(H_0\)` verdadeira, sem lentos | 6,1% | 4,7% |
+| `\(H_0\)` verdadeira, com lentos | 2,3% | 3,5% |
+| Efeito real, sem lentos (poder) | 100,0% | 100,0% |
+| Efeito real, com lentos (poder) | 7,1% | 98,3% |
+
+Nenhum dos dois passa do nível de 5% (com os lentos, a ANOVA fica até conservadora). Sem lentos,
+os dois detectam o efeito; com eles, o poder da ANOVA cai para 7,1% e o
+do Kruskal-Wallis fica em 98,3%. A decisão depende de **quanto** o desvio pesa, não do valor-*p* de
+um Shapiro-Wilk.
+
+---
+
+## Pergunta 4 em números: mesma mediana, variâncias diferentes
+
+
+
+Três grupos (30, 10, 10) com a **mesma** mediana, 2.000 experimentos:
+
+- Mesma variância: Kruskal-Wallis rejeita em 4,0%, o nível nominal.
+- DP 3 vezes maior nos grupos pequenos: rejeita em 13,6%.
+- Dois grupos com a mesma mediana, um normal e outro assimétrico: 9,9%.
+
+Uma rejeição diz que as distribuições diferem, não necessariamente que as medianas diferem. Ler o
+resultado como "o grupo B tem tempos maiores" exige supor que as formas são iguais.
+
+---
+
+## Controlado × não controlado em números: o acaso desbalanceia, a ANCOVA conserta
+
+
+
+Efeito verdadeiro: 5 pontos. Dose sorteada entre 40 pessoas, 2.000 experimentos:
+
+| | Sem covariável | Com covariável (ANCOVA) |
+|---|---|---|
+| Média da estimativa | 5,12 | 5,08 |
+| Desvio-padrão | 1,97 | 1,60 |
+| Erro médio absoluto nos 10% mais desbalanceados | 2,54 | 1,28 |
+
+Em média, os dois acertam: o sorteio já tirou o viés. Num experimento **particular** que calhou
+desbalanceado, a ANCOVA desconta o acaso; é ganho de precisão, não correção de viés.
 
 ---
 
@@ -628,7 +686,8 @@ kruskal.test(y ~ grupo)$statistic   # kruskal.test() ja aplica a correcao sozinh
 
 --
 
-`H` sem correção (21.265) e `H` corrigido, do `kruskal.test()`, diferem —
+`H` sem correção (21,265) e `H` corrigido, do `kruskal.test()`
+(22,873), diferem —
 `kruskal.test()` já faz a correção automaticamente, mas **saber que ela existe** é o que a Lista 08
 pede: com respostas discretas, ignorar empates entrega um teste conservador demais.
 
@@ -642,7 +701,7 @@ pede: com respostas discretas, ignorar empates entrega um teste conservador dema
   A média ajustada desconta o que cada grupo deve ao seu valor médio de covariável.
 - Kruskal-Wallis (`\(H\)` = dispersão dos postos médios dos grupos) testa igualdade de distribuições, sem supor normalidade — a
   alternativa quando os pressupostos da ANOVA falham e transformações não bastam.
-- Com isso, encerramos o Capítulo 3 (DCA, delineamento completamente aleatorizado). Próximo bloco de aulas: delineamentos com **blocos**.
+- Com isso, encerramos o DCA (delineamento completamente aleatorizado). Próximo bloco de aulas: delineamentos com **blocos**.
 - **Controlado × não controlado:** com tratamento sorteado, a ANCOVA compra **precisão**; com dados observacionais, ela corrige só o viés do que foi medido. Covariável medida depois do tratamento não se ajusta em nenhum dos dois.
 
 ---
