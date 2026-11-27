@@ -988,3 +988,27 @@ Ver memória de sessão `matd48-rigor-padrao` para o texto completo desta diretr
     e 10 sem transbordo e sem LaTeX cru; PDF 254 páginas, 147/147 caixas, 116 figuras. Aviso
     antigo, não tratado: label `tab:tabela-papel-variaveis-mojarra` duplicado no LaTeX. Nada
     commitado.
+- **2026-11-26 — aulas 09–14 levadas ao livro por inteiro (Caps. 4, 5 e 6)**
+  - **Pedido do professor:** "os exemplos bem desenvolvidos nos slides devem estar no livro, era
+    para atualizar todo". Os decks 09–14 tinham ganho ~8 800 linhas em nov/2026 que o livro não tinha.
+  - **Cap. 4:** seção do DBCA reescrita a partir da aula 09 (campo com gradiente, população
+    conceitual e Hasse, forma matricial, E[QM], bloco aleatório, teste de Tukey, Yates, eficiência
+    relativa, exemplos completos do pepino e do algodão, simulação, teste de aleatorização, DBCA no R);
+    Friedman e BIB a partir da aula 10 (postos, Nemenyi, terapia, Likert, construções, plano de Fano,
+    equações normais reduzidas, painel de cafés, Durbin, simulação do degustador que escolhe);
+    quadrado latino e greco-latino a partir da aula 11 (cubo 3D, Yates passo a passo, três cenários
+    de réplica, exemplo dos adubos, polímeros). Mantidos do livro: e-commerce, Youden e MOLS. A
+    eficiência relativa do QL passou a usar a fórmula de Cochran-Cox dos slides.
+  - **Cap. 5:** aula 12 inserida nas seções existentes (OFAT simulado, 2×2, perfis, Hasse do A×B,
+    modelo misto, A/B desbalanceado, matriz soma-zero, cubo do químico) e nova seção de exemplos
+    completos (pepino, químico 2³, extração 3³, biodiesel) e "O fatorial no R".
+  - **Cap. 6:** aulas 13 e 14 (cubo e tabela de sinais em 3D, planta piloto, Yates, Hasse do 2³,
+    esparsidade/Daniel/Lenth, confusão e pontos centrais, exemplo completo do biodiesel 2⁴, 3^k com
+    energia de corte e AB/AB², 3³ em blocos, fracionados, resolução, dobra, meia fração do biodiesel,
+    introdução à MSR com secagem de fruta e energia de corte). Discussão de "dados de acaso" da aula
+    14 no Cap. 7.
+  - **Infraestrutura:** `gerar_pdf_livro.R` copia todos os `*_helpers.R`; `livro-latex-setup.R` torna
+    `layout/style/config/add_trace` inofensivos sobre a figura estática do PDF; cores `greyNN` do R
+    definidas no preâmbulo; tamanho de chunk em `px` não vale no LaTeX (use `%`).
+  - **Verificação:** livro 215/215 imagens, 0 `\@ref` quebrado, 0 legenda em inglês, gráficos 3D
+    visíveis no HTML; PDF 425 páginas, 128/128 caixas, 240 figuras. Nada commitado.

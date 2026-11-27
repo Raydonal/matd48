@@ -28,8 +28,8 @@ dir.create(file.path(build, "Aulas2026"), recursive = TRUE)
 file.copy(file.path(raiz, "Aulas2026", "assets"), file.path(build, "Aulas2026"), recursive = TRUE)
 dir.create(file.path(build, "Livro"))
 fontes <- c(Sys.glob(file.path(raiz, "Livro", "*.Rmd")),
-            file.path(raiz, "Livro", c("_bookdown.yml", "refs.bib", "hasse_helpers.R",
-                                       "comparacoes_helpers.R", "controle_helpers.R", "data", "figuras")))
+            Sys.glob(file.path(raiz, "Livro", "*_helpers.R")),   # hasse, comparacoes, controle, planos3d
+            file.path(raiz, "Livro", c("_bookdown.yml", "refs.bib", "data", "figuras")))
 file.copy(fontes, file.path(build, "Livro"), recursive = TRUE)
 file.copy(file.path(raiz, "scripts", c("caixas-latex.lua", "livro-latex-preamble.tex",
                                      "livro-latex-setup.R")),

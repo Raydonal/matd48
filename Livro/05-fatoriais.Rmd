@@ -12,9 +12,49 @@ suppressPackageStartupMessages({
   library(tidyverse)
   library(kableExtra)
   library(broom)
+  library(emmeans)
+  library(car)
+  library(cowplot)
 })
 source("hasse_helpers.R")
+source("planos3d_helpers.R")   # gráficos 3D interativos (plotly)
 source("controle_helpers.R")   # fio condutor: controlado x não controlado (seção ao fim do capítulo)
+# formatação de números na prosa (vírgula decimal)
+fm <- function(x, d = 2) formatC(x, format = "f", digits = d, decimal.mark = ",")
+fp0 <- function(p) ifelse(p < 0.001, "< 0,001", formatC(p, format = "f", digits = 3, decimal.mark = ","))
+fp  <- function(p) ifelse(p < 0.001, "< 0,001", paste("=", fp0(p)))   # para a prosa: "$p$ `r fp(x)`"
+fmm <- function(x, d = 2) gsub(",", "{,}", fm(x, d), fixed = TRUE)    # número dentro de $...$
+tema <- theme_minimal(base_size = 14) + theme(legend.position = "top")
+AZUL <- "#1f6fb2"; LARANJA <- "#c46a00"; VERDE <- "#2e8b57"; ROXO <- "#6a3fa0"
+```
+
+
+```{r c5-dados, include=FALSE}
+# --- Pepino: irrigação (2 níveis) x silício (4 doses), 3 blocos -------------------------
+pep12 <- read_csv("data/pepino.csv", show_col_types = FALSE) %>%
+  mutate(riego   = factor(riego, levels = c(0.5, 1), labels = c("Lâmina 0,5", "Lâmina 1,0")),
+         silicio = factor(silicio, levels = c("0 ml", "500 ml", "1000 ml", "1500 ml"),
+                          labels = c("0", "500", "1000", "1500")),
+         bloque  = factor(bloque))
+
+# --- Químico 2^3 (material de 2025): Temperatura, Concentração, Catalisador, 2 réplicas ---
+quimico_larga <- tibble(
+  trat = c("(1)", "t", "c", "tc", "k", "tk", "ck", "tck"),
+  T = rep(c(-1, 1), 4), C = rep(c(-1, -1, 1, 1), 2), K = rep(c(-1, 1), each = 4),
+  I = c(59, 74, 50, 69, 50, 81, 46, 79), II = c(61, 70, 58, 67, 54, 85, 44, 81)) %>%
+  mutate(media = (I + II) / 2, d = I - II, s2 = d^2 / 2)
+quimico <- quimico_larga %>%
+  pivot_longer(c(I, II), names_to = "replica", values_to = "y") %>%
+  dplyr::select(trat, T, C, K, replica, y)
+
+# --- Extração (acu12): viscosidade x salinidade x tempo, 3 níveis cada, 2 injeções ----
+acu12 <- read_csv("data/acuosas.csv", show_col_types = FALSE) %>%
+  transmute(viscosidade = factor(Viscosidad), salinidade = factor(Salinidad),
+            tempo = factor(Tiempo), injecao = factor(inyeccion), recuperacao = recupera)
+
+# --- Biodiesel (sub-desenho 2^3 do 2^4 do Capítulo 6) ----------------------------------------
+bio23 <- read_csv("data/biodiesel.csv", show_col_types = FALSE) %>%
+  filter(Agente == -1)
 ```
 
 Até aqui, cada capítulo tratou de **um único fator de tratamento** — a técnica de estudo, o
@@ -85,6 +125,131 @@ As oito combinações irrigação × silício têm três parcelas cada, com o tr
 sorteado. Em registros de produtores, quem irriga mais tende a usar mais insumos, inclusive
 silício: haveria muitas parcelas com os dois em nível alto e poucas, ou nenhuma, com irrigação
 baixa e silício alto, e a interação ficaria mal estimada ou não estimável.
+
+### Estruturas fatoriais e vocabulário {#fatorial-vocabulario}
+
+#### Estruturas fatoriais de tratamentos: de onde vêm
+
+Em muitos problemas a pergunta envolve **vários fatores ao mesmo tempo** sobre **uma** resposta:
+
+**Química.** Um químico quer saber como **temperatura** e **pressão** afetam o rendimento de uma reação — e se a melhor temperatura é a mesma em qualquer pressão.
+
+**Agronomia.** Um agrônomo compara **método de irrigação**, **tipo** e **dose** de fertilizante para maximizar a produção de uma cultivar.
+**Psicologia.** Tipo de instrução (exemplo resolvido × problema aberto) e tempo de estudo sobre o desempenho numa prova.
+
+**Ciência de dados.** Cor do botão × layout × texto do CTA (*call to action*, o botão que convida à ação) sobre a taxa de conversão de um site.
+
+A pergunta aqui **não** é "que delineamento uso" (DCA — delineamento completamente casualizado —, blocos, quadrado latino), e sim:
+
+> como investigar, de forma **eficiente**, o efeito de **todos** esses fatores — e de suas combinações — sobre a mesma resposta?
+
+#### Vocabulário: fator, nível, tratamento, célula
+
+- **Fator:** variável controlada pelo experimentador (temperatura, dose, layout). Pode ser **qualitativo** (catalisador A ou B) ou **quantitativo** (160 °C, 180 °C).
+- **Nível:** cada valor que o fator assume no experimento.
+- **Tratamento:** uma **combinação** de níveis — um de cada fator. Com $A$ em $a$ níveis e $B$ em $b$ níveis, há $ab$ tratamentos.
+- **Célula** (ou casela): o conjunto de unidades que recebeu um mesmo tratamento; $r$ réplicas por célula.
+
+**Estrutura fatorial ≠ delineamento.** "Fatorial" diz **quais tratamentos** existem (todas as combinações). O **delineamento** diz **como** os tratamentos são sorteados às unidades:
+
+- "experimento fatorial", sem mais nada, significa estrutura fatorial em **DCA**;
+- quando o sorteio é restrito, diz-se explicitamente: *fatorial em blocos* (o pepino deste capítulo), *fatorial em parcelas subdivididas* (Capítulo 4, Seção \@ref(split-plot)).
+
+### O OFAT na prática: uma simulação {#ofat-simulacao}
+
+#### O OFAT na prática: um rendimento com interação
+
+```{r c5-ofat-setup, include=FALSE}
+mu_ofat <- function(a, b) 50 + 3 * (a + b) - 2.5 * (a - b)^2   # verdade (desconhecida)
+grade5 <- expand_grid(a = 1:5, b = 1:5) %>% mutate(mu = mu_ofat(a, b))
+passo1 <- tibble(a = 1:5, b = 1) %>% mutate(mu = mu_ofat(a, b))
+a_otimo_ofat <- passo1$a[which.max(passo1$mu)]
+passo2 <- tibble(a = a_otimo_ofat, b = 1:5) %>% mutate(mu = mu_ofat(a, b))
+b_otimo_ofat <- passo2$b[which.max(passo2$mu)]
+caminho <- bind_rows(passo1, passo2 %>% filter(b != 1)) %>% mutate(ordem = row_number())
+fat33 <- expand_grid(a = c(1, 3, 5), b = c(1, 3, 5))
+mu_final_ofat <- mu_ofat(a_otimo_ofat, b_otimo_ofat)
+mu_max <- max(grade5$mu)
+```
+
+Temperatura ($A$) e tempo ($B$), 5 níveis cada; a média verdadeira (que o experimentador **não** conhece) é $\mu(a,b) = 50 + 3(a+b) - 2{,}5\,(a-b)^2$ — uma **crista diagonal**: o termo $(a-b)^2$ contém $-5ab$, uma interação.
+
+```{r c5-ofat-graf, fig.cap="Superfície verdadeira do rendimento em função da temperatura (A) e do tempo (B), com interação: as 9 corridas do OFAT (×) andam pelos eixos e param numa crista errada, enquanto as 9 corridas do fatorial 3 × 3 (quadrados) cobrem a região inteira.", echo=FALSE, fig.width=8.6, fig.height=4.1, out.width="88%"}
+ggplot(grade5, aes(a, b)) +
+  geom_tile(aes(fill = mu), color = "white") +
+  geom_text(aes(label = fm(mu, 1)), size = 3.6, color = "grey15") +
+  geom_path(data = caminho, color = LARANJA, linewidth = 1.2,
+            arrow = arrow(length = unit(0.12, "inches"))) +
+  geom_point(data = caminho, aes(shape = "OFAT (9 corridas)"), color = LARANJA, size = 4.5, stroke = 1.4) +
+  geom_point(data = fat33, aes(shape = "Fatorial 3×3 (9 corridas)"), color = AZUL, size = 7, stroke = 1.4) +
+  scale_shape_manual(values = c("OFAT (9 corridas)" = 4, "Fatorial 3×3 (9 corridas)" = 0), name = NULL) +
+  scale_fill_gradient(low = "#f4f6f8", high = "#7fb3d5", name = "média verdadeira") +
+  coord_equal() + labs(x = "A (temperatura, nível)", y = "B (tempo, nível)") +
+  theme_minimal(base_size = 12) + theme(legend.position = "right")
+```
+
+#### O que o OFAT encontrou
+
+**Passo 1:** fixa $B=1$ (o "padrão" do laboratório) e varia $A$ de 1 a 5 → melhor $A$ = `r a_otimo_ofat` (média `r fm(max(passo1$mu), 1)`).
+
+**Passo 2:** fixa $A$ = `r a_otimo_ofat` e varia $B$ → melhor $B$ = `r b_otimo_ofat` (média `r fm(mu_final_ofat, 1)`).
+
+O OFAT **para** em $(A,B)$ = (`r a_otimo_ofat`, `r b_otimo_ofat`) com rendimento `r fm(mu_final_ofat, 1)`. O ótimo real é $(5,5)$ com `r fm(mu_max, 1)` — **`r fm(mu_max - mu_final_ofat, 1)` unidades** acima.
+
+**Por quê?** Na presença de interação, "o melhor $A$" **depende de $B$**. O passo 1 escolheu o melhor $A$ *para $B=1$*, e o passo 2 nunca volta a mexer em $A$. O OFAT sobe a crista na direção dos eixos, mas a crista é **diagonal**.
+
+O fatorial $3\times3$ (quadrados azuis) gasta as **mesmas 9 corridas**, mas espalhadas em grade: ele vê o canto $(5,5)$ e, mais importante, vê que o efeito de $A$ muda de sinal conforme $B$ — isto é, **vê a interação**.
+
+#### Com ruído: 4 000 repetições dos dois planos
+
+```{r c5-ofat-sim, echo=FALSE}
+set.seed(12)
+sig_ofat <- 2.5
+sim_ofat <- replicate(4000, {
+  y1 <- mu_ofat(1:5, 1) + rnorm(5, 0, sig_ofat); a_s <- which.max(y1)
+  y2 <- c(y1[a_s], mu_ofat(a_s, 2:5) + rnorm(4, 0, sig_ofat)); b_s <- (1:5)[which.max(y2)]
+  g <- expand.grid(a = c(1, 3, 5), b = c(1, 3, 5))
+  yg <- mu_ofat(g$a, g$b) + rnorm(9, 0, sig_ofat); k <- which.max(yg)
+  c(OFAT = mu_ofat(a_s, b_s), Fatorial = mu_ofat(g$a[k], g$b[k]))
+})
+res_ofat <- tibble(Plano = c("OFAT (5 + 4 corridas)", "Fatorial 3×3 (9 corridas)"),
+                   `Rendimento verdadeiro médio no ponto escolhido` = fm(rowMeans(sim_ofat), 1),
+                   `% de vezes que achou o ótimo (5,5)` = fm(100 * rowMeans(sim_ofat == mu_max), 1))
+res_ofat %>% kable(format = "html", align = "lcc") %>% kable_styling(full_width = FALSE)
+```
+
+Cada corrida tem erro $N(0;\ `r fmm(sig_ofat, 1)`^2)$; o "vencedor" de cada plano é o ponto com maior valor **observado**, e anotamos o rendimento **verdadeiro** desse ponto.
+
+- O OFAT termina, em média, em `r fm(rowMeans(sim_ofat)[1], 1)` e **nunca** chega ao ótimo: o defeito é **estrutural**, não falta de réplica. Mais corridas OFAT não resolvem.
+- O fatorial, com o mesmo orçamento, acha o ótimo em `r fm(100 * mean(sim_ofat[2, ] == mu_max), 1)`% das vezes.
+
+Moral: com interação, **variar um fator por vez é olhar o problema por uma fresta**.
+
+#### O segundo defeito: eficiência
+
+Dois fatores de 2 níveis, $N$ corridas no total, efeito = diferença de duas médias.
+
+**OFAT** usa 3 combinações, $N/3$ corridas cada:
+$(-,-)$, $(+,-)$, $(-,+)$.
+
+Efeito de $A$ = $\bar y_{(+,-)} - \bar y_{(-,-)}$:
+$$\text{Var} = \frac{\sigma^2}{N/3}+\frac{\sigma^2}{N/3} = \frac{6\sigma^2}{N}$$
+E a interação **não é estimável** — falta $(+,+)$.
+**Fatorial** usa 4 combinações, $N/4$ cada.
+
+Efeito de $A$ = média das $N/2$ corridas com $A{+}$ menos média das $N/2$ com $A{-}$:
+$$\text{Var} = \frac{\sigma^2}{N/2}+\frac{\sigma^2}{N/2} = \frac{4\sigma^2}{N}$$
+**Todas** as $N$ corridas servem para $A$ **e** para $B$ **e** para $AB$.
+
+```{r c5-eficiencia, echo=FALSE}
+tibble(k = 2:5) %>%
+  mutate(`Var(efeito) OFAT` = paste0(2 * (k + 1), "σ²/N"), `Var(efeito) fatorial 2^k` = "4σ²/N",
+         `Eficiência relativa` = fm((k + 1) / 2, 1), `Interações estimáveis no fatorial` = 2^k - 1 - k) %>%
+  rename(`k fatores` = k) %>%
+  kable(format = "html", align = "c") %>% kable_styling(full_width = FALSE)
+```
+
+Com $k$ fatores, o OFAT precisa de $(k+1)/2$ vezes mais corridas para a mesma precisão — e ainda não estima nenhuma interação.
 
 ## O fatorial A×B: efeitos principais e interação {#modelo-axb}
 
@@ -168,6 +333,227 @@ As retas são quase paralelas — sinal de que a interação, embora presente na
 0{,}09$), é discreta perto do nível de significância usual de 5%: o efeito da dose de silício
 sobre a altura parece semelhante nas duas lâminas de irrigação, e o efeito da irrigação parece
 semelhante nas quatro doses.
+
+### Construindo a intuição num 2×2 {#intuicao-2x2}
+
+#### Construindo a intuição num 2×2: os números
+
+Exemplo do engenheiro químico (a Seção \@ref(fatorial-quimico) o acompanha inteiro): produção em função da **temperatura** $T$ (160 ou 180 °C) e do **catalisador** $K$ (A ou B). Cada média abaixo resume 4 corridas.
+
+```{r c5-tk-medias, include=FALSE}
+tk <- quimico %>%
+  group_by(T, K) %>% summarise(m = mean(y), .groups = "drop") %>%
+  mutate(Temperatura = ifelse(T < 0, "160 °C", "180 °C"), Catalisador = ifelse(K < 0, "A", "B"))
+m_tk <- function(t, k) tk$m[tk$T == t & tk$K == k]
+efT_A <- m_tk(1, -1) - m_tk(-1, -1)      # efeito de T com catalisador A
+efT_B <- m_tk(1,  1) - m_tk(-1,  1)      # efeito de T com catalisador B
+efK_160 <- m_tk(-1, 1) - m_tk(-1, -1)
+efK_180 <- m_tk( 1, 1) - m_tk( 1, -1)
+ef_T  <- (efT_A + efT_B) / 2
+ef_K  <- (efK_160 + efK_180) / 2
+ef_TK <- (efT_B - efT_A) / 2
+```
+
+```{r c5-tk-quadrado, fig.cap="O 2 × 2 do engenheiro químico (temperatura × catalisador): à esquerda, as quatro médias de célula no quadrado; à direita, o gráfico de perfil, em que as retas não paralelas mostram a interação.", echo=FALSE, fig.width=9, fig.height=3.6, out.width="96%"}
+quad <- tibble(x = c(0, 1, 0, 1), y = c(0, 0, 1, 1),
+               lab = fm(c(m_tk(-1, -1), m_tk(1, -1), m_tk(-1, 1), m_tk(1, 1)), 1))
+arestas_q <- tibble(x = c(.5, .5, 0, 1), y = c(0, 1, .5, .5),
+                    lab = paste0(ifelse(c(efT_A, efT_B, efK_160, efK_180) > 0, "+", ""),
+                                 fm(c(efT_A, efT_B, efK_160, efK_180), 1)))
+p_quad <- ggplot() +
+  geom_rect(aes(xmin = 0, xmax = 1, ymin = 0, ymax = 1), fill = NA, color = "grey55", linewidth = .8) +
+  geom_label(data = arestas_q, aes(x, y, label = lab), fill = "grey20", color = "white", size = 4.2) +
+  geom_label(data = quad, aes(x, y, label = lab), size = 5.2, fontface = "bold") +
+  annotate("text", x = .5, y = -.22, label = "Temperatura: 160 °C  →  180 °C", size = 4) +
+  annotate("text", x = -.25, y = .5, label = "Catalisador: A → B", angle = 90, size = 4) +
+  coord_equal(clip = "off") + theme_void() + theme(plot.margin = margin(10, 10, 25, 30))
+p_perf <- ggplot(tk, aes(Temperatura, m, color = Catalisador, group = Catalisador)) +
+  geom_line(linewidth = 1.2) + geom_point(size = 3) +
+  geom_text(aes(label = fm(m, 1)), vjust = -0.9, size = 4, show.legend = FALSE) +
+  scale_color_manual(values = c(A = AZUL, B = LARANJA)) +
+  scale_y_continuous(limits = c(45, 86)) +
+  labs(x = NULL, y = "Produção média", color = "Catalisador") + tema
+plot_grid(p_quad, p_perf, rel_widths = c(1, 1.1))
+```
+
+Nos vértices, as médias; nas arestas (fundo escuro), as **diferenças** ao longo de cada aresta.
+
+#### Construindo a intuição num 2×2: as contas
+
+**Efeito de $T$ dentro de cada catalisador** (arestas horizontais):
+
+- com A: `r fm(m_tk(1,-1),1)` − `r fm(m_tk(-1,-1),1)` = **`r fm(efT_A, 1)`**;  com B: `r fm(m_tk(1,1),1)` − `r fm(m_tk(-1,1),1)` = **`r fm(efT_B, 1)`**.
+
+**Efeito principal de $T$** = a média dos dois: $(`r fmm(efT_A,1)` + `r fmm(efT_B,1)`)/2 =$ **`r fm(ef_T, 1)`**. É também "média das 8 corridas a 180 °C menos média das 8 a 160 °C".
+
+**Efeito principal de $K$** = $(`r fmm(efK_160,1)` + `r fmm(efK_180,1)`)/2 =$ **`r fm(ef_K, 1)`** — quase nulo... mas só **em média**.
+
+**Interação $TK$** = metade da **diferença** entre os dois efeitos de $T$:
+$$TK = \tfrac12\left[\text{efeito de }T\text{ com B} - \text{efeito de }T\text{ com A}\right] = \tfrac12(`r fmm(efT_B,1)` - `r fmm(efT_A,1)`) = `r fmm(ef_TK, 1)`.$$
+Trocar os papéis dá o mesmo número: $\tfrac12(`r fmm(efK_180,1)` - (`r fmm(efK_160,1)`)) = `r fmm((efK_180 - efK_160)/2, 1)`$. A interação é **simétrica**.
+
+**Leitura:** "o catalisador não importa" (efeito principal `r fm(ef_K,1)`) é **falso**. A 160 °C o catalisador B **piora** a produção em `r fm(abs(efK_160),1)`; a 180 °C ele **melhora** em `r fm(efK_180,1)`. As retas do perfil não são paralelas: é isso, e só isso, que a interação mede.
+
+### Do 2×2 ao $a\times b$: médias, efeitos e interação como desvios {#efeitos-desvios}
+
+#### Do 2×2 ao $a \times b$: médias de célula e marginais
+
+No 2×2 os efeitos eram diferenças. Com mais níveis, a mesma ideia vira **desvios em torno da média geral**. Exemplo real (Seção \@ref(fatorial-pepino)): altura de pepino (cm), irrigação $A$ ($a=2$) × silício $B$ ($b=4$ doses, mL), $r=3$.
+
+```{r c5-pepino-margens, echo=FALSE}
+cel <- pep12 %>% group_by(riego, silicio) %>% summarise(m = mean(altura), .groups = "drop")
+mu_g <- mean(pep12$altura)
+m_A <- pep12 %>% group_by(riego) %>% summarise(mA = mean(altura))
+m_B <- pep12 %>% group_by(silicio) %>% summarise(mB = mean(altura))
+efeitos <- cel %>% left_join(m_A, by = "riego") %>% left_join(m_B, by = "silicio") %>%
+  mutate(alpha = mA - mu_g, beta = mB - mu_g, ab = m - mA - mB + mu_g)
+alpha_h <- setNames(m_A$mA - mu_g, levels(pep12$riego))
+beta_h  <- setNames(m_B$mB - mu_g, levels(pep12$silicio))
+ab_h    <- efeitos %>% dplyr::select(riego, silicio, ab) %>% pivot_wider(names_from = silicio, values_from = ab)
+
+tab_marg <- cel %>% pivot_wider(names_from = silicio, values_from = m) %>%
+  left_join(m_A, by = "riego") %>% mutate(riego = as.character(riego))
+tab_marg <- bind_rows(tab_marg, tibble(riego = "Média de B", !!!setNames(as.list(m_B$mB), levels(pep12$silicio)), mA = mu_g))
+tab_marg %>% mutate(across(-riego, ~ fm(.x, 3))) %>%
+  kable(format = "html", col.names = c("", "Si 0", "Si 500", "Si 1000", "Si 1500", "Média de A"), align = "lccccc") %>%
+  kable_styling(full_width = FALSE) %>%
+  row_spec(3, bold = TRUE, background = "#eef3f8") %>% column_spec(6, bold = TRUE, background = "#eef3f8")
+```
+
+- $\bar y_{ij\cdot}$: **média de célula** (miolo da tabela);
+- $\bar y_{i\cdot\cdot}$, $\bar y_{\cdot j\cdot}$: **médias marginais** (última coluna, última linha);
+- $\bar y_{\cdot\cdot\cdot}$ = `r fm(mu_g, 3)`: **média geral** (canto).
+
+#### Efeitos principais = desvios das marginais
+
+$$\hat\alpha_i = \bar y_{i\cdot\cdot} - \bar y_{\cdot\cdot\cdot}, \qquad \hat\beta_j = \bar y_{\cdot j\cdot} - \bar y_{\cdot\cdot\cdot}$$
+
+```{r c5-pepino-efeitos-princ, echo=FALSE}
+bind_rows(
+  tibble(Termo = paste0("α̂ (", names(alpha_h), ")"), Estimativa = alpha_h),
+  tibble(Termo = paste0("β̂ (Si ", names(beta_h), ")"), Estimativa = beta_h)
+) %>% mutate(Estimativa = fm(Estimativa, 3)) %>%
+  kable(format = "html", align = "lc") %>% kable_styling(full_width = FALSE)
+```
+
+- A lâmina 1,0 está `r fm(alpha_h[2], 3)` cm **acima** da média geral, a 0,5 o mesmo tanto abaixo: $\sum_i\hat\alpha_i = 0$ **por construção**.
+- A dose 500 é a mais alta (`r fm(beta_h[2], 3)` cm acima da média); a dose 0, a mais baixa (`r fm(beta_h[1], 3)`). Também $\sum_j \hat\beta_j = 0$.
+
+Cada efeito principal **marginaliza** o outro fator: $\hat\alpha_i$ é o desvio da lâmina $i$ **em média sobre as 4 doses**, com peso igual para cada dose.
+
+#### Interação = o que sobra
+
+Se $A$ e $B$ fossem **aditivos**, cada célula seria $\bar y_{\cdot\cdot\cdot} + \hat\alpha_i + \hat\beta_j$. A interação é o **resíduo da célula** em relação a essa previsão aditiva:
+
+$$\widehat{(\alpha\beta)}_{ij} = \bar y_{ij\cdot} - (\bar y_{\cdot\cdot\cdot}+\hat\alpha_i+\hat\beta_j) = \bar y_{ij\cdot}-\bar y_{i\cdot\cdot}-\bar y_{\cdot j\cdot}+\bar y_{\cdot\cdot\cdot}$$
+
+```{r c5-pepino-ab, echo=FALSE}
+ab_tab <- ab_h %>% mutate(soma = rowSums(across(-riego)), riego = as.character(riego))
+ab_tab <- bind_rows(ab_tab, tibble(riego = "Soma", !!!as.list(colSums(ab_h[, -1])), soma = sum(ab_h[, -1])))
+ab_tab %>% mutate(across(-riego, ~ fm(.x, 3))) %>%
+  kable(format = "html", col.names = c("(αβ)̂", "Si 0", "Si 500", "Si 1000", "Si 1500", "Soma"), align = "lccccc") %>%
+  kable_styling(full_width = FALSE) %>% row_spec(3, italic = TRUE, color = "grey40") %>%
+  column_spec(6, italic = TRUE, color = "grey40")
+```
+
+Somas de linha e de coluna **zeram**: das 8 caselas, só $(a-1)(b-1) = 3$ são livres. É a contagem de graus de liberdade (gl) da interação, saindo da própria tabela.
+
+#### Uma célula, termo a termo
+
+```{r c5-celula-exemplo, include=FALSE}
+cel_ex <- efeitos %>% filter(riego == "Lâmina 1,0", silicio == "1500")
+```
+
+Célula (Lâmina 1,0; Si 1500): média observada $\bar y_{24\cdot}$ = `r fm(cel_ex$m, 3)` cm.
+
+$$\underbrace{`r fmm(cel_ex$m, 3)`}_{\bar y_{24\cdot}} = \underbrace{`r fmm(mu_g, 3)`}_{\hat\mu} \;+\; \underbrace{(`r fmm(cel_ex$alpha, 3)`)}_{\hat\alpha_2} \;+\; \underbrace{(`r fmm(cel_ex$beta, 3)`)}_{\hat\beta_4} \;+\; \underbrace{(`r fmm(cel_ex$ab, 3)`)}_{\widehat{(\alpha\beta)}_{24}}$$
+
+- A previsão **aditiva** seria `r fm(mu_g + cel_ex$alpha + cel_ex$beta, 3)` cm; a célula ficou `r fm(cel_ex$ab, 3)` cm **acima** disso.
+- Leitura agronômica: na dose mais alta de silício, a lâmina maior rende **mais do que a soma** dos dois efeitos isolados prevê — uma sinergia.
+- Se essa sobra é **sinal** ou **ruído** é a pergunta do teste F da interação: comparamos o tamanho dessas sobras com a variação **dentro** das células.
+
+#### Duas parametrizações, o mesmo modelo
+
+**Médias de célula**
+$$y_{ijk} = \mu_{ij} + \varepsilon_{ijk}$$
+- $ab$ parâmetros, posto completo;
+- $\mathbf X$ = indicadoras das $ab$ células;
+- $\hat\mu_{ij} = \bar y_{ij\cdot}$;
+- é o DCA com $ab$ tratamentos.
+**Efeitos**
+$$\mu_{ij} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij}$$
+- reescreve as **mesmas** $ab$ médias;
+- com soma zero: $\mu = \bar\mu_{\cdot\cdot}$, $\alpha_i = \bar\mu_{i\cdot} - \bar\mu_{\cdot\cdot}$,
+- $(\alpha\beta)_{ij} = \mu_{ij} - \bar\mu_{i\cdot} - \bar\mu_{\cdot j} + \bar\mu_{\cdot\cdot}$.
+
+Os dois geram o **mesmo espaço-coluna** $\mathcal C(\mathbf X)$, logo os mesmos valores ajustados, o mesmo $SQ_E$ e o mesmo $\hat\sigma^2$. A parametrização de efeitos não acrescenta informação: ela **organiza** as $ab - 1$ comparações entre células em blocos com significado — $a-1$ de $A$, $b-1$ de $B$, $(a-1)(b-1)$ de interação.
+
+Consequência prática: **toda** pergunta sobre um fatorial pode ser escrita como um contraste $\sum c_{ij}\mu_{ij}$ das médias de célula. É exatamente o que o `emmeans` faz na Seção \@ref(fatorial-pepino).
+
+### Gráficos de perfil e o que eles dizem sobre a interação {#graficos-perfil}
+
+#### Gráficos de perfil: três cenários
+
+O gráfico de perfil (ou de interação) põe as médias de célula com um fator no eixo e uma linha por nível do outro. Três situações idealizadas (droga × dieta, pressão arterial reduzida, mmHg):
+
+```{r c5-perfis-cenarios, fig.cap="Gráficos de perfil em três cenários simulados de droga × dieta: sem interação (retas paralelas), interação quantitativa (mesmo sinal, tamanhos diferentes) e interação qualitativa (o efeito da droga troca de sinal).", echo=FALSE, fig.width=10, fig.height=3.7, out.width="100%"}
+cen <- tribble(
+  ~cenario,                        ~Droga,    ~Dieta,          ~m,
+  "1. Sem interação (paralelas)",  "Droga A", "Normal",        10,
+  "1. Sem interação (paralelas)",  "Droga A", "Hipercalórica", 16,
+  "1. Sem interação (paralelas)",  "Droga B", "Normal",        20,
+  "1. Sem interação (paralelas)",  "Droga B", "Hipercalórica", 26,
+  "2. Interação ordinal",          "Droga A", "Normal",        10,
+  "2. Interação ordinal",          "Droga A", "Hipercalórica", 14,
+  "2. Interação ordinal",          "Droga B", "Normal",        18,
+  "2. Interação ordinal",          "Droga B", "Hipercalórica", 30,
+  "3. Interação disordinal",       "Droga A", "Normal",        10,
+  "3. Interação disordinal",       "Droga A", "Hipercalórica", 22,
+  "3. Interação disordinal",       "Droga B", "Normal",        22,
+  "3. Interação disordinal",       "Droga B", "Hipercalórica", 10)
+ggplot(cen, aes(Droga, m, color = Dieta, group = Dieta)) +
+  geom_line(linewidth = 1.2) + geom_point(size = 3) +
+  facet_wrap(~ cenario) + scale_color_manual(values = c(Normal = AZUL, Hipercalórica = LARANJA)) +
+  labs(x = NULL, y = "Redução média (mmHg)", color = "Dieta") + tema
+efeitos_cen <- cen %>% group_by(cenario) %>%
+  summarise(efDroga = mean(m[Droga == "Droga B"]) - mean(m[Droga == "Droga A"]),
+            efB_N = m[Droga == "Droga B" & Dieta == "Normal"] - m[Droga == "Droga A" & Dieta == "Normal"],
+            efB_H = m[Droga == "Droga B" & Dieta == "Hipercalórica"] - m[Droga == "Droga A" & Dieta == "Hipercalórica"])
+```
+
+#### Lendo os perfis
+
+| Cenário | Efeito da droga B (dieta normal) | (dieta hipercalórica) | **Efeito principal** |
+|:--|:-:|:-:|:-:|
+| 1. Paralelas | `r efeitos_cen$efB_N[1]` | `r efeitos_cen$efB_H[1]` | `r efeitos_cen$efDroga[1]` |
+| 2. Ordinal | `r efeitos_cen$efB_N[2]` | `r efeitos_cen$efB_H[2]` | `r efeitos_cen$efDroga[2]` |
+| 3. Disordinal | `r efeitos_cen$efB_N[3]` | `r efeitos_cen$efB_H[3]` | `r efeitos_cen$efDroga[3]` |
+
+1. **Paralelas:** o efeito da droga é o mesmo nas duas dietas; o efeito principal (`r efeitos_cen$efDroga[1]`) resume **tudo**.
+2. **Ordinal:** as linhas não se cruzam **na faixa estudada**. B é sempre melhor, mas o **tamanho** muda (`r efeitos_cen$efB_N[2]` vs. `r efeitos_cen$efB_H[2]`). O efeito principal (`r efeitos_cen$efDroga[2]`) é uma média honesta de efeitos de mesmo sinal — útil, mas incompleto.
+3. **Disordinal:** as linhas se **cruzam**: B é melhor numa dieta e **pior** na outra. O efeito principal é **`r efeitos_cen$efDroga[3]`** — e seria absurdo concluir que "a droga não importa". A droga importa muito; o que não existe é **um** efeito da droga.
+
+#### Efeito principal na presença de interação
+
+O efeito principal é uma **média ponderada** de efeitos simples — com peso **igual** para cada nível do outro fator (é o desenho que fixa esses pesos):
+
+$$\alpha_i - \alpha_{i'} = \frac1b\sum_{j=1}^b(\mu_{ij}-\mu_{i'j}).$$
+
+Consequências:
+
+- Se a população-alvo tem **outra** composição de $B$ (90% de pacientes em dieta hipercalórica, por exemplo), o efeito médio **para ela** é outro: $\sum_j w_j(\mu_{ij}-\mu_{i'j})$ com os pesos $w_j$ da população. O efeito principal do experimento é o ATE de uma população **fictícia** com $B$ uniforme.
+- Com interação disordinal, nenhuma ponderação resume a decisão: reporte os **efeitos simples** (o efeito de $A$ em cada nível de $B$).
+- Por isso a convenção: **olhe a interação primeiro**. Efeito principal só se lê sozinho quando a interação é desprezível — ou ordinal e com pesos que fazem sentido para a pergunta.
+
+#### Interação e escala de medida
+
+Interação **ordinal** pode ser artefato da escala. No cenário 2, as médias $10, 14, 18, 30$ não são aditivas, mas uma resposta **multiplicativa** ($\mu_{ij} = \mu\cdot\tau_i\cdot\delta_j$) vira aditiva em $\log$:
+
+$$\log \mu_{ij} = \log\mu + \log\tau_i + \log\delta_j \quad\Rightarrow\quad (\alpha\beta)_{ij}=0 \text{ na escala log}.$$
+
+- **Removível:** interação ordinal que some com uma transformação monótona (log, raiz). Sinal de que os fatores atuam **proporcionalmente** — uma informação científica, não um defeito.
+- **Não removível:** interação disordinal. Nenhuma transformação monótona descruza retas que se cruzam (a **ordem** das células muda).
+- Na prática: antes de interpretar uma interação ordinal pequena, pergunte se a escala de medida é a natural para o problema (rendimento em %, tempo em log, contagem em raiz).
 
 ## Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado {#anova-axb}
 
@@ -286,6 +672,131 @@ eficiência estatística mencionada na Seção \@ref(por-que-fatorial). Na prát
 examinar primeiro a interação: se ela for relevante, interpretar os efeitos principais isolados
 pode ser enganoso, e a análise deve reportar as médias de célula (combinação $i,j$) diretamente.
 
+### A identidade nos dados e o diagrama de Hasse do A×B {#hasse-axb}
+
+#### A identidade, conferida nos dados
+
+```{r c5-identidade-axb}
+d <- pep12 %>%
+  group_by(riego, silicio) %>% mutate(m_ij = mean(altura)) %>%
+  group_by(riego)   %>% mutate(m_i = mean(altura)) %>%
+  group_by(silicio) %>% mutate(m_j = mean(altura)) %>%
+  ungroup() %>% mutate(m = mean(altura))
+
+comp <- d %>% transmute(
+  A     = m_i - m,
+  B     = m_j - m,
+  AB    = m_ij - m_i - m_j + m,
+  Erro  = altura - m_ij,
+  recomposto = m + A + B + AB + Erro)
+
+c(max_diferenca = max(abs(comp$recomposto - d$altura)))   # a identidade fecha?
+colSums(comp[, c("A","B","AB","Erro")]^2)                 # = somas de quadrados
+```
+
+Os quatro números da segunda linha são **exatamente** as somas de quadrados que `anova()` devolve (Seção \@ref(fatorial-pepino)). Papel e lápis e a função do R chegam ao mesmo lugar — mas o caminho pelo diagrama funciona para delineamentos que nenhuma função pronta cobre.
+
+#### O diagrama de Hasse do fatorial A×B
+
+```{r c5-hasse-axb-12, fig.cap="Diagrama de Hasse do fatorial A × B do pepino (a = 2, b = 4, r = 3, N = 24): A e B logo abaixo da média, a interação A × B abaixo dos dois e o erro na base; os graus de liberdade saem da contagem de classes.", echo=FALSE, out.width="56%", fig.align="center"}
+nos_axb <- tibble(
+  termo   = c("Média", "Irrigação (A)", "Silício (B)", "A&#215;B", "Erro"),
+  classes = c(1, 2, 4, 8, 24),
+  papel   = c("media", "tratamento", "tratamento", "interacao", "erro"))
+arestas_axb <- tibble(
+  de   = c("Média", "Média", "Irrigação (A)", "Silício (B)", "A&#215;B"),
+  para = c("Irrigação (A)", "Silício (B)", "A&#215;B", "A&#215;B", "Erro"))
+knitr::include_graphics(
+  hasse_svg(nos_axb, arestas_axb,
+            arquivo = "figuras/hasse/c5-12-axb.svg",
+            titulo  = "Fatorial A&#215;B: a=2, b=4, r=3 (N=24)",
+            tamanho = c(4.2, 3.4), compacto = TRUE, legenda = TRUE))
+```
+
+Cada nó mostra **classes** (quantos grupos distintos o termo separa) e **gl**. Cores: cinza = média, azul = fatores de tratamento, roxo = interação, vermelho = erro.
+
+#### Classes → gl, nó a nó
+
+A regra: $\text{gl}(v) = \text{classes}(v) - \sum_{u \prec v}\text{gl}(u)$ — o que o termo separa **menos** o que os termos acima dele já separaram.
+
+```{r c5-hasse-axb-tab, echo=FALSE}
+hasse_gl(nos_axb, arestas_axb) %>%
+  mutate(termo = gsub("&#215;", "×", termo),
+         `acima dele` = c("—", "Média", "Média", "Média, A, B", "Média, A, B, A×B"),
+         conta = c("1", "2 − 1", "4 − 1", "8 − 1 − 1 − 3", "24 − 1 − 1 − 3 − 3")) %>%
+  dplyr::select(Termo = termo, Classes = classes, `Termos acima` = `acima dele`, Conta = conta, gl) %>%
+  kable(format = "html", align = "lclcc") %>% kable_styling(full_width = FALSE)
+```
+
+- `Irrigação` e `Silício` ficam no **mesmo nível**, sem aresta entre eles: são **cruzados**, nenhum refina o outro. Ambos se reencontram em `A×B`, que refina os dois.
+- A interação separa as 8 células, mas 1 + 1 + 3 = 5 dessas distinções já pertencem à média e aos efeitos principais: sobram $3 = (a-1)(b-1)$.
+- O erro separa as 24 parcelas: $24 - 8 = 16 = ab(r-1)$. Soma dos gl: $1+1+3+3+16 = 24 = N$.
+
+#### ANOVA do fatorial A×B balanceado (efeitos fixos)
+
+```{r c5-tabela-anova, echo=FALSE}
+tibble(
+  Fonte = c("A", "B", "A×B", "Erro", "Total"),
+  gl    = c("$a-1$", "$b-1$", "$(a-1)(b-1)$", "$ab(r-1)$", "$abr-1$"),
+  SQ    = c("$br\\sum_i\\hat\\alpha_i^2$", "$ar\\sum_j\\hat\\beta_j^2$", "$r\\sum_{ij}\\widehat{(\\alpha\\beta)}_{ij}^2$",
+            "$\\sum_{ijk}(y_{ijk}-\\bar y_{ij\\cdot})^2$", "$\\sum_{ijk}(y_{ijk}-\\bar y_{\\cdot\\cdot\\cdot})^2$"),
+  `E[QM]` = c("$\\sigma^2 + \\frac{br}{a-1}\\sum_i\\alpha_i^2$", "$\\sigma^2 + \\frac{ar}{b-1}\\sum_j\\beta_j^2$",
+              "$\\sigma^2 + \\frac{r}{(a-1)(b-1)}\\sum_{ij}(\\alpha\\beta)_{ij}^2$", "$\\sigma^2$", ""),
+  F = c("$QM_A/QM_E$", "$QM_B/QM_E$", "$QM_{AB}/QM_E$", "", "")
+) %>%
+  kable(escape = FALSE, format = "html") %>%
+  kable_styling(full_width = FALSE)
+```
+
+- E[QM] = valor esperado do quadrado médio. Sob $H_0$ de cada linha, o termo extra é zero e o QM estima $\sigma^2$, como o $QM_E$: a razão $F$ fica perto de 1.
+- Cada SQ é $\|\cdot\|^2$ da projeção de $\mathbf Y$ num subespaço ortogonal (balanceado): as SQ somam o total e são **independentes**.
+- Convenção: examine a interação **primeiro**. Se relevante, efeitos principais isolados podem enganar — reporte médias de célula e efeitos simples.
+
+### Um fator aleatório: E[QM] no modelo misto {#axb-misto}
+
+#### E se um fator for aleatório? E[QM] no modelo misto
+
+Se os níveis de $B$ são uma **amostra** de uma população (locais, lotes, operadores), $\beta_j \sim N(0,\sigma^2_\beta)$ e $(\alpha\beta)_{ij}\sim N(0,\sigma^2_{\alpha\beta})$. Com $A$ fixo (modelo misto restrito; Montgomery, 2017):
+
+```{r c5-tabela-misto, echo=FALSE}
+tibble(
+  Fonte = c("A (fixo)", "B (aleatório)", "A×B (aleatório)", "Erro"),
+  `E[QM]` = c("$\\sigma^2 + r\\sigma^2_{\\alpha\\beta} + \\frac{br}{a-1}\\sum_i\\alpha_i^2$",
+              "$\\sigma^2 + ar\\sigma^2_\\beta$", "$\\sigma^2 + r\\sigma^2_{\\alpha\\beta}$", "$\\sigma^2$"),
+  `F correto` = c("$QM_A/QM_{AB}$", "$QM_B/QM_E$", "$QM_{AB}/QM_E$", ""),
+  `Ambos aleatórios` = c("$QM_A/QM_{AB}$", "$QM_B/QM_{AB}$", "$QM_{AB}/QM_E$", "")
+) %>% kable(escape = FALSE, format = "html") %>% kable_styling(full_width = FALSE)
+```
+
+```{r c5-misto-hipotetico, include=FALSE}
+tab0 <- summary(aov(altura ~ riego * silicio, data = pep12))[[1]]
+rownames(tab0) <- trimws(rownames(tab0))
+F_A_misto <- tab0["riego", "Mean Sq"] / tab0["riego:silicio", "Mean Sq"]
+p_A_misto <- pf(F_A_misto, 1, 3, lower.tail = FALSE)
+```
+
+**Por que o denominador muda:** se $B$ é aleatório, o efeito de $A$ que queremos generalizar vale **para outros níveis de $B$**; a variação do efeito de $A$ entre os níveis de $B$ ($\sigma^2_{\alpha\beta}$) entra no ruído. Exemplo hipotético: se as 4 doses de silício fossem 4 **locais** sorteados, o $F$ da irrigação seria $QM_A/QM_{AB}$ = `r fm(F_A_misto, 2)` com só **3** gl no denominador ($p$ `r fp(p_A_misto)`), em vez de $QM_A/QM_E$ com 16 gl.
+
+#### O Hasse do modelo misto
+
+```{r c5-hasse-misto, fig.cap="Diagrama de Hasse do fatorial com A fixo e B aleatório (a = 2, b = 4, r = 3): a borda tracejada marca os termos aleatórios, B e A × B, que mudam o denominador do teste F de A.", echo=FALSE, out.width="55%", fig.align="center"}
+nos_misto <- tibble(
+  termo   = c("Média", "Irrigação (A)", "Local (B)", "A&#215;Local", "Erro"),
+  classes = c(1, 2, 4, 8, 24),
+  papel   = c("media", "tratamento", "bloco", "interacao", "erro"),
+  aleatorio = c(FALSE, FALSE, TRUE, TRUE, TRUE))
+arestas_misto <- tibble(
+  de   = c("Média", "Média", "Irrigação (A)", "Local (B)", "A&#215;Local"),
+  para = c("Irrigação (A)", "Local (B)", "A&#215;Local", "A&#215;Local", "Erro"))
+knitr::include_graphics(
+  hasse_svg(nos_misto, arestas_misto,
+            arquivo = "figuras/hasse/c5-12-axb-misto.svg",
+            titulo  = "A fixo &#215; B aleatório: a=2, b=4, r=3",
+            tamanho = c(4.2, 3.2), compacto = TRUE, legenda = TRUE))
+```
+
+Mesmas classes, mesmos gl — a **estrutura** não muda. Muda o **status** dos termos: borda tracejada e nome sublinhado = efeito aleatório. A regra prática para achar o denominador de $F$: para testar um termo, use o termo aleatório **imediatamente abaixo** dele no diagrama. Abaixo de `Irrigação` está `A×Local` (aleatório) → $QM_A/QM_{AB}$; abaixo de `Local` e de `A×Local` está o `Erro`.
+
 ### Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III {#tipos-sq}
 
 A decomposição exata $SQ_{Total} = SQ_A+SQ_B+SQ_{AB}+SQ_E$ da seção anterior depende de uma
@@ -379,6 +890,42 @@ célula diretamente (a mesma recomendação da seção anterior, agora reforçad
 desbalanceado). Delineamentos de campo bem balanceados evitam esse problema por construção — mais
 uma razão prática para preferir balanceamento sempre que o custo do experimento permitir.
 
+### Exemplo: teste A/B com tráfego desigual {#tipos-sq-ab}
+
+**Ciência de dados:** layout (Lista/Grade) × desconto (Sim/Não), tempo na página — células de
+30 a 70 sessões, tráfego real.
+
+```{r c5-desbalanceado-12}
+set.seed(2026)
+n_celula <- c(Lista_Nao = 40, Lista_Sim = 55, Grade_Nao = 30, Grade_Sim = 70)
+media_celula <- c(Lista_Nao = 42, Lista_Sim = 47, Grade_Nao = 44, Grade_Sim = 53)
+dados_ab12 <- map2_dfr(n_celula, media_celula, ~ tibble(tempo = rnorm(.x, .y, 8)), .id = "celula") %>%
+  separate(celula, into = c("layout", "desconto"), sep = "_") %>%
+  mutate(layout = factor(layout), desconto = factor(desconto))
+
+summary(aov(tempo ~ layout * desconto, data = dados_ab12))[[1]][1:2, "Sum Sq"]   # layout, desconto: Tipo I
+summary(aov(tempo ~ desconto * layout, data = dados_ab12))[[1]][1:2, "Sum Sq"]   # ordem trocada
+```
+
+$SQ_{\text{layout}}$ muda de fato com a ordem — o sintoma exato da falta de ortogonalidade. O
+Tipo II dá o mesmo valor não importa a ordem (é o segundo número de cada linha acima); o Tipo III
+muda de novo, ajustando também pela interação (a seguir).
+
+#### Tipos II e III com `car::Anova`
+
+```{r c5-desbalanceado-car}
+fit_ab12 <- lm(tempo ~ layout * desconto, data = dados_ab12,
+               contrasts = list(layout = "contr.sum", desconto = "contr.sum"))
+Anova(fit_ab12, type = 2)
+Anova(fit_ab12, type = 3)
+```
+
+```{r c5-desb-num, include=FALSE}
+a2 <- Anova(fit_ab12, type = 2); a3 <- Anova(fit_ab12, type = 3)
+```
+
+Layout: SQ tipo II = `r fm(a2["layout", "Sum Sq"], 1)`, tipo III = `r fm(a3["layout", "Sum Sq"], 1)`. A interação ($p$ `r fp(a2["layout:desconto", "Pr(>F)"])`) é a mesma nos dois — é o último termo em qualquer ordem. Se a interação for desprezível, Tipo II > Tipo III (Langsrud, 2003) — mais poder, mesma interpretação de efeito principal médio. Se ela importa, nenhum dos dois "efeitos principais" responde à pergunta: vá para os efeitos simples.
+
 ## Notação matricial do fatorial A×B {#matriz-axb}
 
 O Capítulo 2 escreveu todo modelo linear como $\mathbf{Y} = \mathbf{X}\boldsymbol{\beta} +
@@ -429,6 +976,83 @@ $\mathbf{X}_2 = \mathbf{X}_A \odot \mathbf{X}_B$ — a mesma lógica de $F = \df
 SQE_{completo})/p_2}{QM_{E,\,completo}}$ usada para testar qualquer bloco de colunas em um modelo
 linear geral, agora aplicada especificamente ao bloco de colunas de interação.
 
+### A matriz passo a passo: posto, contrastes soma-zero e o teste de interação {#matriz-axb-passos}
+
+#### Notação matricial: $\mathbf{X} = [\mathbf{1}\ |\ \mathbf{X}_A\ |\ \mathbf{X}_B\ |\ \mathbf{X}_A \odot \mathbf{X}_B]$
+
+Do Capítulo 2: $\mathbf{Y}=\mathbf{X}\boldsymbol\beta+\boldsymbol\varepsilon$,
+$\mathbf{P}_X = \mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'$, com $\boldsymbol\beta' = (\mu,\ \boldsymbol\alpha',\ \boldsymbol\beta',\ (\boldsymbol{\alpha\beta})')$ particionado como as colunas.
+
+A coluna de interação é o produto de Hadamard ($\odot$, elemento a elemento) de cada coluna de
+$\mathbf{X}_A$ com cada coluna de $\mathbf{X}_B$ — exatamente como `model.matrix()` monta um
+termo de interação.
+
+```{r c5-mm-demo}
+X <- model.matrix(~ riego * silicio, data = pep12)       # casela de referência (padrão do R)
+colnames(X)
+identical(X[, "riegoLâmina 1,0:silicio1500"], X[, "riegoLâmina 1,0"] * X[, "silicio1500"])
+```
+
+A coluna de interação **é** o produto das principais correspondentes.
+
+#### Superparametrizado × com restrição: o posto
+
+```{r c5-posto}
+X_super <- cbind(1, model.matrix(~ riego - 1, pep12), model.matrix(~ silicio - 1, pep12),
+                 model.matrix(~ riego:silicio - 1, pep12))
+c(colunas = ncol(X_super), posto = qr(X_super)$rank)       # 15 colunas, posto 8
+
+X_soma <- model.matrix(~ riego * silicio, pep12,
+                       contrasts.arg = list(riego = "contr.sum", silicio = "contr.sum"))
+c(colunas = ncol(X_soma), posto = qr(X_soma)$rank)         # 8 colunas, posto completo
+```
+
+A matriz com **todas** as indicadoras tem 15 colunas mas posto `r qr(X_super)$rank` = $ab$: sete colunas são combinações lineares das outras (a soma das indicadoras de $A$ é a coluna de uns, etc.). $\mathbf X'\mathbf X$ é **singular** e $\hat{\boldsymbol\beta}$ não é único.
+
+Impor as restrições soma-zero equivale a **reescrever** as colunas como contrastes (`contr.sum`): 8 colunas, posto 8, $\mathbf X'\mathbf X$ inversível — e o mesmo $\mathcal C(\mathbf X)$.
+
+#### A matriz $\mathbf X$ com contrastes soma-zero, linha a linha
+
+```{r c5-mm-soma}
+X_soma_df <- as.data.frame(X_soma)
+colnames(X_soma_df) <- c("1", "A1", "B1", "B2", "B3", "A1:B1", "A1:B2", "A1:B3")
+cbind(pep12[, c("riego", "silicio")], X_soma_df)
+```
+
+Lâmina 0,5 → $+1$ na coluna `A1`, lâmina 1,0 → $-1$ (a soma dos $\alpha$ é zero, então $\alpha_2 = -\alpha_1$). Dose 1500 → $-1$ nas três colunas de $B$ ($\beta_4 = -\beta_1-\beta_2-\beta_3$). As colunas `A1:Bj` são produtos elemento a elemento. Toda coluna, exceto a de uns, **soma zero**.
+
+#### Os coeficientes `contr.sum` são os efeitos que calculamos à mão
+
+```{r c5-coef-soma}
+fit_soma <- lm(altura ~ riego * silicio, data = pep12,
+               contrasts = list(riego = "contr.sum", silicio = "contr.sum"))
+round(coef(fit_soma), 4)
+```
+
+```{r c5-coef-confere, include=FALSE}
+confere <- c(mu_g, alpha_h[1], beta_h[1:3], unlist(ab_h[1, 2:4]))
+dif_max <- max(abs(coef(fit_soma) - confere))
+```
+
+- `(Intercept)` = $\hat\mu$ = `r fm(coef(fit_soma)[1], 4)` = a média geral da tabela de marginais;
+- `riego1` = $\hat\alpha_1$ = `r fm(coef(fit_soma)[2], 4)`; `silicio1..3` = $\hat\beta_1,\hat\beta_2,\hat\beta_3$;
+- `riego1:silicio1..3` = $\widehat{(\alpha\beta)}_{11}, \widehat{(\alpha\beta)}_{12}, \widehat{(\alpha\beta)}_{13}$.
+
+Maior diferença entre estes coeficientes e os desvios calculados à mão nas seções anteriores: `r format(signif(dif_max, 2), decimal.mark = ",")` — zero numérico. Os que faltam ($\hat\alpha_2$, $\hat\beta_4$, ...) saem das restrições.
+
+#### Da matriz ao teste de interação
+
+O teste de $H_0:(\alpha\beta)_{ij}=0\ \forall i,j$ (seção "O modelo linear particionado" do livro) é a
+comparação de modelos encaixados entre
+
+$$\mathbf{X}_1 = [\mathbf{1}\ |\ \mathbf{X}_A\ |\ \mathbf{X}_B] \quad \text{vs.} \quad \mathbf{X} = [\mathbf{X}_1\ |\ \mathbf{X}_A \odot \mathbf{X}_B],$$
+
+$$F = \frac{(SQE_{reduzido} - SQE_{completo})/(a-1)(b-1)}{QM_{E,\ completo}} \sim F_{(a-1)(b-1),\ ab(r-1)} \text{ sob } H_0.$$
+
+Pelo teorema de Frisch-Waugh-Lovell (FWL), o numerador é a norma da projeção de $\mathbf Y$ sobre a parte de $\mathbf X_A\odot\mathbf X_B$ **ortogonal** a $\mathbf X_1$: $SQ_{AB} = \|(\mathbf P_X - \mathbf P_{X_1})\mathbf Y\|^2$. No caso balanceado, as colunas de interação **já são** ortogonais a $\mathbf X_1$ (com `contr.sum`), e $SQ_{AB}$ sai sem ajuste nenhum.
+
+Mesma lógica do F-teste geral do Capítulo 2 — só que aplicada ao bloco de colunas de interação.
+
 ## Fatoriais A×B×C: interações duplas e tripla {#axbxc}
 
 Com três fatores $A$, $B$, $C$ (níveis $a$, $b$, $c$) e $r$ repetições, o modelo se estende
@@ -446,6 +1070,200 @@ muda conforme o nível do terceiro**. Por exemplo, se a interação viscosidade�
 quando o tempo de exposição é curto, mas quase nula quando o tempo é longo, há interação tripla.
 Interações triplas costumam ser mais difíceis de interpretar e, na prática, mais raras de serem
 grandes o suficiente para serem detectadas — mas ignorá-las sem testar é um erro de análise.
+
+### O $2^3$ do engenheiro químico: ordem de Yates, contrastes e o cubo {#cubo-quimico}
+
+$$y_{ijkl} = \mu + \alpha_i + \beta_j + \gamma_k + (\alpha\beta)_{ij} + (\alpha\gamma)_{ik} + (\beta\gamma)_{jk} + (\alpha\beta\gamma)_{ijk} + \varepsilon_{ijkl}$$
+
+Em forma matricial: $\mathbf X = [\mathbf 1\,|\,\mathbf X_A\,|\,\mathbf X_B\,|\,\mathbf X_C\,|\,\mathbf X_{AB}\,|\,\mathbf X_{AC}\,|\,\mathbf X_{BC}\,|\,\mathbf X_{ABC}]$, cada bloco de interação feito de produtos de Hadamard; no balanceado, os 8 blocos são mutuamente ortogonais (com `contr.sum`).
+
+| Termo | gl | Termo | gl |
+|:--|:-:|:--|:-:|
+| $A$, $B$, $C$ | $a-1$, $b-1$, $c-1$ | $AB$, $AC$, $BC$ | $(a-1)(b-1)$, ... |
+| $ABC$ | $(a-1)(b-1)(c-1)$ | Erro | $abc(r-1)$ |
+
+**Interação tripla:** mede se a interação $A{\times}B$ **muda** com o nível de $C$. No $2^3$:
+$$ABC = \tfrac12\left[\,AB \text{ calculada em } C{+} \;-\; AB \text{ calculada em } C{-}\right].$$
+Difícil de interpretar, rara de ser grande — mas nunca deve ser ignorada sem ser testada. **Graficamente:** desenhe o perfil $A\times B$ **em cada nível de $C$**; se os painéis têm o mesmo "padrão de não paralelismo", não há tripla.
+
+#### O $2^3$ e a ordem de Yates
+
+Com três fatores de 2 níveis há $2^3 = 8$ tratamentos. Notação: a letra minúscula do fator aparece quando ele está no nível **alto**; $(1)$ = todos baixos. Exemplo químico: $T$ (temperatura), $C$ (concentração), $K$ (catalisador).
+
+```{r c5-yates-tab, echo=FALSE}
+quimico_larga %>%
+  transmute(Tratamento = trat,
+            T = ifelse(T > 0, "+", "−"), C = ifelse(C > 0, "+", "−"), K = ifelse(K > 0, "+", "−"),
+            TC = ifelse(quimico_larga$T * quimico_larga$C > 0, "+", "−"),
+            TK = ifelse(quimico_larga$T * quimico_larga$K > 0, "+", "−"),
+            CK = ifelse(quimico_larga$C * quimico_larga$K > 0, "+", "−"),
+            TCK = ifelse(quimico_larga$T * quimico_larga$C * quimico_larga$K > 0, "+", "−")) %>%
+  kable(format = "html", align = "c") %>% kable_styling(full_width = FALSE) %>%
+  column_spec(2:4, bold = TRUE) %>% column_spec(5:8, color = ROXO)
+```
+
+**Ordem de Yates:** $T$ alterna a cada linha, $C$ a cada duas, $K$ a cada quatro. Colunas de interação = **produtos** das principais; as 7 colunas são mutuamente ortogonais.
+
+#### Cada efeito é um contraste
+
+Com $N$ corridas, $N/2$ com sinal $+$ e $N/2$ com sinal $-$ em cada coluna, o **efeito** de qualquer coluna é
+
+$$\text{Efeito} = \bar y_{+} - \bar y_{-} = \frac{2}{N}\sum_{u=1}^N s_u\, y_u, \qquad s_u = \pm 1,$$
+
+e, como cada efeito é diferença de duas médias de $N/2$ observações independentes,
+
+$$\text{Var}(\text{Efeito}) = \frac{\sigma^2}{N/2} + \frac{\sigma^2}{N/2} = \frac{4\sigma^2}{N}\quad\text{— a mesma para todos os 7 efeitos.}$$
+
+- **Efeito principal de $T$:** média das 4 células com $T{+}$ menos média das 4 com $T{-}$.
+- **Interação $TK$:** média das células em que $T$ e $K$ **concordam** (coluna $TK = +$) menos a média das que **discordam** — é a mesma $\tfrac12$[efeito de $T$ em $K{+}$ − efeito de $T$ em $K{-}$] do 2×2.
+- **Relação com a regressão:** com fatores codificados $\pm1$, o coeficiente de `lm()` é **metade** do efeito ($\hat\beta = \text{Efeito}/2$), porque $x$ varia 2 unidades de $-1$ a $+1$.
+
+#### O cubo do 2³ (gire com o mouse na versão HTML)
+
+```{r c5-cubo3d-quimico, fig.cap="O fatorial 2³ do engenheiro químico como cubo interativo: cada vértice é uma combinação de temperatura, concentração e catalisador, rotulada na notação de Yates e com a produção média.", echo=FALSE}
+cubo_fatorial(quimico, fatores = c("T", "C", "K"), resposta = "y",
+              nomes = c("Temperatura", "Concentração", "Catalisador"), letras = c("t", "c", "k"),
+              altura = 410)
+```
+
+**Arraste** para girar e ponha a face "Temperatura = +1" de frente: os 4 vértices dela (cores claras, 68 a 83) contra os 4 da face oposta (45 a 60). **Passe o mouse** num vértice para ver a média e o $n$.
+
+#### Efeitos principais: faces opostas do cubo
+
+```{r c5-cubo-setup, include=FALSE}
+# geometria isométrica: A = horizontal (Temperatura), C = vertical (Concentração), B = profundidade (Catalisador)
+sinais_23 <- tribble(
+  ~trat,  ~A, ~B, ~C,
+  "(1)",  -1, -1, -1, "a", 1, -1, -1, "b", -1, 1, -1, "ab", 1, 1, -1,
+  "c",    -1, -1,  1, "ac", 1, -1, 1, "cb", -1, 1, 1, "abc", 1, 1, 1
+) %>%
+  left_join(quimico_larga %>% dplyr::select(T, C, K, media, trat_q = trat),
+            by = c("A" = "T", "B" = "K", "C" = "C")) %>%
+  mutate(AB = A*B, AC = A*C, BC = B*C, ABC = A*B*C)
+
+angulo_cubo <- pi / 4.5
+cubo_geo <- tibble(
+  x1 = c(0, 0, 0, 1), x2 = c(0, 1, 1, 1), y1 = c(0, 0, 1, 0), y2 = c(1, 0, 1, 1), tipo = "solido"
+) %>%
+  bind_rows(tibble(
+    x1 = c(cos(angulo_cubo), cos(angulo_cubo), cos(angulo_cubo), 1 + cos(angulo_cubo)),
+    x2 = c(cos(angulo_cubo), 1 + cos(angulo_cubo), 1 + cos(angulo_cubo), 1 + cos(angulo_cubo)),
+    y1 = c(sin(angulo_cubo), sin(angulo_cubo), 1 + sin(angulo_cubo), sin(angulo_cubo)),
+    y2 = c(1 + sin(angulo_cubo), sin(angulo_cubo), 1 + sin(angulo_cubo), 1 + sin(angulo_cubo)),
+    tipo = c("tracejado", "tracejado", "solido", "solido")
+  )) %>%
+  bind_rows(tibble(
+    x1 = c(0, 1, 0, 1), x2 = c(cos(angulo_cubo), 1 + cos(angulo_cubo), cos(angulo_cubo), 1 + cos(angulo_cubo)),
+    y1 = c(0, 0, 1, 1), y2 = c(sin(angulo_cubo), sin(angulo_cubo), 1 + sin(angulo_cubo), 1 + sin(angulo_cubo)),
+    tipo = c("tracejado", "solido", "solido", "solido")
+  ))
+
+vertices_23 <- bind_rows(cubo_geo %>% dplyr::select(x = x1, y = y1), cubo_geo %>% dplyr::select(x = x2, y = y2)) %>%
+  distinct() %>%
+  mutate(trat = c("(1)", "c", "a", "b", "cb", "ab", "ac", "abc")) %>%
+  left_join(sinais_23, by = "trat")
+
+AZUL_CUBO <- "#2a78d6"; VERMELHO_CUBO <- "#e34948"
+tema_cubo <- theme_void(base_size = 11) +
+  theme(plot.title = element_text(size = 13), plot.subtitle = element_text(size = 10.5, color = "grey30"))
+efeito_23 <- function(col) 2 * mean(sinais_23[[col]] * sinais_23$media)
+```
+
+```{r c5-cubo-principais, fig.cap="Efeitos principais do 2³ do engenheiro químico como faces opostas do cubo: cada efeito é a média da face +1 menos a média da face −1.", echo=FALSE, fig.width=10, fig.height=4}
+face_principal <- function(sinal, titulo, efeito_valor) {
+  altos  <- vertices_23 %>% filter(.data[[sinal]] ==  1)
+  baixos <- vertices_23 %>% filter(.data[[sinal]] == -1)
+  ordenar <- function(df) { cx <- mean(df$x); cy <- mean(df$y); df[order(atan2(df$y-cy, df$x-cx)), ] }
+  ggplot(cubo_geo) +
+    geom_polygon(aes(x, y), data = ordenar(altos),  fill = VERMELHO_CUBO, alpha = .35) +
+    geom_polygon(aes(x, y), data = ordenar(baixos), fill = AZUL_CUBO,     alpha = .35) +
+    geom_segment(aes(x1, y1, xend = x2, yend = y2, linetype = tipo), color = gray(.5)) +
+    coord_equal() + scale_linetype_manual(values = c(solido="solid", tracejado="dashed"), guide="none") +
+    tema_cubo +
+    geom_point(aes(x, y), data = vertices_23, size = 1, color = gray(.4)) +
+    geom_label(aes(x, y, label = paste0(trat_q, "\n", fm(media, 1))), data = vertices_23, size = 2.5,
+               lineheight = .85) +
+    labs(title = titulo, subtitle = paste0("efeito = ", fm(efeito_valor, 2)))
+}
+cowplot::plot_grid(
+  face_principal("A", "T (Temperatura)", efeito_23("A")),
+  face_principal("B", "K (Catalisador)", efeito_23("B")),
+  face_principal("C", "C (Concentração)", efeito_23("C")), nrow = 1
+)
+```
+
+Face vermelha (nível alto) menos face azul (nível baixo) — literalmente $\bar y(x_j{=}{+}1) - \bar y(x_j{=}{-}1)$. A temperatura domina (`r fm(efeito_23("A"), 1)`); a concentração **reduz** a produção em `r fm(abs(efeito_23("C")), 1)`; o catalisador, em média, quase nada (`r fm(efeito_23("B"), 1)`).
+
+#### O efeito de $T$ aresta por aresta
+
+```{r c5-arestas-T, include=FALSE}
+arestas_T <- quimico_larga %>% group_by(C, K) %>%
+  summarise(dif = media[T == 1] - media[T == -1], .groups = "drop") %>%
+  mutate(cond = paste0("C", ifelse(C > 0, "+", "−"), ", K", ifelse(K > 0, "+", "−")))
+```
+
+O cubo tem 4 arestas na direção de $T$, uma para cada combinação de $(C, K)$. Em cada uma, o efeito de $T$ **com os outros fatores fixos**:
+
+```{r c5-arestas-T-tab, echo=FALSE}
+arestas_T %>% transmute(`Aresta (C, K)` = cond, `Efeito de T nessa aresta` = fm(dif, 1)) %>%
+  kable(format = "html", align = "c") %>% kable_styling(full_width = FALSE)
+```
+
+- O efeito principal $T$ = `r fm(efeito_23("A"), 1)` é a **média** dessas 4 diferenças.
+- As arestas com $K{+}$ (`r paste(fm(arestas_T$dif[arestas_T$K > 0], 0), collapse = " e ")`) são muito maiores que as com $K{-}$ (`r paste(fm(arestas_T$dif[arestas_T$K < 0], 0), collapse = " e ")`): o efeito de $T$ **depende** de $K$. Já variar $C$ quase não muda o efeito de $T$.
+- É a geometria da interação: $TK$ grande, $TC$ pequena. Cada observação entra em **uma** dessas arestas, e todas as 16 corridas informam sobre $T$ — a "réplica escondida" de Fisher.
+
+#### Interações duplas: planos diagonais que se cruzam
+
+```{r c5-cubo-duplas, fig.cap="Interações duplas do 2³ do engenheiro químico como dois planos diagonais do cubo: cada interação é a média de um plano menos a média do outro.", echo=FALSE, fig.width=10, fig.height=4}
+plano_interacao <- function(pos, neg, titulo, efeito_valor) {
+  ord <- function(labels) vertices_23[match(labels, vertices_23$trat), ]
+  ggplot(cubo_geo) +
+    geom_polygon(aes(x, y), data = ord(pos), fill = VERMELHO_CUBO, alpha = .35) +
+    geom_polygon(aes(x, y), data = ord(neg), fill = AZUL_CUBO,     alpha = .35) +
+    geom_segment(aes(x1, y1, xend = x2, yend = y2, linetype = tipo), color = gray(.5)) +
+    coord_equal() + scale_linetype_manual(values = c(solido="solid", tracejado="dashed"), guide="none") +
+    tema_cubo +
+    geom_point(aes(x, y), data = vertices_23, size = 1, color = gray(.4)) +
+    geom_label(aes(x, y, label = trat_q), data = vertices_23, size = 2.6) +
+    labs(title = titulo, subtitle = paste0("efeito = ", fm(efeito_valor, 2)))
+}
+cowplot::plot_grid(
+  plano_interacao(c("(1)","ab","abc","c"), c("a","ac","cb","b"), "TK", efeito_23("AB")),
+  plano_interacao(c("(1)","b","abc","ac"), c("c","cb","ab","a"), "TC", efeito_23("AC")),
+  plano_interacao(c("(1)","a","abc","cb"), c("c","b","ab","ac"), "CK", efeito_23("BC")), nrow = 1
+)
+```
+
+Plano vermelho = vértices onde os dois fatores **concordam** (sinal do produto $+$), azul = onde **discordam**. Quando os dois planos coloridos se cruzam no meio do cubo (em vez de serem faces paralelas), não dá para separar o efeito de um fator sem saber o nível do outro. Aqui só $TK$ = `r fm(efeito_23("AB"), 1)` é grande.
+
+#### Interação tripla: dois tetraedros entrelaçados
+
+```{r c5-cubo-tripla, fig.cap="A interação tripla TCK do 2³ do engenheiro químico: os oito vértices divididos em dois tetraedros alternados, e o efeito é a diferença entre as médias dos dois.", echo=FALSE, fig.width=6, fig.height=4.4}
+tetraedros <- bind_rows(
+  tibble(x=c(0,0,0,cos(angulo_cubo),cos(angulo_cubo),1), y=c(0,0,0,1+sin(angulo_cubo),1+sin(angulo_cubo),1),
+         xend=c(1,1+cos(angulo_cubo),cos(angulo_cubo),1,1+cos(angulo_cubo),1+cos(angulo_cubo)),
+         yend=c(1,sin(angulo_cubo),1+sin(angulo_cubo),1,sin(angulo_cubo),sin(angulo_cubo)), grupo="T1"),
+  tibble(x=c(0,0,1,1,cos(angulo_cubo),0), y=c(1,1,0,0,sin(angulo_cubo),1),
+         xend=c(1,cos(angulo_cubo),1+cos(angulo_cubo),cos(angulo_cubo),1+cos(angulo_cubo),1+cos(angulo_cubo)),
+         yend=c(0,sin(angulo_cubo),1+sin(angulo_cubo),sin(angulo_cubo),1+sin(angulo_cubo),1+sin(angulo_cubo)), grupo="T2")
+)
+ggplot(cubo_geo) +
+  geom_segment(aes(x, y, xend=xend, yend=yend), data=filter(tetraedros, grupo=="T1"), color=VERMELHO_CUBO, linewidth=.5) +
+  geom_segment(aes(x, y, xend=xend, yend=yend), data=filter(tetraedros, grupo=="T2"), color=AZUL_CUBO, linewidth=.5, linetype="22") +
+  geom_segment(aes(x1, y1, xend = x2, yend = y2, linetype = tipo), color = gray(.75)) +
+  coord_equal() + scale_linetype_manual(values = c(solido="solid", tracejado="dashed"), guide="none") +
+  tema_cubo +
+  geom_label(aes(x, y, label = trat_q, fill = factor(ABC)), data = vertices_23, size = 3.4, color = "white") +
+  scale_fill_manual(values = setNames(c(AZUL_CUBO, VERMELHO_CUBO), c("-1","1")), guide = "none") +
+  labs(title = "TCK (Temperatura×Concentração×Catalisador)",
+       subtitle = paste0("efeito = ", fm(efeito_23("ABC"), 2)))
+```
+
+Sem um plano único para representar a tripla: os 8 vértices se dividem em dois **tetraedros** alternados (vizinhos sempre em tetraedros diferentes). Aqui ela é pequena (`r fm(efeito_23("ABC"), 1)`): a interação $TK$ é a mesma nas duas concentrações. No biodiesel (Seção \@ref(fatorial-biodiesel)) veremos uma tripla **grande**.
+
+
+A seguir, a mesma geometria com outro conjunto de dados: o biodiesel, em que a interação tripla é grande.
 
 ### O cubo do $2^3$: visualizando efeitos principais, duplos e triplo {#cubo-2x2x2}
 
@@ -909,6 +1727,721 @@ ingênuo, até aumentou ligeiramente) o quadrado médio do erro, confirmando num
 visualmente, que os três blocos de terreno deste experimento específico não carregavam heterogeneidade
 suficiente para compensar os graus de liberdade gastos com eles.
 
+## Exemplos completos {#fatoriais-exemplos}
+
+Os quatro exemplos a seguir percorrem o fatorial do começo ao fim: dados, modelo, Hasse, ANOVA, comparações, diagnóstico e o que a conclusão permite afirmar.
+
+### Irrigação × silício no pepino: fatorial 2×4 em blocos {#fatorial-pepino}
+
+#### Irrigação × silício na altura do pepino: contexto
+
+**Pergunta causal:** a altura de plantas de pepino (*Cucumis sativus*) muda com a **lâmina de irrigação** (0,5 ou 1,0 da lâmina de referência) e com a **dose de silício** no solo (0, 500, 1000, 1500 mL de solução)? O efeito do silício é o mesmo nas duas lâminas?
+
+- **Fatores:** `riego` ($A$, $a=2$) × `silicio` ($B$, $b=4$) → 8 tratamentos;
+- **Delineamento:** 3 blocos no campo, cada um com as 8 combinações sorteadas às suas 8 parcelas → fatorial em DBCA (delineamento em blocos completos casualizados), $N = 24$;
+- **Resposta:** altura da planta (cm).
+
+O fatorial responde **três** perguntas com as mesmas 24 parcelas: a irrigação importa? o silício importa? o efeito de um depende do outro? Um experimento só de irrigação e outro só de silício precisariam do dobro de parcelas e não responderiam à terceira.
+
+#### Os dados, no formato do experimento
+
+```{r c5-pepino-dados, echo=FALSE}
+pep12 %>%
+  mutate(altura = fm(altura, 2)) %>%
+  pivot_wider(names_from = bloque, values_from = altura, names_prefix = "Bloco ") %>%
+  left_join(cel, by = c("riego", "silicio")) %>%
+  mutate(m = fm(m, 3)) %>%
+  kable(format = "html", col.names = c("Irrigação", "Silício (mL)", "Bloco 1", "Bloco 2", "Bloco 3", "Média"),
+        align = "llcccc") %>%
+  kable_styling(full_width = FALSE) %>% column_spec(6, bold = TRUE)
+```
+
+Cada linha é um tratamento; cada coluna, um bloco. Cada bloco contém **todas** as 8 combinações (bloco completo). É desta tabela que saem as médias do gráfico de perfil e todas as somas de quadrados.
+
+#### O que o desenho fatorial garantiu aqui
+
+As 8 combinações irrigação × silício têm **3 parcelas cada** (uma em cada bloco do campo), com o tratamento de cada parcela sorteado. Por isso:
+
+- a interação `riego:silicio` é estimável, porque nenhuma combinação ficou vazia;
+- as SQ (somas de quadrados) de irrigação e de silício não dependem da ordem em que entram no modelo;
+- e as diferenças entre células têm leitura **causal**: o sorteio equilibrou, em média, tudo o que não foi controlado (solo, sombra, vizinhança).
+
+**A versão não controlada:** registros de produtores. Quem irriga mais tende a usar mais insumos, inclusive silício. Haveria muitas parcelas "irrigação alta + silício alto", poucas ou nenhuma "irrigação baixa + silício alto", e a interação ficaria mal estimada ou não estimável.
+
+#### Exploração: cada parcela e cada média
+
+```{r c5-pepino-explor, fig.cap="Altura de cada uma das 24 plantas de pepino por dose de silício e lâmina de irrigação (forma = bloco), com as médias de célula ± 1 erro-padrão ligadas por lâmina.", echo=FALSE, fig.width=10, fig.height=4.2, out.width="100%"}
+resumo_cel <- pep12 %>% group_by(riego, silicio) %>%
+  summarise(m = mean(altura), ep = sd(altura) / sqrt(n()), .groups = "drop")
+ggplot(pep12, aes(silicio, altura, color = riego)) +
+  geom_point(aes(shape = bloque), position = position_dodge(width = .45), size = 2.6, alpha = .65) +
+  geom_line(data = resumo_cel, aes(y = m, group = riego), position = position_dodge(width = .45), linewidth = 1.1) +
+  geom_pointrange(data = resumo_cel, aes(y = m, ymin = m - ep, ymax = m + ep),
+                  position = position_dodge(width = .45), size = .5, shape = 18) +
+  scale_color_manual(values = c(AZUL, LARANJA)) +
+  labs(x = "Dose de silício (mL)", y = "Altura (cm)", color = NULL, shape = "Bloco") + tema
+```
+
+Pontos pequenos: as 24 parcelas (forma = bloco). Losangos e linhas: média de célula ± 1 erro-padrão (EP). A dose 0 é a mais baixa nas duas lâminas; a lâmina 1,0 fica acima **exceto** em 500 mL, onde as linhas se cruzam. A dispersão dentro de cada célula (≈ 0,2 cm) é comparável às diferenças entre lâminas: a interação, se existir, será modesta.
+
+#### O modelo do pepino: escalar e matricial
+
+O delineamento tem blocos, então o modelo que **segue o sorteio** é
+
+$$y_{ijk} = \mu + \rho_k + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk},\qquad k = 1,2,3 \text{ (bloco)},$$
+
+com $\sum_k\rho_k = 0$ e as restrições de sempre. O bloco entra **aditivo**: supõe-se que ele desloca as 8 parcelas por igual (sem interação bloco × tratamento — ela é o próprio erro).
+
+$$\mathbf Y = [\mathbf 1\,|\,\mathbf X_\rho\,|\,\mathbf X_A\,|\,\mathbf X_B\,|\,\mathbf X_A\odot\mathbf X_B]\,\boldsymbol\beta + \boldsymbol\varepsilon, \qquad \mathbf X:\ 24\times(1+2+1+3+3) = 24\times 10.$$
+
+```{r c5-pepino-mm-blocos}
+X_bl <- model.matrix(~ bloque + riego * silicio, data = pep12)
+c(linhas = nrow(X_bl), colunas = ncol(X_bl), posto = qr(X_bl)$rank)
+round(crossprod(scale(X_bl[, -1], scale = FALSE))[1:2, 3:4], 10)   # blocos ⟂ tratamentos
+```
+
+Blocos completos ⇒ colunas de bloco (centradas) **ortogonais** às de tratamento: incluir o bloco não altera as SQ de $A$, $B$, $AB$ — só retira variação do erro.
+
+#### O diagrama de Hasse do fatorial em blocos
+
+```{r c5-hasse-blocos, fig.cap="Diagrama de Hasse do fatorial 2 × 4 do pepino em 3 blocos (N = 24): o bloco entra cruzado com a estrutura de tratamentos, e seus 2 graus de liberdade saem do erro.", echo=FALSE, out.width="62%", fig.align="center"}
+nos_bl <- tibble(
+  termo   = c("Média", "Bloco", "Irrigação", "Silício", "Irrigação&#215;Silício", "Erro"),
+  classes = c(1, 3, 2, 4, 8, 24),
+  papel   = c("media", "bloco", "tratamento", "tratamento", "interacao", "erro"))
+arestas_bl <- tibble(
+  de   = c("Média", "Média", "Média", "Irrigação", "Silício", "Bloco", "Irrigação&#215;Silício"),
+  para = c("Bloco", "Irrigação", "Silício", "Irrigação&#215;Silício", "Irrigação&#215;Silício", "Erro", "Erro"))
+knitr::include_graphics(
+  hasse_svg(nos_bl, arestas_bl,
+            arquivo = "figuras/hasse/c5-12-pep12-blocos.svg",
+            titulo  = "Pepino: fatorial 2&#215;4 em 3 blocos (N=24)",
+            tamanho = c(4.6, 3.4), compacto = TRUE, legenda = TRUE))
+```
+
+`Bloco` (laranja) está cruzado com toda a estrutura de tratamento e desce direto ao `Erro`. Classes → gl: Bloco $3-1=2$; Erro $24 - 1 - 2 - 1 - 3 - 3 = 14$. Comparado ao fatorial sem bloco, o erro **perde 2 gl** — o preço de blocar.
+
+#### A ANOVA sem bloco (o fatorial puro)
+
+```{r c5-pepino-fit}
+modelo_axb <- aov(altura ~ riego * silicio, data = pep12)
+summary(modelo_axb)
+```
+
+```{r c5-pepino-fit-num, include=FALSE}
+tab_axb <- summary(modelo_axb)[[1]]; rownames(tab_axb) <- trimws(rownames(tab_axb))
+pf_ <- function(termo) fp(tab_axb[termo, "Pr(>F)"])
+```
+
+Leia de baixo para cima: primeiro a **interação** (`riego:silicio`, $F$ = `r fm(tab_axb["riego:silicio","F value"], 2)`, $p$ `r pf_("riego:silicio")`). Só depois dela os efeitos principais têm leitura simples: irrigação $p$ `r pf_("riego")`, silício $p$ `r pf_("silicio")`. Erro com $ab(r-1)=16$ graus de liberdade (gl) e $QM_E$ = `r fm(tab_axb["Residuals","Mean Sq"], 4)`, isto é, $\hat\sigma$ = `r fm(sqrt(tab_axb["Residuals","Mean Sq"]), 3)` cm.
+
+Confira: as SQ são exatamente as de `colSums(comp^2)` calculadas à mão na Seção \@ref(efeitos-desvios).
+
+#### A ANOVA com bloco (o modelo do delineamento)
+
+```{r c5-pepino-blocos}
+modelo_blocos <- aov(altura ~ bloque + riego * silicio, data = pep12)
+summary(modelo_blocos)
+```
+
+```{r c5-pepino-blocos-num, include=FALSE}
+tab_bl <- summary(modelo_blocos)[[1]]; rownames(tab_bl) <- trimws(rownames(tab_bl))
+qme_sem <- tab_axb["Residuals", "Mean Sq"]; qme_com <- tab_bl["Residuals", "Mean Sq"]
+# eficiência relativa do DBCA em relação ao DCA (com correção de gl de Fisher)
+glb <- tab_bl["bloque", "Df"]; gle <- tab_bl["Residuals", "Df"]; nb <- 3; nt <- 8
+qme_dca_est <- (glb * tab_bl["bloque", "Mean Sq"] + (nt - 1 + gle) * qme_com) / (glb + nt - 1 + gle)
+er_bl_simples <- qme_dca_est / qme_com
+```
+
+As SQ de `riego`, `silicio` e `riego:silicio` são **idênticas** às da ANOVA sem bloco (ortogonalidade). O bloco explica pouco (SQ = `r fm(tab_bl["bloque","Sum Sq"], 4)`, $p$ `r fp(tab_bl["bloque","Pr(>F)"])`), e o erro perde 2 gl: $QM_E$ passa de `r fm(qme_sem, 4)` para `r fm(qme_com, 4)`, ligeiramente **maior**. A interação vai a $p$ `r fp(tab_bl["riego:silicio","Pr(>F)"])`; irrigação $p$ `r fp(tab_bl["riego","Pr(>F)"])`; silício $p$ `r fp(tab_bl["silicio","Pr(>F)"])`.
+
+#### Blocar valeu a pena?
+
+A eficiência relativa do DBCA em relação a um DCA hipotético estima quanto de $\sigma^2$ um DCA teria tido:
+
+$$\widehat{\text{ER}} = \frac{\widehat{QM}_{E,\text{DCA}}}{QM_{E,\text{DBCA}}}, \qquad \widehat{QM}_{E,\text{DCA}} = \frac{gl_{bl}\,QM_{bl} + (gl_{trat}+gl_{E})\,QM_{E}}{gl_{bl}+gl_{trat}+gl_{E}}$$
+
+Aqui $\widehat{\text{ER}}$ = `r fm(er_bl_simples, 2)`: um DCA teria tido **praticamente o mesmo** erro. O campo era homogêneo na direção em que os blocos foram traçados.
+
+**Qual análise reportar?** A que **segue o sorteio**: o sorteio foi feito dentro de blocos, então o modelo com bloco é o correto — mesmo que o bloco "não tenha dado nada". Retirá-lo depois de ver o $p$ é escolher a análise pelo resultado. Blocar é decisão de desenho, não garantia automática de ganho; o custo aqui foram 2 gl, pequeno.
+
+Daqui em diante, usamos `modelo_blocos`.
+
+#### O gráfico de perfil, discutido
+
+```{r c5-pepino-plot, fig.cap="Gráfico de perfil do pepino: altura média (± 1 erro-padrão) por dose de silício, com uma linha por lâmina de irrigação. As linhas se cruzam entre as doses.", echo=FALSE, fig.width=8.5, fig.height=3.8, out.width="90%"}
+ggplot(resumo_cel, aes(x = silicio, y = m, color = riego, group = riego)) +
+  geom_line(linewidth = 1.1) + geom_point(size = 2.8) +
+  geom_errorbar(aes(ymin = m - ep, ymax = m + ep), width = .08) +
+  scale_color_manual(values = c(AZUL, LARANJA)) +
+  labs(x = "Dose de silício (mL)", y = "Altura média (cm) ± EP", color = NULL) + tema
+```
+
+```{r c5-perfil-num, include=FALSE}
+dif_lam <- resumo_cel %>% group_by(silicio) %>% summarise(d = m[2] - m[1])
+```
+
+Diferença (lâmina 1,0 − 0,5) em cada dose: `r paste0(fm(dif_lam$d, 2), " (", dif_lam$silicio, " mL)", collapse = "; ")`. As linhas **não** são paralelas — cruzam-se em 500 mL —, mas o teste não detecta interação ($p$ `r fp(tab_bl["riego:silicio","Pr(>F)"])`): com $r=3$ e $\hat\sigma \approx$ `r fm(sqrt(qme_com), 2)` cm, desvios de 0,2 cm estão dentro do ruído. "Não detectada" **não** é "ausente": o poder para uma interação deste tamanho é baixo.
+
+#### Médias marginais estimadas (`emmeans`)
+
+```{r c5-pepino-emm}
+emm_si <- emmeans(modelo_blocos, ~ silicio)    # média sobre as 2 lâminas e os 3 blocos
+emm_si
+```
+
+```{r c5-pepino-emm-num, include=FALSE}
+emm_si_df <- as.data.frame(emm_si)
+```
+
+Cada linha é $\hat\mu + \hat\beta_j$: a altura média na dose $j$, **com peso igual** para as duas lâminas. Os intervalos de confiança (IC) de 95% usam $\hat\sigma$ do modelo, com `r gle` gl. A dose 500 (`r fm(emm_si_df$emmean[2], 2)` cm) e a dose 0 (`r fm(emm_si_df$emmean[1], 2)` cm) são os extremos. Como a interação não foi detectada, a média sobre lâminas é um resumo razoável — mas lembre da discussão do efeito principal na presença de interação (Seção \@ref(graficos-perfil)): ela vale para uma população com as duas lâminas em proporção igual.
+
+#### Comparações múltiplas entre doses (Tukey)
+
+```{r c5-pepino-tukey}
+pares_si <- pairs(emm_si, adjust = "tukey")
+pares_si
+```
+
+```{r c5-pepino-tukey-num, include=FALSE}
+pares_df <- as.data.frame(pares_si)
+sig_pares <- pares_df %>% filter(p.value < 0.05)
+```
+
+Com controle da FWER (*family-wise error rate*, a probabilidade de ao menos um falso positivo entre as 6 comparações) pelo método de Tukey: `r nrow(sig_pares)` pares diferem a 5% — `r paste0(sig_pares$contrast, " (", fm(sig_pares$estimate, 2), " cm, p = ", fp(sig_pares$p.value), ")", collapse = "; ")`. A dose 0 é inferior às demais; entre 500, 1000 e 1500 mL não há diferença detectável.
+
+#### Silício é quantitativo: contrastes polinomiais
+
+As doses são **igualmente espaçadas** (0, 500, 1000, 1500), então os 3 gl de silício se decompõem em tendência linear, quadrática e cúbica:
+
+```{r c5-pepino-poly}
+contrast(emm_si, "poly")
+```
+
+```{r c5-pepino-poly-num, include=FALSE}
+poly_df <- as.data.frame(contrast(emm_si, "poly"))
+```
+
+Linear $p$ `r fp(poly_df$p1)`, quadrático $p$ `r fp(poly_df$p2)`, cúbico $p$ `r fp(poly_df$p3)`. O padrão "sobe de 0 para 500 e depois se estabiliza/oscila" aparece nos termos de ordem maior — é a forma da curva, não só uma reta. Com 4 doses, não dá para afirmar mais do que isso; para achar uma dose ótima seria preciso uma superfície de resposta (Capítulo 7).
+
+#### Efeitos simples: a irrigação em cada dose
+
+Mesmo sem interação significativa, vale ver o que ela esconderia. **Efeito simples** = efeito de um fator **fixado** o nível do outro (fatiar, *slicing*):
+
+```{r c5-pepino-simples}
+emm_cel <- emmeans(modelo_blocos, ~ riego | silicio)
+pairs(emm_cel, reverse = TRUE)        # (lâmina 1,0) − (lâmina 0,5), dose a dose
+```
+
+```{r c5-pepino-simples-num, include=FALSE}
+simp <- as.data.frame(pairs(emm_cel, reverse = TRUE))
+```
+
+#### Efeitos simples: leitura
+
+```{r c5-simp-tab, echo=FALSE}
+simp %>% transmute(`Dose (mL)` = silicio, `Efeito da lâmina 1,0 vs 0,5 (cm)` = fm(estimate, 3),
+                   EP = fm(SE, 3), p = fp0(p.value)) %>%
+  kable(format = "html", align = "c") %>% kable_styling(full_width = FALSE)
+```
+
+- O efeito da irrigação vai de `r fm(min(simp$estimate), 2)` cm (dose `r simp$silicio[which.min(simp$estimate)]`) a `r fm(max(simp$estimate), 2)` cm (dose `r simp$silicio[which.max(simp$estimate)]`). É essa **variação** que a interação mede; os 3 gl dela testam se essas 4 diferenças são iguais.
+- O efeito principal da irrigação (`r fm(2 * alpha_h[2], 3)` cm) é a média das 4 linhas.
+- Cuidado com o **fatiamento seletivo**: 4 testes sem ajuste e "achar" a dose em que a irrigação é significativa é pesca. Com interação não detectada, a resposta principal é o efeito médio.
+
+#### Testes F por fatia (`joint_tests`)
+
+```{r c5-pepino-joint}
+joint_tests(modelo_blocos, by = "silicio")
+```
+
+```{r c5-pepino-joint-num, include=FALSE}
+jt <- as.data.frame(joint_tests(modelo_blocos, by = "silicio"))
+```
+
+Cada linha testa "irrigação não tem efeito **nesta** dose", com 1 e `r gle` gl, usando o $QM_E$ do modelo completo. São os quadrados dos $t$ dos efeitos simples acima. O padrão "efeito em 1500 ($p$ `r fp(jt$pjt$silicio == "1500")`), nada nas outras" **sugere** que o benefício da lâmina maior aparece com dose alta de silício — uma hipótese para um próximo experimento, não uma conclusão deste.
+
+#### Diagnóstico dos resíduos
+
+```{r c5-pepino-diag, fig.cap="Diagnóstico dos resíduos padronizados do fatorial do pepino em blocos: resíduo contra ajustado, gráfico quantil-quantil normal e resíduo por bloco.", echo=FALSE, fig.width=10, fig.height=3.6, out.width="100%"}
+diag_df <- tibble(ajustado = fitted(modelo_blocos), residuo = rstandard(lm(altura ~ bloque + riego * silicio, pep12)),
+                  bloque = pep12$bloque, cel = interaction(pep12$riego, pep12$silicio, sep = "/"))
+g1 <- ggplot(diag_df, aes(ajustado, residuo)) + geom_hline(yintercept = 0, color = "grey50") +
+  geom_point(color = AZUL, size = 2.3) + labs(x = "Valor ajustado", y = "Resíduo padronizado",
+                                              title = "Resíduo × ajustado") + theme_minimal(base_size = 12)
+g2 <- ggplot(diag_df, aes(sample = residuo)) + stat_qq(color = AZUL, size = 2.3) + stat_qq_line() +
+  labs(x = "Quantil normal", y = "Resíduo padronizado", title = "QQ normal") + theme_minimal(base_size = 12)
+g3 <- ggplot(diag_df, aes(bloque, residuo)) + geom_hline(yintercept = 0, color = "grey50") +
+  geom_jitter(width = .1, color = LARANJA, size = 2.3) + labs(x = "Bloco", y = "Resíduo padronizado",
+                                                             title = "Resíduo por bloco") + theme_minimal(base_size = 12)
+plot_grid(g1, g2, g3, nrow = 1)
+```
+
+```{r c5-pepino-diag-num, include=FALSE}
+sw_pep <- shapiro.test(residuals(modelo_blocos))
+lev_pep <- leveneTest(altura ~ riego * silicio, data = pep12)
+```
+
+Sem funil no resíduo × ajustado, pontos próximos da reta no QQ, blocos com resíduos semelhantes. Shapiro-Wilk $p$ `r fp(sw_pep$p.value)`; Levene (homogeneidade entre as 8 células) $p$ `r fp(lev_pep[1, "Pr(>F)"])`. Com $r=3$ por célula esses testes têm pouco poder — por isso o gráfico vem primeiro.
+
+#### Conclusões do pepino (e o que não podemos dizer)
+
+**Podemos afirmar** (efeito causal, pelo sorteio):
+
+- O silício aumenta a altura: a dose 0 fica abaixo das três outras (Tukey); o efeito principal de silício tem $p$ `r fp(tab_bl["silicio","Pr(>F)"])`.
+- A lâmina 1,0 aumenta a altura em média `r fm(2 * alpha_h[2], 2)` cm sobre a 0,5 ($p$ `r fp(tab_bl["riego","Pr(>F)"])`), **média sobre as 4 doses**.
+
+**Não podemos afirmar:**
+
+- que "não há interação": com 3 réplicas, uma interação do tamanho observada passa despercebida; os efeitos simples sugerem que a irrigação importa mais em dose alta.
+- nada fora das doses e lâminas testadas, nem para outro solo/cultivar (validade externa).
+- uma dose "ótima": 4 doses discretas não estimam uma curva.
+
+### O engenheiro químico: um $2^3$ com réplicas {#fatorial-quimico}
+
+#### Contexto e dados
+
+Um engenheiro químico investiga os efeitos de **temperatura** ($T$: 160 °C × 180 °C), **concentração** ($C$: 20% × 40%) e **catalisador** ($K$: A × B) sobre a **produção** de uma substância. Cada um dos 8 tratamentos foi corrido **duas vezes**, em ordem sorteada: $N=16$.
+
+```{r c5-quimico-dados, echo=FALSE}
+quimico_larga %>%
+  transmute(Tratamento = trat,
+            `T (°C)` = ifelse(T > 0, 180, 160), `C (%)` = ifelse(C > 0, 40, 20), K = ifelse(K > 0, "B", "A"),
+            `Réplica I` = I, `Réplica II` = II, `Média` = fm(media, 1), `d = I − II` = d, `s² = d²/2` = fm(s2, 0)) %>%
+  kable(format = "html", align = "c") %>% kable_styling(full_width = FALSE) %>%
+  column_spec(7, bold = TRUE)
+```
+
+**Pergunta causal:** como cada fator, e cada combinação deles, muda a produção esperada? Os dados vêm em ordem de Yates; as duas réplicas permitem estimar $\sigma^2$ sem supor nada sobre interações.
+
+#### Exploração: perfis de $T$ em cada combinação
+
+```{r c5-quimico-explor, fig.cap="Produção do 2³ do engenheiro químico: um painel por concentração, temperatura no eixo horizontal e uma linha por catalisador (média das réplicas; pontos = corridas).", echo=FALSE, fig.width=10, fig.height=3.8, out.width="100%"}
+quimico %>%
+  mutate(Temperatura = ifelse(T > 0, "180 °C", "160 °C"), Catalisador = ifelse(K > 0, "B", "A"),
+         Concentracao = ifelse(C > 0, "Concentração 40%", "Concentração 20%")) %>%
+  ggplot(aes(Temperatura, y, color = Catalisador, group = Catalisador)) +
+  geom_point(size = 2.4, alpha = .6) +
+  stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
+  facet_wrap(~ Concentracao) + scale_color_manual(values = c(A = AZUL, B = LARANJA)) +
+  labs(x = NULL, y = "Produção", color = "Catalisador") + tema
+```
+
+Em cada painel (nível de $C$), o perfil $T\times K$: as linhas laranja (catalisador B) sobem **muito mais** que as azuis — interação $TK$. Os **dois painéis têm o mesmo desenho**, só deslocado para baixo em 40%: efeito de $C$ sem interação com os outros, e **sem tripla**. As duas réplicas (pontos) estão sempre próximas: o ruído é pequeno.
+
+#### A estimativa do erro: variância combinada
+
+Cada tratamento dá uma estimativa de $\sigma^2$ com 1 gl: com 2 réplicas, $s_i^2 = d_i^2/2$. Combinando os $g=8$:
+
+$$S^2 = \frac{\sum_i \nu_i s_i^2}{\sum_i \nu_i} = \frac{\sum_{i=1}^{8} d_i^2}{2\cdot 8} = \frac{`r paste(fm(quimico_larga$s2, 0), collapse = " + ")`}{8} = `r fmm(mean(quimico_larga$s2), 0)`,$$
+
+com $\nu = 8$ gl. Logo $S$ = `r fm(sqrt(mean(quimico_larga$s2)), 2)`.
+
+```{r c5-quimico-var, include=FALSE}
+S2_q <- mean(quimico_larga$s2); N_q <- 16
+var_ef <- 4 * S2_q / N_q; ep_ef <- sqrt(var_ef)
+t_crit <- qt(0.975, 8)
+```
+
+**Variância de cada efeito:** $\text{Var}(\text{Efeito}) = \left(\frac18 + \frac18\right)\sigma^2 = \frac{4\sigma^2}{N}$, estimada por $\frac{4\cdot `r fmm(S2_q,0)`}{16}$ = `r fm(var_ef, 0)`. **Erro-padrão** de todo efeito: $\sqrt{`r fmm(var_ef,0)`}$ = **`r fm(ep_ef, 2)`**.
+
+Esse é o "fiel da balança": um efeito só é distinguível do ruído se for algumas vezes maior que `r fm(ep_ef, 1)`.
+
+#### O Hasse do $2^3$ com réplicas
+
+```{r c5-hasse-23, fig.cap="Diagrama de Hasse do fatorial 2³ com 2 réplicas (N = 16): cada efeito principal, cada interação dupla e a tripla com 1 grau de liberdade, e 8 graus de liberdade de erro.", echo=FALSE, out.width="72%", fig.align="center"}
+nos_23 <- tibble(
+  termo   = c("Média", "T", "C", "K", "T&#215;C", "T&#215;K", "C&#215;K", "T&#215;C&#215;K", "Erro"),
+  classes = c(1, 2, 2, 2, 4, 4, 4, 8, 16),
+  papel   = c("media", rep("tratamento", 3), rep("interacao", 4), "erro"))
+arestas_23 <- tibble(
+  de   = c("Média", "Média", "Média", "T", "C", "T", "K", "C", "K",
+           "T&#215;C", "T&#215;K", "C&#215;K", "T&#215;C&#215;K"),
+  para = c("T", "C", "K", "T&#215;C", "T&#215;C", "T&#215;K", "T&#215;K", "C&#215;K", "C&#215;K",
+           "T&#215;C&#215;K", "T&#215;C&#215;K", "T&#215;C&#215;K", "Erro"))
+knitr::include_graphics(
+  hasse_svg(nos_23, arestas_23,
+            arquivo = "figuras/hasse/c5-12-2a3.svg",
+            titulo  = "Fatorial 2&#179; com 2 réplicas (N=16)",
+            tamanho = c(5.6, 3.4), compacto = TRUE, legenda = TRUE))
+```
+
+Fatores de 2 níveis: cada termo de tratamento tem **1 gl** ($2-1$; $4-1-1-1$; $8-1-1-1-1-1-1-1$). Erro: $16 - 8 = 8$ gl — exatamente os 8 gl da variância combinada calculada acima. O diagrama e a conta à mão dizem a mesma coisa.
+
+#### Todos os efeitos: a tabela de sinais em ação
+
+```{r c5-quimico-efeitos, echo=FALSE}
+colunas_q <- quimico_larga %>%
+  transmute(T, C, K, TC = T * C, TK = T * K, CK = C * K, TCK = T * C * K)
+ef_q <- tibble(Efeito = names(colunas_q),
+               Estimativa = sapply(colunas_q, function(s) 2 * mean(s * quimico_larga$media))) %>%
+  mutate(t = Estimativa / ep_ef, p = 2 * pt(-abs(t), 8),
+         IC = paste0("[", fm(Estimativa - t_crit * ep_ef, 1), "; ", fm(Estimativa + t_crit * ep_ef, 1), "]"))
+media_geral_q <- mean(quimico_larga$media)
+ef_q %>% transmute(Efeito, `Estimativa ± EP` = paste0(fm(Estimativa, 1), " ± ", fm(ep_ef, 2)),
+                   `t (8 gl)` = fm(t, 2), p = fp0(p), `IC 95%` = IC) %>%
+  kable(format = "html", align = "lcccc") %>% kable_styling(full_width = FALSE) %>%
+  row_spec(which(ef_q$p < 0.05), bold = TRUE, color = "#103a5e")
+```
+
+Média geral = `r fm(media_geral_q, 2)`. Cada estimativa é $\frac{2}{8}\sum s_i\bar y_i$ (sinais da tabela de Yates × médias); $t$ = estimativa / EP; IC = estimativa $\pm t_{0,975;\,8}\cdot$EP = estimativa ± `r fm(t_crit * ep_ef, 1)`. Em negrito, os efeitos com $p < 0{,}05$: $T$, $C$ e $TK$. Os demais têm IC contendo o zero.
+
+#### Efeitos contra a distribuição de referência
+
+```{r c5-quimico-ref, fig.cap="Os sete efeitos estimados do 2³ do engenheiro químico contra a distribuição de referência de um efeito nulo (t com 8 graus de liberdade escalado pelo erro-padrão); em laranja, os efeitos significativos a 5%.", echo=FALSE, fig.width=9.5, fig.height=3.4, out.width="96%"}
+ref_x <- seq(-8, 26, length.out = 600)
+ggplot() +
+  geom_area(aes(ref_x, dt(ref_x / ep_ef, 8) / ep_ef), fill = "grey85", color = "grey50") +
+  geom_vline(xintercept = c(-1, 1) * t_crit * ep_ef, linetype = "dashed", color = "grey40") +
+  geom_point(data = ef_q, aes(Estimativa, 0, color = p < 0.05), size = 3.5) +
+  ggrepel::geom_text_repel(data = ef_q, aes(Estimativa, 0, label = Efeito, color = p < 0.05),
+                           nudge_y = .09, size = 4.5, direction = "x", segment.color = "grey60") +
+  scale_color_manual(values = c(`TRUE` = LARANJA, `FALSE` = "grey35"), guide = "none") +
+  labs(x = "Estimativa do efeito", y = "densidade") + theme_minimal(base_size = 13)
+```
+
+Em cinza, a distribuição de referência de um efeito **nulo**: $t$ com 8 gl, escalada pelo EP = `r fm(ep_ef, 2)`. Tracejado: ± `r fm(t_crit * ep_ef, 1)`. $TCK$, $CK$, $TC$ e $K$ caem no miolo — compatíveis com ruído; $C$ fica na cauda esquerda; $TK$ e, sobretudo, $T$ estão **muito** fora. Mesma lógica do gráfico de Daniel (meio-normal) do Capítulo 6, que dispensa as réplicas.
+
+#### A mesma análise via `lm()` (codificação ±1)
+
+```{r c5-quimico-lm}
+fit_q <- lm(y ~ T * C * K, data = quimico)   # T, C, K numéricos em -1/+1
+summary(fit_q)
+```
+
+```{r c5-quimico-lm-num, include=FALSE}
+cq <- coef(summary(fit_q))
+```
+
+Cada coeficiente é **metade** do efeito: `T` = `r fm(cq["T", 1], 2)` → efeito `r fm(2 * cq["T", 1], 1)`; `T:K` = `r fm(cq["T:K", 1], 2)` → efeito `r fm(2 * cq["T:K", 1], 1)`. O EP do coeficiente (`r fm(cq["T", 2], 3)`) é metade do EP do efeito, e os $t$ e $p$ são **idênticos** aos da tabela feita à mão. $\hat\sigma$ = `r fm(summary(fit_q)$sigma, 3)` = $S$.
+
+#### E a ANOVA?
+
+```{r c5-quimico-aov}
+summary(aov(y ~ factor(T) * factor(C) * factor(K), data = quimico))
+```
+
+No $2^k$ cada termo tem 1 gl e $SQ = N\cdot(\text{Efeito})^2/4$: $SQ_T = 16\cdot `r fmm(ef_q$Estimativa[1],0)`^2/4$ = `r fmm(16 * ef_q$Estimativa[1]^2 / 4, 0)`. Os $F$ são os $t^2$ da tabela de efeitos. A ANOVA, a tabela de efeitos e o `lm()` são **três vistas da mesma decomposição ortogonal**.
+
+#### A interação $T\times K$ como torção de um plano (gire com o mouse na versão HTML)
+
+```{r c5-superficie-tk, fig.cap="Superfície ajustada da produção em função da temperatura e do catalisador (codificados em ±1), com as médias de célula: a interação T × K aparece como a torção do plano.", echo=FALSE}
+cel_tk <- quimico %>% group_by(T, K) %>% summarise(y = mean(y), .groups = "drop")
+b_tk <- coef(lm(y ~ T * K, data = quimico))
+superficie3d(function(a, b) b_tk[1] + b_tk["T"] * a + b_tk["K"] * b + b_tk["T:K"] * a * b,
+             faixa = c(-1, 1), nomes = c("Temperatura", "Catalisador", "Produção"),
+             pontos = data.frame(x1 = cel_tk$T, x2 = cel_tk$K, y = cel_tk$y, grupo = "Médias de célula"),
+             n = 25, altura = 400)
+```
+
+Superfície $\hat y = b_0 + b_T T + b_K K + b_{TK}\,T K$ pelas 4 médias (pontos). Gire até olhar **ao longo** do eixo do catalisador: a borda da frente ($K=-1$) e a de trás ($K=+1$) têm **inclinações diferentes** — a superfície é **torcida** (paraboloide hiperbólico): $b_{TK} \neq 0$ ⇔ superfície torcida.
+
+#### Sem interação: $T\times C$ é (quase) um plano (gire com o mouse na versão HTML)
+
+```{r c5-superficie-tc, fig.cap="Superfície ajustada da produção em função da temperatura e da concentração (codificados em ±1), com as médias de célula: sem interação, a superfície é quase um plano.", echo=FALSE}
+cel_tc <- quimico %>% group_by(T, C) %>% summarise(y = mean(y), .groups = "drop")
+b_tc <- coef(lm(y ~ T * C, data = quimico))
+superficie3d(function(a, b) b_tc[1] + b_tc["T"] * a + b_tc["C"] * b + b_tc["T:C"] * a * b,
+             faixa = c(-1, 1), nomes = c("Temperatura", "Concentração", "Produção"),
+             pontos = data.frame(x1 = cel_tc$T, x2 = cel_tc$C, y = cel_tc$y, grupo = "Médias de célula"),
+             n = 25, altura = 400)
+```
+
+Compare com a figura anterior: aqui as bordas $C=-1$ e $C=+1$ são **paralelas** (coeficiente $T{:}C$ = `r fm(b_tc["T:C"], 2)`). Subir a temperatura ganha o mesmo em qualquer concentração. Plano = aditividade; torção = interação.
+
+#### Conclusões do experimento químico
+
+```{r c5-quimico-conc, include=FALSE}
+efT_A_q <- efT_A; efT_B_q <- efT_B
+```
+
+1. **Concentração:** passar de 20% para 40% **reduz** a produção em cerca de `r fm(abs(ef_q$Estimativa[2]), 0)` unidades (IC 95%: `r ef_q$IC[2]`), sem evidência de interação com os outros fatores — o único efeito que se lê **sozinho**.
+
+2. **Temperatura e catalisador não se interpretam separadamente** ($TK$ = `r fm(ef_q$Estimativa[5], 0)`): com o catalisador A, subir a temperatura ganha `r fm(efT_A_q, 0)` unidades; com o B, `r fm(efT_B_q, 0)`. O "efeito principal" `r fm(ef_q$Estimativa[1], 0)` é só a média dessas duas situações.
+
+3. **Decisão:** a melhor combinação observada é 180 °C, 20%, catalisador B (`r fm(quimico_larga$media[quimico_larga$trat == "tk"], 0)`). O catalisador B só vale a pena **a 180 °C** — a 160 °C ele é pior que o A.
+
+Nenhuma dessas três frases sairia de um experimento OFAT: o 2 viria de mudar $T$ com o catalisador "padrão", e a conclusão sobre $T$ dependeria de qual catalisador estava na bancada naquele dia.
+
+### Extração de composto volátil: um $3^3$ com duas injeções {#fatorial-extracao}
+
+#### Contexto e pergunta
+
+**Cenário:** recuperação (fração recuperada, 0 a 1) de um composto volátil numa extração de laboratório. Três fatores de configuração, **3 níveis cada** (codificados 0, 1, 2 para viscosidade e salinidade; 1, 2, 3 para tempo):
+
+- **viscosidade** do solvente ($A$), **salinidade** da solução ($B$), **tempo** de extração ($C$);
+- $3^3 = 27$ combinações × 2 injeções = $N = 54$ corridas.
+
+**Pergunta causal:** como cada fator muda a recuperação esperada, e o efeito de um depende dos outros?
+
+Estruturalmente é o mesmo desenho de um teste A/B/n online com três fatores de 3 níveis (cor do botão × layout × CTA): $A\times B\times C$ completo, com a combinação de cada unidade sorteada.
+
+#### Os dados: a planilha do experimento
+
+```{r c5-acuosas-tab, echo=FALSE}
+acu12 %>%
+  group_by(viscosidade, salinidade, tempo) %>%
+  summarise(v = paste(formatC(recuperacao, format = "f", digits = 3, decimal.mark = ","), collapse = " / "),
+            .groups = "drop") %>%
+  pivot_wider(names_from = tempo, values_from = v, names_prefix = "Tempo ") %>%
+  kable(format = "html", col.names = c("Viscosidade", "Salinidade", "Tempo 1", "Tempo 2", "Tempo 3"), align = "c") %>%
+  kable_styling(full_width = FALSE) %>%
+  row_spec(c(3, 6), extra_css = "border-bottom: 2px solid #888;")
+```
+
+Cada célula: as **duas injeções** (I / II) daquela combinação. Já se vê o padrão grosso: as recuperações caem de ~0,7 (viscosidade 0) para ~0,45 (viscosidade 2).
+
+#### As 27 combinações no espaço (gire com o mouse na versão HTML)
+
+```{r c5-acuosas-3d, fig.cap="As 27 combinações do fatorial 3³ de extração (viscosidade, salinidade e tempo) no espaço, coloridas pela recuperação média.", echo=FALSE}
+med27 <- acu12 %>% group_by(viscosidade, salinidade, tempo) %>%
+  summarise(m = mean(recuperacao), .groups = "drop") %>%
+  mutate(x1 = as.integer(viscosidade) - 2, x2 = as.integer(salinidade) - 2, x3 = as.integer(tempo) - 2)
+g27 <- grade_fatorial(c(-1, 0, 1)) %>% left_join(med27, by = c("x1", "x2", "x3"))
+arestas27 <- .p3d_arestas_cubo()
+g27$tam <- 6 + 14 * (g27$m - min(g27$m)) / diff(range(g27$m))
+g27$hover <- sprintf("Viscosidade %s, Salinidade %s, Tempo %s<br><b>recuperação média = %s</b>",
+                     g27$viscosidade, g27$salinidade, g27$tempo, fm(g27$m, 3))
+plot_ly(height = 400) %>%
+  add_trace(x = arestas27$x, y = arestas27$y, z = arestas27$z, type = "scatter3d", mode = "lines",
+            line = list(color = "#9aa3ad", width = 3), hoverinfo = "skip", showlegend = FALSE) %>%
+  add_trace(x = g27$x1, y = g27$x2, z = g27$x3, type = "scatter3d", mode = "markers",
+            hovertext = g27$hover, hoverinfo = "text", showlegend = FALSE,
+            marker = list(size = g27$tam, color = g27$m, colorscale = "Viridis", showscale = TRUE,
+                          colorbar = list(title = "recuperação", len = 0.6),
+                          line = list(color = "white", width = 1))) %>%
+  layout(scene = .p3d_cena(c("Viscosidade", "Salinidade", "Tempo"), 1),
+         margin = list(l = 0, r = 0, b = 0, t = 0)) %>%
+  config(displaylogo = FALSE)
+```
+
+Cor e tamanho = recuperação média. **Gire** até ver o eixo da viscosidade de lado: as "camadas" de viscosidade mudam de cor (amarelo → roxo); as de salinidade e tempo mudam pouco. **Passe o mouse** para ler cada média.
+
+#### Exploração: efeitos marginais
+
+```{r c5-acuosas-marginais, fig.cap="Recuperação média (± 1 erro-padrão) em cada nível de viscosidade, salinidade e tempo; cada ponto resume 18 corridas.", echo=FALSE, fig.width=9, fig.height=3.2, out.width="92%"}
+marg_ac <- acu12 %>%
+  pivot_longer(c(viscosidade, salinidade, tempo), names_to = "fator", values_to = "nivel") %>%
+  group_by(fator, nivel) %>%
+  summarise(media = mean(recuperacao), ep = sd(recuperacao) / sqrt(n()), .groups = "drop")
+ggplot(marg_ac, aes(nivel, media, group = fator)) +
+  geom_line(color = "#0B4F6C") +
+  geom_pointrange(aes(ymin = media - ep, ymax = media + ep), color = "#0B4F6C") +
+  facet_wrap(~ fator, scales = "free_x") +
+  labs(x = "Nível codificado do fator", y = "Recuperação média") +
+  theme_minimal(base_size = 14)
+```
+
+```{r c5-acuosas-marg-num, include=FALSE}
+mv <- marg_ac %>% filter(fator == "viscosidade"); ms <- marg_ac %>% filter(fator == "salinidade"); mt <- marg_ac %>% filter(fator == "tempo")
+```
+
+Média de recuperação em cada nível de cada fator (barras: ± 1 EP, cada ponto resume 18 corridas). Viscosidade: de `r fm(mv$media[1], 3)` a `r fm(mv$media[3], 3)` — o maior efeito, decrescente. Salinidade: sobe de `r fm(ms$media[1], 3)` a `r fm(ms$media[3], 3)`. Tempo: sobe de `r fm(mt$media[1], 3)` a `r fm(mt$media[3], 3)`. Essas médias só **resumem** o processo se não houver interação, como se vê a seguir.
+
+#### Perfis viscosidade × salinidade em cada tempo
+
+```{r c5-acuosas-perfis, fig.cap="Perfis viscosidade × salinidade da recuperação média em cada nível de tempo: a forma dos perfis muda pouco entre os painéis, sinal de interações fracas.", echo=FALSE, fig.width=10, fig.height=3.8, out.width="100%"}
+med27 %>% mutate(tempo = paste("Tempo", tempo)) %>%
+  ggplot(aes(viscosidade, m, color = salinidade, group = salinidade)) +
+  geom_line(linewidth = 1.1) + geom_point(size = 2.6) + facet_wrap(~ tempo) +
+  scale_color_manual(values = c(AZUL, VERDE, LARANJA)) +
+  labs(x = "Viscosidade", y = "Recuperação média", color = "Salinidade") + tema
+```
+
+É a **leitura gráfica da interação tripla**: cada painel é o perfil $A\times B$ num nível de $C$. Se os três painéis mostram o **mesmo padrão** de (não) paralelismo, não há tripla. Aqui as linhas são aproximadamente paralelas e decrescentes em todos os painéis; a salinidade 2 fica um pouco acima, sobretudo em viscosidade 2. Os painéis diferem em detalhes (cruzamentos entre salinidade 0 e 1), da ordem do ruído de duas injeções.
+
+#### O diagrama de Hasse do $3\times3\times3$
+
+```{r c5-hasse-axbxc, fig.cap="Diagrama de Hasse do fatorial 3 × 3 × 3 de extração com 2 injeções (N = 54): três efeitos principais com 2 graus de liberdade, três interações duplas com 4, a tripla com 8 e 27 graus de liberdade de erro.", echo=FALSE, out.width="85%", fig.align="center"}
+nos_axbxc <- tibble(
+  termo   = c("Média", "Viscosidade", "Salinidade", "Tempo",
+              "Visc.&#215;Sal.", "Visc.&#215;Tempo", "Sal.&#215;Tempo", "Visc.&#215;Sal.&#215;Tempo", "Erro"),
+  classes = c(1, 3, 3, 3, 9, 9, 9, 27, 54),
+  papel   = c("media", rep("tratamento", 3), rep("interacao", 4), "erro"))
+arestas_axbxc <- tibble(
+  de   = c("Média", "Média", "Média", "Viscosidade", "Salinidade", "Viscosidade", "Tempo",
+           "Salinidade", "Tempo", "Visc.&#215;Sal.", "Visc.&#215;Tempo", "Sal.&#215;Tempo",
+           "Visc.&#215;Sal.&#215;Tempo"),
+  para = c("Viscosidade", "Salinidade", "Tempo", "Visc.&#215;Sal.", "Visc.&#215;Sal.",
+           "Visc.&#215;Tempo", "Visc.&#215;Tempo", "Sal.&#215;Tempo", "Sal.&#215;Tempo",
+           "Visc.&#215;Sal.&#215;Tempo", "Visc.&#215;Sal.&#215;Tempo", "Visc.&#215;Sal.&#215;Tempo", "Erro"))
+knitr::include_graphics(
+  hasse_svg(nos_axbxc, arestas_axbxc,
+            arquivo = "figuras/hasse/c5-12-axbxc.svg",
+            titulo  = "Fatorial 3&#215;3&#215;3, r=2 injeções (N=54)",
+            tamanho = c(6.2, 3.6), compacto = TRUE, legenda = TRUE))
+```
+
+Três fatores no mesmo nível (cruzados); cada dupla desce exatamente dos **dois** fatores que a compõem; a tripla desce das **três** duplas.
+
+#### Classes → gl no $3^3$
+
+```{r c5-hasse-axbxc-tab, echo=FALSE}
+hasse_gl(nos_axbxc, arestas_axbxc) %>%
+  mutate(termo = gsub("&#215;", "×", termo),
+         conta = c("1", "3 − 1", "3 − 1", "3 − 1", "9 − 1 − 2 − 2", "9 − 1 − 2 − 2", "9 − 1 − 2 − 2",
+                   "27 − 1 − 2·3 − 4·3", "54 − 27"),
+         formula = c("", "$a-1$", "$b-1$", "$c-1$", "$(a-1)(b-1)$", "$(a-1)(c-1)$", "$(b-1)(c-1)$",
+                     "$(a-1)(b-1)(c-1)$", "$abc(r-1)$")) %>%
+  dplyr::select(Termo = termo, Classes = classes, Conta = conta, gl, `Fórmula` = formula) %>%
+  kable(format = "html", align = "lcccc", escape = FALSE) %>% kable_styling(full_width = FALSE)
+```
+
+A tripla distingue 27 células, das quais $1 + 3\cdot2 + 3\cdot4 = 19$ distinções já foram usadas pelos termos acima dela: sobram $8 = (3-1)^3$. O erro: $54 - 27 = 27$ gl. Soma: $1+2+2+2+4+4+4+8+27 = 54 = N$.
+
+#### A ANOVA do fatorial de três fatores
+
+```{r c5-acuosas-fit}
+mod3 <- aov(recuperacao ~ viscosidade * salinidade * tempo, data = acu12)
+summary(mod3)
+```
+
+```{r c5-acuosas-num, include=FALSE}
+tab3 <- summary(mod3)[[1]]; rownames(tab3) <- trimws(rownames(tab3))
+p3 <- function(t) fp(tab3[t, "Pr(>F)"])
+```
+
+#### Lendo a ANOVA de baixo para cima
+
+1. **Tripla** (`viscosidade:salinidade:tempo`, 8 gl): $F$ = `r fm(tab3["viscosidade:salinidade:tempo","F value"], 2)`, $p$ `r p3("viscosidade:salinidade:tempo")`. A interação V×S **não muda** detectavelmente com o tempo — confirma os painéis parecidos.
+
+2. **Duplas** (4 gl cada): V×S $p$ `r p3("viscosidade:salinidade")`, V×T $p$ `r p3("viscosidade:tempo")`, S×T $p$ `r p3("salinidade:tempo")`. Nenhuma detectada.
+
+3. **Principais** (2 gl cada): viscosidade $F$ = `r fm(tab3["viscosidade","F value"], 1)` ($p$ `r p3("viscosidade")`), salinidade $p$ `r p3("salinidade")`, tempo $p$ `r p3("tempo")`.
+
+Como nada acima foi detectado, os efeitos principais **podem** ser lidos sozinhos: os fatores atuam de forma aproximadamente **aditiva**. Note a ordem lógica: só podemos afirmar aditividade **depois** de testar as interações, nunca antes.
+
+$\hat\sigma = \sqrt{QM_E}$ = `r fm(sqrt(tab3["Residuals","Mean Sq"]), 3)`, com 27 gl. Quanto da variação os fatores explicam: $R^2$ = `r fm(1 - tab3["Residuals","Sum Sq"] / sum(tab3[,"Sum Sq"]), 2)`; só a viscosidade, `r fm(100 * tab3["viscosidade","Sum Sq"] / sum(tab3[,"Sum Sq"]), 0)`% da SQ total.
+
+#### Quanto pesa cada termo (a SQ como "fatia do bolo")
+
+```{r c5-acuosas-sq, fig.cap="Soma de quadrados de cada termo da ANOVA do 3³ de extração, com a porcentagem da soma de quadrados total e os graus de liberdade: os efeitos principais dominam.", echo=FALSE, fig.width=9, fig.height=3.6, out.width="92%"}
+tibble(termo = rownames(tab3), SQ = tab3[, "Sum Sq"], gl = tab3[, "Df"], p = tab3[, "Pr(>F)"]) %>%
+  mutate(termo = dplyr::recode(termo, Residuals = "Erro"),
+         termo = gsub("viscosidade", "V", gsub("salinidade", "S", gsub("tempo", "T", termo))),
+         termo = factor(termo, levels = rev(termo)),
+         tipo = case_when(termo == "Erro" ~ "Erro", grepl(":", termo) ~ "Interação", TRUE ~ "Principal")) %>%
+  ggplot(aes(SQ, termo, fill = tipo)) + geom_col() +
+  geom_text(aes(label = paste0(fm(100 * SQ / sum(SQ), 1), "%  (", gl, " gl)")), hjust = -0.08, size = 3.8) +
+  scale_fill_manual(values = c(Principal = AZUL, `Interação` = ROXO, Erro = "#b03030")) +
+  scale_x_continuous(expand = expansion(mult = c(0, .3))) +
+  labs(x = "Soma de quadrados", y = NULL, fill = NULL) + tema
+```
+
+As interações somam `r fm(100 * sum(tab3[grepl(":", rownames(tab3)), "Sum Sq"]) / sum(tab3[,"Sum Sq"]), 0)`% da SQ total, usando 20 gl: em média, cada gl de interação explica **menos** que cada gl de erro faria por acaso. É o padrão de "efeitos esparsos" que justifica, no Capítulo 6, fatoriais sem réplica.
+
+#### Comparações: em que níveis a viscosidade difere?
+
+```{r c5-acuosas-emm}
+mod3_adit <- aov(recuperacao ~ viscosidade + salinidade + tempo, data = acu12)  # modelo aditivo
+emm_v <- emmeans(mod3_adit, ~ viscosidade)
+pairs(emm_v)
+```
+
+```{r c5-acuosas-emm-num, include=FALSE}
+pv <- as.data.frame(pairs(emm_v)); qme_ad <- summary(mod3_adit)[[1]]["Residuals", "Mean Sq"]
+```
+
+Com interações não detectadas, usamos o modelo **aditivo** ($QM_E$ = `r fm(qme_ad, 5)` com 47 gl, juntando o erro e as interações). Todas as três diferenças de viscosidade são detectadas: 0→1 perde `r fm(pv$estimate[1], 3)`, 0→2 perde `r fm(pv$estimate[2], 3)`, 1→2 perde `r fm(pv$estimate[3], 3)` (Tukey, $p$: `r paste(fp0(pv$p.value), collapse = "; ")`).
+
+Juntar as interações ao erro é decisão **declarada antes** ou justificada pelo desenho; feita só porque os $p$ deram altos, inflaria os gl do erro de forma otimista. Aqui ela muda pouco: $QM_E$ do modelo completo era `r fm(tab3["Residuals","Mean Sq"], 5)`.
+
+#### Salinidade e tempo
+
+```{r c5-acuosas-emm2}
+pairs(emmeans(mod3_adit, ~ salinidade))
+pairs(emmeans(mod3_adit, ~ tempo))
+```
+
+```{r c5-acuosas-emm2-num, include=FALSE}
+ps <- as.data.frame(pairs(emmeans(mod3_adit, ~ salinidade))); pt_ <- as.data.frame(pairs(emmeans(mod3_adit, ~ tempo)))
+```
+
+Salinidade: só o nível 2 se separa (2 − 0 = `r fm(-ps$estimate[2], 3)`, $p$ `r fp(ps$p2)`). Tempo: 3 − 1 = `r fm(-pt_$estimate[2], 3)` ($p$ `r fp(pt_$p2)`); o passo intermediário não é detectado. **Recomendação:** viscosidade 0, salinidade 2, tempo 3 — e, como não há interação, cada escolha pode ser feita **separadamente**.
+
+#### Diagnóstico: resíduos do modelo completo
+
+```{r c5-acuosas-diag, fig.cap="Diagnóstico dos resíduos do modelo completo do 3³ de extração: resíduo contra ajustado (cor = injeção) e gráfico quantil-quantil normal.", echo=FALSE, fig.width=10, fig.height=3.5, out.width="100%"}
+dg3 <- tibble(aj = fitted(mod3), res = residuals(mod3), inj = acu12$injecao)
+h1 <- ggplot(dg3, aes(aj, res, color = inj)) + geom_hline(yintercept = 0, color = "grey50") + geom_point(size = 2.2) +
+  scale_color_manual(values = c(AZUL, LARANJA)) +
+  labs(x = "Valor ajustado", y = "Resíduo", color = "Injeção", title = "Resíduo × ajustado") +
+  theme_minimal(base_size = 12) + theme(legend.position = "top")
+h2 <- ggplot(dg3, aes(sample = res)) + stat_qq(color = AZUL, size = 2.2) + stat_qq_line() +
+  labs(x = "Quantil normal", y = "Resíduo", title = "QQ normal") + theme_minimal(base_size = 12)
+plot_grid(h1, h2, nrow = 1)
+```
+
+```{r c5-acuosas-diag-num, include=FALSE}
+sw3 <- shapiro.test(residuals(mod3))
+bf3 <- leveneTest(recuperacao ~ viscosidade * salinidade * tempo, data = acu12, center = mean)
+```
+
+Com $r=2$, os dois resíduos de cada célula são **simétricos** ($\pm d/2$): o gráfico é espelhado por construção. Shapiro-Wilk $p$ `r fp(sw3$p.value)` — há caudas mais pesadas que a normal (alguns pares de injeções muito discrepantes).
+
+#### Diagnóstico: o que fazer com isso
+
+- **Levene com mediana** (o padrão do `car`) **não funciona** com 2 observações por célula: os dois desvios absolutos à mediana são iguais em cada célula, e o teste vira uma "regressão perfeita". Com a média (`center = mean`), $p$ `r fp(bf3[1, "Pr(>F)"])`.
+- A não normalidade vem de **poucas** células com injeções discrepantes. Com 27 gl de erro e desenho balanceado, o teste F é robusto para os efeitos principais grandes (viscosidade tem $p$ `r p3("viscosidade")`); os $p$ das interações, perto de 0,2–0,3, mudariam pouco a conclusão.
+- O que **vale checar** é o processo: as duas injeções de uma célula vêm de **extrações independentes** ou da mesma amostra? Se forem da mesma, são **subamostragem** (Capítulo 3), o "erro" de 27 gl mede só a variação de injeção, e todos os $F$ estão inflados.
+
+```{r c5-acuosas-inj}
+tab_inj <- summary(aov(recuperacao ~ injecao + viscosidade * salinidade * tempo, data = acu12))[[1]]
+tab_inj[trimws(rownames(tab_inj)) == "injecao", ]
+```
+
+A ordem de injeção (1ª ou 2ª) não tem efeito sistemático. Isso não responde à pergunta acima — só o protocolo responde.
+
+### Quando a interação tripla é grande: biodiesel {#fatorial-biodiesel}
+
+
+#### Biodiesel: relação × catalisador em cada temperatura
+
+```{r c5-bio-setup, include=FALSE}
+bio <- bio23 %>%
+  mutate(Relacao = factor(Relacion, labels = c("baixa", "alta")),
+         Catalisador = factor(Catalizador, labels = c("baixo", "alto")),
+         Temperatura = factor(Temperatura, labels = c("Temperatura baixa", "Temperatura alta")))
+fit_bio <- aov(Rendimiento ~ Relacao * Catalisador * Temperatura, data = bio)
+tab_bio <- summary(fit_bio)[[1]]; rownames(tab_bio) <- trimws(rownames(tab_bio))
+bio_cel <- bio %>% group_by(Relacao, Catalisador, Temperatura) %>% summarise(m = mean(Rendimiento), .groups = "drop")
+ab_em <- bio_cel %>% group_by(Temperatura) %>%
+  summarise(AB = ((m[Relacao == "alta" & Catalisador == "alto"] - m[Relacao == "baixa" & Catalisador == "alto"]) -
+                  (m[Relacao == "alta" & Catalisador == "baixo"] - m[Relacao == "baixa" & Catalisador == "baixo"])) / 2)
+ef_abc_bio <- (ab_em$AB[2] - ab_em$AB[1]) / 2
+```
+
+```{r c5-bio-perfis, fig.cap="Rendimento do biodiesel por relação metanol:óleo, com uma linha por nível de catalisador, em cada temperatura: o padrão dos perfis se inverte entre as temperaturas, a assinatura de uma interação tripla grande.", echo=FALSE, fig.width=10, fig.height=3.6, out.width="100%"}
+ggplot(bio, aes(Relacao, Rendimiento, color = Catalisador, group = Catalisador)) +
+  geom_point(size = 2.2, alpha = .55) + stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
+  facet_wrap(~ Temperatura) + scale_color_manual(values = c(baixo = AZUL, alto = LARANJA)) +
+  labs(x = "Relação metanol:óleo", y = "Rendimento (%)", color = "Catalisador") + tema
+```
+
+Rendimento de biodiesel, agente de purificação fixo no nível baixo, 2 réplicas. **Os dois painéis contam histórias opostas:** a temperatura baixa, as linhas se cruzam em "X" (interação forte); a temperatura alta, ficam quase paralelas. A interação relação × catalisador **muda** com a temperatura — isso **é** a interação tripla.
+
+#### A tripla em números
+
+Interação relação × catalisador calculada **dentro** de cada temperatura (½ da diferença entre os efeitos da relação com catalisador alto e baixo):
+
+- temperatura baixa: $AB$ = `r fm(ab_em$AB[1], 2)`;  temperatura alta: $AB$ = `r fmm(ab_em$AB[2], 2)`.
+
+$$ABC = \tfrac12\left[AB_{C+} - AB_{C-}\right] = \tfrac12\left[`r fmm(ab_em$AB[2], 2)` - (`r fmm(ab_em$AB[1], 2)`)\right] = `r fmm(ef_abc_bio, 2)`.$$
+
+ANOVA: tripla com $F$ = `r fm(tab_bio["Relacao:Catalisador:Temperatura","F value"], 1)` e $p$ `r fp(tab_bio["Relacao:Catalisador:Temperatura","Pr(>F)"])` — o termo mais forte do experimento, maior que qualquer efeito principal (relação $p$ `r fp(tab_bio["Relacao","Pr(>F)"])`, catalisador $p$ `r fp(tab_bio["Catalisador","Pr(>F)"])`, temperatura $p$ `r fp(tab_bio["Temperatura","Pr(>F)"])`).
+
+**Consequência:** nenhum efeito principal e nenhuma dupla se lê sozinho. O relatório certo é a tabela das **8 médias de célula** (ou os perfis por temperatura) — o Capítulo 6 retoma com os 4 fatores.
+
+#### O cubo do biodiesel (gire com o mouse na versão HTML)
+
+```{r c5-bio-cubo, fig.cap="O 2³ do biodiesel (relação, catalisador e temperatura) como cubo interativo, com o rendimento médio em cada vértice.", echo=FALSE}
+cubo_fatorial(bio23, fatores = c("Relacion", "Catalizador", "Temperatura"), resposta = "Rendimiento",
+              nomes = c("Relação", "Catalisador", "Temperatura"), letras = c("r", "k", "t"),
+              altura = 400)
+```
+
+Gire e compare a face **Temperatura = −1** (de baixo) com a de cima. Embaixo, os vértices de maior rendimento estão em diagonal (k: `r fm(bio_cel$m[bio_cel$Relacao=="baixa" & bio_cel$Catalisador=="alto" & bio_cel$Temperatura=="Temperatura baixa"],1)`; r: `r fm(bio_cel$m[bio_cel$Relacao=="alta" & bio_cel$Catalisador=="baixo" & bio_cel$Temperatura=="Temperatura baixa"],1)`) — padrão de "X"; em cima, os quatro vértices ficam entre `r fm(min(bio_cel$m[bio_cel$Temperatura=="Temperatura alta"]),1)` e `r fm(max(bio_cel$m[bio_cel$Temperatura=="Temperatura alta"]),1)`, sem o "X". Os dois tetraedros da interação tripla (Seção \@ref(cubo-quimico)) são exatamente essa alternância.
+
 ## Controlado × não controlado: fatores que andam juntos {#cnc-cap5}
 
 Um fatorial é, antes de tudo, uma decisão sobre **quais combinações de níveis serão observadas**: o
@@ -976,6 +2509,117 @@ funciona melhor. Por que essa crença, mesmo que correta, impede os dados histó
 </ol>
 </div>
 ```
+
+### Outros exemplos de fatores que andam juntos {#cnc-cap5-exemplos}
+
+#### O exemplo químico sem controle
+
+Imagine que, em vez do $2^3$ planejado, tivéssemos o histórico da planta, em que **todo mundo que sobe a temperatura também troca para o catalisador B** (é o "procedimento da casa"):
+
+- só existiriam as células $(160, A)$ e $(180, B)$;
+- a diferença observada seria `r fm(m_tk(1, 1), 1)` − `r fm(m_tk(-1, -1), 1)` = `r fm(m_tk(1, 1) - m_tk(-1, -1), 1)`, atribuída à "temperatura";
+- mas ela é $T + K + TK$ juntos: com o catalisador A, a temperatura ganha só `r fm(efT_A, 1)`.
+
+Nenhuma análise do histórico separa as três parcelas: as colunas de $T$, $K$ e $TK$ são **a mesma coluna** nesses dados (confundimento completo). O fatorial controla isso **por construção** — e o sorteio da ordem das corridas protege contra o que muda com o tempo (desgaste do reator, lote de reagente).
+
+#### OFAT também é "não controlado" — de outro jeito
+
+O OFAT é um experimento, com sorteio possível dentro de cada etapa. Mas ele **não controla o cruzamento**:
+
+| | Cruzamento dos fatores | Interação estimável? | Leitura causal |
+|:--|:-:|:-:|:-:|
+| Fatorial completo sorteado | todos os níveis × todos | sim | sim |
+| OFAT | só ao longo de eixos | **não** | efeitos condicionais a um nível "padrão" |
+| Registros de processo | o que o hábito produziu | só se nenhuma célula ficar vazia (e mal) | não (fatores andam juntos e com confundidores) |
+
+O efeito de $T$ que o OFAT estima é o efeito **condicional** ao nível de referência de $K$ — correto como causal, mas **para aquele $K$**. Na simulação da Seção \@ref(ofat-simulacao), era isso que o fazia parar na crista errada. Fatorial = o único dos três que produz efeitos médios **e** a heterogeneidade deles.
+
+## O fatorial no R {#fatorial-no-r}
+
+#### Construindo X manualmente e conferindo a ortogonalidade
+
+```{r c5-uso-r-1}
+X1 <- model.matrix(~ riego, data = pep12)[, 2]
+X2 <- model.matrix(~ silicio, data = pep12)[, 2]
+X12 <- X1 * X2   # coluna de interação, construída à mão
+
+c(cor_A_B  = cor(X1, X2),
+  cor_A_AB = cor(X1, X12))
+```
+
+Com a **casela de referência** (padrão do R, colunas 0/1), as colunas de efeito principal e de interação **não** são ortogonais (`cor_A_AB` ≠ 0) mesmo num desenho balanceado. Com `contr.sum`, ficam:
+
+```{r c5-uso-r-1b}
+Xs <- model.matrix(~ riego * silicio, pep12, contrasts.arg = list(riego = "contr.sum", silicio = "contr.sum"))
+round(crossprod(Xs)[c("riego1", "silicio1"), c("riego1:silicio1", "riego1:silicio2")], 10)
+```
+
+#### Teste F de modelos encaixados via `anova()`
+
+```{r c5-uso-r-2}
+mod_reduzido <- aov(altura ~ riego + silicio, data = pep12)
+mod_completo <- aov(altura ~ riego * silicio, data = pep12)
+anova(mod_reduzido, mod_completo)
+```
+
+O `F` e o `Pr(>F)` da segunda linha são idênticos aos da linha `riego:silicio` da ANOVA padrão —
+confirma que o teste de interação **é** exatamente o teste de modelos encaixados da seção do modelo
+particionado.
+
+#### Médias, efeitos simples e fatias com `emmeans`
+
+```{r c5-uso-r-3, eval=FALSE}
+library(emmeans)
+fit <- aov(altura ~ bloque + riego * silicio, data = pep12)
+
+emmeans(fit, ~ silicio)                         # médias marginais (peso igual p/ cada lâmina)
+pairs(emmeans(fit, ~ silicio))                  # Tukey entre doses
+contrast(emmeans(fit, ~ silicio), "poly")       # tendências linear/quadrática/cúbica
+emmeans(fit, ~ riego | silicio) |> pairs()      # efeitos simples: irrigação em cada dose
+joint_tests(fit, by = "silicio")                # F por fatia
+emmip(fit, riego ~ silicio, CIs = TRUE)         # gráfico de perfil com IC, pronto
+```
+
+- `~ A | B` fatia por $B$; `pairs()` compara dentro de cada fatia.
+- `emmeans` usa o $QM_E$ e os gl do modelo ajustado — inclusive com bloco.
+- Em desenho desbalanceado, as médias de `emmeans` são médias **de células** (peso igual), não médias brutas: são as que correspondem ao efeito principal do Tipo III.
+
+#### Efeitos de um $2^k$ e gráficos 3D
+
+```{r c5-uso-r-4, eval=FALSE}
+# efeitos a partir da tabela de sinais (fatores em -1/+1)
+X <- model.matrix(~ T * C * K, data = quimico)[, -1]
+efeitos <- 2 * colMeans(X * quimico$y)         # = 2 * coef(lm(y ~ T * C * K))[-1]
+ep <- sqrt(4 * S2 / nrow(quimico))             # EP comum a todos os efeitos
+
+# gráficos 3D (Livro/planos3d_helpers.R)
+source("planos3d_helpers.R")
+cubo_fatorial(quimico, fatores = c("T", "C", "K"), resposta = "y",
+              nomes = c("Temperatura", "Concentração", "Catalisador"), letras = c("t", "c", "k"))
+b <- coef(lm(y ~ T * K, data = quimico))
+superficie3d(function(a, k) b[1] + b["T"] * a + b["K"] * k + b["T:K"] * a * k, faixa = c(-1, 1))
+```
+
+`cubo_fatorial()` aceita fatores numéricos (−1/+1) ou de dois níveis; `superficie3d()` recebe qualquer função $f(x_1, x_2)$ — aqui o plano torcido do modelo com interação.
+
+#### Tipos de SQ e diagnóstico
+
+```{r c5-uso-r-5, eval=FALSE}
+library(car)
+# desbalanceado: contrastes soma-zero ANTES do ajuste (exigência do Tipo III)
+fit <- lm(tempo ~ layout * desconto, data = dados_ab12,
+          contrasts = list(layout = "contr.sum", desconto = "contr.sum"))
+anova(fit)                 # Tipo I (depende da ordem!)
+Anova(fit, type = 2)       # Tipo II
+Anova(fit, type = 3)       # Tipo III
+
+# diagnóstico
+plot(fit, which = 1:2)                               # resíduo x ajustado, QQ
+shapiro.test(residuals(fit))
+leveneTest(tempo ~ layout * desconto, data = dados_ab12, center = mean)  # r pequeno: use a média
+```
+
+Com poucas réplicas por célula, os testes formais de pressupostos têm pouco poder: o gráfico vem primeiro, o teste confirma.
 
 ## Resumo do capítulo
 

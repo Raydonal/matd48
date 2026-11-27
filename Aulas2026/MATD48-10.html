@@ -39,6 +39,32 @@ class: inverse, center, middle
 
 ---
 
+## Roteiro da aula
+
+.pull-left[
+**Parte A — Teste de Friedman**
+
+1. Quando a ANOVA (análise de variância) do DBCA (delineamento em blocos completos aleatorizados) não serve
+2. Postos **dentro** do bloco e a hipótese nula em resultados potenciais
+3. A estatística, passo a passo, com empates
+4. Qui-quadrado × distribuição exata (permutação)
+5. Pós-teste de Nemenyi e a diferença crítica
+6. Friedman × ANOVA nos mesmos dados
+]
+
+.pull-right[
+**Parte B — Blocos incompletos balanceados (BIB)**
+
+1. Por que o bloco às vezes não cabe todos os tratamentos
+2. Parâmetros `\((t, b, r, k, \lambda)\)`, identidades e a desigualdade de Fisher
+3. Matriz de incidência e construção (combinações, plano de Fano)
+4. Análise intrabloco: `\(Q_i\)`, `\(\hat\tau_i\)`, SQ ajustada
+5. Médias ajustadas × brutas e eficiência
+6. Por que o Hasse "cruzado" não vale aqui
+]
+
+---
+
 class: inverse, center, middle
 
 # Bloco 1 — Teoria
@@ -52,15 +78,25 @@ class: inverse, center, middle
 
 Sem esse planejamento, um bloco incompleto é só um conjunto de comparações desiguais: alguns pares se comparam muito, outros nunca.
 
+--
+
+**O que nenhum dos dois controla sozinho:** efeitos de período e de *carryover* (o resíduo de uma técnica sobre a seguinte). Contra eles o remédio é o *washout* e, na Aula 11, o quadrado latino, que bloqueia também a posição na sequência.
+
+---
+
+class: inverse, center, middle
+
+# Parte A — Teste de Friedman
+
 ---
 
 ## Quando o DBCA (blocos completos aleatorizados) não serve
 
 O DBCA assume `\(\varepsilon_{ij}\sim N(0,\sigma^2)\)`. Isso fica implausível quando:
 
-- a resposta é ordinal (ranking, escala Likert);
-- há poucos blocos e distribuição muito assimétrica;
-- há valores extremos que dominam a soma de quadrados.
+- a resposta é **ordinal** (ranking, escala Likert): "4" não está a uma distância bem definida de "3";
+- há **poucos blocos** e distribuição muito **assimétrica**: o teorema central do limite ainda não ajudou;
+- há **valores extremos** (um erro de digitação, um paciente atípico) que dominam a soma de quadrados.
 
 --
 
@@ -68,7 +104,161 @@ O **teste de Friedman** (Friedman, 1937) troca a suposição de normalidade por 
 mais fraca: sob `\(H_0\)`, qualquer ordenação dos `\(t\)` tratamentos dentro de um bloco é igualmente
 provável.
 
-Especialmente natural quando **bloco = sujeito** em medidas repetidas.
+Especialmente natural quando **bloco = sujeito** em medidas repetidas: cada pessoa é comparada
+**consigo mesma**, e só a ordem das suas respostas importa.
+
+---
+
+## Intuição: um único valor errado derruba a ANOVA
+
+
+
+.pull-left[
+&lt;img src="MATD48-10_files/figure-html/outlier-fig-1.png" alt="" width="374.4" /&gt;
+]
+
+.pull-right[
+8 blocos, 3 tratamentos; em **todos** os blocos a ordem é A &lt; B &lt; C.
+
+| | ANOVA do DBCA | Friedman |
+|---|---|---|
+| correto | `\(p\)` = &lt; 0,001 | `\(p\)` = &lt; 0,001 |
+| com erro | `\(p\)` = 0,759 | `\(p\)` = 0,005 |
+
+Um único valor errado (linha vermelha) infla a SQ (soma de quadrados) do erro e a ANOVA perde
+o efeito (`\(F\)` cai de 64,6 para 0,28). No Friedman, o valor errado
+só troca a ordem **dentro do bloco 3**: ele conta como "A é o maior", não como "A é 25 unidades
+maior".
+]
+
+---
+
+## A ideia: substituir valores por postos **dentro** de cada bloco
+
+&lt;table class="table" style="font-size: 15px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:center;"&gt; Bloco &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; A &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; B &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; C &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto A &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto B &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto C &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 16.5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 17.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 25.6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 25.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 27.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;"&gt; 40.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;"&gt; 16.1 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;"&gt; 17.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;"&gt; 2 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 20.0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 21.2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 22.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 26.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 28.2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 28.6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 17.5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 17.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 20.2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 17.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 18.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+- Cada linha vira uma **permutação** de `\(1, 2, 3\)`: o nível do bloco (blocos 2 e 5 respondem ~26, os outros ~17–20) desaparece **por construção** — a soma dos postos de toda linha é `\(t(t+1)/2 = 6\)`.
+- O valor extremo do bloco 3 vira apenas um "3" no lugar de um "1".
+
+---
+
+## A hipótese nula em resultados potenciais
+
+Para o bloco `\(j\)` (um paciente), sejam `\(Y_j(1), \dots, Y_j(t)\)` as respostas **potenciais** sob cada um dos `\(t\)` tratamentos. O sorteio decide qual tratamento ocupa cada posição (sessão) do bloco.
+
+--
+
+**$H_0$ "afiada" de Fisher:** `\(Y_j(1) = Y_j(2) = \cdots = Y_j(t)\)` para **todo** bloco `\(j\)` — o tratamento não muda nada em ninguém.
+
+Sob ela, o vetor de respostas do bloco é fixo; o sorteio só troca os **rótulos**. Então a atribuição dos postos `\(1,\dots,t\)` aos tratamentos é uma das `\(t!\)` permutações, **todas igualmente prováveis**, e independente entre blocos. A distribuição nula do teste vem do **sorteio**, não de um modelo para os erros.
+
+--
+
+**$H_0$ distribucional (mais fraca):** dentro de cada bloco, `\((Y_{1j},\dots,Y_{tj})\)` é **permutável** — as `\(t\)` distribuições `\(F_{1j}=\cdots=F_{tj}\)` coincidem. A alternativa de interesse é de **deslocamento**: algum tratamento tende a produzir respostas maiores que outro.
+
+---
+
+## Como os postos se comportam sob `\(H_0\)`
+
+Seja `\(r_{ij}\)` o posto do tratamento `\(i\)` no bloco `\(j\)`. Sob `\(H_0\)`, `\(r_{ij}\)` é uniforme em `\(\{1,\dots,t\}\)`:
+
+`$$E(r_{ij}) = \frac{t+1}{2}, \qquad \mathrm{Var}(r_{ij}) = \frac{t^2-1}{12}, \qquad \mathrm{Cov}(r_{ij}, r_{i'j}) = -\frac{t+1}{12}\ (i\neq i').$$`
+
+A covariância sai de `\(\mathrm{Var}\big(\sum_i r_{ij}\big) = 0\)` (a soma da linha é fixa): `\(t\,\mathrm{Var} + t(t-1)\,\mathrm{Cov} = 0\)`.
+
+--
+
+Somando nos `\(b\)` blocos independentes, para `\(R_i = \sum_j r_{ij}\)`:
+
+`$$E(R_i) = \frac{b(t+1)}{2}, \qquad \mathrm{Var}(R_i) = \frac{b(t^2-1)}{12}, \qquad \mathrm{Var}(R_i - R_{i'}) = \frac{b\,t(t+1)}{6}.$$`
+
+A última é a base do pós-teste de Nemenyi; as duas primeiras, da estatística de Friedman.
 
 ---
 
@@ -77,24 +267,142 @@ Especialmente natural quando **bloco = sujeito** em medidas repetidas.
 Dentro de cada bloco `\(j\)`, atribua postos `\(1,\dots,t\)` às `\(t\)` respostas. Sejam
 `\(R_i=\sum_j \text{posto}(Y_{ij})\)` as somas de posto por tratamento.
 
-`$$F_r = \frac{12}{bt(t+1)}\sum_{i=1}^t R_i^2 - 3b(t+1)$$`
+`$$F_r = \frac{12}{bt(t+1)}\sum_{i=1}^t \Big(R_i - \frac{b(t+1)}{2}\Big)^2 = \frac{12}{bt(t+1)}\sum_{i=1}^t R_i^2 - 3b(t+1)$$`
 
-Sob `\(H_0\)`, `\(F_r \overset{aprox}{\sim} \chi^2_{t-1}\)`.
+--
+
+**De onde vem o 12/(bt(t+1)).** Padronizando cada `\(R_i\)` pela sua variância, `\(\sum_i (R_i - E R_i)^2 / \mathrm{Var}(R_i)\)` teria esperança `\(t\)`; mas os `\(R_i\)` somam uma constante (perde-se 1 grau de liberdade, gl), e o fator `\((t-1)/t\)` corrige isso: `\(\frac{12}{b(t^2-1)}\cdot\frac{t-1}{t} = \frac{12}{bt(t+1)}\)`.
+
+Sob `\(H_0\)`, pelo teorema central do limite aplicado aos `\(b\)` blocos independentes, `\(F_r \overset{aprox}{\sim} \chi^2_{t-1}\)`.
 
 --
 
 Preço da robustez: quando a normalidade **de fato** vale, o teste de Friedman é menos sensível que
-a ANOVA (análise de variância) do DBCA — ele usa só a ordem das respostas dentro de cada bloco, não seus valores exatos.
+a ANOVA do DBCA — ele usa só a ordem das respostas dentro de cada bloco, não seus valores exatos.
+A eficiência relativa assintótica é `\(0{,}955\,t/(t+1)\)`: cerca de 72% com `\(t=3\)`, 76% com `\(t=4\)`.
+
+---
+
+## Empates: postos médios e a correção `\(C\)`
+
+Respostas iguais no mesmo bloco recebem o **posto médio** (dois empatados nos postos 1 e 2 recebem 1,5 cada). Isso **reduz** a variância dos postos, e `\(F_r\)` sem correção fica pequeno demais (conservador).
+
+Se o bloco `\(j\)` tem grupos de empate de tamanhos `\(\tau_{j1}, \tau_{j2}, \dots\)`:
+
+`$$C = 1 - \frac{\sum_j \sum_g (\tau_{jg}^3 - \tau_{jg})}{b\,t\,(t^2 - 1)}, \qquad F_r^{*} = \frac{F_r}{C}.$$`
+
+- Sem empates, `\(C = 1\)`.
+- Um par empatado num bloco contribui `\(2^3 - 2 = 6\)` ao numerador.
+- É exatamente o que `friedman.test()` calcula; em escala Likert, com muitos empates, a correção pode mudar bastante o valor.
+
+---
+
+## Qui-quadrado × distribuição exata
+
+Para `\(b\)` pequeno a distribuição de `\(F_r\)` é **discreta** e o qui-quadrado pode errar. Com `\(t=3\)` e `\(b=4\)` há só `\(6^4 = 1296\)` configurações de postos igualmente prováveis: dá para enumerar todas.
+
+&lt;img src="MATD48-10_files/figure-html/friedman-exata-1.png" alt="" width="648" /&gt;
+
+`\(P(F_r \ge 6{,}5)\)`: exata = 0,042, qui-quadrado = 0,039. `\(P(F_r \ge 8)\)`: exata = 0,005, qui-quadrado = 0,018. Com poucos blocos, prefira a distribuição exata ou a de **permutação** (sorteando de novo a ordem dentro de cada bloco), que é a própria distribuição de aleatorização.
+
+---
+
+## E se Friedman rejeitasse `\(H_0\)`? O pós-teste de Nemenyi
+
+Friedman diz *que* há diferença, não *onde* — o mesmo problema do teste `\(F\)` da ANOVA (Aula 07). O
+pós-teste padrão para postos em blocos é o de **Nemenyi (1963)**: com `\(\bar R_i\)` o posto **médio** do tratamento `\(i\)` nos `\(b\)` blocos, dois tratamentos diferem se
+
+`$$|\bar R_i - \bar R_j| &gt; \underbrace{\frac{q_\alpha}{\sqrt2}}_{\text{amplitude studentizada}} \sqrt{\frac{t(t+1)}{6b}} \;=\; \text{DC}\ (\text{diferença crítica}).$$`
+
+--
+
+**De onde vem a DC.** Do slide anterior, `\(\mathrm{Var}(\bar R_i - \bar R_j) = t(t+1)/(6b)\)`. Para `\(b\)` moderado, as `\(t\)` médias de postos se comportam como `\(t\)` normais; a maior diferença entre elas, dividida pelo desvio-padrão de **uma** média, segue a amplitude studentizada `\(q_{\alpha;\,t,\infty}\)` (a mesma do Tukey, com gl infinitos porque a variância é conhecida sob `\(H_0\)`). O `\(\sqrt2\)` converte o desvio-padrão da diferença no de uma média.
+
+- A DC **não depende dos dados**, só de `\(t\)`, `\(b\)` e `\(\alpha\)`: dá para calcular antes do experimento.
+- Ela cai com `\(\sqrt b\)`: dobrar o número de blocos reduz a DC em cerca de 29%.
+
+---
+
+## Nemenyi: cuidados
+
+**Cuidado, não é automático**: a distância crítica de Nemenyi vem de uma aproximação diferente da
+usada no próprio teste de Friedman — em amostras pequenas, os dois podem **discordar**
+(Nemenyi aponta uma diferença de par que o omnibus não confirmou, ou vice-versa). Por isso, na
+dúvida, prefira reportar o pós-teste só quando o Friedman global já rejeitou `\(H_0\)`, e trate
+divergências como sinal de que `\(b\)` é pequeno demais para conclusões firmes por par.
+
+&lt;table class="table" style="font-size: 15px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+&lt;caption style="font-size: initial !important;"&gt;Diferença crítica de Nemenyi (5%) em postos médios&lt;/caption&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:right;"&gt; t &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; b = 6 &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; b = 10 &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; b = 20 &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; b = 40 &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.35 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.05 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.74 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.52 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.91 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.48 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.05 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.74 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2.49 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.93 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.36 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.96 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+Os postos médios variam de 1 a `\(t\)`; com `\(t=4\)` e `\(b=6\)` a DC passa de 1,9 — quase metade da escala inteira.
+
+---
+
+## Estrutura do DBCA de medidas repetidas: o diagrama de Hasse
+
+.pull-left[
+&lt;img src="../Livro/figuras/hasse/slide-10-friedman.svg" alt="" width="100%" /&gt;
+]
+
+.pull-right[
+**Classes → gl.** O gl de cada nó é o número de classes menos o gl de tudo que está acima:
+
+- Técnica: `\(3 - 1 = 2\)`; Paciente: `\(12 - 1 = 11\)`;
+- Erro: `\(36 - 1 - 2 - 11 = 22\)`.
+
+Técnica e Paciente estão no **mesmo nível** (cruzados) e **todo** paciente recebe **toda** técnica uma vez: a estrutura é **ortogonal**, e as SQ se separam sem depender da ordem.
+
+O teste de Friedman usa a mesma estrutura: os postos dentro de linha zeram a SQ de Paciente por construção e comparam Técnica contra o que sobra.
+]
+
+---
+
+class: inverse, center, middle
+
+# Parte B — Blocos incompletos balanceados
 
 ---
 
 ## Blocos incompletos: por que existem
 
-Às vezes o bloco não comporta todos os `\(t\)` tratamentos:
+Às vezes o bloco **não comporta** todos os `\(t\)` tratamentos:
 
-- um degustador só avalia poucas amostras antes de saturar o paladar;
-- uma parcela só tem espaço físico para poucas variedades;
-- um paciente só tolera um número limitado de sessões de teste.
+- **degustação:** um degustador só avalia 3 ou 4 amostras antes de saturar o paladar;
+- **pacientes:** um paciente só tolera um número limitado de sessões de teste, ou só tem dois olhos/dois braços;
+- **lotes e máquinas:** um lote de matéria-prima rende só `\(k\)` corridas; uma estufa só tem `\(k\)` bancadas; um dia de laboratório só comporta `\(k\)` ensaios.
 
 --
 
@@ -106,23 +414,384 @@ para `\(t\)` e `\(k\)` pequenos estão catalogadas desde os primeiros manuais de
 
 ---
 
+## Por que balancear **pares**, e não só repetições?
+
+&lt;img src="MATD48-10_files/figure-html/coocorrencia-1.png" alt="" width="684" /&gt;
+
+Cada célula conta em quantos blocos os dois tratamentos aparecem **juntos** (diagonal, em cinza: repetições `\(r\)`). No arranjo improvisado o par 1–2 divide 4 blocos e o par 3–4 só 2: a comparação 1×2 é feita "dentro do bloco" com o dobro da informação da comparação 3×4. No BIB todo par divide `\(\lambda = 4\)` blocos — todas as comparações têm a **mesma precisão**.
+
+---
+
 ## Parâmetros de um BIB
 
-`\(t\)` tratamentos, `\(b\)` blocos, `\(r\)` = repetições por tratamento, `\(k\)` = tamanho do bloco,
-`\(\lambda\)` = coocorrências por par:
+| Símbolo | Significado | Café (exemplo da aula) |
+|---|---|---|
+| `\(t\)` | número de tratamentos | 4 cafés |
+| `\(b\)` | número de blocos | 8 degustadores |
+| `\(k\)` | tamanho de cada bloco (`\(k&lt;t\)`) | 3 xícaras |
+| `\(r\)` | repetições de cada tratamento | 6 |
+| `\(\lambda\)` | blocos em que cada **par** aparece junto | 4 |
+| `\(N = bk = tr\)` | total de observações | 24 |
 
-`$$bk = tr \qquad \lambda(t-1) = r(k-1)$$`
+Dois requisitos definem o BIB: (i) cada tratamento aparece **no máximo uma vez** por bloco (o desenho é *binário*); (ii) **todo** par de tratamentos coocorre exatamente `\(\lambda\)` vezes.
+
+---
+
+## As duas identidades, por dupla contagem
+
+**(1) `\(bk = tr\)`.** Conte as **parcelas** (pares tratamento–bloco ocupados) de dois jeitos: por bloco, `\(b\)` blocos com `\(k\)` parcelas cada; por tratamento, `\(t\)` tratamentos com `\(r\)` parcelas cada.
+
+--
+
+**(2) `\(\lambda(t-1) = r(k-1)\)`.** Fixe um tratamento, digamos o 1, e conte os pares `\((\text{outro tratamento}, \text{bloco})\)` em que o outro tratamento divide o bloco com o 1:
+
+- pelos **blocos**: o 1 está em `\(r\)` blocos, e em cada um há `\(k-1\)` outros tratamentos → `\(r(k-1)\)`;
+- pelos **outros tratamentos**: há `\(t-1\)` deles, e cada um divide `\(\lambda\)` blocos com o 1 → `\(\lambda(t-1)\)`.
+
+--
+
+Consequências imediatas: `\(r = \lambda(t-1)/(k-1)\)` e `\(b = tr/k\)` precisam ser **inteiros** — nem todo `\((t, k)\)` admite um BIB pequeno. E como `\(k&lt;t\)`, `\(r&gt;\lambda\)`.
 
 Essas identidades servem como **checagem de consistência** de qualquer arranjo proposto — se elas
-falham, o arranjo não é um BIB válido. A análise de variância de um BIB, com a soma de quadrados
-de tratamento ajustada pelo desbalanceamento de blocos, segue o tratamento padrão de
-(Montgomery, 2017).
+falham, o arranjo não é um BIB válido.
+
+---
+
+## A matriz de incidência e `\(\mathbf N \mathbf N^\top\)`
+
+A **matriz de incidência** `\(\mathbf N\)` (`\(t \times b\)`) tem `\(n_{ij} = 1\)` se o tratamento `\(i\)` está no bloco `\(j\)` e `\(0\)` caso contrário. Num BIB:
+
+`$$\mathbf N \mathbf 1_b = r\,\mathbf 1_t, \qquad \mathbf 1_t^\top \mathbf N = k\,\mathbf 1_b^\top, \qquad \mathbf N \mathbf N^\top = (r-\lambda)\,\mathbf I_t + \lambda\,\mathbf J_t,$$`
+
+em que `\(\mathbf J_t\)` é a matriz `\(t\times t\)` só de uns: na diagonal de `\(\mathbf N\mathbf N^\top\)` conta-se quantos blocos têm o tratamento `\(i\)` (`\(r\)`), fora dela quantos têm `\(i\)` **e** `\(i'\)` (`\(\lambda\)`).
+
+--
+
+**Desigualdade de Fisher: `\(b \ge t\)`** (Fisher, 1940). Os autovalores de `\((r-\lambda)\mathbf I + \lambda \mathbf J\)` são `\(r - \lambda + \lambda t = rk\)` (autovetor `\(\mathbf 1\)`; use a identidade (2)) e `\(r-\lambda\)` (com multiplicidade `\(t-1\)`). Como `\(r&gt;\lambda\)`, todos são positivos: `\(\mathbf N\mathbf N^\top\)` tem posto `\(t\)`. Mas `\(\text{posto}(\mathbf N\mathbf N^\top) \le \text{posto}(\mathbf N) \le b\)`. Logo `\(t \le b\)`: **um BIB nunca tem menos blocos que tratamentos.**
+
+---
+
+## Quais `\((t, k)\)` admitem BIB? As condições necessárias
+
+&lt;table class="table" style="font-size: 14px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:right;"&gt; t &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; k &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; λ &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; r &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; b &lt;/th&gt;
+   &lt;th style="text-align:left;"&gt; b ≥ t? &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; E &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; ok &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.667 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; ok &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.889 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 10 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; ok &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.625 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 10 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; ok &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.833 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 10 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; ok &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.800 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; ok &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.778 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 8 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 14 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; ok &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.857 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;"&gt; 9 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 12 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; ok &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.750 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;"&gt; 16 &lt;/td&gt;
+   &lt;td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;"&gt; 8 &lt;/td&gt;
+   &lt;td style="text-align:left;background-color: rgba(253, 226, 226, 1) !important;"&gt; viola b ≥ t &lt;/td&gt;
+   &lt;td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;"&gt; 0.889 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+Para cada `\((t,k)\)`, o menor `\(\lambda\)` que torna `\(r\)` e `\(b\)` inteiros. A última linha satisfaz as identidades mas **viola** Fisher (`\(b = 8 &lt; 16\)`): não existe; o próximo candidato é `\(\lambda = 2\)`, `\(b = 16\)`. E as condições não bastam: `\(t = 43\)`, `\(k = 7\)`, `\(\lambda = 1\)` (`\(r = 7\)`, `\(b = 43\)`) passa em todas, mas seria um plano projetivo de ordem 6, que **não existe**. A coluna `\(E\)` é a eficiência, discutida adiante.
+
+---
+
+## Construção 1: todas as combinações (BIB "não reduzido")
+
+O jeito mais simples: tomar **todos** os `\(\binom{t}{k}\)` subconjuntos de tamanho `\(k\)`. Cada par aparece em `\(\binom{t-2}{k-2}\)` deles.
+
+
+``` r
+blocos_43 &lt;- combn(4, 3, simplify = FALSE)   # t = 4, k = 3
+sapply(blocos_43, paste, collapse = ", ")
+```
+
+```
+## [1] "1, 2, 3" "1, 2, 4" "1, 3, 4" "2, 3, 4"
+```
+
+``` r
+c(b = choose(4, 3), r = choose(3, 2), lambda = choose(2, 1))
+```
+
+```
+##      b      r lambda 
+##      4      3      2
+```
+
+--
+
+Funciona sempre, mas `\(b\)` explode: com `\(t = 7\)` e `\(k = 3\)` seriam `\(\binom 73 = 35\)` blocos (`\(\lambda = 5\)`). O próximo slide mostra um BIB com os mesmos `\(t\)` e `\(k\)` usando **7** blocos.
+
+---
+
+## Construção 2: desenvolvimento cíclico e o plano de Fano
+
+Tome o **bloco inicial** `\(\{0, 1, 3\}\)` em `\(\mathbb Z_7\)` e some `\(0, 1, \dots, 6\)` (mod 7). As diferenças entre seus elementos, `\(\pm 1, \pm 2, \pm 3\)`, cobrem cada resto não nulo **exatamente uma vez** (é um *conjunto de diferenças*), por isso cada par coocorre uma vez só: `\(\lambda = 1\)` (Bose, 1939).
+
+
+``` r
+fano &lt;- lapply(0:6, function(i) sort((c(0, 1, 3) + i) %% 7) + 1)   # rótulos 1..7
+N7 &lt;- sapply(fano, function(bl) as.integer(1:7 %in% bl))
+sapply(fano, paste, collapse = "-")
+```
+
+```
+## [1] "1-2-4" "2-3-5" "3-4-6" "4-5-7" "1-5-6" "2-6-7" "1-3-7"
+```
+
+``` r
+unique(c(N7 %*% t(N7)))           # diagonal r = 3, fora dela lambda = 1
+```
+
+```
+## [1] 3 1
+```
+
+`\(t = b = 7\)`, `\(k = r = 3\)`, `\(\lambda = 1\)`: `\(bk = 21 = tr\)` e `\(\lambda(t-1) = 6 = r(k-1)\)`. Atinge a igualdade em Fisher (`\(b = t\)`): é um BIB **simétrico**.
+
+---
+
+## O plano de Fano: 7 pontos, 7 "retas"
+
+&lt;img src="MATD48-10_files/figure-html/fano-fig-1.png" alt="" width="720" /&gt;
+
+Os mesmos 7 blocos de dois jeitos: na geometria, "dois pontos determinam uma reta" **é** a propriedade `\(\lambda = 1\)`. Uso típico: 7 formulações de um produto, 7 provadores, cada provador avalia só 3.
+
+---
+
+## Aleatorização de um BIB
+
+O arranjo combinatório é só o **esqueleto**. Para que a análise tenha base no sorteio:
+
+1. **Sortear os rótulos**: qual tratamento real é o "1", o "2", …
+2. **Sortear os blocos**: qual bloco do esqueleto vai para qual degustador (ou paciente, lote).
+3. **Sortear a ordem dentro do bloco**: em que ordem o degustador prova as `\(k\)` amostras.
+
+--
+
+
+``` r
+set.seed(10)
+cafes &lt;- c("Arábica", "Robusta", "Blend", "Descafeinado")
+esqueleto &lt;- rep(combn(4, 3, simplify = FALSE), 2)          # 8 blocos
+rotulos &lt;- sample(cafes)                                      # passo 1
+sorteio_blocos &lt;- sample(length(esqueleto))                   # passo 2
+plano &lt;- map_chr(sorteio_blocos, ~ paste(sample(rotulos[esqueleto[[.x]]]), collapse = " → "))  # passo 3
+head(tibble(degustador = 1:8, ordem_de_prova = plano), 4)
+```
+
+```
+## # A tibble: 4 × 2
+##   degustador ordem_de_prova                  
+##        &lt;int&gt; &lt;chr&gt;                           
+## 1          1 Descafeinado → Robusta → Arábica
+## 2          2 Blend → Descafeinado → Robusta  
+## 3          3 Arábica → Blend → Descafeinado  
+## 4          4 Descafeinado → Blend → Robusta
+```
+
+---
+
+## Modelo do BIB: notação escalar e matricial
+
+Para cada par `\((i, j)\)` **observado** (`\(n_{ij} = 1\)`):
+
+`$$y_{ij} = \mu + \tau_i + \beta_j + \varepsilon_{ij}, \qquad \varepsilon_{ij} \overset{iid}{\sim} N(0, \sigma^2), \qquad \textstyle\sum_i \tau_i = 0.$$`
+
+Em forma matricial, com `\(N = bk\)` observações:
+
+`$$\mathbf y = \mathbf 1_N \mu + \mathbf X_\tau \boldsymbol\tau + \mathbf X_\beta \boldsymbol\beta + \boldsymbol\varepsilon, \qquad \mathbf X_\tau^\top \mathbf X_\tau = r\,\mathbf I_t, \quad \mathbf X_\beta^\top \mathbf X_\beta = k\,\mathbf I_b, \quad \mathbf X_\tau^\top \mathbf X_\beta = \mathbf N.$$`
+
+--
+
+No DBCA, `\(\mathbf N = \mathbf J\)` (todo tratamento em todo bloco), e as colunas de tratamento e de bloco, centradas, são **ortogonais**. No BIB, `\(\mathbf N\)` tem zeros: as colunas **não** são ortogonais, e o efeito de tratamento só pode ser estimado **depois** de tirar o de bloco.
+
+---
+
+## Equações normais reduzidas: de onde vem `\(\hat\tau = kQ/(\lambda t)\)`
+
+Eliminando `\(\mu\)` e `\(\boldsymbol\beta\)` das equações normais (projetando fora do espaço de blocos), sobra o **sistema reduzido** para `\(\boldsymbol\tau\)`:
+
+`$$\mathbf C\,\hat{\boldsymbol\tau} = \mathbf Q, \qquad \mathbf C = r\,\mathbf I_t - \tfrac1k \mathbf N \mathbf N^\top, \qquad \mathbf Q = \mathbf T - \tfrac1k \mathbf N \mathbf B,$$`
+
+com `\(\mathbf T\)` os totais de tratamento e `\(\mathbf B\)` os totais de bloco.
+
+--
+
+No BIB, usando `\(\mathbf N\mathbf N^\top = (r-\lambda)\mathbf I + \lambda \mathbf J\)` e `\(r(k-1) = \lambda(t-1)\)`:
+
+`$$\mathbf C = \frac{r(k-1) + \lambda}{k}\,\mathbf I - \frac{\lambda}{k}\mathbf J = \frac{\lambda t}{k}\Big(\mathbf I - \tfrac1t \mathbf J\Big).$$`
+
+Com `\(\sum_i \hat\tau_i = 0\)`, `\(\mathbf J\hat{\boldsymbol\tau} = \mathbf 0\)` e o sistema vira **diagonal**:
+
+`$$\hat\tau_i = \frac{k\,Q_i}{\lambda t}.$$`
+
+É o mesmo papel que `\(\mathbf X^\top \mathbf X\)` diagonal tinha no DCA: o **balanceamento de pares** torna `\(\mathbf C\)` proporcional a uma projeção, e a solução sai sem inverter matriz nenhuma.
+
+---
+
+## Analisando um BIB: totais **ajustados**
+
+Num BIB cada tratamento aparece em blocos **diferentes**, então o total bruto `\(T_i\)` carrega o efeito dos blocos em que ele calhou de estar. A correção é o **total ajustado**:
+
+`$$Q_i = T_{i\cdot} - \frac{1}{k}\sum_{j:\,i\,\in\,\text{bloco}\,j} B_{\cdot j}, \qquad \sum_i Q_i = 0$$`
+
+isto é, de `\(T_i\)` subtrai-se a **soma** dos totais dos blocos em que `\(i\)` apareceu, dividida pelo tamanho do bloco `\(k\)`. Cada `\(B_{\cdot j}/k\)` é a média do bloco: `\(Q_i\)` é a soma, sobre os blocos de `\(i\)`, de "nota de `\(i\)` menos a média do bloco" — uma comparação **dentro** do bloco.
+
+Soma de quadrados (SQ) de tratamentos ajustada, com seus graus de liberdade (gl):
+
+`$$SQ_{\text{Trat(aj)}}=\sum_i \hat\tau_i Q_i = \frac{k\sum_i Q_i^2}{\lambda t}, \quad t-1 \text{ gl}; \qquad gl_{\text{Erro}}=N-t-b+1$$`
+
+---
+
+## A tabela de ANOVA do BIB
+
+| Fonte | gl | SQ | QM |
+|---|---|---|---|
+| Blocos (não ajustados) | `\(b-1\)` | `\(\sum_j B_{\cdot j}^2/k - G^2/N\)` | — |
+| Tratamentos (ajustados por blocos) | `\(t-1\)` | `\(k\sum_i Q_i^2/(\lambda t)\)` | `\(SQ_{Trat(aj)}/(t-1)\)` |
+| Erro | `\(N - t - b + 1\)` | por diferença | `\(QM_{Res}\)` |
+| Total | `\(N-1\)` | `\(\sum y^2 - G^2/N\)` | |
+
+`\(G\)` é o total geral. O teste é `\(F = QM_{Trat(aj)}/QM_{Res}\)` com `\((t-1, N-t-b+1)\)` gl.
+
+--
+
+- É a ANOVA **sequencial** (tipo I) com **bloco primeiro**: bloco entra "cru", tratamento entra depois de descontar bloco.
+- O `\(F\)` para **bloco** nessa tabela não testa nada útil (bloco não está ajustado por tratamento, e não foi sorteado); se quiser, troque a ordem.
+- A análise de variância de um BIB, com a soma de quadrados de tratamento ajustada, segue o tratamento padrão de (Montgomery, 2017).
+
+---
+
+## O preço do bloco incompleto: variância e eficiência
+
+.pull-left[
+**Variância de um contraste**
+
+`$$\mathrm{Var}(\hat\tau_i-\hat\tau_j)=\frac{2k\,\sigma^2}{\lambda t}$$`
+
+Quem entra é `\(\lambda\)`, não `\(r\)`: o que dá precisão à comparação é **quantas vezes os dois tratamentos apareceram juntos**.
+
+No DBCA com as mesmas `\(r\)` repetições: `\(2\sigma^2/r\)`.
+]
+.pull-right[
+**Fator de eficiência**
+
+`$$E=\frac{2\sigma^2/r}{2k\sigma^2/(\lambda t)}=\frac{\lambda t}{r k} = \frac{t(k-1)}{k(t-1)} &lt; 1$$`
+
+(a segunda forma usa a identidade (2)). Para `\(t=4, k=3\)`: `\(E = 8/9 \approx 0{,}889\)`; para Fano: `\(E = 7/9 \approx 0{,}778\)`.
+]
+
+--
+
+**Mas atenção:** `\(E\)` compara com o **mesmo** `\(\sigma^2\)`. Se blocos menores são mais homogêneos (`\(\sigma^2_k &lt; \sigma^2_t\)`), o BIB **ganha** sempre que `\(\sigma^2_k/\sigma^2_t &lt; E\)`. Para o café: se a variância de um degustador provando 3 xícaras for menos de 89% da variância provando 4 (paladar menos saturado), o BIB é **mais** preciso que o bloco completo.
+
+---
+
+## O diagrama de Hasse "cruzado" **não vale** para o BIB
+
+.pull-left[
+&lt;img src="../Livro/figuras/hasse/slide-10-bib.svg" alt="" width="100%" /&gt;
+]
+
+.pull-right[
+A contagem de gl até "fecha": `\(1 + 3 + 7 + 13 = 24\)`.
+
+**Mas o diagrama promete mais do que isso:** que cada termo corresponde a um subespaço **ortogonal** aos outros, e que a SQ total se reparte em SQ de Café + SQ de Degustador + SQ de Erro, **em qualquer ordem**.
+
+Isso exige **frequências proporcionais**: `\(n_{ij} = n_{i\cdot}\,n_{\cdot j}/N\)`. No BIB, `\(n_{i\cdot}n_{\cdot j}/N = 6\cdot 3/24 = 0{,}75\)`, mas `\(n_{ij} \in \{0, 1\}\)`. Os nós destacados **não** são ortogonais — no Bloco 2 vemos a SQ de Café mudar conforme a ordem.
+]
 
 ---
 
 class: inverse, center, middle
 
 # Bloco 2 — Aplicação
+
+---
+
+class: inverse, center, middle
+
+# Friedman, exemplo 1: técnicas terapêuticas
 
 ---
 
@@ -134,6 +803,7 @@ comportamental** — comparadas quanto à redução percentual de sintomas depre
 - 12 pacientes (**bloco**), cada um recebe as 3 técnicas em ordem aleatorizada, com *washout*.
 - Resposta assimétrica à direita: normalidade questionável com só 12 blocos → Friedman.
 
+**Pergunta causal:** para um mesmo paciente, alguma técnica tende a produzir redução maior que outra? Em resultados potenciais, comparamos `\(Y_j(\text{TCC})\)`, `\(Y_j(\text{TI})\)` e `\(Y_j(\text{AC})\)` do **mesmo** paciente `\(j\)` — possível aqui porque cada paciente passa por todas.
 
 ---
 
@@ -148,14 +818,14 @@ comportamental** — comparadas quanto à redução percentual de sintomas depre
 
 ---
 
-## Simulando e testando
+## Simulando os dados
 
 
 ``` r
 set.seed(2026)
 n_pac &lt;- 12
 tecnicas &lt;- c("TCC", "Terapia_Interpessoal", "Ativacao_Comportamental")
-efeito_pac &lt;- rexp(n_pac, rate = 1 / 8)
+efeito_pac &lt;- rexp(n_pac, rate = 1 / 8)            # heterogeneidade entre pacientes, assimétrica
 efeito_tec &lt;- c(TCC = 2, Terapia_Interpessoal = 0, Ativacao_Comportamental = 4)
 
 dados_terapia &lt;- expand_grid(paciente = 1:n_pac, tecnica = tecnicas) %&gt;%
@@ -167,91 +837,234 @@ dados_terapia &lt;- expand_grid(paciente = 1:n_pac, tecnica = tecnicas) %&gt;%
 
 mat &lt;- dados_terapia %&gt;%
   pivot_wider(names_from = tecnica, values_from = reducao) %&gt;%
-  select(-paciente) %&gt;% as.matrix()
+  dplyr::select(-paciente) %&gt;% as.matrix()
 ```
+
+Na simulação **há** efeito: a ativação comportamental soma 4 pontos e a TCC 2, frente à terapia interpessoal. O erro é exponencial (assimétrico), e o efeito do paciente também.
 
 ---
 
-## Como são os dados: uma linha por paciente (bloco)
+class: compacto
 
-&lt;table class="table" style="font-size: 15px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+## Como são os dados: uma linha por paciente (bloco), com os postos
+
+.pull-left[
+&lt;table class="table" style="font-size: 12px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
  &lt;thead&gt;
   &lt;tr&gt;
-   &lt;th style="text-align:right;"&gt; Paciente &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; TCC &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Interpessoal &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Ativação &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; posto TCC &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; posto TI &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; posto AC &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Paciente &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; TCC &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Interpessoal &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Ativação &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto TCC &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto TI &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto AC &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 10.4 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 21.1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 14.1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 10.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 21.1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 14.1 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 15.0 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 8.0 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 12.0 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 15.0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 8.0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 12.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 21.9 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 20.8 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 23.7 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 21.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 20.8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 23.7 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 16.7 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 22.2 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 16.1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 16.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 22.2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 16.1 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 8.1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 12.9 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 10.2 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 8.1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 12.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 10.2 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 41.3 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 38.6 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 43.5 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 41.3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 38.6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 43.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 15.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 17.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 16.4 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 11.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7.0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 11.2 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 50.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 54.5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 52.2 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 10 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 10.7 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 10.7 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 16.9 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;background-color: rgba(255, 243, 205, 1) !important;"&gt; 1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;background-color: rgba(255, 243, 205, 1) !important;"&gt; 1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;background-color: rgba(255, 243, 205, 1) !important;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 11 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 21.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 12 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 16.2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 14.8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 18.1 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+]
+
+.pull-right[
+&lt;br&gt;
+Redução de sintomas (%) e **postos dentro da linha** (1 = menor redução daquele paciente). Friedman só usa os postos: o paciente 9, que melhora muito com tudo, pesa o mesmo que um que melhora pouco. O paciente 10 (amarelo) tem **empate**: TCC e terapia interpessoal valem 10.7, e cada uma recebe o posto médio 1,5.
+]
+
+---
+
+## Uma linha por paciente
+
+&lt;img src="MATD48-10_files/figure-html/friedman-perfis-1.png" alt="" width="504" /&gt;
+
+--
+
+Assimetria à direita (poucos melhoram muito) e linhas que se cruzam bastante — poucos pacientes
+mantêm a mesma ordenação relativa entre técnicas. A diferença **entre pacientes** (altura das linhas) é muito maior que a diferença **entre técnicas** (inclinação): é por isso que o bloco é indispensável.
+
+---
+
+## O mesmo gráfico, em postos
+
+&lt;img src="MATD48-10_files/figure-html/friedman-postos-fig-1.png" alt="" width="612" /&gt;
+
+A coluna da ativação comportamental tem mais "3" (azul) que as outras: em 5 dos 12 pacientes ela foi a melhor. Mas TCC e terapia interpessoal estão misturadas. Os postos tiram a altura das linhas e deixam só a ordem.
+
+---
+
+## A estatística, passo a passo à mão
+
+&lt;table class="table" style="font-size: 16px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:center;"&gt; Técnica &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; R_i &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; E(R_i) = b(t+1)/2 &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; R_i − E(R_i) &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; (R_i − E(R_i))² &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; TCC &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 21.5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 24 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -2.5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.25 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; Interpessoal &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 22.5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 24 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2.25 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; Ativação &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 28.0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 24 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4.0 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 16.00 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; Soma &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 72.0 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 72 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 0.0 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 24.50 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
-Primeiros 6 dos 12 pacientes. À esquerda, a redução de sintomas (%); à direita, os **postos dentro
-da linha** (1 = menor redução daquele paciente). Friedman só usa os postos: o paciente 1, que
-melhora muito com tudo, pesa o mesmo que um paciente que melhora pouco.
+Com `\(b = 12\)` e `\(t = 3\)`:
+
+`$$F_r = \frac{12}{12 \cdot 3 \cdot 4}\times 24,50 = 2,0417.$$`
+
+A soma dos `\(R_i\)` é sempre `\(bt(t+1)/2 = 72\)`, por isso os desvios somam zero e só `\(t - 1 = 2\)` deles são livres.
 
 ---
 
-## O teste de Friedman
+## Correção de empates e conferência com `friedman.test()`
 
+
+``` r
+tam_emp &lt;- unlist(apply(mat, 1, function(x) table(x)))   # tamanhos dos grupos de valores
+C &lt;- 1 - sum(tam_emp^3 - tam_emp) / (b_ * t_ * (t_^2 - 1))
+c(Fr_sem_correcao = Fr_sem, C = C, Fr_corrigido = Fr_sem / C)
+```
+
+```
+## Fr_sem_correcao               C    Fr_corrigido 
+##       2.0416667       0.9791667       2.0851064
+```
 
 ``` r
 friedman.test(mat)
@@ -265,6 +1078,10 @@ friedman.test(mat)
 ## Friedman chi-squared = 2.0851, df = 2, p-value = 0.3526
 ```
 
+
+
+Um único par empatado (paciente 10) dá `\(C = 1 - 6/288 = 0,9792\)`, e `\(F_r^* = 2,0851\)`, exatamente o `Friedman chi-squared` do R.
+
 ---
 
 ## Interpretando
@@ -274,20 +1091,24 @@ friedman.test(mat)
   &lt;tr&gt;
    &lt;th style="text-align:left;"&gt; Técnica &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Soma de postos &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Posto médio &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; TCC &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 21.5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.79 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; Terapia_Interpessoal &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; Interpessoal &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 22.5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.88 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; Ativacao_Comportamental &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; Ativação &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 28.0 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2.33 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -296,99 +1117,526 @@ friedman.test(mat)
 comportamental ter a maior soma de postos (mais frequentemente "melhor" por paciente) — a
 diferença não supera a variabilidade entre pacientes com apenas 12 blocos.
 
----
-
-## Uma linha por paciente
-
-&lt;img src="MATD48-10_files/figure-html/friedman-perfis-1.png" alt="" width="504" /&gt;
-
---
-
-Assimetria à direita (poucos melhoram muito) e linhas que se cruzam bastante — poucos pacientes
-mantêm a mesma ordenação relativa entre técnicas, coerente com o `\(p\)`-valor não significativo.
+**Não rejeitar não é provar igualdade**: a simulação **tem** efeito (4 pontos para a ativação). O teste não teve sensibilidade para detectá-lo com 12 pacientes e erro assimétrico — um problema de poder, não uma prova de que as técnicas são equivalentes.
 
 ---
 
-## E se Friedman rejeitasse `\(H_0\)`? O pós-teste de Nemenyi
+## Distribuição exata por permutação
 
-Friedman diz *que* há diferença, não *onde* — o mesmo problema do teste `\(F\)` da ANOVA (Aula 07). O
-pós-teste padrão para postos em blocos é o de **Nemenyi (1963)**: com `\(\bar R_i\)` o posto **médio** do tratamento `\(i\)` nos `\(b\)` blocos, dois tratamentos diferem se
 
-`$$|\bar R_i - \bar R_j| &gt; \underbrace{\frac{q_\alpha}{\sqrt2}}_{\text{amplitude studentizada}} \sqrt{\frac{t(t+1)}{6b}}.$$`
+``` r
+set.seed(1)
+fr_stat &lt;- function(m) unname(friedman.test(m)$statistic)
+perm &lt;- replicate(5000, fr_stat(t(apply(mat, 1, sample))))   # re-sorteia a ordem em cada paciente
+p_perm &lt;- mean(perm &gt;= fr_stat(mat))
+```
 
---
+&lt;img src="MATD48-10_files/figure-html/friedman-perm-fig-1.png" alt="" width="648" /&gt;
 
-**Cuidado, não é automático**: a distância crítica de Nemenyi vem de uma aproximação diferente da
-usada no próprio teste de Friedman — em amostras pequenas, os dois podem **discordar**
-(Nemenyi aponta uma diferença de par que o omnibus não confirmou, ou vice-versa). Por isso, na
-dúvida, prefira reportar o pós-teste só quando o Friedman global já rejeitou `\(H_0\)`, e trate
-divergências como sinal de que `\(b\)` é pequeno demais para conclusões firmes por par.
+`\(p\)` por permutação = 0,374; `\(p\)` pelo qui-quadrado = 0,353. Com 12 blocos as duas distribuições quase coincidem (histograma × curva vermelha): a aproximação é boa aqui. A permutação reproduz o **próprio sorteio** do experimento — é a `\(H_0\)` de Fisher do Bloco 1 posta em prática.
+
+---
+
+## Os mesmos dados na ANOVA do DBCA
+
+.saida-longa[
+
+``` r
+fit_ter &lt;- lm(reducao ~ factor(paciente) + tecnica, data = dados_terapia)
+anova(fit_ter)
+```
+
+```
+## Analysis of Variance Table
+## 
+## Response: reducao
+##                  Df Sum Sq Mean Sq F value    Pr(&gt;F)    
+## factor(paciente) 11 5609.7  509.98 62.7986 5.287e-14 ***
+## tecnica           2   13.4    6.68  0.8227    0.4523    
+## Residuals        22  178.7    8.12                      
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+]
+
+
+
+- Técnica: `\(F\)` = 0,82, `\(p\)` = 0,45. Friedman deu `\(p\)` = 0,35: as duas análises **concordam** — nenhuma detecta o efeito.
+- Paciente: `\(F\)` = 62,8. A SQ de pacientes (5610) é 31 vezes a SQ residual: sem bloco, esse volume iria para o erro.
+
+---
+
+## Diagnóstico do DBCA nos dados de terapia
+
+&lt;img src="MATD48-10_files/figure-html/terapia-diag-1.png" alt="" width="684" /&gt;
+
+Shapiro-Wilk: `\(W\)` = 0,976, `\(p\)` = 0,60. Os resíduos **não** parecem tão anormais: o efeito do paciente (a parte mais assimétrica) foi absorvido pelo bloco, e o erro exponencial com 22 gl não chega a destoar do Q-Q. Lição: a "falta de normalidade" que motiva o Friedman é a **do erro**, e é aqui que se olha — não no histograma bruto da resposta.
+
+---
+
+class: inverse, center, middle
+
+# Friedman, exemplo 2: interfaces em escala Likert
+
+---
+
+## Ciência de dados: usabilidade de quatro protótipos
+
+Uma equipe de produto compara **4 protótipos de interface** (A, B, C, D) de um aplicativo. Cada um de **10 usuários** (o bloco) usa os quatro, em **ordem sorteada**, e dá uma nota de facilidade de uso em escala **Likert de 1 a 7**.
+
+- A resposta é **ordinal**: a distância entre "6" e "7" não precisa ser a mesma que entre "3" e "4".
+- Usuários têm "régua" própria (uns dão notas altas a tudo): o usuário é o bloco natural.
+- Com 7 categorias e 4 protótipos, **empates** dentro do usuário serão frequentes.
+
+**Pergunta causal:** para um mesmo usuário, algum protótipo é percebido como mais fácil que outro?
+
+
+
+---
+
+## Os dados: notas e postos por usuário
+
+&lt;table class="table" style="font-size: 14px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:center;"&gt; Usuário &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; A &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; B &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; C &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; D &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto A &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto B &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto C &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; posto D &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.5 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 4.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 4.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.5 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 4.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.5 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 4.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.5 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 2.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.5 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.5 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 10 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 1.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;"&gt; 3.0 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+Todos os 10 usuários têm ao menos um empate (veja os postos x,5). O protótipo C tem posto médio 3,45, o A 1,50.
+
+---
+
+## Gráfico exploratório: a distribuição das notas
+
+&lt;img src="MATD48-10_files/figure-html/likert-fig-1.png" alt="" width="684" /&gt;
+
+À esquerda, a composição das notas: C concentra 5–7, A concentra 2–4. À direita, um usuário por linha: os níveis variam muito entre usuários, mas a subida de A para C se repete na maioria deles.
+
+---
+
+## Friedman com muitos empates
+
+
+``` r
+b_l &lt;- nrow(lik); t_l &lt;- ncol(lik)
+R_l  &lt;- colSums(pos_l)
+Fr_l &lt;- 12 / (b_l * t_l * (t_l + 1)) * sum((R_l - b_l * (t_l + 1) / 2)^2)
+emp  &lt;- unlist(apply(lik, 1, table))
+C_l  &lt;- 1 - sum(emp^3 - emp) / (b_l * t_l * (t_l^2 - 1))
+c(R_l, Fr_sem = Fr_l, C = C_l, Fr_corrigido = Fr_l / C_l)
+```
+
+```
+##            A            B            C            D       Fr_sem            C 
+##     15.00000     25.00000     34.50000     25.50000     11.43000      0.82000 
+## Fr_corrigido 
+##     13.93902
+```
+
+``` r
+(ft_l &lt;- friedman.test(lik))
+```
+
+```
+## 
+## 	Friedman rank sum test
+## 
+## data:  lik
+## Friedman chi-squared = 13.939, df = 3, p-value = 0.002989
+```
+
+A correção pesa: `\(C\)` = 0,820, e `\(F_r\)` sobe de 11,43 para 13,94. Com `\(p\)` = 0,003, **rejeitamos** `\(H_0\)`: a ordem das notas dentro de cada usuário não é a de um sorteio de rótulos.
+
+---
+
+## Onde está a diferença? Nemenyi
+
+
+``` r
+Rbar &lt;- R_l / b_l
+DC &lt;- qtukey(0.95, nmeans = t_l, df = Inf) / sqrt(2) * sqrt(t_l * (t_l + 1) / (6 * b_l))
+pares &lt;- combn(colnames(lik), 2)
+nem &lt;- tibble(par = paste(pares[1, ], "×", pares[2, ]),
+              dif = abs(Rbar[pares[1, ]] - Rbar[pares[2, ]]),
+              difere = ifelse(dif &gt; DC, "sim", "não"))
+DC
+```
+
+```
+## [1] 1.483231
+```
+
+.pull-left[
+&lt;table class="table" style="font-size: 14px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Par &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; |R̄i − R̄j| &lt;/th&gt;
+   &lt;th style="text-align:left;"&gt; Difere? &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; A × B &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.00 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; não &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;font-weight: bold;background-color: rgba(207, 227, 247, 1) !important;"&gt; A × C &lt;/td&gt;
+   &lt;td style="text-align:right;font-weight: bold;background-color: rgba(207, 227, 247, 1) !important;"&gt; 1.95 &lt;/td&gt;
+   &lt;td style="text-align:left;font-weight: bold;background-color: rgba(207, 227, 247, 1) !important;"&gt; sim &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; A × D &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.05 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; não &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; B × C &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.95 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; não &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; B × D &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.05 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; não &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; C × D &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.90 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; não &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+]
+
+.pull-right[
+`\(q_{0,05;\,4,\infty}\)` = 3,633, então `\(\text{DC} = \frac{3,633}{\sqrt2}\sqrt{\frac{4\cdot5}{6\cdot10}}\)` = 1,48.
+
+Só **A × C** supera a DC. O omnibus rejeitou, mas o Nemenyi só "localiza" um par: com 10 usuários, a DC é 1,48 numa escala de postos que vai de 1 a 4.
+]
+
+---
+
+## O diagrama de diferença crítica
+
+&lt;img src="MATD48-10_files/figure-html/likert-cd-1.png" alt="" width="684" /&gt;
+
+Leitura: dois protótipos cujos postos médios estão a menos de uma barra vermelha de distância **não** podem ser separados. A (1,50) e C (3,45) estão a mais de uma DC; B e D ficam no meio, indistinguíveis de ambos. Conclusão prática: C é preferido a A; sobre B e D, os 10 usuários não bastam.
+
+---
+
+## A ANOVA do DBCA na escala Likert: concorda?
+
+
+``` r
+d_lik &lt;- tibble(nota = c(lik), prototipo = factor(rep(colnames(lik), each = b_l)),
+                usuario = factor(rep(1:b_l, t_l)))
+a_lik &lt;- anova(lm(nota ~ usuario + prototipo, data = d_lik)); a_lik
+```
+
+```
+## Analysis of Variance Table
+## 
+## Response: nota
+##           Df Sum Sq Mean Sq F value    Pr(&gt;F)    
+## usuario    9 34.025  3.7806  6.4299 7.498e-05 ***
+## prototipo  3  9.875  3.2917  5.5984  0.004053 ** 
+## Residuals 27 15.875  0.5880                      
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+ANOVA: `\(F\)` = 5,60, `\(p\)` = 0,004; Friedman: `\(p\)` = 0,003. **Concordam.** Mas a ANOVA trata a nota como intervalar ("7 − 6 = 4 − 3") e responde sobre **médias** de uma escala ordinal; o Friedman responde só sobre a **ordem** dentro do usuário, que é o que a escala realmente mede.
+
+---
+
+## Quando concordam e quando não: simulação de poder
+
+Mesmo experimento (`\(b=12\)` blocos, `\(t=3\)`, efeitos `\(0;\ 0{,}5;\ 1\)`, blocos com desvio-padrão 2), três distribuições do erro com a mesma escala. Proporção de rejeições a 5% em 2000 réplicas:
+
+&lt;img src="MATD48-10_files/figure-html/poder-sim-1.png" alt="" width="648" /&gt;
+
+Erro normal: a ANOVA vence (0,50 × 0,42), como prevê a eficiência `\(0{,}955\cdot 3/4 \approx 0{,}72\)`. Caudas pesadas ou assimetria: o Friedman vence (0,43 × 0,31 e 0,69 × 0,57).
+
+---
+
+## Friedman × ANOVA: resumo do que vimos
+
+| Situação | ANOVA do DBCA | Friedman |
+|---|---|---|
+| erro normal | mais poder | ~72–76% da eficiência |
+| erro assimétrico / caudas pesadas | perde poder, `\(p\)` instável | mais poder |
+| um valor extremo (erro de digitação) | pode perder todo o efeito | quase imune |
+| escala ordinal (Likert) | supõe escala intervalar | usa só a ordem |
+| quer estimar **quanto** um é melhor | estima diferença de médias com intervalo | só diz **qual** tende a ser maior |
+| interação bloco × tratamento | não testável (1 obs. por célula) | idem |
+
+Na terapia e no Likert as duas **concordaram**; no exemplo com o valor digitado errado, **discordaram** (ANOVA `\(p\)` = 0,759, Friedman `\(p\)` = 0,005). Discordância é sinal para olhar os dados, não para escolher o `\(p\)` mais conveniente.
+
+---
+
+class: inverse, center, middle
+
+# BIB: painel sensorial de cafés
 
 ---
 
 ## Agricultura: painel sensorial (BIB)
 
-Quatro variedades de café (`\(t=4\)`), mas cada degustador avalia só 3 xícaras por sessão (`\(k=3\)`):
+Quatro variedades de café (`\(t=4\)`), mas cada degustador avalia só 3 xícaras por sessão (`\(k=3\)`): na quarta, o paladar já saturou.
 
-&lt;table class="table" style="font-size: 20px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+- **8 degustadores** (bloco): o arranjo `\(\binom43\)` repetido duas vezes, sorteado entre os degustadores.
+- Resposta: nota sensorial de 0 a 10. Degustadores têm "réguas" muito diferentes (uns generosos, outros severos).
+
+.pull-left[
+&lt;table class="table" style="font-size: 13px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
  &lt;thead&gt;
   &lt;tr&gt;
-   &lt;th style="text-align:right;"&gt; Bloco &lt;/th&gt;
-   &lt;th style="text-align:left;"&gt; Tratamentos &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Degustador &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Cafés provados &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Café ausente &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 1 &lt;/td&gt;
-   &lt;td style="text-align:left;"&gt; 1, 2, 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1, 2, 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
-   &lt;td style="text-align:left;"&gt; 1, 2, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1, 2, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
-   &lt;td style="text-align:left;"&gt; 1, 3, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1, 3, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
-   &lt;td style="text-align:left;"&gt; 2, 3, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2, 3, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1, 2, 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1, 2, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1, 3, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2, 3, 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
+]
 
-`\(t=4,\ b=4,\ k=3,\ r=3,\ \lambda=2\)`: `\(bk=12=tr\)`; `\(\lambda(t-1)=6=r(k-1)\)`. Válido.
+.pull-right[
+&lt;br&gt;
+`\(t=4,\ b=8,\ k=3,\ r=6,\ \lambda=4\)`:
+
+- `\(bk=24=tr\)`;
+- `\(\lambda(t-1)=12=r(k-1)\)`.
+
+Válido. Cada café fica de fora de exatamente 2 degustadores.
+]
 
 ---
 
 ## A matriz de incidência
 
-&lt;img src="MATD48-10_files/figure-html/bibd-incidencia-1.png" alt="" width="360" /&gt;
+.pull-left[
+&lt;img src="MATD48-10_files/figure-html/bibd-incidencia-1.png" alt="" width="316.8" /&gt;
+]
 
---
+.pull-right[
 
-Cada linha tem `\(k=3\)` células azuis, cada coluna `\(r=3\)`, e todo par de colunas compartilha azul em
-`\(\lambda=2\)` linhas — o balanceamento é visível de imediato.
+``` r
+N_inc        # t x b
+```
+
+```
+##     Degustador
+## Café 1 2 3 4 5 6 7 8
+##    1 1 1 1 0 1 1 1 0
+##    2 1 1 0 1 1 1 0 1
+##    3 1 0 1 1 1 0 1 1
+##    4 0 1 1 1 0 1 1 1
+```
+
+``` r
+N_inc %*% t(N_inc)   # (r - λ) I + λ J
+```
+
+```
+##     Café
+## Café 1 2 3 4
+##    1 6 4 4 4
+##    2 4 6 4 4
+##    3 4 4 6 4
+##    4 4 4 4 6
+```
+
+Cada linha do mapa tem `\(k=3\)` células azuis, cada coluna `\(r=6\)`, e todo par de colunas compartilha azul em `\(\lambda=4\)` linhas — exatamente `\(\mathbf N\mathbf N^\top = 2\mathbf I + 4\mathbf J\)`.
+]
 
 ---
 
-## Analisando um BIB: totais **ajustados**
+## Simulando as notas
 
-Num BIB cada tratamento aparece em blocos **diferentes**, então o total bruto `\(T_i\)` carrega o efeito dos blocos em que ele calhou de estar. A correção é o **total ajustado**:
 
-`$$Q_i = T_{i\cdot} - \frac{1}{k}\sum_{j:\,i\,\in\,\text{bloco}\,j} B_{\cdot j}, \qquad \sum_i Q_i = 0$$`
+``` r
+set.seed(10)
+ef_cafe &lt;- c(0, 0.4, 0.9, 1.3)                             # tau verdadeiro (café 4 é o melhor)
+ef_deg  &lt;- c(-0.3, 0.2, 0.4, 1.4, -0.6, 0.1, -0.2, 1.1)    # "régua" de cada degustador
+cafe &lt;- map_dfr(seq_along(blocos), ~ tibble(degustador = factor(.x),
+                                            trat = factor(blocos[[.x]], levels = 1:4))) %&gt;%
+  mutate(nota = round(6 + ef_cafe[as.integer(trat)] + ef_deg[as.integer(degustador)] +
+                        rnorm(n(), 0, 0.5), 1))
+t_ &lt;- 4; b_ &lt;- 8; k &lt;- 3; r &lt;- 6; lambda &lt;- 4; N_obs &lt;- nrow(cafe)
+```
 
-isto é, de `\(T_i\)` subtrai-se a **soma** dos totais dos blocos em que `\(i\)` apareceu, dividida pelo tamanho do bloco `\(k\)`. Daí
-
-Soma de quadrados (SQ) de tratamentos ajustada, com seus graus de liberdade (gl):
-
-`$$SQ_{\text{Trat(aj)}}=\frac{k\sum_i Q_i^2}{\lambda t}, \quad t-1 \text{ gl}; \qquad gl_{\text{Erro}}=N-t-b+1$$`
+Os degustadores **4 e 8** são os mais generosos (+1,4 e +1,1) e, pelo sorteio, foram justamente os que **não** provaram o café 1. Não há nada de errado com isso — o sorteio pode cair assim —, mas é o caso que mostra por que a média bruta engana.
 
 ---
 
 ## Como são os dados do painel
 
-&lt;table class="table" style="font-size: 16px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+&lt;table class="table" style="font-size: 15px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
  &lt;thead&gt;
   &lt;tr&gt;
    &lt;th style="text-align:center;"&gt; Degustador (bloco) &lt;/th&gt;
@@ -396,66 +1644,223 @@ Soma de quadrados (SQ) de tratamentos ajustada, com seus graus de liberdade (gl)
    &lt;th style="text-align:center;"&gt; Café 2 &lt;/th&gt;
    &lt;th style="text-align:center;"&gt; Café 3 &lt;/th&gt;
    &lt;th style="text-align:center;"&gt; Café 4 &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Total B_j &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
   &lt;tr&gt;
    &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 6.66 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 6.98 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 6.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5.9 &lt;/td&gt;
    &lt;td style="text-align:center;"&gt; — &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 17.6 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 6.66 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 7.42 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.7 &lt;/td&gt;
    &lt;td style="text-align:center;"&gt; — &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 8.26 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 20.3 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 6.67 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5.8 &lt;/td&gt;
    &lt;td style="text-align:center;"&gt; — &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 7.8 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 7.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7.1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.8 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; — &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 7.7 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 8.9 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 9.1 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 25.7 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 5.3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.7 &lt;/td&gt;
    &lt;td style="text-align:center;"&gt; — &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 7.7 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 8.64 &lt;/td&gt;
-   &lt;td style="text-align:center;"&gt; 8.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 18.3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; — &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7.3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 19.4 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; — &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.9 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 20 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 8 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; — &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 6.4 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 7.7 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 7.3 &lt;/td&gt;
+   &lt;td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;"&gt; 21.4 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
-Notas sensoriais simuladas (0 a 10). Cada degustador provou 3 dos 4 cafés: o "—" é a xícara que
-ele não provou. Como cada café ficou de fora de um degustador diferente, a média simples de cada
-coluna mistura o café com **quais** degustadores o provaram.
+Notas sensoriais simuladas (0 a 10). O "—" é a xícara que o degustador não provou. Os totais dos degustadores 4 e 8 (amarelo) são os maiores: eles dão notas altas a **tudo**. A média simples da coluna "Café 1" não inclui nenhum deles.
 
 ---
 
-## O total ajustado, calculado
+## Gráfico exploratório: cada linha é um degustador
+
+&lt;img src="MATD48-10_files/figure-html/bib-explor-1.png" alt="" width="612" /&gt;
+
+As linhas laranja (generosos) estão bem acima e **não passam pelo café 1**. A média bruta do café 1 (5,85) é feita só com degustadores comuns ou severos; a do café 4 (7,52) inclui os dois generosos. A diferença bruta 4 − 1 mistura café com degustador.
+
+---
+
+## A matriz do modelo
+
+.saida-longa[
+
+``` r
+X &lt;- model.matrix(~ degustador + trat, data = cafe)
+dim(X)                    # N = 24 linhas; 1 + 7 + 3 = 11 colunas
+```
+
+```
+## [1] 24 11
+```
+
+``` r
+X[1:6, ]                  # primeiras linhas: degustadores 1 e 2
+```
+
+```
+##   (Intercept) degustador2 degustador3 degustador4 degustador5 degustador6
+## 1           1           0           0           0           0           0
+## 2           1           0           0           0           0           0
+## 3           1           0           0           0           0           0
+## 4           1           1           0           0           0           0
+## 5           1           1           0           0           0           0
+## 6           1           1           0           0           0           0
+##   degustador7 degustador8 trat2 trat3 trat4
+## 1           0           0     0     0     0
+## 2           0           0     1     0     0
+## 3           0           0     0     1     0
+## 4           0           0     0     0     0
+## 5           0           0     1     0     0
+## 6           0           0     0     0     1
+```
+
+``` r
+Xt &lt;- model.matrix(~ trat - 1, cafe); Xb &lt;- model.matrix(~ degustador - 1, cafe)
+t(Xt) %*% Xb              # = N: a matriz de incidência reaparece
+```
+
+```
+##       degustador1 degustador2 degustador3 degustador4 degustador5 degustador6
+## trat1           1           1           1           0           1           1
+## trat2           1           1           0           1           1           1
+## trat3           1           0           1           1           1           0
+## trat4           0           1           1           1           0           1
+##       degustador7 degustador8
+## trat1           1           0
+## trat2           0           1
+## trat3           1           1
+## trat4           1           1
+```
+]
+
+`\(\mathbf X_\tau^\top\mathbf X_\beta = \mathbf N\)`: é por essa matriz, com zeros, que tratamento e bloco deixam de ser ortogonais. Erro: `\(N - t - b + 1 = 24 - 4 - 8 + 1 = 13\)` gl.
+
+---
+
+## O total ajustado, calculado passo a passo
 
 
 ``` r
-Ti &lt;- tapply(cafe$nota, cafe$trat, sum); Bj &lt;- tapply(cafe$nota, cafe$bloco, sum)
-Q  &lt;- sapply(levels(cafe$trat), function(i) {
-  bls &lt;- cafe$bloco[cafe$trat == i]
-  Ti[i] - sum(Bj[as.character(bls)]) / k
-})
+Ti &lt;- tapply(cafe$nota, cafe$trat, sum)          # totais de tratamento
+Bj &lt;- tapply(cafe$nota, cafe$degustador, sum)    # totais de bloco
+soma_B &lt;- drop(N_inc %*% Bj)                     # soma dos B_j dos blocos de cada café
+Q   &lt;- Ti - soma_B / k                           # totais ajustados
+tau &lt;- k * Q / (lambda * t_)                     # efeitos estimados
+```
+
+&lt;table class="table" style="font-size: 15px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:center;"&gt; Café &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; T_i &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Σ B_j (blocos de i) &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Σ B_j / k &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Q_i &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; τ̂_i = kQ_i/(λt) &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 35.1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 115.4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 38.467 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -3.366667 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -0.63125 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 39.1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 122.7 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 40.900 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -1.800000 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -0.33750 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 43.2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 122.8 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 40.933 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2.266667 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0.42500 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 45.1 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 126.6 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 42.200 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 2.900000 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 0.54375 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+`\(\sum_i Q_i\)` = 0,000000 (zero, como deve). O café 1 tem `\(Q_1\)` = -3,37: somadas nos 6 blocos em que apareceu, suas notas ficaram 3,37 pontos **abaixo** das médias desses blocos.
+
+---
+
+## SQ ajustada: fórmula × `aov()`
+
+
+``` r
 SQ_aj &lt;- k * sum(Q^2) / (lambda * t_)
-c(soma_Q = sum(Q), SQ_ajustada = SQ_aj,
-  SQ_do_aov = anova(aov(nota ~ bloco + trat, data = cafe))["trat", "Sum Sq"])
+c(soma_Q = sum(Q), SQ_formula = SQ_aj, SQ_tauQ = sum(tau * Q),
+  SQ_do_aov = anova(aov(nota ~ degustador + trat, data = cafe))["trat", "Sum Sq"])
 ```
 
 ```
-##      soma_Q SQ_ajustada   SQ_do_aov 
-##    0.000000    2.363858    2.363858
+##     soma_Q SQ_formula    SQ_tauQ  SQ_do_aov 
+##   0.000000   5.272917   5.272917   5.272917
 ```
 
-A fórmula de papel e lápis e a soma de quadrados **sequencial** do `aov()` (bloco primeiro, tratamento depois) dão o mesmo número — não por acaso: é exatamente a mesma projeção.
+A fórmula de papel e lápis, a forma `\(\sum_i \hat\tau_i Q_i\)` e a soma de quadrados **sequencial** do `aov()` (bloco primeiro, tratamento depois) dão o mesmo número — não por acaso: é exatamente a mesma projeção.
 
 ---
 
@@ -463,62 +1868,253 @@ A fórmula de papel e lápis e a soma de quadrados **sequencial** do `aov()` (bl
 
 
 ``` r
-anova(aov(nota ~ bloco + trat, data = cafe))
+fit_bib &lt;- lm(nota ~ degustador + trat, data = cafe)
+anova(fit_bib)
 ```
 
 ```
 ## Analysis of Variance Table
 ## 
 ## Response: nota
-##           Df Sum Sq Mean Sq F value  Pr(&gt;F)  
-## bloco      3 3.8209 1.27363 11.5294 0.01101 *
-## trat       3 2.3639 0.78795  7.1328 0.02957 *
-## Residuals  5 0.5523 0.11047                  
+##            Df  Sum Sq Mean Sq F value    Pr(&gt;F)    
+## degustador  7 14.2696 2.03851  15.524 2.227e-05 ***
+## trat        3  5.2729 1.75764  13.385 0.0002855 ***
+## Residuals  13  1.7071 0.13131                      
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
 
 
-- A linha `trat` é o teste **ajustado por bloco**: `\(F=\)` 7,13, `\(p=\)` 0,03, com `\(t-1=3\)` e `\(N-t-b+1=\)` 5 gl.
-- **A ordem importa**: `nota ~ trat + bloco` daria outra SQ para tratamento, porque num bloco incompleto as colunas de bloco e de tratamento de `\(\mathbf X\)` **não são ortogonais**. A pergunta certa é "há diferença entre cafés **depois** de descontar os degustadores?", e é por isso que o bloco entra primeiro.
-- Com só 5 gl de erro, o teste é pouco sensível: é o custo de 12 xícaras.
+- A linha `trat` é o teste **ajustado por bloco**: `\(F=\)` 13,38, `\(p\)` = &lt; 0,001, com `\(t-1=3\)` e `\(N-t-b+1=\)` 13 gl. Há diferença entre cafés depois de descontar os degustadores.
+- `\(QM_{Res}\)` = 0,1313: o desvio-padrão residual estimado é 0,36 (o verdadeiro da simulação é 0,5).
+- A linha `degustador` mede a variação entre blocos **sem** ajustar por café — serve para ver o tamanho do efeito de bloco, não como teste.
 
 ---
 
-## O preço do bloco incompleto
-
-Duas quantidades fecham a análise e não costumam aparecer em tutorial nenhum:
-
-.pull-left[
-**Variância de um contraste**
-
-`$$\mathrm{Var}(\hat\tau_i-\hat\tau_j)=\frac{2k\,QM_{Res}}{\lambda t}$$`
-
-Note que quem entra é `\(\lambda\)`, não `\(r\)`: o que dá precisão à comparação é **quantas vezes os dois tratamentos apareceram juntos**.
-]
-.pull-right[
-**Eficiência frente ao bloco completo**
-
-`$$E=\frac{\lambda t}{r k}$$`
+## A ordem importa: tratamento primeiro
 
 
 ``` r
-QME &lt;- anova(aov(nota ~ bloco + trat,
-                 data = cafe))["Residuals", "Mean Sq"]
-c(var_contraste = 2 * k * QME / (lambda * t_),
-  eficiencia    = lambda * t_ / (r * k))
+anova(lm(nota ~ trat + degustador, data = cafe))
 ```
 
 ```
-## var_contraste    eficiencia 
-##    0.08285125    0.88888889
+## Analysis of Variance Table
+## 
+## Response: nota
+##            Df Sum Sq Mean Sq F value    Pr(&gt;F)    
+## trat        3 9.9179  3.3060  25.176 1.091e-05 ***
+## degustador  7 9.6246  1.3749  10.471 0.0001867 ***
+## Residuals  13 1.7071  0.1313                      
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+| | SQ de café | SQ de degustador | SQ residual |
+|---|---|---|---|
+| bloco primeiro | 5,273 (**ajustada**) | 14,270 (bruta) | 1,707 |
+| café primeiro | 9,918 (bruta) | 9,625 (ajustada) | 1,707 |
+
+A SQ **bruta** de café mede diferenças entre médias brutas — que, aqui, incluem o efeito dos degustadores generosos. A pergunta certa é "há diferença entre cafés **depois** de descontar os degustadores?", e é por isso que o bloco entra primeiro. O resíduo é o mesmo nas duas ordens.
+
+---
+
+## A falta de ortogonalidade, em números
+
+Se tratamento e bloco fossem ortogonais (como no DBCA), as SQ **brutas** somariam o total:
+
+
+``` r
+c(SQ_cafe_bruta = tab_inv["trat", "Sum Sq"],
+  SQ_degust_bruta = tab_bib["degustador", "Sum Sq"],
+  SQ_residual = tab_bib["Residuals", "Sum Sq"],
+  soma = tab_inv["trat", "Sum Sq"] + tab_bib["degustador", "Sum Sq"] + tab_bib["Residuals", "Sum Sq"],
+  SQ_total = SQ_tot)
+```
+
+```
+##   SQ_cafe_bruta SQ_degust_bruta     SQ_residual            soma        SQ_total 
+##        9.917917       14.269583        1.707083       25.894583       21.249583
+```
+
+A soma passa do total por 4,645: parte da variação é "contada duas vezes", porque café e degustador **compartilham** informação. É a tradução numérica do slide de Hasse: no BIB, os gl fecham (`\(3 + 7 + 13 = 23\)`), mas as SQ só fecham numa ordem fixada — e o diagrama não diz qual.
+
+---
+
+## Médias brutas × médias ajustadas
+
+&lt;table class="table" style="font-size: 15px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:center;"&gt; Café &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Média bruta &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; μ̂ + τ̂_i (à mão) &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; emmeans &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Diferença (aj − bruta) &lt;/th&gt;
+   &lt;th style="text-align:center;"&gt; Verdade (6 + τ_i + média dos β) &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 1 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 5.850 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 6.139583 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 6.140 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 0.290 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 6.263 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 2 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.517 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.433333 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.433 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -0.083 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 6.663 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7.200 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7.195833 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7.196 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; -0.004 &lt;/td&gt;
+   &lt;td style="text-align:center;"&gt; 7.163 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 4 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 7.517 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 7.314583 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 7.315 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; -0.202 &lt;/td&gt;
+   &lt;td style="text-align:center;font-weight: bold;"&gt; 7.562 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+- A média ajustada de cada café é `\(\hat\mu + \hat\tau_i\)`, com `\(\hat\mu\)` a média geral — idêntica à do `emmeans` (coluna a coluna).
+- O café 1 **sobe** 0,29 ponto: sua média bruta foi puxada para baixo por não ter sido provado pelos generosos. O café 4 **desce** 0,20, porque contou com os dois.
+- A diferença 4 − 1 cai de 1,67 (bruta) para 1,17 (ajustada); a verdadeira é 1,30.
+
+---
+
+## Saída completa do `emmeans` e comparações de Tukey
+
+.saida-longa[
+
+``` r
+em_bib
+```
+
+```
+##  trat emmean    SE df lower.CL upper.CL
+##  1      6.14 0.155 13     5.81     6.47
+##  2      6.43 0.155 13     6.10     6.77
+##  3      7.20 0.155 13     6.86     7.53
+##  4      7.31 0.155 13     6.98     7.65
+## 
+## Results are averaged over the levels of: degustador 
+## Confidence level used: 0.95
+```
+
+``` r
+pares_bib &lt;- pairs(em_bib)          # ajuste de Tukey para 6 comparações
+pares_bib
+```
+
+```
+##  contrast      estimate    SE df t.ratio p.value
+##  trat1 - trat2   -0.294 0.222 13  -1.324  0.5650
+##  trat1 - trat3   -1.056 0.222 13  -4.760  0.0018
+##  trat1 - trat4   -1.175 0.222 13  -5.295  0.0007
+##  trat2 - trat3   -0.762 0.222 13  -3.436  0.0202
+##  trat2 - trat4   -0.881 0.222 13  -3.971  0.0076
+##  trat3 - trat4   -0.119 0.222 13  -0.535  0.9489
+## 
+## Results are averaged over the levels of: degustador 
+## P value adjustment: tukey method for comparing a family of 4 estimates
 ```
 ]
 
---
 
-`\(E=0.889\)`: o BIB entrega cerca de **89%** da informação que um DBCA completo daria. É o preço explícito de não conseguir pôr os 4 cafés na mesma sessão — e saber o número transforma "não deu para completar o bloco" em decisão de projeto.
+
+Todos os pares têm o **mesmo** erro-padrão, 0,2219: é a promessa do balanceamento (`\(\lambda\)` igual para todo par). Diferem a 5% (Tukey): trat1 - trat3; trat1 - trat4; trat2 - trat3; trat2 - trat4.
+
+---
+
+## Conferindo o erro-padrão e a eficiência
+
+
+``` r
+c(var_contraste = 2 * k * QME / (lambda * t_),
+  ep_contraste = sqrt(2 * k * QME / (lambda * t_)),
+  ep_se_fosse_DBCA = sqrt(2 * QME / r),
+  eficiencia = lambda * t_ / (r * k))
+```
+
+```
+##    var_contraste     ep_contraste ep_se_fosse_DBCA       eficiencia 
+##       0.04924279       0.22190716       0.20921608       0.88888889
+```
+
+- O erro-padrão à mão, `\(\sqrt{2k\,QM_{Res}/(\lambda t)}\)` = 0,2219, é o do `emmeans`.
+- Um DBCA com as mesmas 6 repetições e o mesmo `\(\sigma^2\)` teria erro-padrão 0,2092.
+- `\(E\)` = 0,889: o BIB entrega cerca de **89%** da informação que um DBCA completo daria. É o preço explícito de não conseguir pôr os 4 cafés na mesma sessão — e saber o número transforma "não deu para completar o bloco" em decisão de projeto.
+
+---
+
+## Diagnóstico dos resíduos do BIB
+
+&lt;img src="MATD48-10_files/figure-html/bib-diag-1.png" alt="" width="684" /&gt;
+
+Sem funil nem curvatura; Q-Q alinhado (Shapiro-Wilk `\(p\)` = 0,22). Detalhe próprio do BIB: todas as observações têm a **mesma alavancagem**, `\(h_{ii}\)` = 0,4583 `\(= 11/24\)` (posto de `\(\mathbf X\)` sobre `\(N\)`) — outra face do balanceamento: nenhuma xícara pesa mais que outra.
+
+---
+
+## Recuperando informação entre blocos (degustador aleatório)
+
+A análise intrabloco usa só comparações **dentro** do degustador. Se os degustadores são uma amostra de uma população (efeito aleatório `\(\beta_j \sim N(0, \sigma^2_\beta)\)`), os **totais de bloco** também carregam informação sobre os cafés (Yates, 1940).
+
+
+``` r
+fit_mix &lt;- lme4::lmer(nota ~ trat + (1 | degustador), data = cafe)
+cbind(intrabloco = coef(fit_bib)[c("trat2", "trat3", "trat4")],
+      combinado = lme4::fixef(fit_mix)[c("trat2", "trat3", "trat4")])
+```
+
+```
+##       intrabloco combinado
+## trat2    0.29375 0.3308068
+## trat3    1.05625 1.0854400
+## trat4    1.17500 1.2238570
+```
+
+Aqui os dois quase coincidem: a variância entre degustadores é grande frente ao erro, e o peso da informação interblocos fica pequeno. A recuperação vale mais quando `\(\sigma^2_\beta\)` é pequena — e exige tratar o bloco como aleatório (Aula 14).
+
+---
+
+## Um teste de postos para o BIB: Durbin
+
+Friedman exige blocos **completos**. Para um BIB, o análogo é o teste de **Durbin (1951)**: postos `\(1..k\)` dentro de cada bloco, `\(R_i\)` = soma dos postos do tratamento `\(i\)` nos seus `\(r\)` blocos, e (sem empates)
+
+`$$D = \frac{12(t-1)}{r\,t\,(k-1)(k+1)}\sum_{i=1}^t \Big(R_i - \frac{r(k+1)}{2}\Big)^2 \overset{aprox}{\sim} \chi^2_{t-1}.$$`
+
+
+``` r
+cafe_r &lt;- cafe %&gt;% group_by(degustador) %&gt;% mutate(posto = rank(nota)) %&gt;% ungroup()
+R_d &lt;- tapply(cafe_r$posto, cafe_r$trat, sum)
+A &lt;- sum(cafe_r$posto^2); Cc &lt;- b_ * k * (k + 1)^2 / 4          # versão com empates
+D &lt;- (t_ - 1) * sum((R_d - r * (k + 1) / 2)^2) / (A - Cc)
+c(R_d, D = D, p = pchisq(D, t_ - 1, lower.tail = FALSE))
+```
+
+```
+##           1           2           3           4           D           p 
+##  7.00000000 10.00000000 16.00000000 15.00000000 10.12500000  0.01753293
+```
+
+Com `\(k = t\)` o teste de Durbin é o próprio Friedman. Aqui `\(D\)` = 10,12, `\(p\)` = 0,018: a mesma conclusão da ANOVA intrabloco.
 
 ---
 
@@ -544,6 +2140,94 @@ O teste de Friedman também depende disso: sob `\(H_0\)`, toda ordenação dentr
 
 ---
 
+## Simulação: o BIB sorteado × o degustador que escolhe
+
+
+
+&lt;img src="MATD48-10_files/figure-html/cnc-bib-fig-1.png" alt="" width="684" /&gt;
+
+1.990 painéis simulados por regime, mesma verdade (`\(\tau_4 - \tau_1 = 1{,}3\)`, linha tracejada). Detalhes do modelo de seleção no próximo slide.
+
+---
+
+## O que a simulação mostra
+
+&lt;table class="table" style="font-size: 15px; width: auto !important; margin-left: auto; margin-right: auto;"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Regime &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Média da estimativa &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Viés &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Desvio-padrão &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; BIB sorteado, ajustado por degustador &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.29 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.01 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.44 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Degustador escolhe, médias brutas &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.57 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.73 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.54 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Degustador escolhe, ajustado por degustador &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.11 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.19 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.51 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+- **BIB sorteado:** viés -0,01 — o sorteio de quais cafés cada degustador prova torna a seleção independente da "régua" e do gosto pessoal.
+- **Escolha + média bruta:** viés -0,73. Dois mecanismos: os severos deixam de fora o café 1 (seleção pelo **bloco**) e cada um deixa de fora o café de que gosta menos (seleção pelo **gosto**, `\(u_{ij}\)`).
+- **Escolha + ajuste por degustador:** o viés cai para -0,19, mas **não some**. O ajuste remove o que é constante no degustador; o gosto específico por cada café (`\(u_{ij}\)`) continua confundido com o que foi provado. Só o sorteio controla isso.
+
+---
+
+## E na terapia? Ordem, período e *carryover*
+
+No Friedman da terapia, o sorteio da **ordem** protege contra confusão entre técnica e posição. Mas ele **não elimina** efeitos de período, só os espalha no erro:
+
+- se a terceira sessão sempre rende mais (o paciente já melhorou com o tempo), essa variação entra no resíduo e reduz o poder;
+- se a técnica A deixa efeito residual sobre B (*carryover*), o *washout* é a única proteção — e o desenho não tem como testá-la.
+
+--
+
+A saída natural é **bloquear também a posição**: cada técnica aparece uma vez em cada sessão (1ª, 2ª, 3ª) ao longo de grupos de pacientes. Duas fontes de bloqueio cruzadas — paciente e período — são o **quadrado latino** da próxima aula.
+
+---
+
+## O que as conclusões permitem afirmar
+
+**Terapia (Friedman, `\(p\)` = 0,35):**
+- permite: "com 12 pacientes, não há evidência de que a ordem das respostas dentro do paciente difira de um sorteio";
+- **não** permite: "as técnicas são equivalentes" (falta de poder; a simulação tinha efeito), nem generalizar para pacientes muito diferentes dos 12.
+
+**Interfaces (Friedman + Nemenyi):** permite afirmar causalmente que, para usuários como estes, C é percebido como mais fácil que A — a ordem foi sorteada; **não** permite dizer "quanto" mais fácil na escala.
+
+**Café (BIB):** a diferença ajustada 4 − 1 é um efeito **causal** médio sobre o painel, porque quem prova o quê foi sorteado. A diferença das médias brutas **não** é — nem no próprio BIB, quando o sorteio cai desbalanceado entre degustadores generosos e severos.
+
+---
+
+## Quando usar o quê
+
+| Situação | Delineamento / análise |
+|---|---|
+| todo bloco comporta todos os tratamentos, erro ~ normal | DBCA + ANOVA (Aula 09) |
+| idem, mas resposta ordinal, assimétrica ou com extremos | DBCA + **Friedman** (+ Nemenyi) |
+| bloco menor que o número de tratamentos | **BIB** + ANOVA intrabloco (bloco primeiro) |
+| BIB com resposta ordinal | BIB + **Durbin** |
+| blocos são amostra de uma população e `\(\sigma^2_\beta\)` pequena | BIB + modelo misto (informação interblocos) |
+| duas fontes de bloqueio cruzadas (paciente e período) | quadrado latino (Aula 11) |
+| BIB impossível para o `\((t,k)\)` desejado | blocos parcialmente balanceados, *alpha designs* (fora do escopo) |
+
+---
+
 ## Perguntas para a turma
 
 1. No exemplo terapêutico, o que mudaria na conclusão se, em vez de ranks, tivéssemos assumido
@@ -558,6 +2242,17 @@ O teste de Friedman também depende disso: sob `\(H_0\)`, toda ordenação dentr
 4. Seria possível montar um BIB com `\(t=4\)` tratamentos e blocos de tamanho `\(k=2\)`? Quais valores de
    `\(b\)`, `\(r\)` e `\(\lambda\)` satisfariam as identidades de contagem?
 
+---
+
+## Mais perguntas
+
+5. Por que `\(\mathrm{Var}(\hat\tau_i - \hat\tau_j)\)` no BIB depende de `\(\lambda\)` e não de `\(r\)`? O que aconteceria com essa variância num arranjo em que um par nunca aparece junto?
+
+6. Mostre que, num BIB **simétrico** (`\(b = t\)`), dois blocos quaisquer têm exatamente `\(\lambda\)` tratamentos em comum. (Dica: `\(\mathbf N\)` é quadrada e `\(\mathbf N^\top\mathbf N\)` comuta com `\(\mathbf J\)`.)
+
+7. No exemplo com o valor digitado errado, a ANOVA e o Friedman discordaram. Qual dos dois você reportaria? E se não houvesse como saber que o valor estava errado?
+
+8. A eficiência `\(E = t(k-1)/(k(t-1))\)` cresce ou decresce com `\(k\)`? Interprete os extremos `\(k = 2\)` e `\(k = t - 1\)`.
 
 ---
 
@@ -565,6 +2260,7 @@ O teste de Friedman também depende disso: sob `\(H_0\)`, toda ordenação dentr
 
 1. Num painel sensorial em que cada degustador escolhe quais 3 dos 4 cafés vai provar, o desenho ainda é um BIB? O que se perde?
 2. Por que a validade do teste de Friedman depende do sorteio da ordem dentro do bloco, e não só da independência entre pacientes?
+3. Na simulação, o ajuste por degustador reduziu o viés da escolha, mas não o eliminou. Que parte da seleção ele removeu, e que parte nenhuma regressão sobre os dados observados consegue remover?
 
 ---
 
@@ -595,8 +2291,7 @@ dim(mat)  # 12 pacientes x 3 técnicas
 ```
 
 ``` r
-ft &lt;- friedman.test(mat)
-broom::tidy(ft)
+broom::tidy(friedman.test(mat))
 ```
 
 ```
@@ -611,14 +2306,79 @@ broom::tidy(ft)
 
 ``` r
 # checagem manual da estatística, a partir das somas de postos
-b &lt;- nrow(mat); t &lt;- ncol(mat)
+b &lt;- nrow(mat); tt &lt;- ncol(mat)
 R &lt;- colSums(t(apply(mat, 1, rank)))
-Fr &lt;- (12 / (b * t * (t + 1))) * sum(R^2) - 3 * b * (t + 1)
-round(Fr, 3)  # deve bater com o valor de friedman.test()
+Fr &lt;- (12 / (b * tt * (tt + 1))) * sum(R^2) - 3 * b * (tt + 1)
+emp &lt;- unlist(apply(mat, 1, table))                       # grupos de empate
+C &lt;- 1 - sum(emp^3 - emp) / (b * tt * (tt^2 - 1))
+round(c(sem_correcao = Fr, corrigido = Fr / C), 4)        # o corrigido bate com friedman.test()
 ```
 
 ```
-## [1] 2.042
+## sem_correcao    corrigido 
+##       2.0417       2.0851
+```
+
+---
+
+## A interface de fórmula e os dados em formato longo
+
+Com os dados em formato longo (uma linha por observação), a fórmula é `resposta ~ tratamento | bloco`:
+
+
+``` r
+friedman.test(reducao ~ tecnica | paciente, data = dados_terapia)
+```
+
+```
+## 
+## 	Friedman rank sum test
+## 
+## data:  reducao and tecnica and paciente
+## Friedman chi-squared = 2.0851, df = 2, p-value = 0.3526
+```
+
+--
+
+Cuidados práticos:
+
+- Cada bloco precisa ter **exatamente uma** observação por tratamento; com dados faltantes, `friedman.test()` descarta o bloco inteiro (ou dá erro), e o caminho é Durbin ou um modelo.
+- Para a ANOVA do DBCA, o mesmo `data`: `lm(reducao ~ factor(paciente) + tecnica)` — `paciente` numérico precisa virar fator.
+
+---
+
+## Nemenyi e o teste de permutação, à mão
+
+
+``` r
+nemenyi &lt;- function(m, alfa = 0.05) {
+  b &lt;- nrow(m); tt &lt;- ncol(m)
+  Rbar &lt;- colMeans(t(apply(m, 1, rank)))
+  DC &lt;- qtukey(1 - alfa, tt, Inf) / sqrt(2) * sqrt(tt * (tt + 1) / (6 * b))
+  pr &lt;- combn(colnames(m), 2)
+  tibble(par = paste(pr[1, ], "-", pr[2, ]), dif = abs(Rbar[pr[1, ]] - Rbar[pr[2, ]]),
+         DC = DC, difere = dif &gt; DC)
+}
+nemenyi(lik)
+```
+
+```
+## # A tibble: 6 × 4
+##   par      dif    DC difere
+##   &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;lgl&gt; 
+## 1 A - B 1       1.48 FALSE 
+## 2 A - C 1.95    1.48 TRUE  
+## 3 A - D 1.05    1.48 FALSE 
+## 4 B - C 0.95    1.48 FALSE 
+## 5 B - D 0.0500  1.48 FALSE 
+## 6 C - D 0.9     1.48 FALSE
+```
+
+
+``` r
+# permutação dentro do bloco: re-sorteia a ordem em cada linha
+perm &lt;- replicate(5000, friedman.test(t(apply(mat, 1, sample)))$statistic)
+mean(perm &gt;= friedman.test(mat)$statistic)
 ```
 
 ---
@@ -627,44 +2387,84 @@ round(Fr, 3)  # deve bater com o valor de friedman.test()
 
 
 ``` r
-t &lt;- 4; b &lt;- 4; k &lt;- 3; r &lt;- 3; lambda &lt;- 2
-c(bk = b * k, tr = t * r)                    # devem ser iguais
+eh_bib &lt;- function(N) {                       # N: t x b, com 0/1
+  r &lt;- unique(rowSums(N)); k &lt;- unique(colSums(N))
+  NN &lt;- N %*% t(N); lam &lt;- unique(NN[upper.tri(NN)])
+  c(t = nrow(N), b = ncol(N), r = if (length(r) == 1) r else NA,
+    k = if (length(k) == 1) k else NA, lambda = if (length(lam) == 1) lam else NA)
+}
+eh_bib(N_inc)        # café: t = 4, b = 8, r = 6, k = 3, lambda = 4
 ```
 
 ```
-## bk tr 
-## 12 12
+##      t      b      r      k lambda 
+##      4      8      6      3      4
 ```
 
 ``` r
-c(lambda_t1 = lambda * (t - 1), r_k1 = r * (k - 1))  # devem ser iguais
+eh_bib(N7)           # Fano: 7, 7, 3, 3, 1
 ```
 
 ```
-## lambda_t1      r_k1 
-##         6         6
+##      t      b      r      k lambda 
+##      7      7      3      3      1
+```
+
+Um `NA` denuncia o problema: `\(r\)` diferente entre tratamentos, `\(k\)` diferente entre blocos, ou pares com coocorrência desigual.
+
+---
+
+## Analisando um BIB no R: o roteiro completo
+
+
+``` r
+# 1. dados em formato longo: uma linha por (bloco, tratamento) observado
+fit &lt;- lm(nota ~ degustador + trat, data = cafe)   # BLOCO PRIMEIRO
+anova(fit)                                         # linha trat = SQ ajustada (tipo I)
+drop1(fit, test = "F")                             # cada termo ajustado pelo outro (tipo II)
+
+# 2. médias ajustadas e comparações
+library(emmeans)
+em &lt;- emmeans(fit, ~ trat)
+pairs(em)                                          # Tukey; EP igual para todos os pares
+plot(em, comparisons = TRUE)
+
+# 3. diagnóstico
+plot(fit, which = 1:2)
+
+# 4. alternativa por postos (Durbin) e modelo misto
+agricolae::durbin.test(cafe$degustador, cafe$trat, cafe$nota, console = TRUE)
+lme4::lmer(nota ~ trat + (1 | degustador), data = cafe)
 ```
 
 ---
 
 ## Resumo da aula
 
-- Teste de Friedman: alternativa não paramétrica ao DBCA, baseada em postos dentro de bloco.
-- Robustez tem custo: menor sensibilidade quando a normalidade de fato vale.
-- BIB: quando `\(k&lt;t\)`, é preciso balancear a coocorrência de pares de tratamentos, não só sua
-  frequência total.
-- Próxima aula: duas e três fontes de bloqueio cruzadas — quadrado latino e greco-latino.
+- **Friedman:** postos dentro do bloco; `\(H_0\)` = toda ordenação igualmente provável, justificada pelo **sorteio**. Estatística `\(F_r\)` com correção de empates; qui-quadrado para `\(b\)` moderado, permutação/exata para `\(b\)` pequeno.
+- **Nemenyi:** diferença crítica em postos médios, `\(\frac{q_\alpha}{\sqrt2}\sqrt{t(t+1)/(6b)}\)`; use depois de o global rejeitar.
+- Robustez tem custo: menor sensibilidade quando a normalidade de fato vale; ganho com assimetria, caudas pesadas e valores extremos.
+- **BIB:** quando `\(k&lt;t\)`, é preciso balancear a coocorrência de pares de tratamentos, não só sua
+  frequência total. `\(bk = tr\)`, `\(\lambda(t-1) = r(k-1)\)`, `\(b \ge t\)`.
+- Análise intrabloco: `\(Q_i\)`, `\(\hat\tau_i = kQ_i/(\lambda t)\)`, SQ ajustada = ANOVA tipo I com bloco primeiro; médias ajustadas ≠ brutas; eficiência `\(E = \lambda t/(rk)\)`.
+- Tratamento e bloco **não são ortogonais** no BIB: o Hasse cruzado conta os gl, mas não reparte as SQ.
 - **Controlado × não controlado:** num bloco incompleto, o balanceamento é **imposto** pelo pesquisador; sem ele (degustador ou terapeuta escolhendo), os totais ajustados deixam de ser justos.
+- Próxima aula: duas e três fontes de bloqueio cruzadas — quadrado latino e greco-latino.
 
 ---
 
 ## Referências
 
+- Bose, R. C. (1939). On the construction of balanced incomplete block designs. *Annals of Eugenics*, 9(4), 353–399.
+- Cochran, W. G. &amp; Cox, G. M. (1957). *Experimental Designs* (2ª ed.). John Wiley &amp; Sons.
+- Durbin, J. (1951). Incomplete blocks in ranking experiments. *British Journal of Statistical Psychology*, 4(2), 85–90.
+- Fisher, R. A. (1940). An examination of the different possible solutions of a problem in incomplete blocks. *Annals of Eugenics*, 10(1), 52–75.
 - Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. *Journal of the American Statistical Association*, 32(200), 675–701.
+- Hollander, M., Wolfe, D. A. &amp; Chicken, E. (2014). *Nonparametric Statistical Methods* (3ª ed.). John Wiley &amp; Sons.
+- Montgomery, D. C. (2017). *Design and Analysis of Experiments* (9ª ed.). John Wiley &amp; Sons.
 - Nemenyi, P. B. (1963). *Distribution-Free Multiple Comparisons* (Tese de doutorado). Princeton University.
 - Yates, F. (1936). Incomplete randomized blocks. *Annals of Eugenics*, 7(2), 121–140.
-- Cochran, W. G. &amp; Cox, G. M. (1957). *Experimental Designs* (2ª ed.). John Wiley &amp; Sons.
-- Montgomery, D. C. (2017). *Design and Analysis of Experiments* (9ª ed.). John Wiley &amp; Sons.
+- Yates, F. (1940). The recovery of inter-block information in balanced incomplete block designs. *Annals of Eugenics*, 10(1), 317–325.
     </textarea>
 <style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
 <script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
@@ -768,6 +2568,148 @@ if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
   }
   preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
 })(document);</script>
+<script>
+/* Gráficos interativos (plotly/htmlwidgets) em slides xaringan: o remark esconde
+   os slides que não estão na tela, e um widget criado escondido nasce com
+   tamanho zero ou, no 3D, sem a tela WebGL (aparece em branco). Ao mostrar cada
+   slide, redesenha os widgets dele. Incluído em cada deck por `includes: after_body:`.
+
+   Armadilha (nov/2026, medida em Chrome): a cena 3D do plotly se reajusta sozinha
+   a cada evento 'resize' da janela usando o tamanho JÁ ESCALADO pelo remark
+   (transform: scale), e a tela WebGL fica ~1,5x maior que o gráfico, vazando
+   para fora do slide. Por isso: (1) o auto-ajuste da cena 3D é desligado e
+   (2) o tamanho é sempre reaplicado com Plotly.relayout(offsetWidth/Height),
+   que são medidas sem a escala. Plotly.Plots.resize NÃO corrige. */
+(function () {
+  function ajustar(el) {
+    if (!window.Plotly || !el._fullLayout) return;
+    Object.keys(el._fullLayout).forEach(function (k) {
+      var sc = el._fullLayout[k] && el._fullLayout[k]._scene;
+      if (sc && sc.glplot) sc.glplot.autoResize = false;
+    });
+    if (el.offsetWidth && el.offsetHeight) {
+      Plotly.relayout(el, { width: el.offsetWidth, height: el.offsetHeight });
+    }
+  }
+  function redesenhar() {
+    var vis = document.querySelector('.remark-visible');
+    if (!vis || !window.Plotly) return;
+    vis.querySelectorAll('.js-plotly-plot').forEach(function (el) {
+      /* Cena 3D criada escondida fica sem <canvas> WebGL: recria o gráfico. */
+      if (!el.querySelector('canvas') && el.data && /3d|surface|mesh/.test(JSON.stringify(el.data.map(function (d) { return d.type; })))) {
+        Plotly.newPlot(el, el.data, el.layout, el._context).then(function () { ajustar(el); });
+      } else {
+        ajustar(el);
+      }
+    });
+  }
+  var t = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(t); t = setTimeout(redesenhar, 150);
+  });
+  function ligar() {
+    if (typeof slideshow === 'undefined') { return setTimeout(ligar, 200); }
+    slideshow.on('afterShowSlide', function () { setTimeout(redesenhar, 60); });
+    setTimeout(redesenhar, 300);
+  }
+  ligar();
+})();
+</script>
+<script>
+/* Zoom nos slides com Ctrl + / Ctrl - / Ctrl 0 (Cmd no Mac) e Ctrl + roda.
+   O zoom normal do navegador não funciona no remark: ele reescala o slide para
+   caber na janela e anula o efeito. Aqui o próprio slide é ampliado; a parte
+   que sai da tela é vista rolando (roda do mouse ou barras). Com zoom > 100%
+   a roda rola o slide em vez de trocar de slide; as setas continuam trocando,
+   e o zoom é mantido entre slides até Ctrl 0. Incluído em cada deck por
+   `includes: after_body:` (pedido do professor, nov/2026). */
+(function () {
+  var NIVEIS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+  var k = 0;                                   /* índice em NIVEIS */
+  var W0 = 908, H0 = 681;                      /* slide 4:3 do xaringan */
+  var aviso = null, tAviso = null;
+
+  function z() { return NIVEIS[k]; }
+
+  function aplicar(voltarAoTopo) {
+    var zz = z();
+    document.body.classList.toggle('zoom-ativo', zz > 1);
+    document.querySelectorAll('.remark-slide-container').forEach(function (c) {
+      var sc = c.querySelector('.remark-slide-scaler');
+      if (!sc) return;
+      var W = c.clientWidth, H = c.clientHeight;
+      if (!W || !H) return;
+      var s = Math.min(W / W0, H / H0) * zz;
+      sc.style.transform = 'scale(' + s + ')';
+      sc.style.left = Math.max(0, (W - W0 * s) / 2) + 'px';
+      sc.style.top  = Math.max(0, (H - H0 * s) / 2) + 'px';
+      if (voltarAoTopo) { c.scrollTop = 0; c.scrollLeft = 0; }
+    });
+  }
+
+  function mostrarAviso() {
+    if (!aviso) {
+      aviso = document.createElement('div');
+      aviso.className = 'zoom-aviso';
+      document.body.appendChild(aviso);
+    }
+    aviso.textContent = 'Zoom ' + Math.round(z() * 100) + '%' +
+      (z() > 1 ? ' · roda rola o slide · Ctrl 0 volta' : '');
+    aviso.classList.add('visivel');
+    clearTimeout(tAviso);
+    tAviso = setTimeout(function () { aviso.classList.remove('visivel'); }, 1800);
+  }
+
+  function mudar(passo) {
+    var novo = passo === 0 ? 0 : Math.min(NIVEIS.length - 1, Math.max(0, k + passo));
+    if (novo === k && passo !== 0) { mostrarAviso(); return; }
+    k = novo;
+    aplicar(true);
+    mostrarAviso();
+  }
+
+  window.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var t = e.key;
+    var passo = (t === '+' || t === '=' || e.code === 'NumpadAdd') ? 1 :
+                (t === '-' || t === '_' || e.code === 'NumpadSubtract') ? -1 :
+                (t === '0' || e.code === 'Numpad0') ? 0 : null;
+    if (passo === null) return;
+    e.preventDefault(); e.stopPropagation();
+    mudar(passo);
+  }, true);
+
+  /* No document, não no window: um listener de 'wheel' no window faz o Chrome
+     deixar de entregar ao remark o 'mousewheel' que troca de slide (testado). */
+  document.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.metaKey) {              /* Ctrl + roda, ou pinça no touchpad */
+      e.preventDefault(); e.stopPropagation();
+      mudar(e.deltaY < 0 ? 1 : -1);
+    } else if (z() > 1) {
+      e.stopPropagation();                     /* rola o slide, não troca de slide */
+    }
+  }, { capture: true, passive: false });
+  /* O remark troca de slide no evento antigo 'mousewheel'/'DOMMouseScroll'. */
+  ['mousewheel', 'DOMMouseScroll'].forEach(function (tipo) {
+    document.addEventListener(tipo, function (e) {
+      if (z() > 1 || e.ctrlKey || e.metaKey) e.stopPropagation();
+    }, true);
+  });
+
+  /* O remark reescala todos os slides ao redimensionar a janela: reaplica depois. */
+  window.addEventListener('resize', function () {
+    if (z() > 1) setTimeout(function () { aplicar(false); }, 0);
+  });
+
+  function ligar() {
+    if (typeof slideshow === 'undefined') { return setTimeout(ligar, 200); }
+    slideshow.on('afterShowSlide', function () {
+      if (z() > 1) setTimeout(function () { aplicar(true); }, 0);
+    });
+  }
+  ligar();
+})();
+</script>
 
 <script>
 slideshow._releaseMath = function(el) {

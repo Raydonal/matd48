@@ -1,52 +1,107 @@
-/* Estilo do livro-texto MATD48, alinhado à paleta do site do curso (tons de azul/verde-água
-   usados em Aulas/custom-styles.css e no tema xaringan "metropolis"). */
+/* Estilo do livro-texto MATD48, alinhado à paleta dos slides (tema xaringan
+   "metropolis" + Aulas2026/assets/custom-styles.css).
 
-body {
-  font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
-  color: #1a1a1a;
+   Revisto em nov/2026 para LEITURA e PROJEÇÃO (pedido do professor):
+   - letra maior (19 px no padrão) que CRESCE em tela larga (projetor, 1920 px);
+   - o botão "A" do gitbook volta a funcionar: antes uma regra de font-size fixo
+     (16,5 px) vencia por especificidade e travava o tamanho;
+   - coluna de texto mais larga, acompanhando o tamanho da letra;
+   - títulos do sumário quebram linha em vez de serem cortados com "...";
+   - tabelas, legendas, código e caixas legíveis também no tema noturno. */
+
+@import url("https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fira+Mono:wght@400;500&display=swap");
+
+:root {
+  --escala: 1;                 /* multiplica letra e largura da coluna */
+  --azul: #0b4f6c;
+  --azul-claro: #01baef;
+  --texto: #1d1d1d;
 }
+@media (min-width: 1500px) { :root { --escala: 1.1; } }
+@media (min-width: 1800px) { :root { --escala: 1.2; } }
+@media (min-width: 2400px) { :root { --escala: 1.35; } }
 
-.book .book-header h1 {
-  font-weight: 600;
-}
+/* ---- Famílias (menu "A" do gitbook: Serif / Sans) ------------------------ */
+.book.font-family-1 { font-family: "Fira Sans", "Helvetica Neue", Arial, sans-serif; }
+.book.font-family-0 { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; }
 
-h1, h2, h3, h4 {
-  font-family: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
-  color: #0b4f6c;
-}
+/* ---- Tamanho da letra: os 5 níveis do botão "A" (padrão: nível 2) -------- */
+.book.font-size-0 .book-body .page-inner section { font-size: calc(15px * var(--escala)); }
+.book.font-size-1 .book-body .page-inner section { font-size: calc(17px * var(--escala)); }
+.book.font-size-2 .book-body .page-inner section { font-size: calc(19px * var(--escala)); }
+.book.font-size-3 .book-body .page-inner section { font-size: calc(22px * var(--escala)); }
+.book.font-size-4 .book-body .page-inner section { font-size: calc(26px * var(--escala)); }
 
-h1 { border-bottom: 3px solid #01baef; padding-bottom: 0.2em; }
-h2 { border-bottom: 1px solid #cfe8ef; padding-bottom: 0.15em; }
+/* Coluna de texto: ~75 caracteres por linha em qualquer tamanho de letra. */
+.book .book-body .page-wrapper .page-inner { max-width: calc(880px * var(--escala)); padding: 20px 24px 48px; }
+.book.font-size-3 .book-body .page-wrapper .page-inner { max-width: calc(1000px * var(--escala)); }
+.book.font-size-4 .book-body .page-wrapper .page-inner { max-width: calc(1180px * var(--escala)); }
 
 .book .book-body .page-wrapper .page-inner section.normal {
-  font-size: 16.5px;
-  line-height: 1.65;
+  line-height: 1.7;
+  color: var(--texto);
 }
+.book .book-body .page-wrapper .page-inner section.normal p { margin: 0 0 0.9em; }
+.book .book-body .page-wrapper .page-inner section.normal li { margin: 0.2em 0; }
 
+/* ---- Títulos ------------------------------------------------------------- */
+.book .book-body .page-wrapper .page-inner section.normal h1,
+.book .book-body .page-wrapper .page-inner section.normal h2,
+.book .book-body .page-wrapper .page-inner section.normal h3,
+.book .book-body .page-wrapper .page-inner section.normal h4 {
+  font-family: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+  color: var(--azul);
+  line-height: 1.3;
+  font-weight: 600;
+}
+.book .book-body .page-wrapper .page-inner section.normal h1 {
+  font-size: 1.75em; border-bottom: 3px solid var(--azul-claro); padding-bottom: 0.25em; margin-top: 0.6em;
+}
+.book .book-body .page-wrapper .page-inner section.normal h2 {
+  font-size: 1.45em; border-bottom: 1px solid #cfe8ef; padding-bottom: 0.2em; margin-top: 1.6em;
+}
+.book .book-body .page-wrapper .page-inner section.normal h3 { font-size: 1.22em; margin-top: 1.5em; }
+.book .book-body .page-wrapper .page-inner section.normal h4 { font-size: 1.08em; margin-top: 1.3em; }
+.book .book-header h1 { font-weight: 600; }
+
+/* ---- Sumário lateral: título inteiro, quebrando linha -------------------- */
+.book .book-summary { font-family: "Fira Sans", "Helvetica Neue", Arial, sans-serif; }
+.book .book-summary ul.summary li a,
+.book .book-summary ul.summary li span {
+  white-space: normal; text-overflow: clip; overflow: visible;
+  padding: 7px 15px; line-height: 1.35; font-size: 14.5px;
+}
+.book .book-summary ul.summary li li a { padding-left: 30px; font-size: 14px; }
+
+/* ---- Citações e caixas --------------------------------------------------- */
 blockquote {
-  border-left: 4px solid #01baef;
+  border-left: 4px solid var(--azul-claro);
   background: #f4fbfd;
   padding: 0.6em 1em;
 }
 
-div.caixa-aplicacao, div.caixa-discussao, div.caixa-r {
+div.caixa-aplicacao, div.caixa-discussao, div.caixa-r, div.caixa-preta {
   border-radius: 6px;
-  padding: 0.8em 1.1em;
-  margin: 1.2em 0;
+  padding: 0.9em 1.2em;
+  margin: 1.4em 0;
+  line-height: 1.6;
 }
-div.caixa-aplicacao { background: #eef7f1; border-left: 5px solid #2e8b57; }
-div.caixa-discussao { background: #fdf3e7; border-left: 5px solid #d98324; }
-div.caixa-r         { background: #eef3fb; border-left: 5px solid #3b5bdb; }
+div.caixa-aplicacao { background: #eef7f1; border-left: 6px solid #2e8b57; }
+div.caixa-discussao { background: #fdf3e7; border-left: 6px solid #d98324; }
+div.caixa-r         { background: #eef3fb; border-left: 6px solid #3b5bdb; }
+div.caixa-preta     { background: #f2f2f2; border-left: 6px solid #333; }
 
-code, pre {
-  font-family: "Fira Code", "Consolas", monospace;
-}
+/* ---- Código ---------------------------------------------------------------- */
+code, pre { font-family: "Fira Mono", "Consolas", monospace; }
+.book .book-body .page-wrapper .page-inner section.normal pre { font-size: 0.82em; line-height: 1.5; border-radius: 5px; }
+.book .book-body .page-wrapper .page-inner section.normal code { font-size: 0.86em; }
+.book .book-body .page-wrapper .page-inner section.normal pre code { font-size: 1em; }
 
 /* O gitbook poe white-space: pre-wrap no <pre>, mas o <code> de dentro herda
    white-space: pre, que SOBREPOE e impede a quebra de linha -- resultado: toda
-   linha de codigo mais longa que a largura da coluna (~110 colunas) era cortada
-   no meio da palavra, sem barra de rolagem visivel. Ver CLAUDE.md, footgun #9. */
-/* Especificidade tem de igualar a do gitbook, que usa o seletor de 5 niveis
+   linha de codigo mais longa que a largura da coluna era cortada no meio da
+   palavra, sem barra de rolagem visivel. Ver CLAUDE.md, footgun #9.
+   Especificidade tem de igualar a do gitbook, que usa o seletor de 5 niveis
    ".book .book-body .page-wrapper .page-inner section.normal pre>code". Uma
    regra curta "pre code {...}" perde e nao tem efeito nenhum. */
 .book .book-body .page-wrapper .page-inner section.normal pre > code {
@@ -54,13 +109,33 @@ code, pre {
   overflow-wrap: anywhere;
 }
 
-table {
-  font-size: 15px;
+/* ---- Tabelas: acompanham o tamanho da letra ------------------------------ */
+.book .book-body .page-wrapper .page-inner section.normal table {
+  font-size: 0.88em;
+  margin: 1em auto 1.4em;
+  border-collapse: collapse;
+}
+.book .book-body .page-wrapper .page-inner section.normal table th {
+  background: #e6f1f5; color: var(--azul); font-weight: 600;
+}
+.book .book-body .page-wrapper .page-inner section.normal table td,
+.book .book-body .page-wrapper .page-inner section.normal table th { padding: 0.4em 0.75em; }
+.book .book-body .page-wrapper .page-inner section.normal table tr:nth-child(2n) { background: #f7fafb; }
+.book .book-body .page-wrapper .page-inner section.normal table caption {
+  caption-side: top; text-align: left; font-size: 0.95em; color: #333; padding-bottom: 0.4em;
 }
 
-/* Aviso de direitos autorais (index.Rmd) e rodape de cada pagina (aviso-rodape.html) */
+/* ---- Figuras e legendas ---------------------------------------------------- */
+.book .book-body .page-wrapper .page-inner section.normal img { max-width: 100%; height: auto; }
+.book .book-body .page-wrapper .page-inner section.normal .figure { margin: 1.4em 0; text-align: center; }
+.book .book-body .page-wrapper .page-inner section.normal p.caption {
+  font-size: 0.88em; color: #3d3d3d; text-align: left; line-height: 1.5;
+  max-width: 92%; margin: 0.5em auto 0;
+}
+
+/* ---- Aviso de direitos autorais (index.Rmd) e rodapé (aviso-rodape.html) -- */
 div.caixa-aviso {
-  background: #fbeeee; border-left: 5px solid #a8322d; border-radius: 6px;
+  background: #fbeeee; border-left: 6px solid #a8322d; border-radius: 6px;
   padding: 0.8em 1.1em; margin: 1.2em 0; font-size: 0.95em;
 }
 div.caixa-aviso ul { margin: 0.4em 0 0 0; }
@@ -68,3 +143,20 @@ div.aviso-rodape {
   margin-top: 3em; padding-top: 0.6em; border-top: 1px solid #ddd;
   font-size: 0.8em; color: #666; line-height: 1.4;
 }
+
+/* ---- Tema sépia e noturno (menu "A"): caixas e títulos continuam legíveis - */
+.book.color-theme-1 .book-body .page-wrapper .page-inner section.normal { color: #3b2f1e; }
+.book.color-theme-2 .book-body .page-wrapper .page-inner section.normal { color: #d6dde8; }
+.book.color-theme-2 .book-body .page-wrapper .page-inner section.normal h1,
+.book.color-theme-2 .book-body .page-wrapper .page-inner section.normal h2,
+.book.color-theme-2 .book-body .page-wrapper .page-inner section.normal h3,
+.book.color-theme-2 .book-body .page-wrapper .page-inner section.normal h4 { color: #7fd4f0; }
+.book.color-theme-2 div.caixa-aplicacao { background: #1e3328; }
+.book.color-theme-2 div.caixa-discussao { background: #3a2c1a; }
+.book.color-theme-2 div.caixa-r         { background: #1d2740; }
+.book.color-theme-2 div.caixa-preta     { background: #2a2a2a; }
+.book.color-theme-2 div.caixa-aviso     { background: #3a1e1e; }
+.book.color-theme-2 blockquote          { background: #1f2a36; }
+.book.color-theme-2 .book-body .page-wrapper .page-inner section.normal table th { background: #24384a; color: #cfe8ef; }
+.book.color-theme-2 .book-body .page-wrapper .page-inner section.normal table tr:nth-child(2n) { background: #232838; }
+.book.color-theme-2 .book-body .page-wrapper .page-inner section.normal p.caption { color: #b7c2d0; }

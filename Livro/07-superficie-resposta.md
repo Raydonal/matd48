@@ -972,6 +972,52 @@ estimar efeitos?</li>
 </div>
 ```
 
+### Dados de acaso: o argumento em detalhe {#cnc-cap7-detalhe}
+
+**Dados de acaso**
+
+Por que rodar um CCD (delineamento composto central) se a fábrica tem anos de registros? Box chamou esses registros de **dados de acaso** (*happenstance data*):
+os operadores **compensam** a temperatura ($x_1$) mexendo no tempo ($x_2$), e os pontos caem sobre uma reta.
+
+
+#### Por que a direção de subida se perde
+
+Com variáveis centradas, $\text{Var}(\hat\beta_j)=\dfrac{\sigma^2}{S_{jj}(1-r_{12}^2)}$: o fator $1/(1-r_{12}^2)$ é o **VIF** (fator de inflação da variância).
+
+
+``` r
+hist7 <- filter(cnc7$pontos, regime == levels(regime)[2])
+c(correlacao = cor(hist7$x1, hist7$x2), VIF = 1 / (1 - cor(hist7$x1, hist7$x2)^2))
+```
+
+```
+## correlacao        VIF 
+## -0.9775087 22.4836826
+```
+
+``` r
+cnc7$est %>% group_by(regime) %>% summarise(erro_mediano = median(estimativa), erra_mais_90 = mean(estimativa > 90))
+```
+
+```
+## # A tibble: 2 × 3
+##   regime                                erro_mediano erra_mais_90
+##   <fct>                                        <dbl>        <dbl>
+## 1 Controlado: 2² + pontos centrais              4.55        0    
+## 2 Não controlado: registros do processo        13.7         0.243
+```
+
+- No $2^2$ + centro, $r_{12}=0$ e VIF $=1$: o mínimo possível.
+- Nos registros, a direção estimada às vezes aponta **morro abaixo**. Mais registros do mesmo jeito não ajudam: a reta continua a mesma.
+- O caminho de máxima subida e o CCD funcionam porque **o pesquisador move as variáveis de propósito**.
+
+#### O mesmo argumento em resultados potenciais
+
+- Para cada lote $u$ e cada condição contínua $\mathbf{x}$ (temperatura, tempo), existe um resultado potencial $Y_u(\mathbf{x})$. A **superfície de resposta** é $\eta(\mathbf{x}) = \mathrm{E}[Y_u(\mathbf{x})]$: a média, sobre os lotes, do que **aconteceria** se todos fossem processados em $\mathbf{x}$.
+- **No experimento**, o pesquisador fixa $\mathbf{x}$ e sorteia qual lote vai para qual corrida: $\mathbf{x}$ é independente de qualquer característica do lote, e $\mathrm{E}[Y \mid \mathbf{x}] = \eta(\mathbf{x})$. O gradiente estimado é **causal**: "se eu mudar $\mathbf{x}$ nessa direção, a retenção sobe".
+- **Nos registros**, o operador escolhe $\mathbf{x}$ olhando o lote (fruta mais úmida → mais tempo). Então $\mathrm{E}[Y \mid \mathbf{x}] \neq \eta(\mathbf{x})$: a regressão mistura o efeito de $\mathbf{x}$ com o de "que lotes recebem esse $\mathbf{x}$". Além do VIF, há **viés**.
+- **Fracionado × histórico:** os dois deixam efeitos misturados. Mas no fracionado a mistura é **conhecida antes dos dados** ($D = ABC$, por construção) e pode ser desfeita com uma dobra; no histórico, os pesos de alias dependem dos hábitos dos operadores e ninguém os escolheu (a matriz de aliases do Capítulo 6).
+
 ## Resumo do capítulo
 
 - A metodologia de superfície de resposta troca a pergunta "o que importa?" (típica dos

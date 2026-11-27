@@ -46,3 +46,13 @@ kable <- function(x, ..., caption = NULL)
 
 # Saída do R (blocos "## ...") com no máximo ~85 caracteres por linha, para caber na página.
 options(width = 85)
+
+# Gráficos 3D (plotly): no PDF, plano3d()/cubo_fatorial()/superficie3d() já devolvem uma figura
+# estática; os verbos do plotly aplicados depois (layout, style, ...) passam a ser no-ops sobre
+# ela. Um plot_ly() escrito direto no capítulo não tem versão estática e fica fora do PDF.
+.so_plotly <- function(f) function(p, ...) if (inherits(p, "plotly")) f(p, ...) else p
+layout    <- .so_plotly(plotly::layout)
+style     <- .so_plotly(plotly::style)
+config    <- .so_plotly(plotly::config)
+add_trace <- .so_plotly(plotly::add_trace)
+plot_ly   <- function(...) invisible(NULL)

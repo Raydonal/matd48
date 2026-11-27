@@ -53,6 +53,13 @@
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
 <script src="libs/kePrint-0.0.1/kePrint.js"></script>
 <link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 <!-- Liga $...$ no MathJax. O pandoc ja converte a matematica da prosa, mas nao
      toca no que esta dentro de blocos ```{=html} (caixas caixa-aplicacao/discussao/r):
      sem isto, toda formula nessas caixas aparece como LaTeX cru no site e no PDF. -->
@@ -343,38 +350,61 @@ div.csl-indent {
 <li class="chapter" data-level="4.1" data-path="dbca.html"><a href="dbca.html"><i class="fa fa-check"></i><b>4.1</b> O delineamento em blocos completos aleatorizados (DBCA)</a>
 <ul>
 <li class="chapter" data-level="4.1.1" data-path="dbca.html"><a href="dbca.html#motivação-o-que-dá-errado-sem-controle-local-fatores-confundidos"><i class="fa fa-check"></i><b>4.1.1</b> Motivação: o que dá errado sem controle local — fatores confundidos</a></li>
-<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#o-modelo-1"><i class="fa fa-check"></i><b>4.1.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#notação-matricial-yxbetavarepsilon"><i class="fa fa-check"></i><b>4.1.3</b> Notação matricial: <span class="math inline">\(Y=X\beta+\varepsilon\)</span></a></li>
-<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#blocagem-como-aleatorização-restrita-a-camada-causal"><i class="fa fa-check"></i><b>4.1.4</b> Blocagem como aleatorização restrita: a camada causal</a></li>
-<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#tabela-de-anova"><i class="fa fa-check"></i><b>4.1.5</b> Tabela de ANOVA</a></li>
-<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#esperança-dos-quadrados-médios"><i class="fa fa-check"></i><b>4.1.6</b> Esperança dos quadrados médios</a></li>
-<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#visualizando-aditividade-o-gráfico-de-perfis"><i class="fa fa-check"></i><b>4.1.7</b> Visualizando aditividade: o gráfico de perfis</a></li>
+<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#dbca-campo"><i class="fa fa-check"></i><b>4.1.2</b> Um campo com gradiente: o que o bloco faz</a></li>
+<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#dbca-definicao"><i class="fa fa-check"></i><b>4.1.3</b> Definição e sorteio</a></li>
+<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#dbca-populacao"><i class="fa fa-check"></i><b>4.1.4</b> Da população conceitual ao modelo: o sorteio cria o erro</a></li>
+<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#dbca-matricial"><i class="fa fa-check"></i><b>4.1.5</b> O modelo em notação matricial: posto, estimadores e ortogonalidade</a></li>
+<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#dbca-anova"><i class="fa fa-check"></i><b>4.1.6</b> Partição das somas de quadrados e tabela de ANOVA</a></li>
+<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#dbca-bloco-aleatorio"><i class="fa fa-check"></i><b>4.1.7</b> Bloco aleatório</a></li>
 <li class="chapter" data-level="4.1.8" data-path="dbca.html"><a href="dbca.html#tukey-nao-aditividade"><i class="fa fa-check"></i><b>4.1.8</b> O teste de não aditividade de Tukey</a></li>
-<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#diagrama-de-hasse-do-dbca-por-que-não-há-nó-de-interação"><i class="fa fa-check"></i><b>4.1.9</b> Diagrama de Hasse do DBCA: por que não há nó de interação</a></li>
-<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dados-faltantes-estimação-do-valor-perdido"><i class="fa fa-check"></i><b>4.1.10</b> Dados faltantes: estimação do valor perdido</a></li>
-<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#eficiência-relativa-do-dbca-frente-ao-dca"><i class="fa fa-check"></i><b>4.1.11</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#dbca-faltante"><i class="fa fa-check"></i><b>4.1.9</b> Dados faltantes: a fórmula de Yates</a></li>
+<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dbca-eficiencia"><i class="fa fa-check"></i><b>4.1.10</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#dbca-pepino"><i class="fa fa-check"></i><b>4.1.11</b> Exemplo completo: irrigação, silício e altura de pepineiros</a></li>
+<li class="chapter" data-level="4.1.12" data-path="dbca.html"><a href="dbca.html#dbca-algodao"><i class="fa fa-check"></i><b>4.1.12</b> Segundo exemplo: potássio e resistência da fibra de algodão</a></li>
+<li class="chapter" data-level="4.1.13" data-path="dbca.html"><a href="dbca.html#dbca-simulacao"><i class="fa fa-check"></i><b>4.1.13</b> Quanto o bloco rende: simulação, teste de aleatorização e não aditividade</a></li>
+<li class="chapter" data-level="4.1.14" data-path="dbca.html"><a href="dbca.html#dbca-no-r"><i class="fa fa-check"></i><b>4.1.14</b> O DBCA no R: funções e roteiro</a></li>
 </ul></li>
 <li class="chapter" data-level="4.2" data-path="friedman.html"><a href="friedman.html"><i class="fa fa-check"></i><b>4.2</b> Teste de Friedman</a>
 <ul>
-<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.1</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#friedman-postos"><i class="fa fa-check"></i><b>4.2.1</b> Postos dentro do bloco e a hipótese nula</a></li>
+<li class="chapter" data-level="4.2.2" data-path="friedman.html"><a href="friedman.html#friedman-estatistica"><i class="fa fa-check"></i><b>4.2.2</b> A estatística de Friedman e sua distribuição</a></li>
+<li class="chapter" data-level="4.2.3" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.3</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.4" data-path="friedman.html"><a href="friedman.html#friedman-hasse"><i class="fa fa-check"></i><b>4.2.4</b> Estrutura do DBCA de medidas repetidas</a></li>
+<li class="chapter" data-level="4.2.5" data-path="friedman.html"><a href="friedman.html#friedman-terapia"><i class="fa fa-check"></i><b>4.2.5</b> Exemplo: técnicas terapêuticas, bloco = paciente</a></li>
+<li class="chapter" data-level="4.2.6" data-path="friedman.html"><a href="friedman.html#friedman-likert"><i class="fa fa-check"></i><b>4.2.6</b> Exemplo: usabilidade de interfaces em escala Likert</a></li>
 </ul></li>
-<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a></li>
+<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="bib.html"><a href="bib.html#bib-parametros"><i class="fa fa-check"></i><b>4.3.1</b> Por que balancear pares: parâmetros e identidades</a></li>
+<li class="chapter" data-level="4.3.2" data-path="bib.html"><a href="bib.html#bib-construcao"><i class="fa fa-check"></i><b>4.3.2</b> Construção e aleatorização de um BIB</a></li>
+<li class="chapter" data-level="4.3.3" data-path="bib.html"><a href="bib.html#bib-modelo"><i class="fa fa-check"></i><b>4.3.3</b> Modelo, equações normais reduzidas e ANOVA</a></li>
+<li class="chapter" data-level="4.3.4" data-path="bib.html"><a href="bib.html#bib-cafe"><i class="fa fa-check"></i><b>4.3.4</b> Exemplo: painel sensorial de cafés</a></li>
+<li class="chapter" data-level="4.3.5" data-path="bib.html"><a href="bib.html#bib-controle"><i class="fa fa-check"></i><b>4.3.5</b> Quem monta o bloco incompleto: controle e limites das conclusões</a></li>
+<li class="chapter" data-level="4.3.6" data-path="bib.html"><a href="bib.html#friedman-bib-no-r"><i class="fa fa-check"></i><b>4.3.6</b> Friedman e BIB no R</a></li>
+</ul></li>
 <li class="chapter" data-level="4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html"><i class="fa fa-check"></i><b>4.4</b> Delineamento em quadrado latino</a>
 <ul>
-<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#motivação-dois-gradientes-ortogonais-e-por-que-um-bloqueio-simples-não-basta"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes ortogonais, e por que um bloqueio simples não basta</a></li>
-<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#o-modelo-2"><i class="fa fa-check"></i><b>4.4.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#diagrama-de-hasse-do-quadrado-latino-três-fatores-cruzados-dois-a-dois"><i class="fa fa-check"></i><b>4.4.3</b> Diagrama de Hasse do quadrado latino: três fatores cruzados dois a dois</a></li>
-<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#aleatorização-de-um-quadrado-latino-yates1933latin"><i class="fa fa-check"></i><b>4.4.4</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
-<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quadrados-latinos-replicados"><i class="fa fa-check"></i><b>4.4.5</b> Quadrados latinos replicados</a></li>
-<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quantas-réplicas-uma-análise-de-poder"><i class="fa fa-check"></i><b>4.4.6</b> Quantas réplicas? Uma análise de poder</a></li>
-<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.7</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
-<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.8</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
-<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.9</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
+<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-motivacao"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes, e por que um bloqueio simples não basta</a></li>
+<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-definicao"><i class="fa fa-check"></i><b>4.4.2</b> Definição e geometria: o quadrado como fração do cubo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-aleatorizacao"><i class="fa fa-check"></i><b>4.4.3</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
+<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-modelo"><i class="fa fa-check"></i><b>4.4.4</b> O modelo, a forma matricial e a ANOVA</a></li>
+<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-hasse"><i class="fa fa-check"></i><b>4.4.5</b> Diagrama de Hasse do quadrado latino</a></li>
+<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.6</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
+<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-replicado"><i class="fa fa-check"></i><b>4.4.7</b> Quadrados latinos replicados</a></li>
+<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-adubos"><i class="fa fa-check"></i><b>4.4.8</b> Exemplo completo: quatro adubos com dois gradientes</a></li>
+<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-replicas"><i class="fa fa-check"></i><b>4.4.9</b> Exemplo: réplicas de quadrados</a></li>
+<li class="chapter" data-level="4.4.10" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.10</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
+<li class="chapter" data-level="4.4.11" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.11</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
 </ul></li>
 <li class="chapter" data-level="4.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html"><i class="fa fa-check"></i><b>4.5</b> Delineamento em quadrado greco-latino</a>
 <ul>
 <li class="chapter" data-level="4.5.1" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#mols"><i class="fa fa-check"></i><b>4.5.1</b> Quadrados latinos mutuamente ortogonais (MOLS): existência e o problema de Euler</a></li>
-<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#o-modelo-3"><i class="fa fa-check"></i><b>4.5.2</b> O modelo</a></li>
+<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-construcao-gf"><i class="fa fa-check"></i><b>4.5.2</b> Ortogonalidade e construção por corpos finitos</a></li>
+<li class="chapter" data-level="4.5.3" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-modelo"><i class="fa fa-check"></i><b>4.5.3</b> O modelo do greco-latino</a></li>
+<li class="chapter" data-level="4.5.4" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-polimeros"><i class="fa fa-check"></i><b>4.5.4</b> Exemplo: polímeros com três fontes de ruído</a></li>
+<li class="chapter" data-level="4.5.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-dois-fatores"><i class="fa fa-check"></i><b>4.5.5</b> A letra grega como segundo fator de tratamento</a></li>
+<li class="chapter" data-level="4.5.6" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-controle"><i class="fa fa-check"></i><b>4.5.6</b> Quadrado fixo ou sorteado: o que o balanceamento não controla</a></li>
+<li class="chapter" data-level="4.5.7" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-no-r"><i class="fa fa-check"></i><b>4.5.7</b> Quadrado latino e greco-latino no R</a></li>
 </ul></li>
 <li class="chapter" data-level="4.6" data-path="split-plot.html"><a href="split-plot.html"><i class="fa fa-check"></i><b>4.6</b> Parcelas subdivididas (<em>split-plot</em>)</a>
 <ul>
@@ -386,36 +416,67 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="5" data-path="fatoriais.html"><a href="fatoriais.html"><i class="fa fa-check"></i><b>5</b> Delineamentos com arranjos fatoriais</a>
 <ul>
-<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a></li>
-<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a></li>
+<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#fatorial-vocabulario"><i class="fa fa-check"></i><b>5.1.1</b> Estruturas fatoriais e vocabulário</a></li>
+<li class="chapter" data-level="5.1.2" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#ofat-simulacao"><i class="fa fa-check"></i><b>5.1.2</b> O OFAT na prática: uma simulação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="modelo-axb.html"><a href="modelo-axb.html#intuicao-2x2"><i class="fa fa-check"></i><b>5.2.1</b> Construindo a intuição num 2×2</a></li>
+<li class="chapter" data-level="5.2.2" data-path="modelo-axb.html"><a href="modelo-axb.html#efeitos-desvios"><i class="fa fa-check"></i><b>5.2.2</b> Do 2×2 ao <span class="math inline">\(a\times b\)</span>: médias, efeitos e interação como desvios</a></li>
+<li class="chapter" data-level="5.2.3" data-path="modelo-axb.html"><a href="modelo-axb.html#graficos-perfil"><i class="fa fa-check"></i><b>5.2.3</b> Gráficos de perfil e o que eles dizem sobre a interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.3" data-path="anova-axb.html"><a href="anova-axb.html"><i class="fa fa-check"></i><b>5.3</b> Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado</a>
 <ul>
 <li class="chapter" data-level="5.3.1" data-path="anova-axb.html"><a href="anova-axb.html#medias-admissiveis"><i class="fa fa-check"></i><b>5.3.1</b> Médias parciais admissíveis: da estrutura à tabela</a></li>
 <li class="chapter" data-level="5.3.2" data-path="anova-axb.html"><a href="anova-axb.html#a-decomposição-em-geral"><i class="fa fa-check"></i><b>5.3.2</b> A decomposição em geral</a></li>
-<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.3</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#hasse-axb"><i class="fa fa-check"></i><b>5.3.3</b> A identidade nos dados e o diagrama de Hasse do A×B</a></li>
+<li class="chapter" data-level="5.3.4" data-path="anova-axb.html"><a href="anova-axb.html#axb-misto"><i class="fa fa-check"></i><b>5.3.4</b> Um fator aleatório: E[QM] no modelo misto</a></li>
+<li class="chapter" data-level="5.3.5" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.5</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.6" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq-ab"><i class="fa fa-check"></i><b>5.3.6</b> Exemplo: teste A/B com tráfego desigual</a></li>
 </ul></li>
-<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a></li>
+<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="matriz-axb.html"><a href="matriz-axb.html#matriz-axb-passos"><i class="fa fa-check"></i><b>5.4.1</b> A matriz passo a passo: posto, contrastes soma-zero e o teste de interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.5" data-path="axbxc.html"><a href="axbxc.html"><i class="fa fa-check"></i><b>5.5</b> Fatoriais A×B×C: interações duplas e tripla</a>
 <ul>
-<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.1</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
-<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.2</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
+<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-quimico"><i class="fa fa-check"></i><b>5.5.1</b> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo</a></li>
+<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.2</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
+<li class="chapter" data-level="5.5.3" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.3</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
 </ul></li>
 <li class="chapter" data-level="5.6" data-path="fatoriais-blocos.html"><a href="fatoriais-blocos.html"><i class="fa fa-check"></i><b>5.6</b> Fatoriais de dois fatores em blocos completos</a></li>
-<li class="chapter" data-level="5.7" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.7</b> Controlado × não controlado: fatores que andam juntos</a></li>
-<li class="chapter" data-level="5.8" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="5.7" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html"><i class="fa fa-check"></i><b>5.7</b> Exemplos completos</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-pepino"><i class="fa fa-check"></i><b>5.7.1</b> Irrigação × silício no pepino: fatorial 2×4 em blocos</a></li>
+<li class="chapter" data-level="5.7.2" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-quimico"><i class="fa fa-check"></i><b>5.7.2</b> O engenheiro químico: um <span class="math inline">\(2^3\)</span> com réplicas</a></li>
+<li class="chapter" data-level="5.7.3" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-extracao"><i class="fa fa-check"></i><b>5.7.3</b> Extração de composto volátil: um <span class="math inline">\(3^3\)</span> com duas injeções</a></li>
+<li class="chapter" data-level="5.7.4" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-biodiesel"><i class="fa fa-check"></i><b>5.7.4</b> Quando a interação tripla é grande: biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.8</b> Controlado × não controlado: fatores que andam juntos</a>
+<ul>
+<li class="chapter" data-level="5.8.1" data-path="cnc-cap5.html"><a href="cnc-cap5.html#cnc-cap5-exemplos"><i class="fa fa-check"></i><b>5.8.1</b> Outros exemplos de fatores que andam juntos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="fatorial-no-r.html"><a href="fatorial-no-r.html"><i class="fa fa-check"></i><b>5.9</b> O fatorial no R</a></li>
+<li class="chapter" data-level="5.10" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="6" data-path="fatoriais-avancado.html"><a href="fatoriais-avancado.html"><i class="fa fa-check"></i><b>6</b> Fatoriais avançados: confusão, fracionamento e superfície de resposta</a>
 <ul>
 <li class="chapter" data-level="6.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html"><i class="fa fa-check"></i><b>6.1</b> Fatoriais <span class="math inline">\(2^k\)</span>: notação e análise de variância (ANOVA)</a>
 <ul>
-<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.1</b> Ortogonalidade da matriz de desenho</a></li>
-<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.2</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#cubo-2k"><i class="fa fa-check"></i><b>6.1.1</b> O <span class="math inline">\(2^3\)</span> como cubo: efeitos e interações em três dimensões</a></li>
+<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.2</b> Ortogonalidade da matriz de desenho</a></li>
+<li class="chapter" data-level="6.1.3" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.3</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.4" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#planta-piloto"><i class="fa fa-check"></i><b>6.1.4</b> Um exemplo feito à mão: a planta piloto</a></li>
+<li class="chapter" data-level="6.1.5" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#hasse-2k"><i class="fa fa-check"></i><b>6.1.5</b> O <span class="math inline">\(2^k\)</span> replicado: diagrama de Hasse e ANOVA</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="nao-replicado.html"><a href="nao-replicado.html"><i class="fa fa-check"></i><b>6.2</b> Análise de um fatorial <span class="math inline">\(2^k\)</span> não replicado</a>
 <ul>
 <li class="chapter" data-level="6.2.1" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-probabilidade-normal-half-normal-plot"><i class="fa fa-check"></i><b>6.2.1</b> Gráfico de probabilidade normal (half-normal plot)</a></li>
 <li class="chapter" data-level="6.2.2" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-pareto-dos-efeitos"><i class="fa fa-check"></i><b>6.2.2</b> Gráfico de Pareto dos efeitos</a></li>
 <li class="chapter" data-level="6.2.3" data-path="nao-replicado.html"><a href="nao-replicado.html#margem-de-erro-pelo-método-de-lenth"><i class="fa fa-check"></i><b>6.2.3</b> Margem de erro pelo método de Lenth</a></li>
+<li class="chapter" data-level="6.2.4" data-path="nao-replicado.html"><a href="nao-replicado.html#esparsidade"><i class="fa fa-check"></i><b>6.2.4</b> Sem repetição: esparsidade, Daniel e Lenth</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="confusao-2k.html"><a href="confusao-2k.html"><i class="fa fa-check"></i><b>6.3</b> Confusão em <span class="math inline">\(2^k\)</span>: designação de tratamentos a blocos</a>
 <ul>
@@ -423,15 +484,39 @@ div.csl-indent {
 <li class="chapter" data-level="6.3.2" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-projecao"><i class="fa fa-check"></i><b>6.3.2</b> Confusão como colinearidade em <span class="math inline">\(\mathbf{X}\)</span></a></li>
 <li class="chapter" data-level="6.3.3" data-path="confusao-2k.html"><a href="confusao-2k.html#confusão-total-vs.-confusão-parcial"><i class="fa fa-check"></i><b>6.3.3</b> Confusão total vs. confusão parcial</a></li>
 <li class="chapter" data-level="6.3.4" data-path="confusao-2k.html"><a href="confusao-2k.html#hasse-confusao"><i class="fa fa-check"></i><b>6.3.4</b> Visualizando a confusão com um diagrama de Hasse</a></li>
+<li class="chapter" data-level="6.3.5" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-piloto"><i class="fa fa-check"></i><b>6.3.5</b> A confusão no cubo do piloto</a></li>
+<li class="chapter" data-level="6.3.6" data-path="confusao-2k.html"><a href="confusao-2k.html#pontos-centrais-2k"><i class="fa fa-check"></i><b>6.3.6</b> Pontos centrais: curvatura e erro puro baratos</a></li>
 </ul></li>
-<li class="chapter" data-level="6.4" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.4</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a></li>
-<li class="chapter" data-level="6.5" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<li class="chapter" data-level="6.4" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html"><i class="fa fa-check"></i><b>6.4</b> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span></a>
 <ul>
-<li class="chapter" data-level="6.5.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.5.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.4.1" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-dados"><i class="fa fa-check"></i><b>6.4.1</b> Os dados e o modelo</a></li>
+<li class="chapter" data-level="6.4.2" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-sem-repeticao"><i class="fa fa-check"></i><b>6.4.2</b> O mesmo <span class="math inline">\(2^4\)</span> sem repetição</a></li>
+<li class="chapter" data-level="6.4.3" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-confusao"><i class="fa fa-check"></i><b>6.4.3</b> Confusão no biodiesel</a></li>
 </ul></li>
-<li class="chapter" data-level="6.6" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.6</b> Rumo à otimização: superfície de resposta</a></li>
-<li class="chapter" data-level="6.7" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.7</b> Controlado × não controlado: confusão planejada e confusão acidental</a></li>
-<li class="chapter" data-level="6.8" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="6.5" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#energia-corte-3k"><i class="fa fa-check"></i><b>6.5.1</b> Por que três níveis, polinômios ortogonais e a energia de corte</a></li>
+<li class="chapter" data-level="6.5.2" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#blocos-3k"><i class="fa fa-check"></i><b>6.5.2</b> Confusão do <span class="math inline">\(3^k\)</span> em 3 blocos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.6</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<ul>
+<li class="chapter" data-level="6.6.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.6.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.6.2" data-path="fracionados.html"><a href="fracionados.html#fracionados-palavras"><i class="fa fa-check"></i><b>6.6.2</b> A menor fração, a projeção e a álgebra das palavras</a></li>
+<li class="chapter" data-level="6.6.3" data-path="fracionados.html"><a href="fracionados.html#resolucao"><i class="fa fa-check"></i><b>6.6.3</b> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra</a></li>
+<li class="chapter" data-level="6.6.4" data-path="fracionados.html"><a href="fracionados.html#biodiesel-meia-fracao"><i class="fa fa-check"></i><b>6.6.4</b> Exemplo: e se o biodiesel tivesse sido uma meia fração?</a></li>
+</ul></li>
+<li class="chapter" data-level="6.7" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.7</b> Rumo à otimização: superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.7.1" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#msr-introducao"><i class="fa fa-check"></i><b>6.7.1</b> Da pergunta “o que importa” à pergunta “qual é o ótimo”</a></li>
+<li class="chapter" data-level="6.7.2" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#secagem"><i class="fa fa-check"></i><b>6.7.2</b> Exemplo simulado: secagem de fruta, do primeiro fatorial ao ótimo</a></li>
+<li class="chapter" data-level="6.7.3" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#energia-corte-msr"><i class="fa fa-check"></i><b>6.7.3</b> Exemplo: energia de corte, um ponto de sela</a></li>
+</ul></li>
+<li class="chapter" data-level="6.8" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.8</b> Controlado × não controlado: confusão planejada e confusão acidental</a>
+<ul>
+<li class="chapter" data-level="6.8.1" data-path="cnc-cap6.html"><a href="cnc-cap6.html#cnc-cap6-biodiesel"><i class="fa fa-check"></i><b>6.8.1</b> A matriz de aliases e o biodiesel sem controle</a></li>
+</ul></li>
+<li class="chapter" data-level="6.9" data-path="fatoriais-avancado-no-r.html"><a href="fatoriais-avancado-no-r.html"><i class="fa fa-check"></i><b>6.9</b> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R</a></li>
+<li class="chapter" data-level="6.10" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="7" data-path="superficie-resposta-cap.html"><a href="superficie-resposta-cap.html"><i class="fa fa-check"></i><b>7</b> Metodologia de superfície de resposta</a>
 <ul>
@@ -449,7 +534,10 @@ div.csl-indent {
 <li class="chapter" data-level="7.5.1" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-proposta-original-de-taguchi-e-por-que-ela-foi-revista"><i class="fa fa-check"></i><b>7.5.1</b> A proposta original de Taguchi, e por que ela foi revista</a></li>
 <li class="chapter" data-level="7.5.2" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-alternativa-duas-superfícies-de-resposta-uma-única-maquinaria"><i class="fa fa-check"></i><b>7.5.2</b> A alternativa: duas superfícies de resposta, uma única maquinaria</a></li>
 </ul></li>
-<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a></li>
+<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a>
+<ul>
+<li class="chapter" data-level="7.6.1" data-path="cnc-cap7.html"><a href="cnc-cap7.html#cnc-cap7-detalhe"><i class="fa fa-check"></i><b>7.6.1</b> Dados de acaso: o argumento em detalhe</a></li>
+</ul></li>
 <li class="chapter" data-level="7.7" data-path="resumo-do-capítulo-6.html"><a href="resumo-do-capítulo-6.html"><i class="fa fa-check"></i><b>7.7</b> Resumo do capítulo</a></li>
 <li class="chapter" data-level="7.8" data-path="fim-do-programa-do-semestre.html"><a href="fim-do-programa-do-semestre.html"><i class="fa fa-check"></i><b>7.8</b> Fim do programa do semestre</a></li>
 </ul></li>
@@ -505,141 +593,1533 @@ construído de modo que <strong>cada par de tratamentos apareça junto no mesmo 
 vezes</strong>, o delineamento é dito <strong>balanceado (BIB, de <em>balanced incomplete block</em>)</strong> <span class="citation">(<a href="#ref-yates1936incomplete">Yates, 1936</a>)</span> — a propriedade que
 preserva a comparabilidade entre quaisquer dois tratamentos, análoga ao que a completude dos
 blocos garante no DBCA.</p>
-<p>Um BIB é caracterizado por cinco parâmetros: <span class="math inline">\(t\)</span> tratamentos, <span class="math inline">\(b\)</span> blocos, cada tratamento
-aparecendo em <span class="math inline">\(r\)</span> blocos, cada bloco de tamanho <span class="math inline">\(k\)</span>, e cada par de tratamentos coocorrendo em
-<span class="math inline">\(\lambda\)</span> blocos. Esses parâmetros satisfazem duas identidades de contagem:</p>
-<p><span class="math display">\[
-bk = tr \qquad \text{e} \qquad \lambda(t-1) = r(k-1).
-\]</span></p>
-<div class="caixa-aplicacao">
-<strong>Aplicação — Agricultura: painel sensorial com degustadores</strong><br>
-Um painel sensorial compara <strong>quatro</strong> variedades de café ($t=4$), mas cada
-degustador (o bloco) consegue avaliar de forma confiável apenas <strong>três</strong> xícaras por
-sessão ($k=3$) antes de o paladar saturar.
+<div id="bib-parametros" class="section level3 hasAnchor" number="4.3.1">
+<h3><span class="header-section-number">4.3.1</span> Por que balancear pares: parâmetros e identidades<a href="bib.html#bib-parametros" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="blocos-incompletos-por-que-existem" class="section level4 hasAnchor" number="4.3.1.1">
+<h4><span class="header-section-number">4.3.1.1</span> Blocos incompletos: por que existem<a href="bib.html#blocos-incompletos-por-que-existem" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Às vezes o bloco <strong>não comporta</strong> todos os <span class="math inline">\(t\)</span> tratamentos:</p>
+<ul>
+<li><strong>degustação:</strong> um degustador só avalia 3 ou 4 amostras antes de saturar o paladar;</li>
+<li><strong>pacientes:</strong> um paciente só tolera um número limitado de sessões de teste, ou só tem dois olhos/dois braços;</li>
+<li><strong>lotes e máquinas:</strong> um lote de matéria-prima rende só <span class="math inline">\(k\)</span> corridas; uma estufa só tem <span class="math inline">\(k\)</span> bancadas; um dia de laboratório só comporta <span class="math inline">\(k\)</span> ensaios.</li>
+</ul>
+<p>Um <strong>BIB</strong> (<em>balanced incomplete block</em>, bloco incompleto <strong>balanceado</strong>) usa blocos de tamanho <span class="math inline">\(k&lt;t\)</span>, construídos para que
+<strong>todo par de tratamentos coocorra o mesmo número <span class="math inline">\(\lambda\)</span> de vezes</strong> (Yates, 1936) —
+preserva a comparabilidade entre quaisquer dois tratamentos. Tabelas de arranjos BIB conhecidos
+para <span class="math inline">\(t\)</span> e <span class="math inline">\(k\)</span> pequenos estão catalogadas desde os primeiros manuais de delineamento
+(Cochran &amp; Cox, 1957).</p>
 </div>
+<div id="por-que-balancear-pares-e-não-só-repetições" class="section level4 hasAnchor" number="4.3.1.2">
+<h4><span class="header-section-number">4.3.1.2</span> Por que balancear <strong>pares</strong>, e não só repetições?<a href="bib.html#por-que-balancear-pares-e-não-só-repetições" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-coocorrencia"></span>
+<img src="04-blocos_files/figure-html/c4-coocorrencia-1.png" alt="Coocorrência dos pares de tratamentos em dois planos de blocos incompletos com as mesmas repetições por tratamento: só no plano balanceado cada par divide um bloco o mesmo número de vezes." width="75%" />
+<p class="caption">
+Figura 4.32: Coocorrência dos pares de tratamentos em dois planos de blocos incompletos com as mesmas repetições por tratamento: só no plano balanceado cada par divide um bloco o mesmo número de vezes.
+</p>
+</div>
+<p>Cada célula conta em quantos blocos os dois tratamentos aparecem <strong>juntos</strong> (diagonal, em cinza: repetições <span class="math inline">\(r\)</span>). No arranjo improvisado o par 1–2 divide 4 blocos e o par 3–4 só 2: a comparação 1×2 é feita “dentro do bloco” com o dobro da informação da comparação 3×4. No BIB todo par divide <span class="math inline">\(\lambda = 4\)</span> blocos — todas as comparações têm a <strong>mesma precisão</strong>.</p>
+</div>
+<div id="parâmetros-de-um-bib" class="section level4 hasAnchor" number="4.3.1.3">
+<h4><span class="header-section-number">4.3.1.3</span> Parâmetros de um BIB<a href="bib.html#parâmetros-de-um-bib" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table>
+<thead>
+<tr class="header">
+<th>Símbolo</th>
+<th>Significado</th>
+<th>Café (exemplo deste capítulo)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(t\)</span></td>
+<td>número de tratamentos</td>
+<td>4 cafés</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b\)</span></td>
+<td>número de blocos</td>
+<td>8 degustadores</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(k\)</span></td>
+<td>tamanho de cada bloco (<span class="math inline">\(k&lt;t\)</span>)</td>
+<td>3 xícaras</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(r\)</span></td>
+<td>repetições de cada tratamento</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\lambda\)</span></td>
+<td>blocos em que cada <strong>par</strong> aparece junto</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(N = bk = tr\)</span></td>
+<td>total de observações</td>
+<td>24</td>
+</tr>
+</tbody>
+</table>
+<p>Dois requisitos definem o BIB: (i) cada tratamento aparece <strong>no máximo uma vez</strong> por bloco (o desenho é <em>binário</em>); (ii) <strong>todo</strong> par de tratamentos coocorre exatamente <span class="math inline">\(\lambda\)</span> vezes.</p>
+</div>
+<div id="as-duas-identidades-por-dupla-contagem" class="section level4 hasAnchor" number="4.3.1.4">
+<h4><span class="header-section-number">4.3.1.4</span> As duas identidades, por dupla contagem<a href="bib.html#as-duas-identidades-por-dupla-contagem" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><strong>(1) <span class="math inline">\(bk = tr\)</span>.</strong> Conte as <strong>parcelas</strong> (pares tratamento–bloco ocupados) de dois jeitos: por bloco, <span class="math inline">\(b\)</span> blocos com <span class="math inline">\(k\)</span> parcelas cada; por tratamento, <span class="math inline">\(t\)</span> tratamentos com <span class="math inline">\(r\)</span> parcelas cada.</p>
+<p><strong>(2) <span class="math inline">\(\lambda(t-1) = r(k-1)\)</span>.</strong> Fixe um tratamento, digamos o 1, e conte os pares <span class="math inline">\((\text{outro tratamento}, \text{bloco})\)</span> em que o outro tratamento divide o bloco com o 1:</p>
+<ul>
+<li>pelos <strong>blocos</strong>: o 1 está em <span class="math inline">\(r\)</span> blocos, e em cada um há <span class="math inline">\(k-1\)</span> outros tratamentos → <span class="math inline">\(r(k-1)\)</span>;</li>
+<li>pelos <strong>outros tratamentos</strong>: há <span class="math inline">\(t-1\)</span> deles, e cada um divide <span class="math inline">\(\lambda\)</span> blocos com o 1 → <span class="math inline">\(\lambda(t-1)\)</span>.</li>
+</ul>
+<p>Consequências imediatas: <span class="math inline">\(r = \lambda(t-1)/(k-1)\)</span> e <span class="math inline">\(b = tr/k\)</span> precisam ser <strong>inteiros</strong> — nem todo <span class="math inline">\((t, k)\)</span> admite um BIB pequeno. E como <span class="math inline">\(k&lt;t\)</span>, <span class="math inline">\(r&gt;\lambda\)</span>.</p>
+<p>Essas identidades servem como <strong>checagem de consistência</strong> de qualquer arranjo proposto — se elas
+falham, o arranjo não é um BIB válido.</p>
+</div>
+<div id="a-matriz-de-incidência-e-mathbf-n-mathbf-ntop" class="section level4 hasAnchor" number="4.3.1.5">
+<h4><span class="header-section-number">4.3.1.5</span> A matriz de incidência e <span class="math inline">\(\mathbf N \mathbf N^\top\)</span><a href="bib.html#a-matriz-de-incidência-e-mathbf-n-mathbf-ntop" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>A <strong>matriz de incidência</strong> <span class="math inline">\(\mathbf N\)</span> (<span class="math inline">\(t \times b\)</span>) tem <span class="math inline">\(n_{ij} = 1\)</span> se o tratamento <span class="math inline">\(i\)</span> está no bloco <span class="math inline">\(j\)</span> e <span class="math inline">\(0\)</span> caso contrário. Num BIB:</p>
+<p><span class="math display">\[\mathbf N \mathbf 1_b = r\,\mathbf 1_t, \qquad \mathbf 1_t^\top \mathbf N = k\,\mathbf 1_b^\top, \qquad \mathbf N \mathbf N^\top = (r-\lambda)\,\mathbf I_t + \lambda\,\mathbf J_t,\]</span></p>
+<p>em que <span class="math inline">\(\mathbf J_t\)</span> é a matriz <span class="math inline">\(t\times t\)</span> só de uns: na diagonal de <span class="math inline">\(\mathbf N\mathbf N^\top\)</span> conta-se quantos blocos têm o tratamento <span class="math inline">\(i\)</span> (<span class="math inline">\(r\)</span>), fora dela quantos têm <span class="math inline">\(i\)</span> <strong>e</strong> <span class="math inline">\(i&#39;\)</span> (<span class="math inline">\(\lambda\)</span>).</p>
+<p><strong>Desigualdade de Fisher: <span class="math inline">\(b \ge t\)</span></strong> (Fisher, 1940). Os autovalores de <span class="math inline">\((r-\lambda)\mathbf I + \lambda \mathbf J\)</span> são <span class="math inline">\(r - \lambda + \lambda t = rk\)</span> (autovetor <span class="math inline">\(\mathbf 1\)</span>; use a identidade (2)) e <span class="math inline">\(r-\lambda\)</span> (com multiplicidade <span class="math inline">\(t-1\)</span>). Como <span class="math inline">\(r&gt;\lambda\)</span>, todos são positivos: <span class="math inline">\(\mathbf N\mathbf N^\top\)</span> tem posto <span class="math inline">\(t\)</span>. Mas <span class="math inline">\(\text{posto}(\mathbf N\mathbf N^\top) \le \text{posto}(\mathbf N) \le b\)</span>. Logo <span class="math inline">\(t \le b\)</span>: <strong>um BIB nunca tem menos blocos que tratamentos.</strong></p>
+</div>
+<div id="quais-t-k-admitem-bib-as-condições-necessárias" class="section level4 hasAnchor" number="4.3.1.6">
+<h4><span class="header-section-number">4.3.1.6</span> Quais <span class="math inline">\((t, k)\)</span> admitem BIB? As condições necessárias<a href="bib.html#quais-t-k-admitem-bib-as-condições-necessárias" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>
-<span id="tab:bibd-tabela">Tabela 4.7: </span>Um BIB com t=4, b=4, k=3, r=3, λ=2
-</caption>
 <thead>
 <tr>
 <th style="text-align:right;">
-Bloco
+t
+</th>
+<th style="text-align:right;">
+k
+</th>
+<th style="text-align:right;">
+λ
+</th>
+<th style="text-align:right;">
+r
+</th>
+<th style="text-align:right;">
+b
 </th>
 <th style="text-align:left;">
-Tratamentos no bloco
+b ≥ t?
+</th>
+<th style="text-align:right;">
+E
 </th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align:right;">
-1
+4
 </td>
-<td style="text-align:left;">
-1, 2, 3
-</td>
-</tr>
-<tr>
 <td style="text-align:right;">
 2
 </td>
-<td style="text-align:left;">
-1, 2, 4
+<td style="text-align:right;">
+1
 </td>
-</tr>
-<tr>
 <td style="text-align:right;">
 3
 </td>
+<td style="text-align:right;">
+6
+</td>
 <td style="text-align:left;">
-1, 3, 4
+ok
+</td>
+<td style="text-align:right;">
+0.667
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
 4
 </td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+4
+</td>
 <td style="text-align:left;">
-2, 3, 4
+ok
+</td>
+<td style="text-align:right;">
+0.889
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:right;">
+1
+</td>
+<td style="text-align:right;">
+4
+</td>
+<td style="text-align:right;">
+10
+</td>
+<td style="text-align:left;">
+ok
+</td>
+<td style="text-align:right;">
+0.625
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+6
+</td>
+<td style="text-align:right;">
+10
+</td>
+<td style="text-align:left;">
+ok
+</td>
+<td style="text-align:right;">
+0.833
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+6
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:right;">
+10
+</td>
+<td style="text-align:left;">
+ok
+</td>
+<td style="text-align:right;">
+0.800
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+7
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+1
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+7
+</td>
+<td style="text-align:left;">
+ok
+</td>
+<td style="text-align:right;">
+0.778
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+8
+</td>
+<td style="text-align:right;">
+4
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+7
+</td>
+<td style="text-align:right;">
+14
+</td>
+<td style="text-align:left;">
+ok
+</td>
+<td style="text-align:right;">
+0.857
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+9
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+1
+</td>
+<td style="text-align:right;">
+4
+</td>
+<td style="text-align:right;">
+12
+</td>
+<td style="text-align:left;">
+ok
+</td>
+<td style="text-align:right;">
+0.750
+</td>
+</tr>
+<tr>
+<td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;">
+16
+</td>
+<td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;">
+6
+</td>
+<td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;">
+1
+</td>
+<td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;">
+3
+</td>
+<td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;">
+8
+</td>
+<td style="text-align:left;background-color: rgba(253, 226, 226, 1) !important;">
+viola b ≥ t
+</td>
+<td style="text-align:right;background-color: rgba(253, 226, 226, 1) !important;">
+0.889
 </td>
 </tr>
 </tbody>
 </table>
-<p>Cada tratamento aparece em <span class="math inline">\(r=3\)</span> dos <span class="math inline">\(b=4\)</span> blocos, e cada par (por exemplo, tratamentos 1 e 2)
-coocorre em exatamente <span class="math inline">\(\lambda=2\)</span> blocos — confira: <span class="math inline">\(bk=4\times3=12=tr=4\times3\)</span> e
-<span class="math inline">\(\lambda(t-1)=2\times3=6=r(k-1)=3\times2\)</span>.</p>
-<p>A propriedade de balanceamento fica mais fácil de enxergar em uma <strong>matriz de incidência</strong>
-bloco<span class="math inline">\(\times\)</span>tratamento: cada célula marca se aquele tratamento aparece naquele bloco.</p>
-<div class="figure" style="text-align: center"><span style="display:block;" id="fig:bibd-incidencia"></span>
-<img src="04-blocos_files/figure-html/bibd-incidencia-1.png" alt="Matriz de incidência do BIB (blocos incompletos balanceados) com t = 4 tratamentos, b = 4 blocos de tamanho k = 3. Azul indica que o tratamento aparece no bloco. Cada linha tem 3 células azuis, cada coluna tem 3 (r = 3), e cada par de colunas divide azul em exatamente 2 linhas (λ = 2)." width="75%" />
+<p>Para cada <span class="math inline">\((t,k)\)</span>, o menor <span class="math inline">\(\lambda\)</span> que torna <span class="math inline">\(r\)</span> e <span class="math inline">\(b\)</span> inteiros. A última linha satisfaz as identidades mas <strong>viola</strong> Fisher (<span class="math inline">\(b = 8 &lt; 16\)</span>): não existe; o próximo candidato é <span class="math inline">\(\lambda = 2\)</span>, <span class="math inline">\(b = 16\)</span>. E as condições não bastam: <span class="math inline">\(t = 43\)</span>, <span class="math inline">\(k = 7\)</span>, <span class="math inline">\(\lambda = 1\)</span> (<span class="math inline">\(r = 7\)</span>, <span class="math inline">\(b = 43\)</span>) passa em todas, mas seria um plano projetivo de ordem 6, que <strong>não existe</strong>. A coluna <span class="math inline">\(E\)</span> é a eficiência, discutida adiante.</p>
+</div>
+</div>
+<div id="bib-construcao" class="section level3 hasAnchor" number="4.3.2">
+<h3><span class="header-section-number">4.3.2</span> Construção e aleatorização de um BIB<a href="bib.html#bib-construcao" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="construção-1-todas-as-combinações-bib-não-reduzido" class="section level4 hasAnchor" number="4.3.2.1">
+<h4><span class="header-section-number">4.3.2.1</span> Construção 1: todas as combinações (BIB “não reduzido”)<a href="bib.html#construção-1-todas-as-combinações-bib-não-reduzido" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>O jeito mais simples: tomar <strong>todos</strong> os <span class="math inline">\(\binom{t}{k}\)</span> subconjuntos de tamanho <span class="math inline">\(k\)</span>. Cada par aparece em <span class="math inline">\(\binom{t-2}{k-2}\)</span> deles.</p>
+<div class="sourceCode" id="cb298"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb298-1"><a href="bib.html#cb298-1" tabindex="-1"></a>blocos_43 <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="dv">4</span>, <span class="dv">3</span>, <span class="at">simplify =</span> <span class="cn">FALSE</span>)   <span class="co"># t = 4, k = 3</span></span>
+<span id="cb298-2"><a href="bib.html#cb298-2" tabindex="-1"></a><span class="fu">sapply</span>(blocos_43, paste, <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>)</span></code></pre></div>
+<pre><code>## [1] &quot;1, 2, 3&quot; &quot;1, 2, 4&quot; &quot;1, 3, 4&quot; &quot;2, 3, 4&quot;</code></pre>
+<div class="sourceCode" id="cb300"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb300-1"><a href="bib.html#cb300-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">b =</span> <span class="fu">choose</span>(<span class="dv">4</span>, <span class="dv">3</span>), <span class="at">r =</span> <span class="fu">choose</span>(<span class="dv">3</span>, <span class="dv">2</span>), <span class="at">lambda =</span> <span class="fu">choose</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span></code></pre></div>
+<pre><code>##      b      r lambda 
+##      4      3      2</code></pre>
+<p>Funciona sempre, mas <span class="math inline">\(b\)</span> explode: com <span class="math inline">\(t = 7\)</span> e <span class="math inline">\(k = 3\)</span> seriam <span class="math inline">\(\binom 73 = 35\)</span> blocos (<span class="math inline">\(\lambda = 5\)</span>). A seguir, um BIB com os mesmos <span class="math inline">\(t\)</span> e <span class="math inline">\(k\)</span> usando <strong>7</strong> blocos.</p>
+</div>
+<div id="construção-2-desenvolvimento-cíclico-e-o-plano-de-fano" class="section level4 hasAnchor" number="4.3.2.2">
+<h4><span class="header-section-number">4.3.2.2</span> Construção 2: desenvolvimento cíclico e o plano de Fano<a href="bib.html#construção-2-desenvolvimento-cíclico-e-o-plano-de-fano" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Tome o <strong>bloco inicial</strong> <span class="math inline">\(\{0, 1, 3\}\)</span> em <span class="math inline">\(\mathbb Z_7\)</span> e some <span class="math inline">\(0, 1, \dots, 6\)</span> (mod 7). As diferenças entre seus elementos, <span class="math inline">\(\pm 1, \pm 2, \pm 3\)</span>, cobrem cada resto não nulo <strong>exatamente uma vez</strong> (é um <em>conjunto de diferenças</em>), por isso cada par coocorre uma vez só: <span class="math inline">\(\lambda = 1\)</span> (Bose, 1939).</p>
+<div class="sourceCode" id="cb302"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb302-1"><a href="bib.html#cb302-1" tabindex="-1"></a>fano <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">6</span>, <span class="cf">function</span>(i) <span class="fu">sort</span>((<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">3</span>) <span class="sc">+</span> i) <span class="sc">%%</span> <span class="dv">7</span>) <span class="sc">+</span> <span class="dv">1</span>)   <span class="co"># rótulos 1..7</span></span>
+<span id="cb302-2"><a href="bib.html#cb302-2" tabindex="-1"></a>N7 <span class="ot">&lt;-</span> <span class="fu">sapply</span>(fano, <span class="cf">function</span>(bl) <span class="fu">as.integer</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">7</span> <span class="sc">%in%</span> bl))</span>
+<span id="cb302-3"><a href="bib.html#cb302-3" tabindex="-1"></a><span class="fu">sapply</span>(fano, paste, <span class="at">collapse =</span> <span class="st">&quot;-&quot;</span>)</span></code></pre></div>
+<pre><code>## [1] &quot;1-2-4&quot; &quot;2-3-5&quot; &quot;3-4-6&quot; &quot;4-5-7&quot; &quot;1-5-6&quot; &quot;2-6-7&quot; &quot;1-3-7&quot;</code></pre>
+<div class="sourceCode" id="cb304"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb304-1"><a href="bib.html#cb304-1" tabindex="-1"></a><span class="fu">unique</span>(<span class="fu">c</span>(N7 <span class="sc">%*%</span> <span class="fu">t</span>(N7)))           <span class="co"># diagonal r = 3, fora dela lambda = 1</span></span></code></pre></div>
+<pre><code>## [1] 3 1</code></pre>
+<p><span class="math inline">\(t = b = 7\)</span>, <span class="math inline">\(k = r = 3\)</span>, <span class="math inline">\(\lambda = 1\)</span>: <span class="math inline">\(bk = 21 = tr\)</span> e <span class="math inline">\(\lambda(t-1) = 6 = r(k-1)\)</span>. Atinge a igualdade em Fisher (<span class="math inline">\(b = t\)</span>): é um BIB <strong>simétrico</strong>.</p>
+</div>
+<div id="o-plano-de-fano-7-pontos-7-retas" class="section level4 hasAnchor" number="4.3.2.3">
+<h4><span class="header-section-number">4.3.2.3</span> O plano de Fano: 7 pontos, 7 “retas”<a href="bib.html#o-plano-de-fano-7-pontos-7-retas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-fano-fig"></span>
+<img src="04-blocos_files/figure-html/c4-fano-fig-1.png" alt="O plano de Fano como BIB com t = 7, b = 7, k = 3 e lambda = 1: cada uma das 7 retas (os 3 lados, as 3 medianas e o círculo) é um bloco de 3 pontos, e cada par de pontos está em exatamente uma reta." width="75%" />
 <p class="caption">
-Figura 4.9: Matriz de incidência do BIB (blocos incompletos balanceados) com t = 4 tratamentos, b = 4 blocos de tamanho k = 3. Azul indica que o tratamento aparece no bloco. Cada linha tem 3 células azuis, cada coluna tem 3 (r = 3), e cada par de colunas divide azul em exatamente 2 linhas (λ = 2).
+Figura 4.33: O plano de Fano como BIB com t = 7, b = 7, k = 3 e lambda = 1: cada uma das 7 retas (os 3 lados, as 3 medianas e o círculo) é um bloco de 3 pontos, e cada par de pontos está em exatamente uma reta.
 </p>
 </div>
-<p>Cada linha (bloco) tem exatamente <span class="math inline">\(k=3\)</span> células azuis, cada coluna (tratamento) tem exatamente
-<span class="math inline">\(r=3\)</span> células azuis, e qualquer par de colunas compartilha azul em exatamente <span class="math inline">\(\lambda=2\)</span> linhas —
-a checagem visual imediata de que o arranjo é de fato balanceado, sem precisar reconferir a tabela
-de blocos linha por linha. A análise de um BIB é mais elaborada que a do DBCA
-porque as médias de tratamento observadas precisam ser <strong>ajustadas</strong> pelos blocos em que cada
-tratamento efetivamente apareceu — nem todo tratamento convive com os mesmos “vizinhos”, ao
-contrário do DBCA, em que todo tratamento aparece em todo bloco.</p>
-<p><strong>Análise intrablocos.</strong> Sejam <span class="math inline">\(T_{i\cdot}\)</span> a soma de todas as observações do tratamento <span class="math inline">\(i\)</span> e
-<span class="math inline">\(B_{\cdot j}\)</span> a soma de todas as observações do bloco <span class="math inline">\(j\)</span>. Como o tratamento <span class="math inline">\(i\)</span> não aparece em
-todo bloco, comparar <span class="math inline">\(T_{i\cdot}\)</span> diretamente entre tratamentos confundiria o efeito do tratamento
-com o efeito dos blocos particulares em que ele calhou de aparecer. A correção clássica
-<span class="citation">(<a href="#ref-montgomery2017design">Montgomery, 2017</a>)</span> define o <strong>total ajustado</strong>
-<span class="math display">\[
-Q_i = T_{i\cdot} - \frac{1}{k}\sum_{j:\, i \in \text{bloco } j} B_{\cdot j}, \qquad i = 1,\dots,t,
-\]</span>
-que subtrai de <span class="math inline">\(T_{i\cdot}\)</span> a média dos totais dos blocos em que <span class="math inline">\(i\)</span> apareceu (ponderada por <span class="math inline">\(k\)</span>) —
-por construção, <span class="math inline">\(\sum_i Q_i = 0\)</span>. A soma de quadrados de tratamentos <strong>ajustada por blocos</strong> é
-<span class="math display">\[
-SQ_{\text{Trat(ajustada)}} = \frac{k\sum_{i=1}^t Q_i^2}{\lambda t},
-\]</span>
-com <span class="math inline">\(t-1\)</span> graus de liberdade, entrando na tabela de ANOVA no lugar da <span class="math inline">\(SQ_{Trat}\)</span> não ajustada
-usada no DBCA — é essa soma de quadrados, e não a diferença ingênua entre médias de tratamento
-brutas, que deve orientar o teste <span class="math inline">\(F\)</span> de tratamentos em um BIB.</p>
-<div class="caixa-r"><strong>Uso do R</strong> — verificando a fórmula de Q_i contra a soma de quadrados sequencial de aov()</div>
-<div class="sourceCode" id="cb243"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb243-1"><a href="bib.html#cb243-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb243-2"><a href="bib.html#cb243-2" tabindex="-1"></a>blocos_lista <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>), <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">4</span>), <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">3</span>,<span class="dv">4</span>), <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>))   <span class="co"># os 4 blocos da Tabela acima</span></span>
-<span id="cb243-3"><a href="bib.html#cb243-3" tabindex="-1"></a>efeito_trat_bib  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">5</span>)     <span class="co"># tau_i (apenas para simular uma resposta plausivel)</span></span>
-<span id="cb243-4"><a href="bib.html#cb243-4" tabindex="-1"></a>efeito_bloco_bib <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">6</span>)     <span class="co"># beta_j</span></span>
-<span id="cb243-5"><a href="bib.html#cb243-5" tabindex="-1"></a></span>
-<span id="cb243-6"><a href="bib.html#cb243-6" tabindex="-1"></a>dados_bib <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">seq_along</span>(blocos_lista), <span class="cf">function</span>(j) {</span>
-<span id="cb243-7"><a href="bib.html#cb243-7" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">bloco =</span> j, <span class="at">trat =</span> blocos_lista[[j]],</span>
-<span id="cb243-8"><a href="bib.html#cb243-8" tabindex="-1"></a>         <span class="at">nota =</span> <span class="dv">50</span> <span class="sc">+</span> efeito_trat_bib[blocos_lista[[j]]] <span class="sc">+</span> efeito_bloco_bib[j] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">3</span>, <span class="dv">0</span>, <span class="fl">1.5</span>))</span>
-<span id="cb243-9"><a href="bib.html#cb243-9" tabindex="-1"></a>}) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">bloco =</span> <span class="fu">factor</span>(bloco), <span class="at">trat =</span> <span class="fu">factor</span>(trat))</span>
-<span id="cb243-10"><a href="bib.html#cb243-10" tabindex="-1"></a></span>
-<span id="cb243-11"><a href="bib.html#cb243-11" tabindex="-1"></a>k_bib <span class="ot">&lt;-</span> <span class="dv">3</span>; t_bib <span class="ot">&lt;-</span> <span class="dv">4</span>; lambda_bib <span class="ot">&lt;-</span> <span class="dv">2</span></span>
-<span id="cb243-12"><a href="bib.html#cb243-12" tabindex="-1"></a>T_trat  <span class="ot">&lt;-</span> <span class="fu">tapply</span>(dados_bib<span class="sc">$</span>nota, dados_bib<span class="sc">$</span>trat, sum)</span>
-<span id="cb243-13"><a href="bib.html#cb243-13" tabindex="-1"></a>B_bloco <span class="ot">&lt;-</span> <span class="fu">tapply</span>(dados_bib<span class="sc">$</span>nota, dados_bib<span class="sc">$</span>bloco, sum)</span>
-<span id="cb243-14"><a href="bib.html#cb243-14" tabindex="-1"></a></span>
-<span id="cb243-15"><a href="bib.html#cb243-15" tabindex="-1"></a>soma_blocos_do_trat <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>t_bib, <span class="cf">function</span>(i) {</span>
-<span id="cb243-16"><a href="bib.html#cb243-16" tabindex="-1"></a>  bl <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">map_lgl</span>(blocos_lista, <span class="sc">~</span> i <span class="sc">%in%</span> .x))</span>
-<span id="cb243-17"><a href="bib.html#cb243-17" tabindex="-1"></a>  <span class="fu">sum</span>(B_bloco[bl])</span>
-<span id="cb243-18"><a href="bib.html#cb243-18" tabindex="-1"></a>})</span>
-<span id="cb243-19"><a href="bib.html#cb243-19" tabindex="-1"></a></span>
-<span id="cb243-20"><a href="bib.html#cb243-20" tabindex="-1"></a>Q <span class="ot">&lt;-</span> T_trat <span class="sc">-</span> soma_blocos_do_trat <span class="sc">/</span> k_bib</span>
-<span id="cb243-21"><a href="bib.html#cb243-21" tabindex="-1"></a>SQ_trat_ajustada <span class="ot">&lt;-</span> k_bib <span class="sc">*</span> <span class="fu">sum</span>(Q<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (lambda_bib <span class="sc">*</span> t_bib)</span>
-<span id="cb243-22"><a href="bib.html#cb243-22" tabindex="-1"></a></span>
-<span id="cb243-23"><a href="bib.html#cb243-23" tabindex="-1"></a><span class="fu">c</span>(<span class="at">SQ_trat_formula =</span> SQ_trat_ajustada,</span>
-<span id="cb243-24"><a href="bib.html#cb243-24" tabindex="-1"></a>  <span class="at">SQ_trat_aov =</span> <span class="fu">anova</span>(<span class="fu">aov</span>(nota <span class="sc">~</span> bloco <span class="sc">+</span> trat, <span class="at">data =</span> dados_bib))[<span class="st">&quot;trat&quot;</span>, <span class="st">&quot;Sum Sq&quot;</span>])</span></code></pre></div>
-<pre><code>## SQ_trat_formula     SQ_trat_aov 
-##        62.04573        62.04573</code></pre>
-<p>Os dois valores coincidem: ajustar <code>bloco</code> <strong>antes</strong> de <code>trat</code> no modelo linear e pedir a soma de
-quadrados sequencial (Tipo I) de <code>trat</code> é, algebricamente, a mesma conta que a fórmula de <span class="math inline">\(Q_i\)</span>
-calcula à mão — o software não faz nada além disso por trás de <code>aov()</code>. Fica o essencial: <strong>use um
-BIB quando o tamanho físico ou logístico do bloco força <span class="math inline">\(k&lt;t\)</span>, e quando for possível construir um
-arranjo em que todo par de tratamentos seja comparado com a mesma frequência</strong>; a análise, embora
-mais trabalhosa que a do DBCA, permanece inteiramente dentro do mesmo princípio de isolar a
-variação de bloco antes de comparar tratamentos.</p>
+<p>Os mesmos 7 blocos de dois jeitos: na geometria, “dois pontos determinam uma reta” <strong>é</strong> a propriedade <span class="math inline">\(\lambda = 1\)</span>. Uso típico: 7 formulações de um produto, 7 provadores, cada provador avalia só 3.</p>
+</div>
+<div id="aleatorização-de-um-bib" class="section level4 hasAnchor" number="4.3.2.4">
+<h4><span class="header-section-number">4.3.2.4</span> Aleatorização de um BIB<a href="bib.html#aleatorização-de-um-bib" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>O arranjo combinatório é só o <strong>esqueleto</strong>. Para que a análise tenha base no sorteio:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Sortear os rótulos</strong>: qual tratamento real é o “1”, o “2”, …</li>
+<li><strong>Sortear os blocos</strong>: qual bloco do esqueleto vai para qual degustador (ou paciente, lote).</li>
+<li><strong>Sortear a ordem dentro do bloco</strong>: em que ordem o degustador prova as <span class="math inline">\(k\)</span> amostras.</li>
+</ol>
+<div class="sourceCode" id="cb306"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb306-1"><a href="bib.html#cb306-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">10</span>)</span>
+<span id="cb306-2"><a href="bib.html#cb306-2" tabindex="-1"></a>cafes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Arábica&quot;</span>, <span class="st">&quot;Robusta&quot;</span>, <span class="st">&quot;Blend&quot;</span>, <span class="st">&quot;Descafeinado&quot;</span>)</span>
+<span id="cb306-3"><a href="bib.html#cb306-3" tabindex="-1"></a>esqueleto <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">combn</span>(<span class="dv">4</span>, <span class="dv">3</span>, <span class="at">simplify =</span> <span class="cn">FALSE</span>), <span class="dv">2</span>)          <span class="co"># 8 blocos</span></span>
+<span id="cb306-4"><a href="bib.html#cb306-4" tabindex="-1"></a>rotulos <span class="ot">&lt;-</span> <span class="fu">sample</span>(cafes)                                      <span class="co"># passo 1</span></span>
+<span id="cb306-5"><a href="bib.html#cb306-5" tabindex="-1"></a>sorteio_blocos <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">length</span>(esqueleto))                   <span class="co"># passo 2</span></span>
+<span id="cb306-6"><a href="bib.html#cb306-6" tabindex="-1"></a>plano <span class="ot">&lt;-</span> <span class="fu">map_chr</span>(sorteio_blocos, <span class="sc">~</span> <span class="fu">paste</span>(<span class="fu">sample</span>(rotulos[esqueleto[[.x]]]), <span class="at">collapse =</span> <span class="st">&quot; → &quot;</span>))  <span class="co"># passo 3</span></span>
+<span id="cb306-7"><a href="bib.html#cb306-7" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">tibble</span>(<span class="at">degustador =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, <span class="at">ordem_de_prova =</span> plano), <span class="dv">4</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 4 × 2
+##   degustador ordem_de_prova                  
+##        &lt;int&gt; &lt;chr&gt;                           
+## 1          1 Descafeinado → Blend → Robusta  
+## 2          2 Robusta → Descafeinado → Arábica
+## 3          3 Arábica → Descafeinado → Blend  
+## 4          4 Arábica → Blend → Descafeinado</code></pre>
+</div>
+</div>
+<div id="bib-modelo" class="section level3 hasAnchor" number="4.3.3">
+<h3><span class="header-section-number">4.3.3</span> Modelo, equações normais reduzidas e ANOVA<a href="bib.html#bib-modelo" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="modelo-do-bib-notação-escalar-e-matricial" class="section level4 hasAnchor" number="4.3.3.1">
+<h4><span class="header-section-number">4.3.3.1</span> Modelo do BIB: notação escalar e matricial<a href="bib.html#modelo-do-bib-notação-escalar-e-matricial" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Para cada par <span class="math inline">\((i, j)\)</span> <strong>observado</strong> (<span class="math inline">\(n_{ij} = 1\)</span>):</p>
+<p><span class="math display">\[y_{ij} = \mu + \tau_i + \beta_j + \varepsilon_{ij}, \qquad \varepsilon_{ij} \overset{iid}{\sim} N(0, \sigma^2), \qquad \textstyle\sum_i \tau_i = 0.\]</span></p>
+<p>Em forma matricial, com <span class="math inline">\(N = bk\)</span> observações:</p>
+<p><span class="math display">\[\mathbf y = \mathbf 1_N \mu + \mathbf X_\tau \boldsymbol\tau + \mathbf X_\beta \boldsymbol\beta + \boldsymbol\varepsilon, \qquad \mathbf X_\tau^\top \mathbf X_\tau = r\,\mathbf I_t, \quad \mathbf X_\beta^\top \mathbf X_\beta = k\,\mathbf I_b, \quad \mathbf X_\tau^\top \mathbf X_\beta = \mathbf N.\]</span></p>
+<p>No DBCA, <span class="math inline">\(\mathbf N = \mathbf J\)</span> (todo tratamento em todo bloco), e as colunas de tratamento e de bloco, centradas, são <strong>ortogonais</strong>. No BIB, <span class="math inline">\(\mathbf N\)</span> tem zeros: as colunas <strong>não</strong> são ortogonais, e o efeito de tratamento só pode ser estimado <strong>depois</strong> de tirar o de bloco.</p>
+</div>
+<div id="equações-normais-reduzidas-de-onde-vem-hattau-kqlambda-t" class="section level4 hasAnchor" number="4.3.3.2">
+<h4><span class="header-section-number">4.3.3.2</span> Equações normais reduzidas: de onde vem <span class="math inline">\(\hat\tau = kQ/(\lambda t)\)</span><a href="bib.html#equações-normais-reduzidas-de-onde-vem-hattau-kqlambda-t" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Eliminando <span class="math inline">\(\mu\)</span> e <span class="math inline">\(\boldsymbol\beta\)</span> das equações normais (projetando fora do espaço de blocos), sobra o <strong>sistema reduzido</strong> para <span class="math inline">\(\boldsymbol\tau\)</span>:</p>
+<p><span class="math display">\[\mathbf C\,\hat{\boldsymbol\tau} = \mathbf Q, \qquad \mathbf C = r\,\mathbf I_t - \tfrac1k \mathbf N \mathbf N^\top, \qquad \mathbf Q = \mathbf T - \tfrac1k \mathbf N \mathbf B,\]</span></p>
+<p>com <span class="math inline">\(\mathbf T\)</span> os totais de tratamento e <span class="math inline">\(\mathbf B\)</span> os totais de bloco.</p>
+<p>No BIB, usando <span class="math inline">\(\mathbf N\mathbf N^\top = (r-\lambda)\mathbf I + \lambda \mathbf J\)</span> e <span class="math inline">\(r(k-1) = \lambda(t-1)\)</span>:</p>
+<p><span class="math display">\[\mathbf C = \frac{r(k-1) + \lambda}{k}\,\mathbf I - \frac{\lambda}{k}\mathbf J = \frac{\lambda t}{k}\Big(\mathbf I - \tfrac1t \mathbf J\Big).\]</span></p>
+<p>Com <span class="math inline">\(\sum_i \hat\tau_i = 0\)</span>, <span class="math inline">\(\mathbf J\hat{\boldsymbol\tau} = \mathbf 0\)</span> e o sistema vira <strong>diagonal</strong>:</p>
+<p><span class="math display">\[\hat\tau_i = \frac{k\,Q_i}{\lambda t}.\]</span></p>
+<p>É o mesmo papel que <span class="math inline">\(\mathbf X^\top \mathbf X\)</span> diagonal tinha no DCA: o <strong>balanceamento de pares</strong> torna <span class="math inline">\(\mathbf C\)</span> proporcional a uma projeção, e a solução sai sem inverter matriz nenhuma.</p>
+</div>
+<div id="analisando-um-bib-totais-ajustados" class="section level4 hasAnchor" number="4.3.3.3">
+<h4><span class="header-section-number">4.3.3.3</span> Analisando um BIB: totais <strong>ajustados</strong><a href="bib.html#analisando-um-bib-totais-ajustados" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Num BIB cada tratamento aparece em blocos <strong>diferentes</strong>, então o total bruto <span class="math inline">\(T_i\)</span> carrega o efeito dos blocos em que ele calhou de estar. A correção é o <strong>total ajustado</strong>:</p>
+<p><span class="math display">\[Q_i = T_{i\cdot} - \frac{1}{k}\sum_{j:\,i\,\in\,\text{bloco}\,j} B_{\cdot j}, \qquad \sum_i Q_i = 0\]</span></p>
+<p>isto é, de <span class="math inline">\(T_i\)</span> subtrai-se a <strong>soma</strong> dos totais dos blocos em que <span class="math inline">\(i\)</span> apareceu, dividida pelo tamanho do bloco <span class="math inline">\(k\)</span>. Cada <span class="math inline">\(B_{\cdot j}/k\)</span> é a média do bloco: <span class="math inline">\(Q_i\)</span> é a soma, sobre os blocos de <span class="math inline">\(i\)</span>, de “nota de <span class="math inline">\(i\)</span> menos a média do bloco” — uma comparação <strong>dentro</strong> do bloco.</p>
+<p>Soma de quadrados (SQ) de tratamentos ajustada, com seus graus de liberdade (gl):</p>
+<p><span class="math display">\[SQ_{\text{Trat(aj)}}=\sum_i \hat\tau_i Q_i = \frac{k\sum_i Q_i^2}{\lambda t}, \quad t-1 \text{ gl}; \qquad gl_{\text{Erro}}=N-t-b+1\]</span></p>
+</div>
+<div id="a-tabela-de-anova-do-bib" class="section level4 hasAnchor" number="4.3.3.4">
+<h4><span class="header-section-number">4.3.3.4</span> A tabela de ANOVA do BIB<a href="bib.html#a-tabela-de-anova-do-bib" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fonte</th>
+<th>gl</th>
+<th>SQ</th>
+<th>QM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Blocos (não ajustados)</td>
+<td><span class="math inline">\(b-1\)</span></td>
+<td><span class="math inline">\(\sum_j B_{\cdot j}^2/k - G^2/N\)</span></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Tratamentos (ajustados por blocos)</td>
+<td><span class="math inline">\(t-1\)</span></td>
+<td><span class="math inline">\(k\sum_i Q_i^2/(\lambda t)\)</span></td>
+<td><span class="math inline">\(SQ_{Trat(aj)}/(t-1)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Erro</td>
+<td><span class="math inline">\(N - t - b + 1\)</span></td>
+<td>por diferença</td>
+<td><span class="math inline">\(QM_{Res}\)</span></td>
+</tr>
+<tr class="even">
+<td>Total</td>
+<td><span class="math inline">\(N-1\)</span></td>
+<td><span class="math inline">\(\sum y^2 - G^2/N\)</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(G\)</span> é o total geral. O teste é <span class="math inline">\(F = QM_{Trat(aj)}/QM_{Res}\)</span> com <span class="math inline">\((t-1, N-t-b+1)\)</span> gl.</p>
+<ul>
+<li>É a ANOVA <strong>sequencial</strong> (tipo I) com <strong>bloco primeiro</strong>: bloco entra “cru”, tratamento entra depois de descontar bloco.</li>
+<li>O <span class="math inline">\(F\)</span> para <strong>bloco</strong> nessa tabela não testa nada útil (bloco não está ajustado por tratamento, e não foi sorteado); se quiser, troque a ordem.</li>
+<li>A análise de variância de um BIB, com a soma de quadrados de tratamento ajustada, segue o tratamento padrão de (Montgomery, 2017).</li>
+</ul>
+</div>
+<div id="o-preço-do-bloco-incompleto-variância-e-eficiência" class="section level4 hasAnchor" number="4.3.3.5">
+<h4><span class="header-section-number">4.3.3.5</span> O preço do bloco incompleto: variância e eficiência<a href="bib.html#o-preço-do-bloco-incompleto-variância-e-eficiência" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><strong>Variância de um contraste</strong></p>
+<p><span class="math display">\[\mathrm{Var}(\hat\tau_i-\hat\tau_j)=\frac{2k\,\sigma^2}{\lambda t}\]</span></p>
+<p>Quem entra é <span class="math inline">\(\lambda\)</span>, não <span class="math inline">\(r\)</span>: o que dá precisão à comparação é <strong>quantas vezes os dois tratamentos apareceram juntos</strong>.</p>
+<p>No DBCA com as mesmas <span class="math inline">\(r\)</span> repetições: <span class="math inline">\(2\sigma^2/r\)</span>.
+<strong>Fator de eficiência</strong></p>
+<p><span class="math display">\[E=\frac{2\sigma^2/r}{2k\sigma^2/(\lambda t)}=\frac{\lambda t}{r k} = \frac{t(k-1)}{k(t-1)} &lt; 1\]</span></p>
+<p>(a segunda forma usa a identidade (2)). Para <span class="math inline">\(t=4, k=3\)</span>: <span class="math inline">\(E = 8/9 \approx 0{,}889\)</span>; para Fano: <span class="math inline">\(E = 7/9 \approx 0{,}778\)</span>.</p>
+<p><strong>Mas atenção:</strong> <span class="math inline">\(E\)</span> compara com o <strong>mesmo</strong> <span class="math inline">\(\sigma^2\)</span>. Se blocos menores são mais homogêneos (<span class="math inline">\(\sigma^2_k &lt; \sigma^2_t\)</span>), o BIB <strong>ganha</strong> sempre que <span class="math inline">\(\sigma^2_k/\sigma^2_t &lt; E\)</span>. Para o café: se a variância de um degustador provando 3 xícaras for menos de 89% da variância provando 4 (paladar menos saturado), o BIB é <strong>mais</strong> preciso que o bloco completo.</p>
+</div>
+<div id="o-diagrama-de-hasse-cruzado-não-vale-para-o-bib" class="section level4 hasAnchor" number="4.3.3.6">
+<h4><span class="header-section-number">4.3.3.6</span> O diagrama de Hasse “cruzado” <strong>não vale</strong> para o BIB<a href="bib.html#o-diagrama-de-hasse-cruzado-não-vale-para-o-bib" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-hasse-bib"></span>
+<img src="figuras/hasse/c4-10-bib.svg" alt="Por que o diagrama de Hasse cruzado do DBCA não vale para o BIB: com blocos incompletos, tratamento e bloco não são ortogonais, e os graus de liberdade de tratamento só são obtidos depois de ajustar pelo bloco." width="100%" />
+<p class="caption">
+Figura 4.34: Por que o diagrama de Hasse cruzado do DBCA não vale para o BIB: com blocos incompletos, tratamento e bloco não são ortogonais, e os graus de liberdade de tratamento só são obtidos depois de ajustar pelo bloco.
+</p>
+</div>
+<p>A contagem de gl até “fecha”: <span class="math inline">\(1 + 3 + 7 + 13 = 24\)</span>.</p>
+<p><strong>Mas o diagrama promete mais do que isso:</strong> que cada termo corresponde a um subespaço <strong>ortogonal</strong> aos outros, e que a SQ total se reparte em SQ de Café + SQ de Degustador + SQ de Erro, <strong>em qualquer ordem</strong>.</p>
+<p>Isso exige <strong>frequências proporcionais</strong>: <span class="math inline">\(n_{ij} = n_{i\cdot}\,n_{\cdot j}/N\)</span>. No BIB, <span class="math inline">\(n_{i\cdot}n_{\cdot j}/N = 6\cdot 3/24 = 0{,}75\)</span>, mas <span class="math inline">\(n_{ij} \in \{0, 1\}\)</span>. Os nós destacados <strong>não</strong> são ortogonais — na Seção <a href="bib.html#bib-cafe">4.3.4</a> vemos a SQ de Café mudar conforme a ordem.</p>
+</div>
+</div>
+<div id="bib-cafe" class="section level3 hasAnchor" number="4.3.4">
+<h3><span class="header-section-number">4.3.4</span> Exemplo: painel sensorial de cafés<a href="bib.html#bib-cafe" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="caixa-aplicacao">
+<strong>Aplicação — Agricultura: painel sensorial com degustadores</strong><br>
+Um painel sensorial compara <strong>quatro</strong> variedades de café ($t=4$), mas cada
+degustador (o bloco) consegue avaliar de forma confiável apenas <strong>três</strong> xícaras por
+sessão ($k=3$) antes de o paladar saturar.
+</div>
+<p>Quatro variedades de café (<span class="math inline">\(t=4\)</span>), mas cada degustador avalia só 3 xícaras por sessão (<span class="math inline">\(k=3\)</span>): na quarta, o paladar já saturou.</p>
+<ul>
+<li><strong>8 degustadores</strong> (bloco): o arranjo <span class="math inline">\(\binom43\)</span> repetido duas vezes, sorteado entre os degustadores.</li>
+<li>Resposta: nota sensorial de 0 a 10. Degustadores têm “réguas” muito diferentes (uns generosos, outros severos).</li>
+</ul>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Degustador
+</th>
+<th style="text-align:center;">
+Cafés provados
+</th>
+<th style="text-align:center;">
+Café ausente
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+1, 2, 3
+</td>
+<td style="text-align:center;">
+4
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+1, 2, 4
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+1, 3, 4
+</td>
+<td style="text-align:center;">
+2
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+2, 3, 4
+</td>
+<td style="text-align:center;">
+1
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+1, 2, 3
+</td>
+<td style="text-align:center;">
+4
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+1, 2, 4
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+1, 3, 4
+</td>
+<td style="text-align:center;">
+2
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+8
+</td>
+<td style="text-align:center;">
+2, 3, 4
+</td>
+<td style="text-align:center;">
+1
+</td>
+</tr>
+</tbody>
+</table>
+<p><br>
+<span class="math inline">\(t=4,\ b=8,\ k=3,\ r=6,\ \lambda=4\)</span>:</p>
+<ul>
+<li><span class="math inline">\(bk=24=tr\)</span>;</li>
+<li><span class="math inline">\(\lambda(t-1)=12=r(k-1)\)</span>.</li>
+</ul>
+<p>Válido. Cada café fica de fora de exatamente 2 degustadores.</p>
+<div id="a-matriz-de-incidência" class="section level4 hasAnchor" number="4.3.4.1">
+<h4><span class="header-section-number">4.3.4.1</span> A matriz de incidência<a href="bib.html#a-matriz-de-incidência" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-bibd-incidencia"></span>
+<img src="04-blocos_files/figure-html/c4-bibd-incidencia-1.png" alt="Matriz de incidência do BIB do painel de cafés (t = 4 variedades, b = 4 degustadores, k = 3 xícaras por degustador): célula preenchida = variedade avaliada pelo degustador." width="75%" />
+<p class="caption">
+Figura 4.35: Matriz de incidência do BIB do painel de cafés (t = 4 variedades, b = 4 degustadores, k = 3 xícaras por degustador): célula preenchida = variedade avaliada pelo degustador.
+</p>
+</div>
+<div class="sourceCode" id="cb308"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb308-1"><a href="bib.html#cb308-1" tabindex="-1"></a>N_inc        <span class="co"># t x b</span></span></code></pre></div>
+<pre><code>##     Degustador
+## Café 1 2 3 4 5 6 7 8
+##    1 1 1 1 0 1 1 1 0
+##    2 1 1 0 1 1 1 0 1
+##    3 1 0 1 1 1 0 1 1
+##    4 0 1 1 1 0 1 1 1</code></pre>
+<div class="sourceCode" id="cb310"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb310-1"><a href="bib.html#cb310-1" tabindex="-1"></a>N_inc <span class="sc">%*%</span> <span class="fu">t</span>(N_inc)   <span class="co"># (r - λ) I + λ J</span></span></code></pre></div>
+<pre><code>##     Café
+## Café 1 2 3 4
+##    1 6 4 4 4
+##    2 4 6 4 4
+##    3 4 4 6 4
+##    4 4 4 4 6</code></pre>
+<p>Cada linha do mapa tem <span class="math inline">\(k=3\)</span> células azuis, cada coluna <span class="math inline">\(r=6\)</span>, e todo par de colunas compartilha azul em <span class="math inline">\(\lambda=4\)</span> linhas — exatamente <span class="math inline">\(\mathbf N\mathbf N^\top = 2\mathbf I + 4\mathbf J\)</span>.</p>
+</div>
+<div id="simulando-as-notas" class="section level4 hasAnchor" number="4.3.4.2">
+<h4><span class="header-section-number">4.3.4.2</span> Simulando as notas<a href="bib.html#simulando-as-notas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb312"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb312-1"><a href="bib.html#cb312-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">10</span>)</span>
+<span id="cb312-2"><a href="bib.html#cb312-2" tabindex="-1"></a>ef_cafe <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.4</span>, <span class="fl">0.9</span>, <span class="fl">1.3</span>)                             <span class="co"># tau verdadeiro (café 4 é o melhor)</span></span>
+<span id="cb312-3"><a href="bib.html#cb312-3" tabindex="-1"></a>ef_deg  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.3</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span>, <span class="fl">1.4</span>, <span class="sc">-</span><span class="fl">0.6</span>, <span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">0.2</span>, <span class="fl">1.1</span>)    <span class="co"># &quot;régua&quot; de cada degustador</span></span>
+<span id="cb312-4"><a href="bib.html#cb312-4" tabindex="-1"></a>cafe <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">seq_along</span>(blocos), <span class="sc">~</span> <span class="fu">tibble</span>(<span class="at">degustador =</span> <span class="fu">factor</span>(.x),</span>
+<span id="cb312-5"><a href="bib.html#cb312-5" tabindex="-1"></a>                                            <span class="at">trat =</span> <span class="fu">factor</span>(blocos[[.x]], <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb312-6"><a href="bib.html#cb312-6" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nota =</span> <span class="fu">round</span>(<span class="dv">6</span> <span class="sc">+</span> ef_cafe[<span class="fu">as.integer</span>(trat)] <span class="sc">+</span> ef_deg[<span class="fu">as.integer</span>(degustador)] <span class="sc">+</span></span>
+<span id="cb312-7"><a href="bib.html#cb312-7" tabindex="-1"></a>                        <span class="fu">rnorm</span>(<span class="fu">n</span>(), <span class="dv">0</span>, <span class="fl">0.5</span>), <span class="dv">1</span>))</span>
+<span id="cb312-8"><a href="bib.html#cb312-8" tabindex="-1"></a>t_ <span class="ot">&lt;-</span> <span class="dv">4</span>; b_ <span class="ot">&lt;-</span> <span class="dv">8</span>; k <span class="ot">&lt;-</span> <span class="dv">3</span>; r <span class="ot">&lt;-</span> <span class="dv">6</span>; lambda <span class="ot">&lt;-</span> <span class="dv">4</span>; N_obs <span class="ot">&lt;-</span> <span class="fu">nrow</span>(cafe)</span></code></pre></div>
+<p>Os degustadores <strong>4 e 8</strong> são os mais generosos (+1,4 e +1,1) e, pelo sorteio, foram justamente os que <strong>não</strong> provaram o café 1. Não há nada de errado com isso — o sorteio pode cair assim —, mas é o caso que mostra por que a média bruta engana.</p>
+</div>
+<div id="como-são-os-dados-do-painel" class="section level4 hasAnchor" number="4.3.4.3">
+<h4><span class="header-section-number">4.3.4.3</span> Como são os dados do painel<a href="bib.html#como-são-os-dados-do-painel" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Degustador (bloco)
+</th>
+<th style="text-align:center;">
+Café 1
+</th>
+<th style="text-align:center;">
+Café 2
+</th>
+<th style="text-align:center;">
+Café 3
+</th>
+<th style="text-align:center;">
+Café 4
+</th>
+<th style="text-align:center;">
+Total B_j
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+5.3
+</td>
+<td style="text-align:center;">
+5.4
+</td>
+<td style="text-align:center;">
+7.1
+</td>
+<td style="text-align:center;">
+—
+</td>
+<td style="text-align:center;">
+17.8
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+5.3
+</td>
+<td style="text-align:center;">
+6.6
+</td>
+<td style="text-align:center;">
+—
+</td>
+<td style="text-align:center;">
+8
+</td>
+<td style="text-align:center;">
+19.9
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+6.2
+</td>
+<td style="text-align:center;">
+—
+</td>
+<td style="text-align:center;">
+7.7
+</td>
+<td style="text-align:center;">
+7.6
+</td>
+<td style="text-align:center;">
+21.5
+</td>
+</tr>
+<tr>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+4
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+—
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+8.7
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+8.2
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+8.6
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+25.5
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+5.5
+</td>
+<td style="text-align:center;">
+6.8
+</td>
+<td style="text-align:center;">
+—
+</td>
+<td style="text-align:center;">
+17.3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+7.4
+</td>
+<td style="text-align:center;">
+5.7
+</td>
+<td style="text-align:center;">
+—
+</td>
+<td style="text-align:center;">
+7.8
+</td>
+<td style="text-align:center;">
+20.9
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+6.1
+</td>
+<td style="text-align:center;">
+—
+</td>
+<td style="text-align:center;">
+7.1
+</td>
+<td style="text-align:center;">
+7.2
+</td>
+<td style="text-align:center;">
+20.4
+</td>
+</tr>
+<tr>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+8
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+—
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+8.3
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+8.6
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+8.5
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 205, 1) !important;">
+25.4
+</td>
+</tr>
+</tbody>
+</table>
+<p>Notas sensoriais simuladas (0 a 10). O “—” é a xícara que o degustador não provou. Os totais dos degustadores 4 e 8 (amarelo) são os maiores: eles dão notas altas a <strong>tudo</strong>. A média simples da coluna “Café 1” não inclui nenhum deles.</p>
+</div>
+<div id="gráfico-exploratório-cada-linha-é-um-degustador" class="section level4 hasAnchor" number="4.3.4.4">
+<h4><span class="header-section-number">4.3.4.4</span> Gráfico exploratório: cada linha é um degustador<a href="bib.html#gráfico-exploratório-cada-linha-é-um-degustador" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-bib-explor"></span>
+<img src="04-blocos_files/figure-html/c4-bib-explor-1.png" alt="Notas dadas por cada degustador às três variedades de café que avaliou, com uma linha por degustador: degustadores mais generosos ou mais severos deslocam a linha inteira." width="75%" />
+<p class="caption">
+Figura 4.36: Notas dadas por cada degustador às três variedades de café que avaliou, com uma linha por degustador: degustadores mais generosos ou mais severos deslocam a linha inteira.
+</p>
+</div>
+<p>As linhas laranja (generosos) estão bem acima e <strong>não passam pelo café 1</strong>. A média bruta do café 1 (5,88) é feita só com degustadores comuns ou severos; a do café 4 (7,95) inclui os dois generosos. A diferença bruta 4 − 1 mistura café com degustador.</p>
+</div>
+<div id="a-matriz-do-modelo" class="section level4 hasAnchor" number="4.3.4.5">
+<h4><span class="header-section-number">4.3.4.5</span> A matriz do modelo<a href="bib.html#a-matriz-do-modelo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb313"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb313-1"><a href="bib.html#cb313-1" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> degustador <span class="sc">+</span> trat, <span class="at">data =</span> cafe)</span>
+<span id="cb313-2"><a href="bib.html#cb313-2" tabindex="-1"></a><span class="fu">dim</span>(X)                    <span class="co"># N = 24 linhas; 1 + 7 + 3 = 11 colunas</span></span></code></pre></div>
+<pre><code>## [1] 24 11</code></pre>
+<div class="sourceCode" id="cb315"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb315-1"><a href="bib.html#cb315-1" tabindex="-1"></a>X[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, ]                  <span class="co"># primeiras linhas: degustadores 1 e 2</span></span></code></pre></div>
+<pre><code>##   (Intercept) degustador2 degustador3 degustador4 degustador5 degustador6
+## 1           1           0           0           0           0           0
+## 2           1           0           0           0           0           0
+## 3           1           0           0           0           0           0
+## 4           1           1           0           0           0           0
+## 5           1           1           0           0           0           0
+## 6           1           1           0           0           0           0
+##   degustador7 degustador8 trat2 trat3 trat4
+## 1           0           0     0     0     0
+## 2           0           0     1     0     0
+## 3           0           0     0     1     0
+## 4           0           0     0     0     0
+## 5           0           0     1     0     0
+## 6           0           0     0     0     1</code></pre>
+<div class="sourceCode" id="cb317"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb317-1"><a href="bib.html#cb317-1" tabindex="-1"></a>Xt <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> trat <span class="sc">-</span> <span class="dv">1</span>, cafe); Xb <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> degustador <span class="sc">-</span> <span class="dv">1</span>, cafe)</span>
+<span id="cb317-2"><a href="bib.html#cb317-2" tabindex="-1"></a><span class="fu">t</span>(Xt) <span class="sc">%*%</span> Xb              <span class="co"># = N: a matriz de incidência reaparece</span></span></code></pre></div>
+<pre><code>##       degustador1 degustador2 degustador3 degustador4 degustador5 degustador6
+## trat1           1           1           1           0           1           1
+## trat2           1           1           0           1           1           1
+## trat3           1           0           1           1           1           0
+## trat4           0           1           1           1           0           1
+##       degustador7 degustador8
+## trat1           1           0
+## trat2           0           1
+## trat3           1           1
+## trat4           1           1</code></pre>
+<p><span class="math inline">\(\mathbf X_\tau^\top\mathbf X_\beta = \mathbf N\)</span>: é por essa matriz, com zeros, que tratamento e bloco deixam de ser ortogonais. Erro: <span class="math inline">\(N - t - b + 1 = 24 - 4 - 8 + 1 = 13\)</span> gl.</p>
+</div>
+<div id="o-total-ajustado-calculado-passo-a-passo" class="section level4 hasAnchor" number="4.3.4.6">
+<h4><span class="header-section-number">4.3.4.6</span> O total ajustado, calculado passo a passo<a href="bib.html#o-total-ajustado-calculado-passo-a-passo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb319"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb319-1"><a href="bib.html#cb319-1" tabindex="-1"></a>Ti <span class="ot">&lt;-</span> <span class="fu">tapply</span>(cafe<span class="sc">$</span>nota, cafe<span class="sc">$</span>trat, sum)          <span class="co"># totais de tratamento</span></span>
+<span id="cb319-2"><a href="bib.html#cb319-2" tabindex="-1"></a>Bj <span class="ot">&lt;-</span> <span class="fu">tapply</span>(cafe<span class="sc">$</span>nota, cafe<span class="sc">$</span>degustador, sum)    <span class="co"># totais de bloco</span></span>
+<span id="cb319-3"><a href="bib.html#cb319-3" tabindex="-1"></a>soma_B <span class="ot">&lt;-</span> <span class="fu">drop</span>(N_inc <span class="sc">%*%</span> Bj)                     <span class="co"># soma dos B_j dos blocos de cada café</span></span>
+<span id="cb319-4"><a href="bib.html#cb319-4" tabindex="-1"></a>Q   <span class="ot">&lt;-</span> Ti <span class="sc">-</span> soma_B <span class="sc">/</span> k                           <span class="co"># totais ajustados</span></span>
+<span id="cb319-5"><a href="bib.html#cb319-5" tabindex="-1"></a>tau <span class="ot">&lt;-</span> k <span class="sc">*</span> Q <span class="sc">/</span> (lambda <span class="sc">*</span> t_)                     <span class="co"># efeitos estimados</span></span></code></pre></div>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Café
+</th>
+<th style="text-align:center;">
+T_i
+</th>
+<th style="text-align:center;">
+Σ B_j (blocos de i)
+</th>
+<th style="text-align:center;">
+Σ B_j / k
+</th>
+<th style="text-align:center;">
+Q_i
+</th>
+<th style="text-align:center;">
+τ̂_i = kQ_i/(λt)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+35.3
+</td>
+<td style="text-align:center;">
+117.8
+</td>
+<td style="text-align:center;">
+39.267
+</td>
+<td style="text-align:center;">
+-3.966667
+</td>
+<td style="text-align:center;">
+-0.74375
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+40.2
+</td>
+<td style="text-align:center;">
+126.8
+</td>
+<td style="text-align:center;">
+42.267
+</td>
+<td style="text-align:center;">
+-2.066667
+</td>
+<td style="text-align:center;">
+-0.38750
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+45.5
+</td>
+<td style="text-align:center;">
+127.9
+</td>
+<td style="text-align:center;">
+42.633
+</td>
+<td style="text-align:center;">
+2.866667
+</td>
+<td style="text-align:center;">
+0.53750
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+47.7
+</td>
+<td style="text-align:center;">
+133.6
+</td>
+<td style="text-align:center;">
+44.533
+</td>
+<td style="text-align:center;">
+3.166667
+</td>
+<td style="text-align:center;">
+0.59375
+</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\sum_i Q_i\)</span> = -0,000000 (zero, como deve). O café 1 tem <span class="math inline">\(Q_1\)</span> = -3,97: somadas nos 6 blocos em que apareceu, suas notas ficaram 3,97 pontos <strong>abaixo</strong> das médias desses blocos.</p>
+</div>
+<div id="sq-ajustada-fórmula-aov" class="section level4 hasAnchor" number="4.3.4.7">
+<h4><span class="header-section-number">4.3.4.7</span> SQ ajustada: fórmula × <code>aov()</code><a href="bib.html#sq-ajustada-fórmula-aov" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb320"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb320-1"><a href="bib.html#cb320-1" tabindex="-1"></a>SQ_aj <span class="ot">&lt;-</span> k <span class="sc">*</span> <span class="fu">sum</span>(Q<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (lambda <span class="sc">*</span> t_)</span>
+<span id="cb320-2"><a href="bib.html#cb320-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">soma_Q =</span> <span class="fu">sum</span>(Q), <span class="at">SQ_formula =</span> SQ_aj, <span class="at">SQ_tauQ =</span> <span class="fu">sum</span>(tau <span class="sc">*</span> Q),</span>
+<span id="cb320-3"><a href="bib.html#cb320-3" tabindex="-1"></a>  <span class="at">SQ_do_aov =</span> <span class="fu">anova</span>(<span class="fu">aov</span>(nota <span class="sc">~</span> degustador <span class="sc">+</span> trat, <span class="at">data =</span> cafe))[<span class="st">&quot;trat&quot;</span>, <span class="st">&quot;Sum Sq&quot;</span>])</span></code></pre></div>
+<pre><code>##        soma_Q    SQ_formula       SQ_tauQ     SQ_do_aov 
+## -1.421085e-14  7.172083e+00  7.172083e+00  7.172083e+00</code></pre>
+<p>A fórmula de papel e lápis, a forma <span class="math inline">\(\sum_i \hat\tau_i Q_i\)</span> e a soma de quadrados <strong>sequencial</strong> do <code>aov()</code> (bloco primeiro, tratamento depois) dão o mesmo número — não por acaso: é exatamente a mesma projeção.</p>
+</div>
+<div id="a-anova-do-bib-bloco-primeiro-tratamento-ajustado-depois" class="section level4 hasAnchor" number="4.3.4.8">
+<h4><span class="header-section-number">4.3.4.8</span> A ANOVA do BIB: bloco primeiro, tratamento ajustado depois<a href="bib.html#a-anova-do-bib-bloco-primeiro-tratamento-ajustado-depois" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb322"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb322-1"><a href="bib.html#cb322-1" tabindex="-1"></a>fit_bib <span class="ot">&lt;-</span> <span class="fu">lm</span>(nota <span class="sc">~</span> degustador <span class="sc">+</span> trat, <span class="at">data =</span> cafe)</span>
+<span id="cb322-2"><a href="bib.html#cb322-2" tabindex="-1"></a><span class="fu">anova</span>(fit_bib)</span></code></pre></div>
+<pre><code>## Analysis of Variance Table
+## 
+## Response: nota
+##            Df  Sum Sq Mean Sq F value    Pr(&gt;F)    
+## degustador  7 21.7696 3.10994  7.9775 0.0007365 ***
+## trat        3  7.1721 2.39069  6.1325 0.0078841 ** 
+## Residuals  13  5.0679 0.38984                      
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li>A linha <code>trat</code> é o teste <strong>ajustado por bloco</strong>: <span class="math inline">\(F=\)</span> 6,13, <span class="math inline">\(p\)</span> = 0,008, com <span class="math inline">\(t-1=3\)</span> e <span class="math inline">\(N-t-b+1=\)</span> 13 gl. Há diferença entre cafés depois de descontar os degustadores.</li>
+<li><span class="math inline">\(QM_{Res}\)</span> = 0,3898: o desvio-padrão residual estimado é 0,62 (o verdadeiro da simulação é 0,5).</li>
+<li>A linha <code>degustador</code> mede a variação entre blocos <strong>sem</strong> ajustar por café — serve para ver o tamanho do efeito de bloco, não como teste.</li>
+</ul>
+</div>
+<div id="a-ordem-importa-tratamento-primeiro" class="section level4 hasAnchor" number="4.3.4.9">
+<h4><span class="header-section-number">4.3.4.9</span> A ordem importa: tratamento primeiro<a href="bib.html#a-ordem-importa-tratamento-primeiro" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb324"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb324-1"><a href="bib.html#cb324-1" tabindex="-1"></a><span class="fu">anova</span>(<span class="fu">lm</span>(nota <span class="sc">~</span> trat <span class="sc">+</span> degustador, <span class="at">data =</span> cafe))</span></code></pre></div>
+<pre><code>## Analysis of Variance Table
+## 
+## Response: nota
+##            Df  Sum Sq Mean Sq F value    Pr(&gt;F)    
+## trat        3 15.4579  5.1526 13.2173 0.0003033 ***
+## degustador  7 13.4837  1.9262  4.9411 0.0064721 ** 
+## Residuals  13  5.0679  0.3898                      
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>SQ de café</th>
+<th>SQ de degustador</th>
+<th>SQ residual</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>bloco primeiro</td>
+<td>7,172 (<strong>ajustada</strong>)</td>
+<td>21,770 (bruta)</td>
+<td>5,068</td>
+</tr>
+<tr class="even">
+<td>café primeiro</td>
+<td>15,458 (bruta)</td>
+<td>13,484 (ajustada)</td>
+<td>5,068</td>
+</tr>
+</tbody>
+</table>
+<p>A SQ <strong>bruta</strong> de café mede diferenças entre médias brutas — que, aqui, incluem o efeito dos degustadores generosos. A pergunta certa é “há diferença entre cafés <strong>depois</strong> de descontar os degustadores?”, e é por isso que o bloco entra primeiro. O resíduo é o mesmo nas duas ordens.</p>
+</div>
+<div id="a-falta-de-ortogonalidade-em-números" class="section level4 hasAnchor" number="4.3.4.10">
+<h4><span class="header-section-number">4.3.4.10</span> A falta de ortogonalidade, em números<a href="bib.html#a-falta-de-ortogonalidade-em-números" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Se tratamento e bloco fossem ortogonais (como no DBCA), as SQ <strong>brutas</strong> somariam o total:</p>
+<div class="sourceCode" id="cb326"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb326-1"><a href="bib.html#cb326-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">SQ_cafe_bruta =</span> tab_inv[<span class="st">&quot;trat&quot;</span>, <span class="st">&quot;Sum Sq&quot;</span>],</span>
+<span id="cb326-2"><a href="bib.html#cb326-2" tabindex="-1"></a>  <span class="at">SQ_degust_bruta =</span> tab_bib[<span class="st">&quot;degustador&quot;</span>, <span class="st">&quot;Sum Sq&quot;</span>],</span>
+<span id="cb326-3"><a href="bib.html#cb326-3" tabindex="-1"></a>  <span class="at">SQ_residual =</span> tab_bib[<span class="st">&quot;Residuals&quot;</span>, <span class="st">&quot;Sum Sq&quot;</span>],</span>
+<span id="cb326-4"><a href="bib.html#cb326-4" tabindex="-1"></a>  <span class="at">soma =</span> tab_inv[<span class="st">&quot;trat&quot;</span>, <span class="st">&quot;Sum Sq&quot;</span>] <span class="sc">+</span> tab_bib[<span class="st">&quot;degustador&quot;</span>, <span class="st">&quot;Sum Sq&quot;</span>] <span class="sc">+</span> tab_bib[<span class="st">&quot;Residuals&quot;</span>, <span class="st">&quot;Sum Sq&quot;</span>],</span>
+<span id="cb326-5"><a href="bib.html#cb326-5" tabindex="-1"></a>  <span class="at">SQ_total =</span> SQ_tot)</span></code></pre></div>
+<pre><code>##   SQ_cafe_bruta SQ_degust_bruta     SQ_residual            soma        SQ_total 
+##       15.457917       21.769583        5.067917       42.295417       34.009583</code></pre>
+<p>A soma passa do total por 8,286: parte da variação é “contada duas vezes”, porque café e degustador <strong>compartilham</strong> informação. É a tradução numérica do diagrama de Hasse da Figura <a href="bib.html#fig:c4-hasse-bib">4.34</a>: no BIB, os gl fecham (<span class="math inline">\(3 + 7 + 13 = 23\)</span>), mas as SQ só fecham numa ordem fixada — e o diagrama não diz qual.</p>
+</div>
+<div id="médias-brutas-médias-ajustadas" class="section level4 hasAnchor" number="4.3.4.11">
+<h4><span class="header-section-number">4.3.4.11</span> Médias brutas × médias ajustadas<a href="bib.html#médias-brutas-médias-ajustadas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Café
+</th>
+<th style="text-align:center;">
+Média bruta
+</th>
+<th style="text-align:center;">
+μ̂ + τ̂_i (à mão)
+</th>
+<th style="text-align:center;">
+emmeans
+</th>
+<th style="text-align:center;">
+Diferença (aj − bruta)
+</th>
+<th style="text-align:center;">
+Verdade (6 + τ_i + média dos β)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;font-weight: bold;">
+1
+</td>
+<td style="text-align:center;font-weight: bold;">
+5.883
+</td>
+<td style="text-align:center;font-weight: bold;">
+6.285417
+</td>
+<td style="text-align:center;font-weight: bold;">
+6.285
+</td>
+<td style="text-align:center;font-weight: bold;">
+0.402
+</td>
+<td style="text-align:center;font-weight: bold;">
+6.263
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+6.700
+</td>
+<td style="text-align:center;">
+6.641667
+</td>
+<td style="text-align:center;">
+6.642
+</td>
+<td style="text-align:center;">
+-0.058
+</td>
+<td style="text-align:center;">
+6.663
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+7.583
+</td>
+<td style="text-align:center;">
+7.566667
+</td>
+<td style="text-align:center;">
+7.567
+</td>
+<td style="text-align:center;">
+-0.017
+</td>
+<td style="text-align:center;">
+7.163
+</td>
+</tr>
+<tr>
+<td style="text-align:center;font-weight: bold;">
+4
+</td>
+<td style="text-align:center;font-weight: bold;">
+7.950
+</td>
+<td style="text-align:center;font-weight: bold;">
+7.622917
+</td>
+<td style="text-align:center;font-weight: bold;">
+7.623
+</td>
+<td style="text-align:center;font-weight: bold;">
+-0.327
+</td>
+<td style="text-align:center;font-weight: bold;">
+7.562
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A média ajustada de cada café é <span class="math inline">\(\hat\mu + \hat\tau_i\)</span>, com <span class="math inline">\(\hat\mu\)</span> a média geral — idêntica à do <code>emmeans</code> (coluna a coluna).</li>
+<li>O café 1 <strong>sobe</strong> 0,40 ponto: sua média bruta foi puxada para baixo por não ter sido provado pelos generosos. O café 4 <strong>desce</strong> 0,33, porque contou com os dois.</li>
+<li>A diferença 4 − 1 cai de 2,07 (bruta) para 1,34 (ajustada); a verdadeira é 1,30.</li>
+</ul>
+</div>
+<div id="saída-completa-do-emmeans-e-comparações-de-tukey" class="section level4 hasAnchor" number="4.3.4.12">
+<h4><span class="header-section-number">4.3.4.12</span> Saída completa do <code>emmeans</code> e comparações de Tukey<a href="bib.html#saída-completa-do-emmeans-e-comparações-de-tukey" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb328"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb328-1"><a href="bib.html#cb328-1" tabindex="-1"></a>em_bib</span></code></pre></div>
+<pre><code>##  trat emmean    SE df lower.CL upper.CL
+##  1      6.29 0.267 13     5.71     6.86
+##  2      6.64 0.267 13     6.07     7.22
+##  3      7.57 0.267 13     6.99     8.14
+##  4      7.62 0.267 13     7.05     8.20
+## 
+## Results are averaged over the levels of: degustador 
+## Confidence level used: 0.95</code></pre>
+<div class="sourceCode" id="cb330"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb330-1"><a href="bib.html#cb330-1" tabindex="-1"></a>pares_bib <span class="ot">&lt;-</span> <span class="fu">pairs</span>(em_bib)          <span class="co"># ajuste de Tukey para 6 comparações</span></span>
+<span id="cb330-2"><a href="bib.html#cb330-2" tabindex="-1"></a>pares_bib</span></code></pre></div>
+<pre><code>##  contrast      estimate    SE df t.ratio p.value
+##  trat1 - trat2  -0.3563 0.382 13  -0.932  0.7887
+##  trat1 - trat3  -1.2812 0.382 13  -3.351  0.0236
+##  trat1 - trat4  -1.3375 0.382 13  -3.498  0.0180
+##  trat2 - trat3  -0.9250 0.382 13  -2.419  0.1221
+##  trat2 - trat4  -0.9812 0.382 13  -2.566  0.0953
+##  trat3 - trat4  -0.0563 0.382 13  -0.147  0.9988
+## 
+## Results are averaged over the levels of: degustador 
+## P value adjustment: tukey method for comparing a family of 4 estimates</code></pre>
+<p>Todos os pares têm o <strong>mesmo</strong> erro-padrão, 0,3823: é a promessa do balanceamento (<span class="math inline">\(\lambda\)</span> igual para todo par). Diferem a 5% (Tukey): trat1 - trat3; trat1 - trat4.</p>
+</div>
+<div id="conferindo-o-erro-padrão-e-a-eficiência" class="section level4 hasAnchor" number="4.3.4.13">
+<h4><span class="header-section-number">4.3.4.13</span> Conferindo o erro-padrão e a eficiência<a href="bib.html#conferindo-o-erro-padrão-e-a-eficiência" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb332"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb332-1"><a href="bib.html#cb332-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">var_contraste =</span> <span class="dv">2</span> <span class="sc">*</span> k <span class="sc">*</span> QME <span class="sc">/</span> (lambda <span class="sc">*</span> t_),</span>
+<span id="cb332-2"><a href="bib.html#cb332-2" tabindex="-1"></a>  <span class="at">ep_contraste =</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">*</span> k <span class="sc">*</span> QME <span class="sc">/</span> (lambda <span class="sc">*</span> t_)),</span>
+<span id="cb332-3"><a href="bib.html#cb332-3" tabindex="-1"></a>  <span class="at">ep_se_fosse_DBCA =</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">*</span> QME <span class="sc">/</span> r),</span>
+<span id="cb332-4"><a href="bib.html#cb332-4" tabindex="-1"></a>  <span class="at">eficiencia =</span> lambda <span class="sc">*</span> t_ <span class="sc">/</span> (r <span class="sc">*</span> k))</span></code></pre></div>
+<pre><code>##    var_contraste     ep_contraste ep_se_fosse_DBCA       eficiencia 
+##        0.1461899        0.3823479        0.3604810        0.8888889</code></pre>
+<ul>
+<li>O erro-padrão à mão, <span class="math inline">\(\sqrt{2k\,QM_{Res}/(\lambda t)}\)</span> = 0,3823, é o do <code>emmeans</code>.</li>
+<li>Um DBCA com as mesmas 6 repetições e o mesmo <span class="math inline">\(\sigma^2\)</span> teria erro-padrão 0,3605.</li>
+<li><span class="math inline">\(E\)</span> = 0,889: o BIB entrega cerca de <strong>89%</strong> da informação que um DBCA completo daria. É o preço explícito de não conseguir pôr os 4 cafés na mesma sessão — e saber o número transforma “não deu para completar o bloco” em decisão de projeto.</li>
+</ul>
+</div>
+<div id="diagnóstico-dos-resíduos-do-bib" class="section level4 hasAnchor" number="4.3.4.14">
+<h4><span class="header-section-number">4.3.4.14</span> Diagnóstico dos resíduos do BIB<a href="bib.html#diagnóstico-dos-resíduos-do-bib" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-bib-diag"></span>
+<img src="04-blocos_files/figure-html/c4-bib-diag-1.png" alt="Diagnóstico dos resíduos do modelo intrabloco do BIB dos cafés: resíduo contra ajustado e gráfico quantil-quantil normal." width="75%" />
+<p class="caption">
+Figura 4.37: Diagnóstico dos resíduos do modelo intrabloco do BIB dos cafés: resíduo contra ajustado e gráfico quantil-quantil normal.
+</p>
+</div>
+<p>Sem funil nem curvatura; Q-Q alinhado (Shapiro-Wilk <span class="math inline">\(p\)</span> = 0,83). Detalhe próprio do BIB: todas as observações têm a <strong>mesma alavancagem</strong>, <span class="math inline">\(h_{ii}\)</span> = 0,4583 <span class="math inline">\(= 11/24\)</span> (posto de <span class="math inline">\(\mathbf X\)</span> sobre <span class="math inline">\(N\)</span>) — outra face do balanceamento: nenhuma xícara pesa mais que outra.</p>
+</div>
+<div id="recuperando-informação-entre-blocos-degustador-aleatório" class="section level4 hasAnchor" number="4.3.4.15">
+<h4><span class="header-section-number">4.3.4.15</span> Recuperando informação entre blocos (degustador aleatório)<a href="bib.html#recuperando-informação-entre-blocos-degustador-aleatório" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>A análise intrabloco usa só comparações <strong>dentro</strong> do degustador. Se os degustadores são uma amostra de uma população (efeito aleatório <span class="math inline">\(\beta_j \sim N(0, \sigma^2_\beta)\)</span>), os <strong>totais de bloco</strong> também carregam informação sobre os cafés (Yates, 1940).</p>
+<div class="sourceCode" id="cb334"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb334-1"><a href="bib.html#cb334-1" tabindex="-1"></a>fit_mix <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(nota <span class="sc">~</span> trat <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> degustador), <span class="at">data =</span> cafe)</span>
+<span id="cb334-2"><a href="bib.html#cb334-2" tabindex="-1"></a><span class="fu">cbind</span>(<span class="at">intrabloco =</span> <span class="fu">coef</span>(fit_bib)[<span class="fu">c</span>(<span class="st">&quot;trat2&quot;</span>, <span class="st">&quot;trat3&quot;</span>, <span class="st">&quot;trat4&quot;</span>)],</span>
+<span id="cb334-3"><a href="bib.html#cb334-3" tabindex="-1"></a>      <span class="at">combinado =</span> lme4<span class="sc">::</span><span class="fu">fixef</span>(fit_mix)[<span class="fu">c</span>(<span class="st">&quot;trat2&quot;</span>, <span class="st">&quot;trat3&quot;</span>, <span class="st">&quot;trat4&quot;</span>)])</span></code></pre></div>
+<pre><code>##       intrabloco combinado
+## trat2    0.35625 0.4515384
+## trat3    1.28125 1.3679150
+## trat4    1.33750 1.4884092</code></pre>
+<p>Aqui os dois quase coincidem: a variância entre degustadores é grande frente ao erro, e o peso da informação interblocos fica pequeno. A recuperação vale mais quando <span class="math inline">\(\sigma^2_\beta\)</span> é pequena — e exige tratar o bloco como aleatório (Seção <a href="dbca.html#dbca-bloco-aleatorio">4.1.7</a>).</p>
+</div>
+<div id="um-teste-de-postos-para-o-bib-durbin" class="section level4 hasAnchor" number="4.3.4.16">
+<h4><span class="header-section-number">4.3.4.16</span> Um teste de postos para o BIB: Durbin<a href="bib.html#um-teste-de-postos-para-o-bib-durbin" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Friedman exige blocos <strong>completos</strong>. Para um BIB, o análogo é o teste de <strong>Durbin (1951)</strong>: postos <span class="math inline">\(1..k\)</span> dentro de cada bloco, <span class="math inline">\(R_i\)</span> = soma dos postos do tratamento <span class="math inline">\(i\)</span> nos seus <span class="math inline">\(r\)</span> blocos, e (sem empates)</p>
+<p><span class="math display">\[D = \frac{12(t-1)}{r\,t\,(k-1)(k+1)}\sum_{i=1}^t \Big(R_i - \frac{r(k+1)}{2}\Big)^2 \overset{aprox}{\sim} \chi^2_{t-1}.\]</span></p>
+<div class="sourceCode" id="cb336"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb336-1"><a href="bib.html#cb336-1" tabindex="-1"></a>cafe_r <span class="ot">&lt;-</span> cafe <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(degustador) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">posto =</span> <span class="fu">rank</span>(nota)) <span class="sc">%&gt;%</span> <span class="fu">ungroup</span>()</span>
+<span id="cb336-2"><a href="bib.html#cb336-2" tabindex="-1"></a>R_d <span class="ot">&lt;-</span> <span class="fu">tapply</span>(cafe_r<span class="sc">$</span>posto, cafe_r<span class="sc">$</span>trat, sum)</span>
+<span id="cb336-3"><a href="bib.html#cb336-3" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">sum</span>(cafe_r<span class="sc">$</span>posto<span class="sc">^</span><span class="dv">2</span>); Cc <span class="ot">&lt;-</span> b_ <span class="sc">*</span> k <span class="sc">*</span> (k <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">4</span>          <span class="co"># versão com empates</span></span>
+<span id="cb336-4"><a href="bib.html#cb336-4" tabindex="-1"></a>D <span class="ot">&lt;-</span> (t_ <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span>((R_d <span class="sc">-</span> r <span class="sc">*</span> (k <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (A <span class="sc">-</span> Cc)</span>
+<span id="cb336-5"><a href="bib.html#cb336-5" tabindex="-1"></a><span class="fu">c</span>(R_d, <span class="at">D =</span> D, <span class="at">p =</span> <span class="fu">pchisq</span>(D, t_ <span class="sc">-</span> <span class="dv">1</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div>
+<pre><code>##           1           2           3           4           D           p 
+##  7.00000000 11.00000000 15.00000000 15.00000000  8.25000000  0.04111787</code></pre>
+<p>Com <span class="math inline">\(k = t\)</span> o teste de Durbin é o próprio Friedman. Aqui <span class="math inline">\(D\)</span> = 8,25, <span class="math inline">\(p\)</span> = 0,041: a mesma conclusão da ANOVA intrabloco.</p>
+</div>
+</div>
+<div id="bib-controle" class="section level3 hasAnchor" number="4.3.5">
+<h3><span class="header-section-number">4.3.5</span> Quem monta o bloco incompleto: controle e limites das conclusões<a href="bib.html#bib-controle" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><strong>Quem monta o bloco incompleto?</strong></p>
+<p>Num BIB (<em>balanced incomplete block</em>), <strong>o pesquisador</strong> decide quais tratamentos dividem um bloco (cada par o mesmo número de vezes) e <strong>sorteia</strong> a ordem dentro dele.</p>
+<p>Versão não controlada: cada provador escolhe quais amostras prova, ou cada paciente escolhe a ordem das terapias.</p>
+<ul>
+<li>Quem escolhe só as amostras “de que gosta” cria blocos em que o <strong>tratamento depende do provador</strong>: o efeito do provador deixa de ser removível.</li>
+<li>Quem escolhe a ordem das terapias confunde terapia com <strong>ordem</strong> (cansaço, aprendizado).</li>
+<li>Os totais ajustados <span class="math inline">\(Q_i\)</span> do BIB só são justos porque o balanceamento foi <strong>imposto</strong>, não observado.</li>
+</ul>
+<p>O teste de Friedman também depende disso: sob <span class="math inline">\(H_0\)</span>, toda ordenação dentro do bloco é igualmente provável <strong>porque a atribuição foi sorteada</strong>.</p>
+<div id="simulação-o-bib-sorteado-o-degustador-que-escolhe" class="section level4 hasAnchor" number="4.3.5.1">
+<h4><span class="header-section-number">4.3.5.1</span> Simulação: o BIB sorteado × o degustador que escolhe<a href="bib.html#simulação-o-bib-sorteado-o-degustador-que-escolhe" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-cnc-bib-fig"></span>
+<img src="04-blocos_files/figure-html/c4-cnc-bib-fig-1.png" alt="Estimativas da diferença tau4 - tau1 em painéis simulados sob três regimes: BIB sorteado com ajuste por degustador, degustador que escolhe o que prova com médias brutas e com ajuste por degustador. A linha tracejada é o valor verdadeiro, 1,3." width="75%" />
+<p class="caption">
+Figura 4.38: Estimativas da diferença tau4 - tau1 em painéis simulados sob três regimes: BIB sorteado com ajuste por degustador, degustador que escolhe o que prova com médias brutas e com ajuste por degustador. A linha tracejada é o valor verdadeiro, 1,3.
+</p>
+</div>
+<p>1.988,667 painéis simulados por regime, mesma verdade (<span class="math inline">\(\tau_4 - \tau_1 = 1{,}3\)</span>, linha tracejada). O modelo de seleção está descrito nos comentários do código acima.</p>
+</div>
+<div id="o-que-a-simulação-mostra" class="section level4 hasAnchor" number="4.3.5.2">
+<h4><span class="header-section-number">4.3.5.2</span> O que a simulação mostra<a href="bib.html#o-que-a-simulação-mostra" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+Regime
+</th>
+<th style="text-align:right;">
+Média da estimativa
+</th>
+<th style="text-align:right;">
+Viés
+</th>
+<th style="text-align:right;">
+Desvio-padrão
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+BIB sorteado, ajustado por degustador
+</td>
+<td style="text-align:right;">
+1.29
+</td>
+<td style="text-align:right;">
+-0.01
+</td>
+<td style="text-align:right;">
+0.44
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Degustador escolhe, médias brutas
+</td>
+<td style="text-align:right;">
+0.54
+</td>
+<td style="text-align:right;">
+-0.76
+</td>
+<td style="text-align:right;">
+0.55
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Degustador escolhe, ajustado por degustador
+</td>
+<td style="text-align:right;">
+1.09
+</td>
+<td style="text-align:right;">
+-0.21
+</td>
+<td style="text-align:right;">
+0.52
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>BIB sorteado:</strong> viés -0,01 — o sorteio de quais cafés cada degustador prova torna a seleção independente da “régua” e do gosto pessoal.</li>
+<li><strong>Escolha + média bruta:</strong> viés -0,76. Dois mecanismos: os severos deixam de fora o café 1 (seleção pelo <strong>bloco</strong>) e cada um deixa de fora o café de que gosta menos (seleção pelo <strong>gosto</strong>, <span class="math inline">\(u_{ij}\)</span>).</li>
+<li><strong>Escolha + ajuste por degustador:</strong> o viés cai para -0,21, mas <strong>não some</strong>. O ajuste remove o que é constante no degustador; o gosto específico por cada café (<span class="math inline">\(u_{ij}\)</span>) continua confundido com o que foi provado. Só o sorteio controla isso.</li>
+</ul>
+</div>
+<div id="e-na-terapia-ordem-período-e-carryover" class="section level4 hasAnchor" number="4.3.5.3">
+<h4><span class="header-section-number">4.3.5.3</span> E na terapia? Ordem, período e <em>carryover</em><a href="bib.html#e-na-terapia-ordem-período-e-carryover" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>No Friedman da terapia, o sorteio da <strong>ordem</strong> protege contra confusão entre técnica e posição. Mas ele <strong>não elimina</strong> efeitos de período, só os espalha no erro:</p>
+<ul>
+<li>se a terceira sessão sempre rende mais (o paciente já melhorou com o tempo), essa variação entra no resíduo e reduz o poder;</li>
+<li>se a técnica A deixa efeito residual sobre B (<em>carryover</em>), o <em>washout</em> é a única proteção — e o desenho não tem como testá-la.</li>
+</ul>
+<p>A saída natural é <strong>bloquear também a posição</strong>: cada técnica aparece uma vez em cada sessão (1ª, 2ª, 3ª) ao longo de grupos de pacientes. Duas fontes de bloqueio cruzadas — paciente e período — são o <strong>quadrado latino</strong> da Seção <a href="quadrado-latino.html#quadrado-latino">4.4</a>.</p>
+</div>
+<div id="o-que-as-conclusões-permitem-afirmar" class="section level4 hasAnchor" number="4.3.5.4">
+<h4><span class="header-section-number">4.3.5.4</span> O que as conclusões permitem afirmar<a href="bib.html#o-que-as-conclusões-permitem-afirmar" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><strong>Terapia (Friedman, <span class="math inline">\(p\)</span> = 0,03):</strong>
+- permite: “com 12 pacientes, não há evidência de que a ordem das respostas dentro do paciente difira de um sorteio”;
+- <strong>não</strong> permite: “as técnicas são equivalentes” (falta de poder; a simulação tinha efeito), nem generalizar para pacientes muito diferentes dos 12.</p>
+<p><strong>Interfaces (Friedman + Nemenyi):</strong> permite afirmar causalmente que, para usuários como estes, C é percebido como mais fácil que A — a ordem foi sorteada; <strong>não</strong> permite dizer “quanto” mais fácil na escala.</p>
+<p><strong>Café (BIB):</strong> a diferença ajustada 4 − 1 é um efeito <strong>causal</strong> médio sobre o painel, porque quem prova o quê foi sorteado. A diferença das médias brutas <strong>não</strong> é — nem no próprio BIB, quando o sorteio cai desbalanceado entre degustadores generosos e severos.</p>
+</div>
+<div id="quando-usar-o-quê" class="section level4 hasAnchor" number="4.3.5.5">
+<h4><span class="header-section-number">4.3.5.5</span> Quando usar o quê<a href="bib.html#quando-usar-o-quê" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situação</th>
+<th>Delineamento / análise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>todo bloco comporta todos os tratamentos, erro ~ normal</td>
+<td>DBCA + ANOVA (Seção <a href="dbca.html#dbca">4.1</a>)</td>
+</tr>
+<tr class="even">
+<td>idem, mas resposta ordinal, assimétrica ou com extremos</td>
+<td>DBCA + <strong>Friedman</strong> (+ Nemenyi)</td>
+</tr>
+<tr class="odd">
+<td>bloco menor que o número de tratamentos</td>
+<td><strong>BIB</strong> + ANOVA intrabloco (bloco primeiro)</td>
+</tr>
+<tr class="even">
+<td>BIB com resposta ordinal</td>
+<td>BIB + <strong>Durbin</strong></td>
+</tr>
+<tr class="odd">
+<td>blocos são amostra de uma população e <span class="math inline">\(\sigma^2_\beta\)</span> pequena</td>
+<td>BIB + modelo misto (informação interblocos)</td>
+</tr>
+<tr class="even">
+<td>duas fontes de bloqueio cruzadas (paciente e período)</td>
+<td>quadrado latino (Seção <a href="quadrado-latino.html#quadrado-latino">4.4</a>)</td>
+</tr>
+<tr class="odd">
+<td>BIB impossível para o <span class="math inline">\((t,k)\)</span> desejado</td>
+<td>blocos parcialmente balanceados, <em>alpha designs</em> (fora do escopo)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="friedman-bib-no-r" class="section level3 hasAnchor" number="4.3.6">
+<h3><span class="header-section-number">4.3.6</span> Friedman e BIB no R<a href="bib.html#friedman-bib-no-r" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="friedman.test-passo-a-passo" class="section level4 hasAnchor" number="4.3.6.1">
+<h4><span class="header-section-number">4.3.6.1</span> <code>friedman.test()</code> passo a passo<a href="bib.html#friedman.test-passo-a-passo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb338"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb338-1"><a href="bib.html#cb338-1" tabindex="-1"></a><span class="co"># friedman.test() espera uma matriz: linhas = blocos, colunas = tratamentos</span></span>
+<span id="cb338-2"><a href="bib.html#cb338-2" tabindex="-1"></a><span class="fu">class</span>(mat)</span></code></pre></div>
+<pre><code>## [1] &quot;matrix&quot; &quot;array&quot;</code></pre>
+<div class="sourceCode" id="cb340"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb340-1"><a href="bib.html#cb340-1" tabindex="-1"></a><span class="fu">dim</span>(mat)  <span class="co"># 12 pacientes x 3 técnicas</span></span></code></pre></div>
+<pre><code>## [1] 12  3</code></pre>
+<div class="sourceCode" id="cb342"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb342-1"><a href="bib.html#cb342-1" tabindex="-1"></a>broom<span class="sc">::</span><span class="fu">tidy</span>(<span class="fu">friedman.test</span>(mat))</span></code></pre></div>
+<pre><code>## # A tibble: 1 × 4
+##   statistic p.value parameter method                
+##       &lt;dbl&gt;   &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;                 
+## 1      7.17  0.0278         2 Friedman rank sum test</code></pre>
+<div class="sourceCode" id="cb344"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb344-1"><a href="bib.html#cb344-1" tabindex="-1"></a><span class="co"># checagem manual da estatística, a partir das somas de postos</span></span>
+<span id="cb344-2"><a href="bib.html#cb344-2" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">nrow</span>(mat); tt <span class="ot">&lt;-</span> <span class="fu">ncol</span>(mat)</span>
+<span id="cb344-3"><a href="bib.html#cb344-3" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">colSums</span>(<span class="fu">t</span>(<span class="fu">apply</span>(mat, <span class="dv">1</span>, rank)))</span>
+<span id="cb344-4"><a href="bib.html#cb344-4" tabindex="-1"></a>Fr <span class="ot">&lt;-</span> (<span class="dv">12</span> <span class="sc">/</span> (b <span class="sc">*</span> tt <span class="sc">*</span> (tt <span class="sc">+</span> <span class="dv">1</span>))) <span class="sc">*</span> <span class="fu">sum</span>(R<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> <span class="dv">3</span> <span class="sc">*</span> b <span class="sc">*</span> (tt <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb344-5"><a href="bib.html#cb344-5" tabindex="-1"></a>emp <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">apply</span>(mat, <span class="dv">1</span>, table))                       <span class="co"># grupos de empate</span></span>
+<span id="cb344-6"><a href="bib.html#cb344-6" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(emp<span class="sc">^</span><span class="dv">3</span> <span class="sc">-</span> emp) <span class="sc">/</span> (b <span class="sc">*</span> tt <span class="sc">*</span> (tt<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb344-7"><a href="bib.html#cb344-7" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">sem_correcao =</span> Fr, <span class="at">corrigido =</span> Fr <span class="sc">/</span> C), <span class="dv">4</span>)        <span class="co"># o corrigido bate com friedman.test()</span></span></code></pre></div>
+<pre><code>## sem_correcao    corrigido 
+##       7.1667       7.1667</code></pre>
+</div>
+<div id="a-interface-de-fórmula-e-os-dados-em-formato-longo" class="section level4 hasAnchor" number="4.3.6.2">
+<h4><span class="header-section-number">4.3.6.2</span> A interface de fórmula e os dados em formato longo<a href="bib.html#a-interface-de-fórmula-e-os-dados-em-formato-longo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Com os dados em formato longo (uma linha por observação), a fórmula é <code>resposta ~ tratamento | bloco</code>:</p>
+<div class="sourceCode" id="cb346"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb346-1"><a href="bib.html#cb346-1" tabindex="-1"></a><span class="fu">friedman.test</span>(reducao <span class="sc">~</span> tecnica <span class="sc">|</span> paciente, <span class="at">data =</span> dados_terapia)</span></code></pre></div>
+<pre><code>## 
+##  Friedman rank sum test
+## 
+## data:  reducao and tecnica and paciente
+## Friedman chi-squared = 7.1667, df = 2, p-value = 0.02778</code></pre>
+<p>Cuidados práticos:</p>
+<ul>
+<li>Cada bloco precisa ter <strong>exatamente uma</strong> observação por tratamento; com dados faltantes, <code>friedman.test()</code> descarta o bloco inteiro (ou dá erro), e o caminho é Durbin ou um modelo.</li>
+<li>Para a ANOVA do DBCA, o mesmo <code>data</code>: <code>lm(reducao ~ factor(paciente) + tecnica)</code> — <code>paciente</code> numérico precisa virar fator.</li>
+</ul>
+</div>
+<div id="nemenyi-e-o-teste-de-permutação-à-mão" class="section level4 hasAnchor" number="4.3.6.3">
+<h4><span class="header-section-number">4.3.6.3</span> Nemenyi e o teste de permutação, à mão<a href="bib.html#nemenyi-e-o-teste-de-permutação-à-mão" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb348"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb348-1"><a href="bib.html#cb348-1" tabindex="-1"></a>nemenyi <span class="ot">&lt;-</span> <span class="cf">function</span>(m, <span class="at">alfa =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb348-2"><a href="bib.html#cb348-2" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">nrow</span>(m); tt <span class="ot">&lt;-</span> <span class="fu">ncol</span>(m)</span>
+<span id="cb348-3"><a href="bib.html#cb348-3" tabindex="-1"></a>  Rbar <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(<span class="fu">t</span>(<span class="fu">apply</span>(m, <span class="dv">1</span>, rank)))</span>
+<span id="cb348-4"><a href="bib.html#cb348-4" tabindex="-1"></a>  DC <span class="ot">&lt;-</span> <span class="fu">qtukey</span>(<span class="dv">1</span> <span class="sc">-</span> alfa, tt, <span class="cn">Inf</span>) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">2</span>) <span class="sc">*</span> <span class="fu">sqrt</span>(tt <span class="sc">*</span> (tt <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> (<span class="dv">6</span> <span class="sc">*</span> b))</span>
+<span id="cb348-5"><a href="bib.html#cb348-5" tabindex="-1"></a>  pr <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="fu">colnames</span>(m), <span class="dv">2</span>)</span>
+<span id="cb348-6"><a href="bib.html#cb348-6" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">par =</span> <span class="fu">paste</span>(pr[<span class="dv">1</span>, ], <span class="st">&quot;-&quot;</span>, pr[<span class="dv">2</span>, ]), <span class="at">dif =</span> <span class="fu">abs</span>(Rbar[pr[<span class="dv">1</span>, ]] <span class="sc">-</span> Rbar[pr[<span class="dv">2</span>, ]]),</span>
+<span id="cb348-7"><a href="bib.html#cb348-7" tabindex="-1"></a>         <span class="at">DC =</span> DC, <span class="at">difere =</span> dif <span class="sc">&gt;</span> DC)</span>
+<span id="cb348-8"><a href="bib.html#cb348-8" tabindex="-1"></a>}</span>
+<span id="cb348-9"><a href="bib.html#cb348-9" tabindex="-1"></a><span class="fu">nemenyi</span>(lik)</span></code></pre></div>
+<pre><code>## # A tibble: 6 × 4
+##   par     dif    DC difere
+##   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;lgl&gt; 
+## 1 A - B 0.8    1.48 FALSE 
+## 2 A - C 1.55   1.48 TRUE  
+## 3 A - D 0.65   1.48 FALSE 
+## 4 B - C 0.75   1.48 FALSE 
+## 5 B - D 0.150  1.48 FALSE 
+## 6 C - D 0.9    1.48 FALSE</code></pre>
+<div class="sourceCode" id="cb350"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb350-1"><a href="bib.html#cb350-1" tabindex="-1"></a><span class="co"># permutação dentro do bloco: re-sorteia a ordem em cada linha</span></span>
+<span id="cb350-2"><a href="bib.html#cb350-2" tabindex="-1"></a>perm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">friedman.test</span>(<span class="fu">t</span>(<span class="fu">apply</span>(mat, <span class="dv">1</span>, sample)))<span class="sc">$</span>statistic)</span>
+<span id="cb350-3"><a href="bib.html#cb350-3" tabindex="-1"></a><span class="fu">mean</span>(perm <span class="sc">&gt;=</span> <span class="fu">friedman.test</span>(mat)<span class="sc">$</span>statistic)</span></code></pre></div>
+</div>
+<div id="verificando-as-identidades-de-um-bib" class="section level4 hasAnchor" number="4.3.6.4">
+<h4><span class="header-section-number">4.3.6.4</span> Verificando as identidades de um BIB<a href="bib.html#verificando-as-identidades-de-um-bib" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb351"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb351-1"><a href="bib.html#cb351-1" tabindex="-1"></a>eh_bib <span class="ot">&lt;-</span> <span class="cf">function</span>(N) {                       <span class="co"># N: t x b, com 0/1</span></span>
+<span id="cb351-2"><a href="bib.html#cb351-2" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">rowSums</span>(N)); k <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">colSums</span>(N))</span>
+<span id="cb351-3"><a href="bib.html#cb351-3" tabindex="-1"></a>  NN <span class="ot">&lt;-</span> N <span class="sc">%*%</span> <span class="fu">t</span>(N); lam <span class="ot">&lt;-</span> <span class="fu">unique</span>(NN[<span class="fu">upper.tri</span>(NN)])</span>
+<span id="cb351-4"><a href="bib.html#cb351-4" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">t =</span> <span class="fu">nrow</span>(N), <span class="at">b =</span> <span class="fu">ncol</span>(N), <span class="at">r =</span> <span class="cf">if</span> (<span class="fu">length</span>(r) <span class="sc">==</span> <span class="dv">1</span>) r <span class="cf">else</span> <span class="cn">NA</span>,</span>
+<span id="cb351-5"><a href="bib.html#cb351-5" tabindex="-1"></a>    <span class="at">k =</span> <span class="cf">if</span> (<span class="fu">length</span>(k) <span class="sc">==</span> <span class="dv">1</span>) k <span class="cf">else</span> <span class="cn">NA</span>, <span class="at">lambda =</span> <span class="cf">if</span> (<span class="fu">length</span>(lam) <span class="sc">==</span> <span class="dv">1</span>) lam <span class="cf">else</span> <span class="cn">NA</span>)</span>
+<span id="cb351-6"><a href="bib.html#cb351-6" tabindex="-1"></a>}</span>
+<span id="cb351-7"><a href="bib.html#cb351-7" tabindex="-1"></a><span class="fu">eh_bib</span>(N_inc)        <span class="co"># café: t = 4, b = 8, r = 6, k = 3, lambda = 4</span></span></code></pre></div>
+<pre><code>##      t      b      r      k lambda 
+##      4      8      6      3      4</code></pre>
+<div class="sourceCode" id="cb353"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb353-1"><a href="bib.html#cb353-1" tabindex="-1"></a><span class="fu">eh_bib</span>(N7)           <span class="co"># Fano: 7, 7, 3, 3, 1</span></span></code></pre></div>
+<pre><code>##      t      b      r      k lambda 
+##      7      7      3      3      1</code></pre>
+<p>Um <code>NA</code> denuncia o problema: <span class="math inline">\(r\)</span> diferente entre tratamentos, <span class="math inline">\(k\)</span> diferente entre blocos, ou pares com coocorrência desigual.</p>
+</div>
+<div id="analisando-um-bib-no-r-o-roteiro-completo" class="section level4 hasAnchor" number="4.3.6.5">
+<h4><span class="header-section-number">4.3.6.5</span> Analisando um BIB no R: o roteiro completo<a href="bib.html#analisando-um-bib-no-r-o-roteiro-completo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb355"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb355-1"><a href="bib.html#cb355-1" tabindex="-1"></a><span class="co"># 1. dados em formato longo: uma linha por (bloco, tratamento) observado</span></span>
+<span id="cb355-2"><a href="bib.html#cb355-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(nota <span class="sc">~</span> degustador <span class="sc">+</span> trat, <span class="at">data =</span> cafe)   <span class="co"># BLOCO PRIMEIRO</span></span>
+<span id="cb355-3"><a href="bib.html#cb355-3" tabindex="-1"></a><span class="fu">anova</span>(fit)                                         <span class="co"># linha trat = SQ ajustada (tipo I)</span></span>
+<span id="cb355-4"><a href="bib.html#cb355-4" tabindex="-1"></a><span class="fu">drop1</span>(fit, <span class="at">test =</span> <span class="st">&quot;F&quot;</span>)                             <span class="co"># cada termo ajustado pelo outro (tipo II)</span></span>
+<span id="cb355-5"><a href="bib.html#cb355-5" tabindex="-1"></a></span>
+<span id="cb355-6"><a href="bib.html#cb355-6" tabindex="-1"></a><span class="co"># 2. médias ajustadas e comparações</span></span>
+<span id="cb355-7"><a href="bib.html#cb355-7" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
+<span id="cb355-8"><a href="bib.html#cb355-8" tabindex="-1"></a>em <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> trat)</span>
+<span id="cb355-9"><a href="bib.html#cb355-9" tabindex="-1"></a><span class="fu">pairs</span>(em)                                          <span class="co"># Tukey; EP igual para todos os pares</span></span>
+<span id="cb355-10"><a href="bib.html#cb355-10" tabindex="-1"></a><span class="fu">plot</span>(em, <span class="at">comparisons =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb355-11"><a href="bib.html#cb355-11" tabindex="-1"></a></span>
+<span id="cb355-12"><a href="bib.html#cb355-12" tabindex="-1"></a><span class="co"># 3. diagnóstico</span></span>
+<span id="cb355-13"><a href="bib.html#cb355-13" tabindex="-1"></a><span class="fu">plot</span>(fit, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb355-14"><a href="bib.html#cb355-14" tabindex="-1"></a></span>
+<span id="cb355-15"><a href="bib.html#cb355-15" tabindex="-1"></a><span class="co"># 4. alternativa por postos (Durbin) e modelo misto</span></span>
+<span id="cb355-16"><a href="bib.html#cb355-16" tabindex="-1"></a>agricolae<span class="sc">::</span><span class="fu">durbin.test</span>(cafe<span class="sc">$</span>degustador, cafe<span class="sc">$</span>trat, cafe<span class="sc">$</span>nota, <span class="at">console =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb355-17"><a href="bib.html#cb355-17" tabindex="-1"></a>lme4<span class="sc">::</span><span class="fu">lmer</span>(nota <span class="sc">~</span> trat <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> degustador), <span class="at">data =</span> cafe)</span></code></pre></div>
+</div>
+</div>
 </div>
 <h3>References</h3>
 <div id="refs" class="references csl-bib-body hanging-indent" line-spacing="2">
-<div id="ref-montgomery2017design" class="csl-entry">
-Montgomery, D. C. (2017). <em>Design and analysis of experiments</em> (9th ed.). John Wiley &amp; Sons.
-</div>
 <div id="ref-yates1936incomplete" class="csl-entry">
 Yates, F. (1936). Incomplete randomized blocks. <em>Annals of Eugenics</em>, <em>7</em>(2), 121–140.
 </div>

@@ -21,3 +21,30 @@
   font-size: 9px; color: #9a9a9a; opacity: 0.9;
 }
 .remark-slide-content.inverse::after { color: #d0d0d0; }
+
+/* Classes opcionais por slide (`class: compacto` / `class: mini`): fonte menor
+   para saídas longas de R que o professor quer ver inteiras sem rolar. */
+.remark-slide-content.compacto { font-size: 0.95rem; }
+.remark-slide-content.compacto .remark-code { font-size: 0.55rem; }
+.remark-slide-content.mini { font-size: 0.85rem; }
+.remark-slide-content.mini .remark-code { font-size: 0.5rem; }
+
+/* Saída de R longa (uso: `.saida-longa[ ```{r} ... ``` ]`): só fonte menor.
+   SEM rolagem -- o slide tem tamanho fixo (pedido do professor, nov/2026);
+   saída que não cabe é encurtada ou dividida em dois slides. */
+.saida-longa .remark-code { font-size: 0.5rem; }
+.saida-longa pre { margin: 0.3em 0; }
+
+/* Zoom com Ctrl + / Ctrl - / Ctrl 0 (assets/zoom-slides.html): com o slide
+   ampliado, a área do slide rola para mostrar a parte que saiu da tela. */
+body.zoom-ativo .remark-slide-container { overflow: auto; }
+.zoom-aviso {
+  position: fixed; right: 16px; bottom: 16px; z-index: 1000;
+  background: rgba(35, 55, 59, 0.92); color: #fff; padding: 6px 12px;
+  border-radius: 4px; font: 14px/1.3 "Fira Sans", sans-serif;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+}
+.zoom-aviso.visivel { opacity: 1; }
+
+/* Gráficos interativos (plotly) ocupam a largura do slide. */
+.remark-slide-content .plotly.html-widget { margin: 0 auto; }

@@ -4,18 +4,18 @@
 
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>6.8 Resumo do capítulo | Planejamento e Análise de Experimentos</title>
+  <title>6.10 Resumo do capítulo | Planejamento e Análise de Experimentos</title>
   <meta name="description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
   <meta name="generator" content="bookdown 0.48 and GitBook 2.6.7" />
 
-  <meta property="og:title" content="6.8 Resumo do capítulo | Planejamento e Análise de Experimentos" />
+  <meta property="og:title" content="6.10 Resumo do capítulo | Planejamento e Análise de Experimentos" />
   <meta property="og:type" content="book" />
   
   <meta property="og:description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
   
 
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="6.8 Resumo do capítulo | Planejamento e Análise de Experimentos" />
+  <meta name="twitter:title" content="6.10 Resumo do capítulo | Planejamento e Análise de Experimentos" />
   
   <meta name="twitter:description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
   
@@ -29,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   
   
-<link rel="prev" href="cnc-cap6.html"/>
+<link rel="prev" href="fatoriais-avancado-no-r.html"/>
 <link rel="next" href="superficie-resposta-cap.html"/>
 <script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
@@ -53,6 +53,13 @@
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
 <script src="libs/kePrint-0.0.1/kePrint.js"></script>
 <link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 <!-- Liga $...$ no MathJax. O pandoc ja converte a matematica da prosa, mas nao
      toca no que esta dentro de blocos ```{=html} (caixas caixa-aplicacao/discussao/r):
      sem isto, toda formula nessas caixas aparece como LaTeX cru no site e no PDF. -->
@@ -343,38 +350,61 @@ div.csl-indent {
 <li class="chapter" data-level="4.1" data-path="dbca.html"><a href="dbca.html"><i class="fa fa-check"></i><b>4.1</b> O delineamento em blocos completos aleatorizados (DBCA)</a>
 <ul>
 <li class="chapter" data-level="4.1.1" data-path="dbca.html"><a href="dbca.html#motivação-o-que-dá-errado-sem-controle-local-fatores-confundidos"><i class="fa fa-check"></i><b>4.1.1</b> Motivação: o que dá errado sem controle local — fatores confundidos</a></li>
-<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#o-modelo-1"><i class="fa fa-check"></i><b>4.1.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#notação-matricial-yxbetavarepsilon"><i class="fa fa-check"></i><b>4.1.3</b> Notação matricial: <span class="math inline">\(Y=X\beta+\varepsilon\)</span></a></li>
-<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#blocagem-como-aleatorização-restrita-a-camada-causal"><i class="fa fa-check"></i><b>4.1.4</b> Blocagem como aleatorização restrita: a camada causal</a></li>
-<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#tabela-de-anova"><i class="fa fa-check"></i><b>4.1.5</b> Tabela de ANOVA</a></li>
-<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#esperança-dos-quadrados-médios"><i class="fa fa-check"></i><b>4.1.6</b> Esperança dos quadrados médios</a></li>
-<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#visualizando-aditividade-o-gráfico-de-perfis"><i class="fa fa-check"></i><b>4.1.7</b> Visualizando aditividade: o gráfico de perfis</a></li>
+<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#dbca-campo"><i class="fa fa-check"></i><b>4.1.2</b> Um campo com gradiente: o que o bloco faz</a></li>
+<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#dbca-definicao"><i class="fa fa-check"></i><b>4.1.3</b> Definição e sorteio</a></li>
+<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#dbca-populacao"><i class="fa fa-check"></i><b>4.1.4</b> Da população conceitual ao modelo: o sorteio cria o erro</a></li>
+<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#dbca-matricial"><i class="fa fa-check"></i><b>4.1.5</b> O modelo em notação matricial: posto, estimadores e ortogonalidade</a></li>
+<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#dbca-anova"><i class="fa fa-check"></i><b>4.1.6</b> Partição das somas de quadrados e tabela de ANOVA</a></li>
+<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#dbca-bloco-aleatorio"><i class="fa fa-check"></i><b>4.1.7</b> Bloco aleatório</a></li>
 <li class="chapter" data-level="4.1.8" data-path="dbca.html"><a href="dbca.html#tukey-nao-aditividade"><i class="fa fa-check"></i><b>4.1.8</b> O teste de não aditividade de Tukey</a></li>
-<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#diagrama-de-hasse-do-dbca-por-que-não-há-nó-de-interação"><i class="fa fa-check"></i><b>4.1.9</b> Diagrama de Hasse do DBCA: por que não há nó de interação</a></li>
-<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dados-faltantes-estimação-do-valor-perdido"><i class="fa fa-check"></i><b>4.1.10</b> Dados faltantes: estimação do valor perdido</a></li>
-<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#eficiência-relativa-do-dbca-frente-ao-dca"><i class="fa fa-check"></i><b>4.1.11</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#dbca-faltante"><i class="fa fa-check"></i><b>4.1.9</b> Dados faltantes: a fórmula de Yates</a></li>
+<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dbca-eficiencia"><i class="fa fa-check"></i><b>4.1.10</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#dbca-pepino"><i class="fa fa-check"></i><b>4.1.11</b> Exemplo completo: irrigação, silício e altura de pepineiros</a></li>
+<li class="chapter" data-level="4.1.12" data-path="dbca.html"><a href="dbca.html#dbca-algodao"><i class="fa fa-check"></i><b>4.1.12</b> Segundo exemplo: potássio e resistência da fibra de algodão</a></li>
+<li class="chapter" data-level="4.1.13" data-path="dbca.html"><a href="dbca.html#dbca-simulacao"><i class="fa fa-check"></i><b>4.1.13</b> Quanto o bloco rende: simulação, teste de aleatorização e não aditividade</a></li>
+<li class="chapter" data-level="4.1.14" data-path="dbca.html"><a href="dbca.html#dbca-no-r"><i class="fa fa-check"></i><b>4.1.14</b> O DBCA no R: funções e roteiro</a></li>
 </ul></li>
 <li class="chapter" data-level="4.2" data-path="friedman.html"><a href="friedman.html"><i class="fa fa-check"></i><b>4.2</b> Teste de Friedman</a>
 <ul>
-<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.1</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#friedman-postos"><i class="fa fa-check"></i><b>4.2.1</b> Postos dentro do bloco e a hipótese nula</a></li>
+<li class="chapter" data-level="4.2.2" data-path="friedman.html"><a href="friedman.html#friedman-estatistica"><i class="fa fa-check"></i><b>4.2.2</b> A estatística de Friedman e sua distribuição</a></li>
+<li class="chapter" data-level="4.2.3" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.3</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.4" data-path="friedman.html"><a href="friedman.html#friedman-hasse"><i class="fa fa-check"></i><b>4.2.4</b> Estrutura do DBCA de medidas repetidas</a></li>
+<li class="chapter" data-level="4.2.5" data-path="friedman.html"><a href="friedman.html#friedman-terapia"><i class="fa fa-check"></i><b>4.2.5</b> Exemplo: técnicas terapêuticas, bloco = paciente</a></li>
+<li class="chapter" data-level="4.2.6" data-path="friedman.html"><a href="friedman.html#friedman-likert"><i class="fa fa-check"></i><b>4.2.6</b> Exemplo: usabilidade de interfaces em escala Likert</a></li>
 </ul></li>
-<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a></li>
+<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="bib.html"><a href="bib.html#bib-parametros"><i class="fa fa-check"></i><b>4.3.1</b> Por que balancear pares: parâmetros e identidades</a></li>
+<li class="chapter" data-level="4.3.2" data-path="bib.html"><a href="bib.html#bib-construcao"><i class="fa fa-check"></i><b>4.3.2</b> Construção e aleatorização de um BIB</a></li>
+<li class="chapter" data-level="4.3.3" data-path="bib.html"><a href="bib.html#bib-modelo"><i class="fa fa-check"></i><b>4.3.3</b> Modelo, equações normais reduzidas e ANOVA</a></li>
+<li class="chapter" data-level="4.3.4" data-path="bib.html"><a href="bib.html#bib-cafe"><i class="fa fa-check"></i><b>4.3.4</b> Exemplo: painel sensorial de cafés</a></li>
+<li class="chapter" data-level="4.3.5" data-path="bib.html"><a href="bib.html#bib-controle"><i class="fa fa-check"></i><b>4.3.5</b> Quem monta o bloco incompleto: controle e limites das conclusões</a></li>
+<li class="chapter" data-level="4.3.6" data-path="bib.html"><a href="bib.html#friedman-bib-no-r"><i class="fa fa-check"></i><b>4.3.6</b> Friedman e BIB no R</a></li>
+</ul></li>
 <li class="chapter" data-level="4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html"><i class="fa fa-check"></i><b>4.4</b> Delineamento em quadrado latino</a>
 <ul>
-<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#motivação-dois-gradientes-ortogonais-e-por-que-um-bloqueio-simples-não-basta"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes ortogonais, e por que um bloqueio simples não basta</a></li>
-<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#o-modelo-2"><i class="fa fa-check"></i><b>4.4.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#diagrama-de-hasse-do-quadrado-latino-três-fatores-cruzados-dois-a-dois"><i class="fa fa-check"></i><b>4.4.3</b> Diagrama de Hasse do quadrado latino: três fatores cruzados dois a dois</a></li>
-<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#aleatorização-de-um-quadrado-latino-yates1933latin"><i class="fa fa-check"></i><b>4.4.4</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
-<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quadrados-latinos-replicados"><i class="fa fa-check"></i><b>4.4.5</b> Quadrados latinos replicados</a></li>
-<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quantas-réplicas-uma-análise-de-poder"><i class="fa fa-check"></i><b>4.4.6</b> Quantas réplicas? Uma análise de poder</a></li>
-<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.7</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
-<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.8</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
-<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.9</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
+<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-motivacao"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes, e por que um bloqueio simples não basta</a></li>
+<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-definicao"><i class="fa fa-check"></i><b>4.4.2</b> Definição e geometria: o quadrado como fração do cubo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-aleatorizacao"><i class="fa fa-check"></i><b>4.4.3</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
+<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-modelo"><i class="fa fa-check"></i><b>4.4.4</b> O modelo, a forma matricial e a ANOVA</a></li>
+<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-hasse"><i class="fa fa-check"></i><b>4.4.5</b> Diagrama de Hasse do quadrado latino</a></li>
+<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.6</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
+<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-replicado"><i class="fa fa-check"></i><b>4.4.7</b> Quadrados latinos replicados</a></li>
+<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-adubos"><i class="fa fa-check"></i><b>4.4.8</b> Exemplo completo: quatro adubos com dois gradientes</a></li>
+<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-replicas"><i class="fa fa-check"></i><b>4.4.9</b> Exemplo: réplicas de quadrados</a></li>
+<li class="chapter" data-level="4.4.10" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.10</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
+<li class="chapter" data-level="4.4.11" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.11</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
 </ul></li>
 <li class="chapter" data-level="4.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html"><i class="fa fa-check"></i><b>4.5</b> Delineamento em quadrado greco-latino</a>
 <ul>
 <li class="chapter" data-level="4.5.1" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#mols"><i class="fa fa-check"></i><b>4.5.1</b> Quadrados latinos mutuamente ortogonais (MOLS): existência e o problema de Euler</a></li>
-<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#o-modelo-3"><i class="fa fa-check"></i><b>4.5.2</b> O modelo</a></li>
+<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-construcao-gf"><i class="fa fa-check"></i><b>4.5.2</b> Ortogonalidade e construção por corpos finitos</a></li>
+<li class="chapter" data-level="4.5.3" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-modelo"><i class="fa fa-check"></i><b>4.5.3</b> O modelo do greco-latino</a></li>
+<li class="chapter" data-level="4.5.4" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-polimeros"><i class="fa fa-check"></i><b>4.5.4</b> Exemplo: polímeros com três fontes de ruído</a></li>
+<li class="chapter" data-level="4.5.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-dois-fatores"><i class="fa fa-check"></i><b>4.5.5</b> A letra grega como segundo fator de tratamento</a></li>
+<li class="chapter" data-level="4.5.6" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-controle"><i class="fa fa-check"></i><b>4.5.6</b> Quadrado fixo ou sorteado: o que o balanceamento não controla</a></li>
+<li class="chapter" data-level="4.5.7" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-no-r"><i class="fa fa-check"></i><b>4.5.7</b> Quadrado latino e greco-latino no R</a></li>
 </ul></li>
 <li class="chapter" data-level="4.6" data-path="split-plot.html"><a href="split-plot.html"><i class="fa fa-check"></i><b>4.6</b> Parcelas subdivididas (<em>split-plot</em>)</a>
 <ul>
@@ -386,36 +416,67 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="5" data-path="fatoriais.html"><a href="fatoriais.html"><i class="fa fa-check"></i><b>5</b> Delineamentos com arranjos fatoriais</a>
 <ul>
-<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a></li>
-<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a></li>
+<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#fatorial-vocabulario"><i class="fa fa-check"></i><b>5.1.1</b> Estruturas fatoriais e vocabulário</a></li>
+<li class="chapter" data-level="5.1.2" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#ofat-simulacao"><i class="fa fa-check"></i><b>5.1.2</b> O OFAT na prática: uma simulação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="modelo-axb.html"><a href="modelo-axb.html#intuicao-2x2"><i class="fa fa-check"></i><b>5.2.1</b> Construindo a intuição num 2×2</a></li>
+<li class="chapter" data-level="5.2.2" data-path="modelo-axb.html"><a href="modelo-axb.html#efeitos-desvios"><i class="fa fa-check"></i><b>5.2.2</b> Do 2×2 ao <span class="math inline">\(a\times b\)</span>: médias, efeitos e interação como desvios</a></li>
+<li class="chapter" data-level="5.2.3" data-path="modelo-axb.html"><a href="modelo-axb.html#graficos-perfil"><i class="fa fa-check"></i><b>5.2.3</b> Gráficos de perfil e o que eles dizem sobre a interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.3" data-path="anova-axb.html"><a href="anova-axb.html"><i class="fa fa-check"></i><b>5.3</b> Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado</a>
 <ul>
 <li class="chapter" data-level="5.3.1" data-path="anova-axb.html"><a href="anova-axb.html#medias-admissiveis"><i class="fa fa-check"></i><b>5.3.1</b> Médias parciais admissíveis: da estrutura à tabela</a></li>
 <li class="chapter" data-level="5.3.2" data-path="anova-axb.html"><a href="anova-axb.html#a-decomposição-em-geral"><i class="fa fa-check"></i><b>5.3.2</b> A decomposição em geral</a></li>
-<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.3</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#hasse-axb"><i class="fa fa-check"></i><b>5.3.3</b> A identidade nos dados e o diagrama de Hasse do A×B</a></li>
+<li class="chapter" data-level="5.3.4" data-path="anova-axb.html"><a href="anova-axb.html#axb-misto"><i class="fa fa-check"></i><b>5.3.4</b> Um fator aleatório: E[QM] no modelo misto</a></li>
+<li class="chapter" data-level="5.3.5" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.5</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.6" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq-ab"><i class="fa fa-check"></i><b>5.3.6</b> Exemplo: teste A/B com tráfego desigual</a></li>
 </ul></li>
-<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a></li>
+<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="matriz-axb.html"><a href="matriz-axb.html#matriz-axb-passos"><i class="fa fa-check"></i><b>5.4.1</b> A matriz passo a passo: posto, contrastes soma-zero e o teste de interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.5" data-path="axbxc.html"><a href="axbxc.html"><i class="fa fa-check"></i><b>5.5</b> Fatoriais A×B×C: interações duplas e tripla</a>
 <ul>
-<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.1</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
-<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.2</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
+<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-quimico"><i class="fa fa-check"></i><b>5.5.1</b> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo</a></li>
+<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.2</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
+<li class="chapter" data-level="5.5.3" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.3</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
 </ul></li>
 <li class="chapter" data-level="5.6" data-path="fatoriais-blocos.html"><a href="fatoriais-blocos.html"><i class="fa fa-check"></i><b>5.6</b> Fatoriais de dois fatores em blocos completos</a></li>
-<li class="chapter" data-level="5.7" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.7</b> Controlado × não controlado: fatores que andam juntos</a></li>
-<li class="chapter" data-level="5.8" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="5.7" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html"><i class="fa fa-check"></i><b>5.7</b> Exemplos completos</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-pepino"><i class="fa fa-check"></i><b>5.7.1</b> Irrigação × silício no pepino: fatorial 2×4 em blocos</a></li>
+<li class="chapter" data-level="5.7.2" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-quimico"><i class="fa fa-check"></i><b>5.7.2</b> O engenheiro químico: um <span class="math inline">\(2^3\)</span> com réplicas</a></li>
+<li class="chapter" data-level="5.7.3" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-extracao"><i class="fa fa-check"></i><b>5.7.3</b> Extração de composto volátil: um <span class="math inline">\(3^3\)</span> com duas injeções</a></li>
+<li class="chapter" data-level="5.7.4" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-biodiesel"><i class="fa fa-check"></i><b>5.7.4</b> Quando a interação tripla é grande: biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.8</b> Controlado × não controlado: fatores que andam juntos</a>
+<ul>
+<li class="chapter" data-level="5.8.1" data-path="cnc-cap5.html"><a href="cnc-cap5.html#cnc-cap5-exemplos"><i class="fa fa-check"></i><b>5.8.1</b> Outros exemplos de fatores que andam juntos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="fatorial-no-r.html"><a href="fatorial-no-r.html"><i class="fa fa-check"></i><b>5.9</b> O fatorial no R</a></li>
+<li class="chapter" data-level="5.10" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="6" data-path="fatoriais-avancado.html"><a href="fatoriais-avancado.html"><i class="fa fa-check"></i><b>6</b> Fatoriais avançados: confusão, fracionamento e superfície de resposta</a>
 <ul>
 <li class="chapter" data-level="6.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html"><i class="fa fa-check"></i><b>6.1</b> Fatoriais <span class="math inline">\(2^k\)</span>: notação e análise de variância (ANOVA)</a>
 <ul>
-<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.1</b> Ortogonalidade da matriz de desenho</a></li>
-<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.2</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#cubo-2k"><i class="fa fa-check"></i><b>6.1.1</b> O <span class="math inline">\(2^3\)</span> como cubo: efeitos e interações em três dimensões</a></li>
+<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.2</b> Ortogonalidade da matriz de desenho</a></li>
+<li class="chapter" data-level="6.1.3" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.3</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.4" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#planta-piloto"><i class="fa fa-check"></i><b>6.1.4</b> Um exemplo feito à mão: a planta piloto</a></li>
+<li class="chapter" data-level="6.1.5" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#hasse-2k"><i class="fa fa-check"></i><b>6.1.5</b> O <span class="math inline">\(2^k\)</span> replicado: diagrama de Hasse e ANOVA</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="nao-replicado.html"><a href="nao-replicado.html"><i class="fa fa-check"></i><b>6.2</b> Análise de um fatorial <span class="math inline">\(2^k\)</span> não replicado</a>
 <ul>
 <li class="chapter" data-level="6.2.1" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-probabilidade-normal-half-normal-plot"><i class="fa fa-check"></i><b>6.2.1</b> Gráfico de probabilidade normal (half-normal plot)</a></li>
 <li class="chapter" data-level="6.2.2" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-pareto-dos-efeitos"><i class="fa fa-check"></i><b>6.2.2</b> Gráfico de Pareto dos efeitos</a></li>
 <li class="chapter" data-level="6.2.3" data-path="nao-replicado.html"><a href="nao-replicado.html#margem-de-erro-pelo-método-de-lenth"><i class="fa fa-check"></i><b>6.2.3</b> Margem de erro pelo método de Lenth</a></li>
+<li class="chapter" data-level="6.2.4" data-path="nao-replicado.html"><a href="nao-replicado.html#esparsidade"><i class="fa fa-check"></i><b>6.2.4</b> Sem repetição: esparsidade, Daniel e Lenth</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="confusao-2k.html"><a href="confusao-2k.html"><i class="fa fa-check"></i><b>6.3</b> Confusão em <span class="math inline">\(2^k\)</span>: designação de tratamentos a blocos</a>
 <ul>
@@ -423,15 +484,39 @@ div.csl-indent {
 <li class="chapter" data-level="6.3.2" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-projecao"><i class="fa fa-check"></i><b>6.3.2</b> Confusão como colinearidade em <span class="math inline">\(\mathbf{X}\)</span></a></li>
 <li class="chapter" data-level="6.3.3" data-path="confusao-2k.html"><a href="confusao-2k.html#confusão-total-vs.-confusão-parcial"><i class="fa fa-check"></i><b>6.3.3</b> Confusão total vs. confusão parcial</a></li>
 <li class="chapter" data-level="6.3.4" data-path="confusao-2k.html"><a href="confusao-2k.html#hasse-confusao"><i class="fa fa-check"></i><b>6.3.4</b> Visualizando a confusão com um diagrama de Hasse</a></li>
+<li class="chapter" data-level="6.3.5" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-piloto"><i class="fa fa-check"></i><b>6.3.5</b> A confusão no cubo do piloto</a></li>
+<li class="chapter" data-level="6.3.6" data-path="confusao-2k.html"><a href="confusao-2k.html#pontos-centrais-2k"><i class="fa fa-check"></i><b>6.3.6</b> Pontos centrais: curvatura e erro puro baratos</a></li>
 </ul></li>
-<li class="chapter" data-level="6.4" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.4</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a></li>
-<li class="chapter" data-level="6.5" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<li class="chapter" data-level="6.4" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html"><i class="fa fa-check"></i><b>6.4</b> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span></a>
 <ul>
-<li class="chapter" data-level="6.5.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.5.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.4.1" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-dados"><i class="fa fa-check"></i><b>6.4.1</b> Os dados e o modelo</a></li>
+<li class="chapter" data-level="6.4.2" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-sem-repeticao"><i class="fa fa-check"></i><b>6.4.2</b> O mesmo <span class="math inline">\(2^4\)</span> sem repetição</a></li>
+<li class="chapter" data-level="6.4.3" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-confusao"><i class="fa fa-check"></i><b>6.4.3</b> Confusão no biodiesel</a></li>
 </ul></li>
-<li class="chapter" data-level="6.6" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.6</b> Rumo à otimização: superfície de resposta</a></li>
-<li class="chapter" data-level="6.7" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.7</b> Controlado × não controlado: confusão planejada e confusão acidental</a></li>
-<li class="chapter" data-level="6.8" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="6.5" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#energia-corte-3k"><i class="fa fa-check"></i><b>6.5.1</b> Por que três níveis, polinômios ortogonais e a energia de corte</a></li>
+<li class="chapter" data-level="6.5.2" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#blocos-3k"><i class="fa fa-check"></i><b>6.5.2</b> Confusão do <span class="math inline">\(3^k\)</span> em 3 blocos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.6</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<ul>
+<li class="chapter" data-level="6.6.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.6.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.6.2" data-path="fracionados.html"><a href="fracionados.html#fracionados-palavras"><i class="fa fa-check"></i><b>6.6.2</b> A menor fração, a projeção e a álgebra das palavras</a></li>
+<li class="chapter" data-level="6.6.3" data-path="fracionados.html"><a href="fracionados.html#resolucao"><i class="fa fa-check"></i><b>6.6.3</b> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra</a></li>
+<li class="chapter" data-level="6.6.4" data-path="fracionados.html"><a href="fracionados.html#biodiesel-meia-fracao"><i class="fa fa-check"></i><b>6.6.4</b> Exemplo: e se o biodiesel tivesse sido uma meia fração?</a></li>
+</ul></li>
+<li class="chapter" data-level="6.7" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.7</b> Rumo à otimização: superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.7.1" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#msr-introducao"><i class="fa fa-check"></i><b>6.7.1</b> Da pergunta “o que importa” à pergunta “qual é o ótimo”</a></li>
+<li class="chapter" data-level="6.7.2" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#secagem"><i class="fa fa-check"></i><b>6.7.2</b> Exemplo simulado: secagem de fruta, do primeiro fatorial ao ótimo</a></li>
+<li class="chapter" data-level="6.7.3" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#energia-corte-msr"><i class="fa fa-check"></i><b>6.7.3</b> Exemplo: energia de corte, um ponto de sela</a></li>
+</ul></li>
+<li class="chapter" data-level="6.8" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.8</b> Controlado × não controlado: confusão planejada e confusão acidental</a>
+<ul>
+<li class="chapter" data-level="6.8.1" data-path="cnc-cap6.html"><a href="cnc-cap6.html#cnc-cap6-biodiesel"><i class="fa fa-check"></i><b>6.8.1</b> A matriz de aliases e o biodiesel sem controle</a></li>
+</ul></li>
+<li class="chapter" data-level="6.9" data-path="fatoriais-avancado-no-r.html"><a href="fatoriais-avancado-no-r.html"><i class="fa fa-check"></i><b>6.9</b> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R</a></li>
+<li class="chapter" data-level="6.10" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="7" data-path="superficie-resposta-cap.html"><a href="superficie-resposta-cap.html"><i class="fa fa-check"></i><b>7</b> Metodologia de superfície de resposta</a>
 <ul>
@@ -449,7 +534,10 @@ div.csl-indent {
 <li class="chapter" data-level="7.5.1" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-proposta-original-de-taguchi-e-por-que-ela-foi-revista"><i class="fa fa-check"></i><b>7.5.1</b> A proposta original de Taguchi, e por que ela foi revista</a></li>
 <li class="chapter" data-level="7.5.2" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-alternativa-duas-superfícies-de-resposta-uma-única-maquinaria"><i class="fa fa-check"></i><b>7.5.2</b> A alternativa: duas superfícies de resposta, uma única maquinaria</a></li>
 </ul></li>
-<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a></li>
+<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a>
+<ul>
+<li class="chapter" data-level="7.6.1" data-path="cnc-cap7.html"><a href="cnc-cap7.html#cnc-cap7-detalhe"><i class="fa fa-check"></i><b>7.6.1</b> Dados de acaso: o argumento em detalhe</a></li>
+</ul></li>
 <li class="chapter" data-level="7.7" data-path="resumo-do-capítulo-6.html"><a href="resumo-do-capítulo-6.html"><i class="fa fa-check"></i><b>7.7</b> Resumo do capítulo</a></li>
 <li class="chapter" data-level="7.8" data-path="fim-do-programa-do-semestre.html"><a href="fim-do-programa-do-semestre.html"><i class="fa fa-check"></i><b>7.8</b> Fim do programa do semestre</a></li>
 </ul></li>
@@ -495,8 +583,8 @@ div.csl-indent {
           <div class="page-inner">
 
             <section class="normal" id="section-">
-<div id="resumo-do-capítulo-5" class="section level2 hasAnchor" number="6.8">
-<h2><span class="header-section-number">6.8</span> Resumo do capítulo<a href="resumo-do-capítulo-5.html#resumo-do-capítulo-5" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="resumo-do-capítulo-5" class="section level2 hasAnchor" number="6.10">
+<h2><span class="header-section-number">6.10</span> Resumo do capítulo<a href="resumo-do-capítulo-5.html#resumo-do-capítulo-5" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <ul>
 <li>Fatoriais <span class="math inline">\(2^k\)</span> estimam todos os efeitos com o menor número de corridas possível; cada efeito
 tem 1 grau de liberdade, e sua magnitude é o dobro do coeficiente de regressão correspondente.</li>
@@ -549,7 +637,7 @@ interação por todos os efeitos, como mostra a matriz de aliases.</li>
           </div>
         </div>
       </div>
-<a href="cnc-cap6.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="fatoriais-avancado-no-r.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
 <a href="superficie-resposta-cap.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
     </div>
   </div>

@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>6.4 Exemplo completo: rendimento de biodiesel em um \(2^4\) | Planejamento e Análise de Experimentos</title>
+  <meta name="description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
+  <meta name="generator" content="bookdown 0.48 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="6.4 Exemplo completo: rendimento de biodiesel em um \(2^4\) | Planejamento e Análise de Experimentos" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="6.4 Exemplo completo: rendimento de biodiesel em um \(2^4\) | Planejamento e Análise de Experimentos" />
+  
+  <meta name="twitter:description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
+  
+
+<meta name="author" content="Raydonal Ospina Martínez" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="confusao-2k.html"/>
+<link rel="next" href="fatoriais-3k.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<script src="libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+<!-- Liga $...$ no MathJax. O pandoc ja converte a matematica da prosa, mas nao
+     toca no que esta dentro de blocos ```{=html} (caixas caixa-aplicacao/discussao/r):
+     sem isto, toda formula nessas caixas aparece como LaTeX cru no site e no PDF. -->
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({ tex2jax: { inlineMath: [['$','$'], ['\\(','\\)']], processEscapes: true } });
+</script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+<style type="text/css">
+/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./"><strong>Planejamento e Análise de Experimentos</strong></a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>Prefácio</a>
+<ul>
+<li class="chapter" data-level="" data-path="para-quem-é-este-livro.html"><a href="para-quem-é-este-livro.html"><i class="fa fa-check"></i>Para quem é este livro</a></li>
+<li class="chapter" data-level="" data-path="como-o-material-está-organizado.html"><a href="como-o-material-está-organizado.html"><i class="fa fa-check"></i>Como o material está organizado</a></li>
+<li class="chapter" data-level="" data-path="convenções-tipográficas.html"><a href="convenções-tipográficas.html"><i class="fa fa-check"></i>Convenções tipográficas</a></li>
+<li class="chapter" data-level="" data-path="siglas-usadas-no-livro.html"><a href="siglas-usadas-no-livro.html"><i class="fa fa-check"></i>Siglas usadas no livro</a></li>
+</ul></li>
+<li class="chapter" data-level="1" data-path="principios.html"><a href="principios.html"><i class="fa fa-check"></i><b>1</b> Princípios do delineamento de experimentos</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html"><i class="fa fa-check"></i><b>1.1</b> O método científico e o papel do delineamento experimental</a>
+<ul>
+<li class="chapter" data-level="1.1.1" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html#o-ciclo-empírico-de-observação-a-hipótese-testável"><i class="fa fa-check"></i><b>1.1.1</b> O ciclo empírico: de observação a hipótese testável</a></li>
+<li class="chapter" data-level="1.1.2" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html#observação-vs.-experimentação-por-que-controlado-importa"><i class="fa fa-check"></i><b>1.1.2</b> Observação vs. experimentação: por que “controlado” importa</a></li>
+<li class="chapter" data-level="1.1.3" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html#uma-nota-histórica-quantificar-controlar-e-só-depois-formalizar"><i class="fa fa-check"></i><b>1.1.3</b> Uma nota histórica: quantificar, controlar, e só depois formalizar</a></li>
+<li class="chapter" data-level="1.1.4" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html#confusão-confounding-o-problema-que-a-aleatorização-resolve"><i class="fa fa-check"></i><b>1.1.4</b> Confusão (<em>confounding</em>): o problema que a aleatorização resolve</a></li>
+</ul></li>
+<li class="chapter" data-level="1.2" data-path="unidades.html"><a href="unidades.html"><i class="fa fa-check"></i><b>1.2</b> Unidades experimentais e unidades amostrais</a></li>
+<li class="chapter" data-level="1.3" data-path="fontes-variacao.html"><a href="fontes-variacao.html"><i class="fa fa-check"></i><b>1.3</b> Fontes de variação</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="fontes-variacao.html"><a href="fontes-variacao.html#aditividade-aleatorizacao"><i class="fa fa-check"></i><b>1.3.1</b> Por que essa decomposição força a forma aditiva do modelo</a></li>
+<li class="chapter" data-level="1.3.2" data-path="fontes-variacao.html"><a href="fontes-variacao.html#fatores-niveis"><i class="fa fa-check"></i><b>1.3.2</b> Fatores e níveis</a></li>
+</ul></li>
+<li class="chapter" data-level="1.4" data-path="tres-aspectos.html"><a href="tres-aspectos.html"><i class="fa fa-check"></i><b>1.4</b> Os três aspectos do delineamento experimental</a>
+<ul>
+<li class="chapter" data-level="1.4.1" data-path="tres-aspectos.html"><a href="tres-aspectos.html#repetição-replicação"><i class="fa fa-check"></i><b>1.4.1</b> Repetição (replicação)</a></li>
+<li class="chapter" data-level="1.4.2" data-path="tres-aspectos.html"><a href="tres-aspectos.html#aleatorização"><i class="fa fa-check"></i><b>1.4.2</b> Aleatorização</a></li>
+<li class="chapter" data-level="1.4.3" data-path="tres-aspectos.html"><a href="tres-aspectos.html#neyman-rubin"><i class="fa fa-check"></i><b>1.4.3</b> Por que a aleatorização funciona: o modelo de resultados potenciais</a></li>
+<li class="chapter" data-level="1.4.4" data-path="tres-aspectos.html"><a href="tres-aspectos.html#ate-binario"><i class="fa fa-check"></i><b>1.4.4</b> Um terceiro domínio: resultados potenciais binários em um teste A/B</a></li>
+<li class="chapter" data-level="1.4.5" data-path="tres-aspectos.html"><a href="tres-aspectos.html#validade-externa"><i class="fa fa-check"></i><b>1.4.5</b> Validade interna e validade externa</a></li>
+<li class="chapter" data-level="1.4.6" data-path="tres-aspectos.html"><a href="tres-aspectos.html#amostragem-e-desenho"><i class="fa fa-check"></i><b>1.4.6</b> O elo entre amostragem e planejamento de experimentos</a></li>
+<li class="chapter" data-level="1.4.7" data-path="tres-aspectos.html"><a href="tres-aspectos.html#controle-local-blocagem"><i class="fa fa-check"></i><b>1.4.7</b> Controle local (blocagem)</a></li>
+<li class="chapter" data-level="1.4.8" data-path="tres-aspectos.html"><a href="tres-aspectos.html#senhora-cha"><i class="fa fa-check"></i><b>1.4.8</b> Os três pilares num só experimento: a senhora que toma chá</a></li>
+</ul></li>
+<li class="chapter" data-level="1.5" data-path="qpdac.html"><a href="qpdac.html"><i class="fa fa-check"></i><b>1.5</b> Do princípio ao processo: o ciclo QPDAC</a></li>
+<li class="chapter" data-level="1.6" data-path="resumo-do-capítulo.html"><a href="resumo-do-capítulo.html"><i class="fa fa-check"></i><b>1.6</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="modelos-lineares.html"><a href="modelos-lineares.html"><i class="fa fa-check"></i><b>2</b> Introdução aos modelos lineares</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="populacao-conceitual.html"><a href="populacao-conceitual.html"><i class="fa fa-check"></i><b>2.1</b> Da população conceitual de respostas ao modelo linear</a></li>
+<li class="chapter" data-level="2.2" data-path="hasse.html"><a href="hasse.html"><i class="fa fa-check"></i><b>2.2</b> Diagramas de Hasse: a estrutura do delineamento antes da álgebra</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="hasse.html"><a href="hasse.html#o-diagrama-como-um-retrato-da-estrutura-do-dado"><i class="fa fa-check"></i><b>2.2.1</b> O diagrama como um retrato da estrutura do dado</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="modelo-geral.html"><a href="modelo-geral.html"><i class="fa fa-check"></i><b>2.3</b> O modelo linear geral</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="modelo-geral.html"><a href="modelo-geral.html#porque-xbeta-mais-erro"><i class="fa fa-check"></i><b>2.3.1</b> Por que esta é a forma natural, não arbitrária, do modelo</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="minimos-quadrados.html"><a href="minimos-quadrados.html"><i class="fa fa-check"></i><b>2.4</b> Estimação por mínimos quadrados</a></li>
+<li class="chapter" data-level="2.5" data-path="estimabilidade.html"><a href="estimabilidade.html"><i class="fa fa-check"></i><b>2.5</b> Estimabilidade de funções lineares dos parâmetros</a>
+<ul>
+<li class="chapter" data-level="2.5.1" data-path="estimabilidade.html"><a href="estimabilidade.html#svd-moore-penrose"><i class="fa fa-check"></i><b>2.5.1</b> A pseudoinversa de Moore-Penrose via decomposição em valores singulares</a></li>
+</ul></li>
+<li class="chapter" data-level="2.6" data-path="gauss-markov.html"><a href="gauss-markov.html"><i class="fa fa-check"></i><b>2.6</b> O teorema de Gauss-Markov e o BLUE (melhor estimador linear não viesado)</a></li>
+<li class="chapter" data-level="2.7" data-path="matriz-projecao.html"><a href="matriz-projecao.html"><i class="fa fa-check"></i><b>2.7</b> A matriz de projeção</a>
+<ul>
+<li class="chapter" data-level="2.7.1" data-path="matriz-projecao.html"><a href="matriz-projecao.html#soma-quadrados-total"><i class="fa fa-check"></i><b>2.7.1</b> A soma de quadrados total como forma quadrática</a></li>
+</ul></li>
+<li class="chapter" data-level="2.8" data-path="modelo-particionado.html"><a href="modelo-particionado.html"><i class="fa fa-check"></i><b>2.8</b> O modelo linear particionado</a></li>
+<li class="chapter" data-level="2.9" data-path="fwl.html"><a href="fwl.html"><i class="fa fa-check"></i><b>2.9</b> O teorema de Frisch-Waugh-Lovell</a>
+<ul>
+<li class="chapter" data-level="2.9.1" data-path="fwl.html"><a href="fwl.html#fwl-experimentos"><i class="fa fa-check"></i><b>2.9.1</b> Conexão com planejamento de experimentos: por que a ANCOVA funciona</a></li>
+</ul></li>
+<li class="chapter" data-level="2.10" data-path="formas-quadraticas.html"><a href="formas-quadraticas.html"><i class="fa fa-check"></i><b>2.10</b> Distribuição de formas lineares e quadráticas</a></li>
+<li class="chapter" data-level="2.11" data-path="cnc-cap2.html"><a href="cnc-cap2.html"><i class="fa fa-check"></i><b>2.11</b> Controlado × não controlado: a variável omitida e a matriz <span class="math inline">\(\mathbf X\)</span></a></li>
+<li class="chapter" data-level="2.12" data-path="resumo-do-capítulo-1.html"><a href="resumo-do-capítulo-1.html"><i class="fa fa-check"></i><b>2.12</b> Resumo do capítulo</a>
+<ul>
+<li class="chapter" data-level="" data-path="resumo-do-capítulo-1.html"><a href="resumo-do-capítulo-1.html#uma-nota-sobre-notação-de-beta-genérico-a-tau-e-depois-a-alphabetagammadots"><i class="fa fa-check"></i>Uma nota sobre notação: de <span class="math inline">\(\beta\)</span> genérico a <span class="math inline">\(\tau\)</span>, e depois a <span class="math inline">\(\alpha,\beta,\gamma,\dots\)</span></a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="dca.html"><a href="dca.html"><i class="fa fa-check"></i><b>3</b> Delineamento completamente aleatorizado</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="principios-aleatorizacao.html"><a href="principios-aleatorizacao.html"><i class="fa fa-check"></i><b>3.1</b> Princípios de aleatorização: a ideia de um teste de aleatorização</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="principios-aleatorizacao.html"><a href="principios-aleatorizacao.html#randomizacao-df-f"><i class="fa fa-check"></i><b>3.1.1</b> De onde vêm os graus de liberdade <span class="math inline">\((2,33)\)</span>: a ponte entre aleatorização, variância decomposta e <span class="math inline">\(F\)</span></a></li>
+<li class="chapter" data-level="3.1.2" data-path="principios-aleatorizacao.html"><a href="principios-aleatorizacao.html#modelo-deduzido"><i class="fa fa-check"></i><b>3.1.2</b> O modelo linear deduzido da aleatorização</a></li>
+</ul></li>
+<li class="chapter" data-level="3.2" data-path="dca-uma-via.html"><a href="dca-uma-via.html"><i class="fa fa-check"></i><b>3.2</b> O delineamento completamente aleatorizado a uma via de classificação</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="dca-uma-via.html"><a href="dca-uma-via.html#modelo-dca"><i class="fa fa-check"></i><b>3.2.1</b> O modelo estatístico</a></li>
+<li class="chapter" data-level="3.2.2" data-path="dca-uma-via.html"><a href="dca-uma-via.html#matricial-dca"><i class="fa fa-check"></i><b>3.2.2</b> Notação matricial: o DCA como caso particular do modelo linear geral</a></li>
+<li class="chapter" data-level="3.2.3" data-path="dca-uma-via.html"><a href="dca-uma-via.html#potencial-causal"><i class="fa fa-check"></i><b>3.2.3</b> Resultados potenciais e o estimando causal</a></li>
+<li class="chapter" data-level="3.2.4" data-path="dca-uma-via.html"><a href="dca-uma-via.html#ic-dca"><i class="fa fa-check"></i><b>3.2.4</b> Estimação e intervalos de confiança</a></li>
+<li class="chapter" data-level="3.2.5" data-path="dca-uma-via.html"><a href="dca-uma-via.html#anova-dca"><i class="fa fa-check"></i><b>3.2.5</b> A tabela de análise de variância</a></li>
+<li class="chapter" data-level="3.2.6" data-path="dca-uma-via.html"><a href="dca-uma-via.html#numero-replicas-dca"><i class="fa fa-check"></i><b>3.2.6</b> Número de réplicas necessário</a></li>
+<li class="chapter" data-level="3.2.7" data-path="dca-uma-via.html"><a href="dca-uma-via.html#dca-feijao"><i class="fa fa-check"></i><b>3.2.7</b> Um segundo exemplo, com dado real: fertilizante em feijão</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html"><i class="fa fa-check"></i><b>3.3</b> Subamostragem em um DCA</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#dados-submuestreo"><i class="fa fa-check"></i><b>3.3.1</b> Como são os dados: uma linha por subamostra</a></li>
+<li class="chapter" data-level="3.3.2" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#modelo-submuestreo"><i class="fa fa-check"></i><b>3.3.2</b> O modelo com dois níveis de erro</a></li>
+<li class="chapter" data-level="3.3.3" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#o-diagrama-de-hasse-da-subamostragem-aninhamento-em-duas-camadas"><i class="fa fa-check"></i><b>3.3.3</b> O diagrama de Hasse da subamostragem: aninhamento em duas camadas</a></li>
+<li class="chapter" data-level="3.3.4" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#anova-submuestreo"><i class="fa fa-check"></i><b>3.3.4</b> ANOVA com subamostragem</a></li>
+<li class="chapter" data-level="3.3.5" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#amostra-submuestreo"><i class="fa fa-check"></i><b>3.3.5</b> Tamanho de amostra com subamostragem</a></li>
+</ul></li>
+<li class="chapter" data-level="3.4" data-path="dca-efeitos-aleatorios.html"><a href="dca-efeitos-aleatorios.html"><i class="fa fa-check"></i><b>3.4</b> O modelo de efeitos aleatórios</a>
+<ul>
+<li class="chapter" data-level="3.4.1" data-path="dca-efeitos-aleatorios.html"><a href="dca-efeitos-aleatorios.html#modelo-aleatorio"><i class="fa fa-check"></i><b>3.4.1</b> Quando os tratamentos são uma amostra aleatória</a></li>
+<li class="chapter" data-level="3.4.2" data-path="dca-efeitos-aleatorios.html"><a href="dca-efeitos-aleatorios.html#anova-aleatorio"><i class="fa fa-check"></i><b>3.4.2</b> ANOVA e componentes de variância</a></li>
+<li class="chapter" data-level="3.4.3" data-path="dca-efeitos-aleatorios.html"><a href="dca-efeitos-aleatorios.html#amostra-aleatorio"><i class="fa fa-check"></i><b>3.4.3</b> Tamanho de amostra no modelo de efeitos aleatórios</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html"><i class="fa fa-check"></i><b>3.5</b> Verificação de pressupostos</a>
+<ul>
+<li class="chapter" data-level="3.5.1" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#normalidade-dca"><i class="fa fa-check"></i><b>3.5.1</b> Normalidade: gráfico Q-Q e testes formais</a></li>
+<li class="chapter" data-level="3.5.2" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#homocedasticidade-dca"><i class="fa fa-check"></i><b>3.5.2</b> Homogeneidade de variância</a></li>
+<li class="chapter" data-level="3.5.3" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#independencia-dca"><i class="fa fa-check"></i><b>3.5.3</b> Independência: resíduos contra a ordem de execução</a></li>
+<li class="chapter" data-level="3.5.4" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#transformacoes-dca"><i class="fa fa-check"></i><b>3.5.4</b> Transformações usuais</a></li>
+<li class="chapter" data-level="3.5.5" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#feijao-limitrofe"><i class="fa fa-check"></i><b>3.5.5</b> Um resultado limítrofe: o feijão revisitado</a></li>
+</ul></li>
+<li class="chapter" data-level="3.6" data-path="contrastes.html"><a href="contrastes.html"><i class="fa fa-check"></i><b>3.6</b> Contrastes e comparações múltiplas</a>
+<ul>
+<li class="chapter" data-level="3.6.1" data-path="contrastes.html"><a href="contrastes.html#dados-scripts"><i class="fa fa-check"></i><b>3.6.1</b> Os dados e a ANOVA global</a></li>
+<li class="chapter" data-level="3.6.2" data-path="contrastes.html"><a href="contrastes.html#definição-esperança-e-variância-de-um-contraste"><i class="fa fa-check"></i><b>3.6.2</b> Definição, esperança e variância de um contraste</a></li>
+<li class="chapter" data-level="3.6.3" data-path="contrastes.html"><a href="contrastes.html#contraste-normalizado"><i class="fa fa-check"></i><b>3.6.3</b> Normalização e intervalo de confiança</a></li>
+<li class="chapter" data-level="3.6.4" data-path="contrastes.html"><a href="contrastes.html#soma-de-quadrados-de-um-contraste-e-sua-distribuição"><i class="fa fa-check"></i><b>3.6.4</b> Soma de quadrados de um contraste e sua distribuição</a></li>
+<li class="chapter" data-level="3.6.5" data-path="contrastes.html"><a href="contrastes.html#notação-matricial-contraste-como-forma-linear-e-quadrática"><i class="fa fa-check"></i><b>3.6.5</b> Notação matricial: contraste como forma linear e quadrática</a></li>
+<li class="chapter" data-level="3.6.6" data-path="contrastes.html"><a href="contrastes.html#contrastes-ortogonais"><i class="fa fa-check"></i><b>3.6.6</b> Contrastes ortogonais</a></li>
+<li class="chapter" data-level="3.6.7" data-path="contrastes.html"><a href="contrastes.html#contraste-a-mao"><i class="fa fa-check"></i><b>3.6.7</b> Um contraste calculado à mão</a></li>
+<li class="chapter" data-level="3.6.8" data-path="contrastes.html"><a href="contrastes.html#contrastes-nao-ortogonais"><i class="fa fa-check"></i><b>3.6.8</b> Contrastes não ortogonais</a></li>
+<li class="chapter" data-level="3.6.9" data-path="contrastes.html"><a href="contrastes.html#contrastes-respostas"><i class="fa fa-check"></i><b>3.6.9</b> O que os contrastes respondem nestes dados</a></li>
+</ul></li>
+<li class="chapter" data-level="3.7" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html"><i class="fa fa-check"></i><b>3.7</b> Procedimentos de comparação múltipla</a>
+<ul>
+<li class="chapter" data-level="3.7.1" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#fwer"><i class="fa fa-check"></i><b>3.7.1</b> O que significa controlar a taxa de erro por família</a></li>
+<li class="chapter" data-level="3.7.2" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#data-snooping"><i class="fa fa-check"></i><b>3.7.2</b> O perigo do “data snooping”</a></li>
+<li class="chapter" data-level="3.7.3" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#dms"><i class="fa fa-check"></i><b>3.7.3</b> A estrutura comum: a diferença mínima significativa</a></li>
+<li class="chapter" data-level="3.7.4" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#lsd-de-fisher"><i class="fa fa-check"></i><b>3.7.4</b> LSD de Fisher</a></li>
+<li class="chapter" data-level="3.7.5" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#método-de-scheffé"><i class="fa fa-check"></i><b>3.7.5</b> Método de Scheffé</a></li>
+<li class="chapter" data-level="3.7.6" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#método-de-bonferroni"><i class="fa fa-check"></i><b>3.7.6</b> Método de Bonferroni</a></li>
+<li class="chapter" data-level="3.7.7" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#tukey-hsd-honestly-significant-difference"><i class="fa fa-check"></i><b>3.7.7</b> Tukey HSD (<em>honestly significant difference</em>)</a></li>
+<li class="chapter" data-level="3.7.8" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#comparação-com-um-grupo-controle-dunnett"><i class="fa fa-check"></i><b>3.7.8</b> Comparação com um grupo controle: Dunnett</a></li>
+<li class="chapter" data-level="3.7.9" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#teste-de-amplitude-múltipla-de-duncan"><i class="fa fa-check"></i><b>3.7.9</b> Teste de amplitude múltipla de Duncan</a></li>
+<li class="chapter" data-level="3.7.10" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#student-newman-keuls-snk"><i class="fa fa-check"></i><b>3.7.10</b> Student-Newman-Keuls (SNK)</a></li>
+<li class="chapter" data-level="3.7.11" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#duncan-passo-a-passo"><i class="fa fa-check"></i><b>3.7.11</b> O teste de Duncan passo a passo, com dados reais</a></li>
+<li class="chapter" data-level="3.7.12" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#ordenamento"><i class="fa fa-check"></i><b>3.7.12</b> A questão do ordenamento: procedimentos em etapas</a></li>
+<li class="chapter" data-level="3.7.13" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#reguas-dados"><i class="fa fa-check"></i><b>3.7.13</b> Todos os procedimentos nos mesmos dados</a></li>
+<li class="chapter" data-level="3.7.14" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#agrupamento-de-tratamentos-compact-letter-display"><i class="fa fa-check"></i><b>3.7.14</b> Agrupamento de tratamentos (<em>compact letter display</em>)</a></li>
+<li class="chapter" data-level="3.7.15" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#scott-knott"><i class="fa fa-check"></i><b>3.7.15</b> Scott-Knott: grupos que não se sobrepõem</a></li>
+<li class="chapter" data-level="3.7.16" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#ranking-scripts"><i class="fa fa-check"></i><b>3.7.16</b> Ordenamento como pergunta: quem é o mais lento?</a></li>
+<li class="chapter" data-level="3.7.17" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#fwer-simulada"><i class="fa fa-check"></i><b>3.7.17</b> Quanto custa ser liberal: o FWER simulado</a></li>
+<li class="chapter" data-level="3.7.18" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#snooping-pratica"><i class="fa fa-check"></i><b>3.7.18</b> <em>Data snooping</em> na prática</a></li>
+<li class="chapter" data-level="3.7.19" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#comparacoes-respostas"><i class="fa fa-check"></i><b>3.7.19</b> O que as comparações múltiplas respondem nestes dados</a></li>
+</ul></li>
+<li class="chapter" data-level="3.8" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html"><i class="fa fa-check"></i><b>3.8</b> Polinômios ortogonais</a>
+<ul>
+<li class="chapter" data-level="3.8.1" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#dados-cafeina"><i class="fa fa-check"></i><b>3.8.1</b> Os dados</a></li>
+<li class="chapter" data-level="3.8.2" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#esperança-variância-e-soma-de-quadrados"><i class="fa fa-check"></i><b>3.8.2</b> Esperança, variância e soma de quadrados</a></li>
+<li class="chapter" data-level="3.8.3" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#de-onde-vêm-os-coeficientes"><i class="fa fa-check"></i><b>3.8.3</b> De onde vêm os coeficientes</a></li>
+<li class="chapter" data-level="3.8.4" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#a-matriz-de-polinômios-ortogonais-como-parte-de-mathbf-x"><i class="fa fa-check"></i><b>3.8.4</b> A matriz de polinômios ortogonais como parte de <span class="math inline">\(\mathbf X\)</span></a></li>
+<li class="chapter" data-level="3.8.5" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#poly-a-mao"><i class="fa fa-check"></i><b>3.8.5</b> Os componentes calculados à mão</a></li>
+<li class="chapter" data-level="3.8.6" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#falta-ajuste-poly"><i class="fa fa-check"></i><b>3.8.6</b> Falta de ajuste: a parábola basta?</a></li>
+<li class="chapter" data-level="3.8.7" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#quartico-acaso"><i class="fa fa-check"></i><b>3.8.7</b> O quártico significativo: efeito real ou acaso?</a></li>
+<li class="chapter" data-level="3.8.8" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#dose-otima"><i class="fa fa-check"></i><b>3.8.8</b> De volta à escala da dose: a equação e a dose ótima</a></li>
+<li class="chapter" data-level="3.8.9" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#poly-armadilhas"><i class="fa fa-check"></i><b>3.8.9</b> Doses não igualmente espaçadas e a ordem dos níveis</a></li>
+<li class="chapter" data-level="3.8.10" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#cafeina-respostas"><i class="fa fa-check"></i><b>3.8.10</b> O que os dados de cafeína respondem</a></li>
+</ul></li>
+<li class="chapter" data-level="3.9" data-path="ancova.html"><a href="ancova.html"><i class="fa fa-check"></i><b>3.9</b> Análise de covariância (ANCOVA)</a>
+<ul>
+<li class="chapter" data-level="3.9.1" data-path="ancova.html"><a href="ancova.html#o-modelo"><i class="fa fa-check"></i><b>3.9.1</b> O modelo</a></li>
+<li class="chapter" data-level="3.9.2" data-path="ancova.html"><a href="ancova.html#ancova-em-notação-matricial-mais-uma-coluna-em-mathbf-x"><i class="fa fa-check"></i><b>3.9.2</b> ANCOVA em notação matricial: mais uma coluna em <span class="math inline">\(\mathbf X\)</span></a></li>
+<li class="chapter" data-level="3.9.3" data-path="ancova.html"><a href="ancova.html#a-tabela-de-anova-ajustada-pela-covariável"><i class="fa fa-check"></i><b>3.9.3</b> A tabela de ANOVA ajustada pela covariável</a></li>
+<li class="chapter" data-level="3.9.4" data-path="ancova.html"><a href="ancova.html#ancova-pos-tratamento"><i class="fa fa-check"></i><b>3.9.4</b> Covariável pós-tratamento: o erro que a primeira pergunta antecipa</a></li>
+</ul></li>
+<li class="chapter" data-level="3.10" data-path="kruskal-wallis.html"><a href="kruskal-wallis.html"><i class="fa fa-check"></i><b>3.10</b> Teste de Kruskal-Wallis</a>
+<ul>
+<li class="chapter" data-level="3.10.1" data-path="kruskal-wallis.html"><a href="kruskal-wallis.html#o-que-muda-em-relação-à-anova"><i class="fa fa-check"></i><b>3.10.1</b> O que muda em relação à ANOVA</a></li>
+</ul></li>
+<li class="chapter" data-level="3.11" data-path="cnc-cap3.html"><a href="cnc-cap3.html"><i class="fa fa-check"></i><b>3.11</b> Controlado × não controlado: o teste <span class="math inline">\(F\)</span> quando ninguém sorteou</a></li>
+<li class="chapter" data-level="3.12" data-path="resumo-do-capítulo-2.html"><a href="resumo-do-capítulo-2.html"><i class="fa fa-check"></i><b>3.12</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="blocos.html"><a href="blocos.html"><i class="fa fa-check"></i><b>4</b> Delineamentos com fontes de bloqueio</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="dbca.html"><a href="dbca.html"><i class="fa fa-check"></i><b>4.1</b> O delineamento em blocos completos aleatorizados (DBCA)</a>
+<ul>
+<li class="chapter" data-level="4.1.1" data-path="dbca.html"><a href="dbca.html#motivação-o-que-dá-errado-sem-controle-local-fatores-confundidos"><i class="fa fa-check"></i><b>4.1.1</b> Motivação: o que dá errado sem controle local — fatores confundidos</a></li>
+<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#dbca-campo"><i class="fa fa-check"></i><b>4.1.2</b> Um campo com gradiente: o que o bloco faz</a></li>
+<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#dbca-definicao"><i class="fa fa-check"></i><b>4.1.3</b> Definição e sorteio</a></li>
+<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#dbca-populacao"><i class="fa fa-check"></i><b>4.1.4</b> Da população conceitual ao modelo: o sorteio cria o erro</a></li>
+<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#dbca-matricial"><i class="fa fa-check"></i><b>4.1.5</b> O modelo em notação matricial: posto, estimadores e ortogonalidade</a></li>
+<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#dbca-anova"><i class="fa fa-check"></i><b>4.1.6</b> Partição das somas de quadrados e tabela de ANOVA</a></li>
+<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#dbca-bloco-aleatorio"><i class="fa fa-check"></i><b>4.1.7</b> Bloco aleatório</a></li>
+<li class="chapter" data-level="4.1.8" data-path="dbca.html"><a href="dbca.html#tukey-nao-aditividade"><i class="fa fa-check"></i><b>4.1.8</b> O teste de não aditividade de Tukey</a></li>
+<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#dbca-faltante"><i class="fa fa-check"></i><b>4.1.9</b> Dados faltantes: a fórmula de Yates</a></li>
+<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dbca-eficiencia"><i class="fa fa-check"></i><b>4.1.10</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#dbca-pepino"><i class="fa fa-check"></i><b>4.1.11</b> Exemplo completo: irrigação, silício e altura de pepineiros</a></li>
+<li class="chapter" data-level="4.1.12" data-path="dbca.html"><a href="dbca.html#dbca-algodao"><i class="fa fa-check"></i><b>4.1.12</b> Segundo exemplo: potássio e resistência da fibra de algodão</a></li>
+<li class="chapter" data-level="4.1.13" data-path="dbca.html"><a href="dbca.html#dbca-simulacao"><i class="fa fa-check"></i><b>4.1.13</b> Quanto o bloco rende: simulação, teste de aleatorização e não aditividade</a></li>
+<li class="chapter" data-level="4.1.14" data-path="dbca.html"><a href="dbca.html#dbca-no-r"><i class="fa fa-check"></i><b>4.1.14</b> O DBCA no R: funções e roteiro</a></li>
+</ul></li>
+<li class="chapter" data-level="4.2" data-path="friedman.html"><a href="friedman.html"><i class="fa fa-check"></i><b>4.2</b> Teste de Friedman</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#friedman-postos"><i class="fa fa-check"></i><b>4.2.1</b> Postos dentro do bloco e a hipótese nula</a></li>
+<li class="chapter" data-level="4.2.2" data-path="friedman.html"><a href="friedman.html#friedman-estatistica"><i class="fa fa-check"></i><b>4.2.2</b> A estatística de Friedman e sua distribuição</a></li>
+<li class="chapter" data-level="4.2.3" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.3</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.4" data-path="friedman.html"><a href="friedman.html#friedman-hasse"><i class="fa fa-check"></i><b>4.2.4</b> Estrutura do DBCA de medidas repetidas</a></li>
+<li class="chapter" data-level="4.2.5" data-path="friedman.html"><a href="friedman.html#friedman-terapia"><i class="fa fa-check"></i><b>4.2.5</b> Exemplo: técnicas terapêuticas, bloco = paciente</a></li>
+<li class="chapter" data-level="4.2.6" data-path="friedman.html"><a href="friedman.html#friedman-likert"><i class="fa fa-check"></i><b>4.2.6</b> Exemplo: usabilidade de interfaces em escala Likert</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="bib.html"><a href="bib.html#bib-parametros"><i class="fa fa-check"></i><b>4.3.1</b> Por que balancear pares: parâmetros e identidades</a></li>
+<li class="chapter" data-level="4.3.2" data-path="bib.html"><a href="bib.html#bib-construcao"><i class="fa fa-check"></i><b>4.3.2</b> Construção e aleatorização de um BIB</a></li>
+<li class="chapter" data-level="4.3.3" data-path="bib.html"><a href="bib.html#bib-modelo"><i class="fa fa-check"></i><b>4.3.3</b> Modelo, equações normais reduzidas e ANOVA</a></li>
+<li class="chapter" data-level="4.3.4" data-path="bib.html"><a href="bib.html#bib-cafe"><i class="fa fa-check"></i><b>4.3.4</b> Exemplo: painel sensorial de cafés</a></li>
+<li class="chapter" data-level="4.3.5" data-path="bib.html"><a href="bib.html#bib-controle"><i class="fa fa-check"></i><b>4.3.5</b> Quem monta o bloco incompleto: controle e limites das conclusões</a></li>
+<li class="chapter" data-level="4.3.6" data-path="bib.html"><a href="bib.html#friedman-bib-no-r"><i class="fa fa-check"></i><b>4.3.6</b> Friedman e BIB no R</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html"><i class="fa fa-check"></i><b>4.4</b> Delineamento em quadrado latino</a>
+<ul>
+<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-motivacao"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes, e por que um bloqueio simples não basta</a></li>
+<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-definicao"><i class="fa fa-check"></i><b>4.4.2</b> Definição e geometria: o quadrado como fração do cubo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-aleatorizacao"><i class="fa fa-check"></i><b>4.4.3</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
+<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-modelo"><i class="fa fa-check"></i><b>4.4.4</b> O modelo, a forma matricial e a ANOVA</a></li>
+<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-hasse"><i class="fa fa-check"></i><b>4.4.5</b> Diagrama de Hasse do quadrado latino</a></li>
+<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.6</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
+<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-replicado"><i class="fa fa-check"></i><b>4.4.7</b> Quadrados latinos replicados</a></li>
+<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-adubos"><i class="fa fa-check"></i><b>4.4.8</b> Exemplo completo: quatro adubos com dois gradientes</a></li>
+<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-replicas"><i class="fa fa-check"></i><b>4.4.9</b> Exemplo: réplicas de quadrados</a></li>
+<li class="chapter" data-level="4.4.10" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.10</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
+<li class="chapter" data-level="4.4.11" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.11</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
+</ul></li>
+<li class="chapter" data-level="4.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html"><i class="fa fa-check"></i><b>4.5</b> Delineamento em quadrado greco-latino</a>
+<ul>
+<li class="chapter" data-level="4.5.1" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#mols"><i class="fa fa-check"></i><b>4.5.1</b> Quadrados latinos mutuamente ortogonais (MOLS): existência e o problema de Euler</a></li>
+<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-construcao-gf"><i class="fa fa-check"></i><b>4.5.2</b> Ortogonalidade e construção por corpos finitos</a></li>
+<li class="chapter" data-level="4.5.3" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-modelo"><i class="fa fa-check"></i><b>4.5.3</b> O modelo do greco-latino</a></li>
+<li class="chapter" data-level="4.5.4" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-polimeros"><i class="fa fa-check"></i><b>4.5.4</b> Exemplo: polímeros com três fontes de ruído</a></li>
+<li class="chapter" data-level="4.5.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-dois-fatores"><i class="fa fa-check"></i><b>4.5.5</b> A letra grega como segundo fator de tratamento</a></li>
+<li class="chapter" data-level="4.5.6" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-controle"><i class="fa fa-check"></i><b>4.5.6</b> Quadrado fixo ou sorteado: o que o balanceamento não controla</a></li>
+<li class="chapter" data-level="4.5.7" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-no-r"><i class="fa fa-check"></i><b>4.5.7</b> Quadrado latino e greco-latino no R</a></li>
+</ul></li>
+<li class="chapter" data-level="4.6" data-path="split-plot.html"><a href="split-plot.html"><i class="fa fa-check"></i><b>4.6</b> Parcelas subdivididas (<em>split-plot</em>)</a>
+<ul>
+<li class="chapter" data-level="4.6.1" data-path="split-plot.html"><a href="split-plot.html#dois-erros-experimentais-não-um"><i class="fa fa-check"></i><b>4.6.1</b> Dois erros experimentais, não um</a></li>
+<li class="chapter" data-level="4.6.2" data-path="split-plot.html"><a href="split-plot.html#por-que-o-teste-de-irrigação-usa-um-erro-diferente-do-teste-de-variedade"><i class="fa fa-check"></i><b>4.6.2</b> Por que o teste de irrigação usa um erro diferente do teste de variedade</a></li>
+</ul></li>
+<li class="chapter" data-level="4.7" data-path="cnc-cap4.html"><a href="cnc-cap4.html"><i class="fa fa-check"></i><b>4.7</b> Controlado × não controlado: o que o bloco controla e o que só o sorteio controla</a></li>
+<li class="chapter" data-level="4.8" data-path="resumo-do-capítulo-3.html"><a href="resumo-do-capítulo-3.html"><i class="fa fa-check"></i><b>4.8</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="fatoriais.html"><a href="fatoriais.html"><i class="fa fa-check"></i><b>5</b> Delineamentos com arranjos fatoriais</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#fatorial-vocabulario"><i class="fa fa-check"></i><b>5.1.1</b> Estruturas fatoriais e vocabulário</a></li>
+<li class="chapter" data-level="5.1.2" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#ofat-simulacao"><i class="fa fa-check"></i><b>5.1.2</b> O OFAT na prática: uma simulação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="modelo-axb.html"><a href="modelo-axb.html#intuicao-2x2"><i class="fa fa-check"></i><b>5.2.1</b> Construindo a intuição num 2×2</a></li>
+<li class="chapter" data-level="5.2.2" data-path="modelo-axb.html"><a href="modelo-axb.html#efeitos-desvios"><i class="fa fa-check"></i><b>5.2.2</b> Do 2×2 ao <span class="math inline">\(a\times b\)</span>: médias, efeitos e interação como desvios</a></li>
+<li class="chapter" data-level="5.2.3" data-path="modelo-axb.html"><a href="modelo-axb.html#graficos-perfil"><i class="fa fa-check"></i><b>5.2.3</b> Gráficos de perfil e o que eles dizem sobre a interação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.3" data-path="anova-axb.html"><a href="anova-axb.html"><i class="fa fa-check"></i><b>5.3</b> Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="anova-axb.html"><a href="anova-axb.html#medias-admissiveis"><i class="fa fa-check"></i><b>5.3.1</b> Médias parciais admissíveis: da estrutura à tabela</a></li>
+<li class="chapter" data-level="5.3.2" data-path="anova-axb.html"><a href="anova-axb.html#a-decomposição-em-geral"><i class="fa fa-check"></i><b>5.3.2</b> A decomposição em geral</a></li>
+<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#hasse-axb"><i class="fa fa-check"></i><b>5.3.3</b> A identidade nos dados e o diagrama de Hasse do A×B</a></li>
+<li class="chapter" data-level="5.3.4" data-path="anova-axb.html"><a href="anova-axb.html#axb-misto"><i class="fa fa-check"></i><b>5.3.4</b> Um fator aleatório: E[QM] no modelo misto</a></li>
+<li class="chapter" data-level="5.3.5" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.5</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.6" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq-ab"><i class="fa fa-check"></i><b>5.3.6</b> Exemplo: teste A/B com tráfego desigual</a></li>
+</ul></li>
+<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="matriz-axb.html"><a href="matriz-axb.html#matriz-axb-passos"><i class="fa fa-check"></i><b>5.4.1</b> A matriz passo a passo: posto, contrastes soma-zero e o teste de interação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.5" data-path="axbxc.html"><a href="axbxc.html"><i class="fa fa-check"></i><b>5.5</b> Fatoriais A×B×C: interações duplas e tripla</a>
+<ul>
+<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-quimico"><i class="fa fa-check"></i><b>5.5.1</b> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo</a></li>
+<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.2</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
+<li class="chapter" data-level="5.5.3" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.3</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
+</ul></li>
+<li class="chapter" data-level="5.6" data-path="fatoriais-blocos.html"><a href="fatoriais-blocos.html"><i class="fa fa-check"></i><b>5.6</b> Fatoriais de dois fatores em blocos completos</a></li>
+<li class="chapter" data-level="5.7" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html"><i class="fa fa-check"></i><b>5.7</b> Exemplos completos</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-pepino"><i class="fa fa-check"></i><b>5.7.1</b> Irrigação × silício no pepino: fatorial 2×4 em blocos</a></li>
+<li class="chapter" data-level="5.7.2" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-quimico"><i class="fa fa-check"></i><b>5.7.2</b> O engenheiro químico: um <span class="math inline">\(2^3\)</span> com réplicas</a></li>
+<li class="chapter" data-level="5.7.3" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-extracao"><i class="fa fa-check"></i><b>5.7.3</b> Extração de composto volátil: um <span class="math inline">\(3^3\)</span> com duas injeções</a></li>
+<li class="chapter" data-level="5.7.4" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-biodiesel"><i class="fa fa-check"></i><b>5.7.4</b> Quando a interação tripla é grande: biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.8</b> Controlado × não controlado: fatores que andam juntos</a>
+<ul>
+<li class="chapter" data-level="5.8.1" data-path="cnc-cap5.html"><a href="cnc-cap5.html#cnc-cap5-exemplos"><i class="fa fa-check"></i><b>5.8.1</b> Outros exemplos de fatores que andam juntos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="fatorial-no-r.html"><a href="fatorial-no-r.html"><i class="fa fa-check"></i><b>5.9</b> O fatorial no R</a></li>
+<li class="chapter" data-level="5.10" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.10</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="fatoriais-avancado.html"><a href="fatoriais-avancado.html"><i class="fa fa-check"></i><b>6</b> Fatoriais avançados: confusão, fracionamento e superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html"><i class="fa fa-check"></i><b>6.1</b> Fatoriais <span class="math inline">\(2^k\)</span>: notação e análise de variância (ANOVA)</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#cubo-2k"><i class="fa fa-check"></i><b>6.1.1</b> O <span class="math inline">\(2^3\)</span> como cubo: efeitos e interações em três dimensões</a></li>
+<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.2</b> Ortogonalidade da matriz de desenho</a></li>
+<li class="chapter" data-level="6.1.3" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.3</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.4" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#planta-piloto"><i class="fa fa-check"></i><b>6.1.4</b> Um exemplo feito à mão: a planta piloto</a></li>
+<li class="chapter" data-level="6.1.5" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#hasse-2k"><i class="fa fa-check"></i><b>6.1.5</b> O <span class="math inline">\(2^k\)</span> replicado: diagrama de Hasse e ANOVA</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="nao-replicado.html"><a href="nao-replicado.html"><i class="fa fa-check"></i><b>6.2</b> Análise de um fatorial <span class="math inline">\(2^k\)</span> não replicado</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-probabilidade-normal-half-normal-plot"><i class="fa fa-check"></i><b>6.2.1</b> Gráfico de probabilidade normal (half-normal plot)</a></li>
+<li class="chapter" data-level="6.2.2" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-pareto-dos-efeitos"><i class="fa fa-check"></i><b>6.2.2</b> Gráfico de Pareto dos efeitos</a></li>
+<li class="chapter" data-level="6.2.3" data-path="nao-replicado.html"><a href="nao-replicado.html#margem-de-erro-pelo-método-de-lenth"><i class="fa fa-check"></i><b>6.2.3</b> Margem de erro pelo método de Lenth</a></li>
+<li class="chapter" data-level="6.2.4" data-path="nao-replicado.html"><a href="nao-replicado.html#esparsidade"><i class="fa fa-check"></i><b>6.2.4</b> Sem repetição: esparsidade, Daniel e Lenth</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="confusao-2k.html"><a href="confusao-2k.html"><i class="fa fa-check"></i><b>6.3</b> Confusão em <span class="math inline">\(2^k\)</span>: designação de tratamentos a blocos</a>
+<ul>
+<li class="chapter" data-level="6.3.1" data-path="confusao-2k.html"><a href="confusao-2k.html#esquema-de-designação-o-contraste-definidor"><i class="fa fa-check"></i><b>6.3.1</b> Esquema de designação: o contraste definidor</a></li>
+<li class="chapter" data-level="6.3.2" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-projecao"><i class="fa fa-check"></i><b>6.3.2</b> Confusão como colinearidade em <span class="math inline">\(\mathbf{X}\)</span></a></li>
+<li class="chapter" data-level="6.3.3" data-path="confusao-2k.html"><a href="confusao-2k.html#confusão-total-vs.-confusão-parcial"><i class="fa fa-check"></i><b>6.3.3</b> Confusão total vs. confusão parcial</a></li>
+<li class="chapter" data-level="6.3.4" data-path="confusao-2k.html"><a href="confusao-2k.html#hasse-confusao"><i class="fa fa-check"></i><b>6.3.4</b> Visualizando a confusão com um diagrama de Hasse</a></li>
+<li class="chapter" data-level="6.3.5" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-piloto"><i class="fa fa-check"></i><b>6.3.5</b> A confusão no cubo do piloto</a></li>
+<li class="chapter" data-level="6.3.6" data-path="confusao-2k.html"><a href="confusao-2k.html#pontos-centrais-2k"><i class="fa fa-check"></i><b>6.3.6</b> Pontos centrais: curvatura e erro puro baratos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.4" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html"><i class="fa fa-check"></i><b>6.4</b> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span></a>
+<ul>
+<li class="chapter" data-level="6.4.1" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-dados"><i class="fa fa-check"></i><b>6.4.1</b> Os dados e o modelo</a></li>
+<li class="chapter" data-level="6.4.2" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-sem-repeticao"><i class="fa fa-check"></i><b>6.4.2</b> O mesmo <span class="math inline">\(2^4\)</span> sem repetição</a></li>
+<li class="chapter" data-level="6.4.3" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-confusao"><i class="fa fa-check"></i><b>6.4.3</b> Confusão no biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="6.5" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#energia-corte-3k"><i class="fa fa-check"></i><b>6.5.1</b> Por que três níveis, polinômios ortogonais e a energia de corte</a></li>
+<li class="chapter" data-level="6.5.2" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#blocos-3k"><i class="fa fa-check"></i><b>6.5.2</b> Confusão do <span class="math inline">\(3^k\)</span> em 3 blocos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.6</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<ul>
+<li class="chapter" data-level="6.6.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.6.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.6.2" data-path="fracionados.html"><a href="fracionados.html#fracionados-palavras"><i class="fa fa-check"></i><b>6.6.2</b> A menor fração, a projeção e a álgebra das palavras</a></li>
+<li class="chapter" data-level="6.6.3" data-path="fracionados.html"><a href="fracionados.html#resolucao"><i class="fa fa-check"></i><b>6.6.3</b> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra</a></li>
+<li class="chapter" data-level="6.6.4" data-path="fracionados.html"><a href="fracionados.html#biodiesel-meia-fracao"><i class="fa fa-check"></i><b>6.6.4</b> Exemplo: e se o biodiesel tivesse sido uma meia fração?</a></li>
+</ul></li>
+<li class="chapter" data-level="6.7" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.7</b> Rumo à otimização: superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.7.1" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#msr-introducao"><i class="fa fa-check"></i><b>6.7.1</b> Da pergunta “o que importa” à pergunta “qual é o ótimo”</a></li>
+<li class="chapter" data-level="6.7.2" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#secagem"><i class="fa fa-check"></i><b>6.7.2</b> Exemplo simulado: secagem de fruta, do primeiro fatorial ao ótimo</a></li>
+<li class="chapter" data-level="6.7.3" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#energia-corte-msr"><i class="fa fa-check"></i><b>6.7.3</b> Exemplo: energia de corte, um ponto de sela</a></li>
+</ul></li>
+<li class="chapter" data-level="6.8" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.8</b> Controlado × não controlado: confusão planejada e confusão acidental</a>
+<ul>
+<li class="chapter" data-level="6.8.1" data-path="cnc-cap6.html"><a href="cnc-cap6.html#cnc-cap6-biodiesel"><i class="fa fa-check"></i><b>6.8.1</b> A matriz de aliases e o biodiesel sem controle</a></li>
+</ul></li>
+<li class="chapter" data-level="6.9" data-path="fatoriais-avancado-no-r.html"><a href="fatoriais-avancado-no-r.html"><i class="fa fa-check"></i><b>6.9</b> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R</a></li>
+<li class="chapter" data-level="6.10" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.10</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="superficie-resposta-cap.html"><a href="superficie-resposta-cap.html"><i class="fa fa-check"></i><b>7</b> Metodologia de superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="superficie-resposta.html"><a href="superficie-resposta.html"><i class="fa fa-check"></i><b>7.1</b> Introdução à superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="7.1.1" data-path="superficie-resposta.html"><a href="superficie-resposta.html#ponto-estacionario"><i class="fa fa-check"></i><b>7.1.1</b> Classificando o ponto estacionário: gradiente e Hessiana</a></li>
+<li class="chapter" data-level="7.1.2" data-path="superficie-resposta.html"><a href="superficie-resposta.html#analise-canonica"><i class="fa fa-check"></i><b>7.1.2</b> Análise canônica: além de classificar, descrever a forma da superfície</a></li>
+<li class="chapter" data-level="7.1.3" data-path="superficie-resposta.html"><a href="superficie-resposta.html#ridge-analysis"><i class="fa fa-check"></i><b>7.1.3</b> Análise de ridge: otimizando dentro de um raio fixo da região experimental</a></li>
+</ul></li>
+<li class="chapter" data-level="7.2" data-path="steepest-ascent.html"><a href="steepest-ascent.html"><i class="fa fa-check"></i><b>7.2</b> O caminho de máxima inclinação: de um fatorial inicial até a região do ótimo</a></li>
+<li class="chapter" data-level="7.3" data-path="ccd.html"><a href="ccd.html"><i class="fa fa-check"></i><b>7.3</b> Delineamento composto central (CCD)</a></li>
+<li class="chapter" data-level="7.4" data-path="desejabilidade.html"><a href="desejabilidade.html"><i class="fa fa-check"></i><b>7.4</b> Otimização de múltiplas respostas: funções de desejabilidade</a></li>
+<li class="chapter" data-level="7.5" data-path="desenho-robusto.html"><a href="desenho-robusto.html"><i class="fa fa-check"></i><b>7.5</b> Desenho robusto: otimizando a média e a variância ao mesmo tempo</a>
+<ul>
+<li class="chapter" data-level="7.5.1" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-proposta-original-de-taguchi-e-por-que-ela-foi-revista"><i class="fa fa-check"></i><b>7.5.1</b> A proposta original de Taguchi, e por que ela foi revista</a></li>
+<li class="chapter" data-level="7.5.2" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-alternativa-duas-superfícies-de-resposta-uma-única-maquinaria"><i class="fa fa-check"></i><b>7.5.2</b> A alternativa: duas superfícies de resposta, uma única maquinaria</a></li>
+</ul></li>
+<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a>
+<ul>
+<li class="chapter" data-level="7.6.1" data-path="cnc-cap7.html"><a href="cnc-cap7.html#cnc-cap7-detalhe"><i class="fa fa-check"></i><b>7.6.1</b> Dados de acaso: o argumento em detalhe</a></li>
+</ul></li>
+<li class="chapter" data-level="7.7" data-path="resumo-do-capítulo-6.html"><a href="resumo-do-capítulo-6.html"><i class="fa fa-check"></i><b>7.7</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="7.8" data-path="fim-do-programa-do-semestre.html"><a href="fim-do-programa-do-semestre.html"><i class="fa fa-check"></i><b>7.8</b> Fim do programa do semestre</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="ab-bandits.html"><a href="ab-bandits.html"><i class="fa fa-check"></i><b>8</b> Experimentação em produtos digitais: testes A/B e bandits</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><i class="fa fa-check"></i><b>8.1</b> Parte I — Testes A/B como delineamento completamente aleatorizado</a>
+<ul>
+<li class="chapter" data-level="8.1.1" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html#ab-e-dca"><i class="fa fa-check"></i><b>8.1.1</b> Um teste A/B é um delineamento completamente aleatorizado</a></li>
+<li class="chapter" data-level="8.1.2" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html#ab-dificuldades"><i class="fa fa-check"></i><b>8.1.2</b> Por que testes A/B em produtos digitais são estatisticamente difíceis</a></li>
+<li class="chapter" data-level="8.1.3" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html#ab-peeking"><i class="fa fa-check"></i><b>8.1.3</b> O problema do “peeking”</a></li>
+<li class="chapter" data-level="8.1.4" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html#ab-winners-curse"><i class="fa fa-check"></i><b>8.1.4</b> Vício do vencedor (<em>winner’s curse</em>)</a></li>
+</ul></li>
+<li class="chapter" data-level="8.2" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><i class="fa fa-check"></i><b>8.2</b> Parte II — Bandits: quando explorar e quando explotar</a>
+<ul>
+<li class="chapter" data-level="8.2.1" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#bandits-motivacao"><i class="fa fa-check"></i><b>8.2.1</b> Exploração, explotação e a definição de arrependimento (<em>regret</em>)</a></li>
+<li class="chapter" data-level="8.2.2" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#bandits-ucb1"><i class="fa fa-check"></i><b>8.2.2</b> Upper Confidence Bound (UCB1): otimismo perante a incerteza</a></li>
+<li class="chapter" data-level="8.2.3" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#bandits-thompson"><i class="fa fa-check"></i><b>8.2.3</b> Thompson sampling: uma solução bayesiana</a></li>
+<li class="chapter" data-level="8.2.4" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#bandits-vs-ab"><i class="fa fa-check"></i><b>8.2.4</b> Horizonte fixo ou bandit?</a></li>
+<li class="chapter" data-level="8.2.5" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#outros-topicos"><i class="fa fa-check"></i><b>8.2.5</b> Outros tópicos modernos</a></li>
+</ul></li>
+<li class="chapter" data-level="8.3" data-path="cnc-cap8.html"><a href="cnc-cap8.html"><i class="fa fa-check"></i><b>8.3</b> Controlado × não controlado: teste A/B, bandit e adesão voluntária</a></li>
+<li class="chapter" data-level="8.4" data-path="resumo-do-capítulo-7.html"><a href="resumo-do-capítulo-7.html"><i class="fa fa-check"></i><b>8.4</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="8.5" data-path="encerrando-o-livro.html"><a href="encerrando-o-livro.html"><i class="fa fa-check"></i><b>8.5</b> Encerrando o livro</a></li>
+</ul></li>
+<li class="divider"></li>
+<li><a href="https://raydonal.github.io/matd48/" target="_blank">MATD48 — Página do curso</a></li>
+<li style="padding: 0.5em 15px; font-size: 0.8em; color: #888;">© 2026 R. Ospina Martínez — UFBA.<br>Versão preliminar. Uso restrito aos alunos de MATD48.</li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Planejamento e Análise de Experimentos</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="biodiesel-2k" class="section level2 hasAnchor" number="6.4">
+<h2><span class="header-section-number">6.4</span> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span><a href="biodiesel-2k.html#biodiesel-2k" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="biodiesel-dados" class="section level3 hasAnchor" number="6.4.1">
+<h3><span class="header-section-number">6.4.1</span> Os dados e o modelo<a href="biodiesel-2k.html#biodiesel-dados" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="rendimento-de-biodiesel-o-problema" class="section level4 hasAnchor" number="6.4.1.1">
+<h4><span class="header-section-number">6.4.1.1</span> Rendimento de biodiesel: o problema<a href="biodiesel-2k.html#rendimento-de-biodiesel-o-problema" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Uma planta piloto de biodiesel testa <strong>quatro fatores</strong> de processo em dois níveis codificados:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Fator</th>
+<th>Variável</th>
+<th>Letra de Yates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A — razão molar álcool:óleo</td>
+<td><code>Relacion</code></td>
+<td><span class="math inline">\(a\)</span></td>
+</tr>
+<tr class="even">
+<td>B — tipo de catalisador</td>
+<td><code>Catalizador</code></td>
+<td><span class="math inline">\(b\)</span></td>
+</tr>
+<tr class="odd">
+<td>C — temperatura de reação</td>
+<td><code>Temperatura</code></td>
+<td><span class="math inline">\(c\)</span></td>
+</tr>
+<tr class="even">
+<td>D — agente de purificação</td>
+<td><code>Agente</code></td>
+<td><span class="math inline">\(d\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Fatorial <span class="math inline">\(2^4\)</span> completo: 16 tratamentos, <strong>duas repetições</strong> cada (32 corridas). Resposta: rendimento de biodiesel (%).</p>
+<p><strong>Pergunta causal:</strong> para cada corrida há 16 resultados potenciais <span class="math inline">\(Y(\text{trat})\)</span>, um por tratamento; queremos as diferenças médias entre eles (efeitos principais e interações), para decidir a combinação de processo com maior rendimento. As corridas foram feitas em ordem sorteada, e é isso que faz <span class="math inline">\(\bar y(+) - \bar y(-)\)</span> estimar a diferença causal.</p>
+</div>
+<div id="os-dados-na-ordem-padrão" class="section level4 hasAnchor" number="6.4.1.2">
+<h4><span class="header-section-number">6.4.1.2</span> Os dados na ordem padrão<a href="biodiesel-2k.html#os-dados-na-ordem-padrão" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="font-size: 12.5px; width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Trat
+</th>
+<th style="text-align:center;">
+A
+</th>
+<th style="text-align:center;">
+B
+</th>
+<th style="text-align:center;">
+C
+</th>
+<th style="text-align:center;">
+D
+</th>
+<th style="text-align:center;">
+Rep. 1
+</th>
+<th style="text-align:center;">
+Rep. 2
+</th>
+<th style="text-align:center;">
+Média
+</th>
+<th style="text-align:center;">
+Dif.
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+<ol style="list-style-type: decimal">
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+69.5
+</td>
+<td style="text-align:center;">
+77.5
+</td>
+<td style="text-align:center;">
+73.50
+</td>
+<td style="text-align:center;">
+8.0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+a
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+81.9
+</td>
+<td style="text-align:center;">
+74.1
+</td>
+<td style="text-align:center;">
+78.00
+</td>
+<td style="text-align:center;">
+-7.8
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+b
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+88.0
+</td>
+<td style="text-align:center;">
+95.3
+</td>
+<td style="text-align:center;">
+91.65
+</td>
+<td style="text-align:center;">
+7.3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+ab
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+70.4
+</td>
+<td style="text-align:center;">
+63.0
+</td>
+<td style="text-align:center;">
+66.70
+</td>
+<td style="text-align:center;">
+-7.4
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+c
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+83.2
+</td>
+<td style="text-align:center;">
+82.7
+</td>
+<td style="text-align:center;">
+82.95
+</td>
+<td style="text-align:center;">
+-0.5
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+ac
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+73.4
+</td>
+<td style="text-align:center;">
+82.2
+</td>
+<td style="text-align:center;">
+77.80
+</td>
+<td style="text-align:center;">
+8.8
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+bc
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+79.6
+</td>
+<td style="text-align:center;">
+86.9
+</td>
+<td style="text-align:center;">
+83.25
+</td>
+<td style="text-align:center;">
+7.3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+abc
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+85.1
+</td>
+<td style="text-align:center;">
+83.5
+</td>
+<td style="text-align:center;">
+84.30
+</td>
+<td style="text-align:center;">
+-1.6
+</td>
+</tr>
+</tbody>
+</table>
+<table class="table" style="font-size: 12.5px; width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Trat
+</th>
+<th style="text-align:center;">
+A
+</th>
+<th style="text-align:center;">
+B
+</th>
+<th style="text-align:center;">
+C
+</th>
+<th style="text-align:center;">
+D
+</th>
+<th style="text-align:center;">
+Rep. 1
+</th>
+<th style="text-align:center;">
+Rep. 2
+</th>
+<th style="text-align:center;">
+Média
+</th>
+<th style="text-align:center;">
+Dif.
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+d
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+80.5
+</td>
+<td style="text-align:center;">
+79.9
+</td>
+<td style="text-align:center;">
+80.20
+</td>
+<td style="text-align:center;">
+-0.6
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+ad
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+80.9
+</td>
+<td style="text-align:center;">
+78.5
+</td>
+<td style="text-align:center;">
+79.70
+</td>
+<td style="text-align:center;">
+-2.4
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+bd
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+83.1
+</td>
+<td style="text-align:center;">
+73.8
+</td>
+<td style="text-align:center;">
+78.45
+</td>
+<td style="text-align:center;">
+-9.3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+abd
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+75.2
+</td>
+<td style="text-align:center;">
+65.3
+</td>
+<td style="text-align:center;">
+70.25
+</td>
+<td style="text-align:center;">
+-9.9
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+cd
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+81.2
+</td>
+<td style="text-align:center;">
+81.6
+</td>
+<td style="text-align:center;">
+81.40
+</td>
+<td style="text-align:center;">
+0.4
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+acd
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+80.9
+</td>
+<td style="text-align:center;">
+90.8
+</td>
+<td style="text-align:center;">
+85.85
+</td>
+<td style="text-align:center;">
+9.9
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+bcd
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+75.2
+</td>
+<td style="text-align:center;">
+76.5
+</td>
+<td style="text-align:center;">
+75.85
+</td>
+<td style="text-align:center;">
+1.3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+abcd
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+87.6
+</td>
+<td style="text-align:center;">
+89.8
+</td>
+<td style="text-align:center;">
+88.70
+</td>
+<td style="text-align:center;">
+2.2
+</td>
+</tr>
+</tbody>
+</table></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ol>
+<p>A metade da esquerda é um <span class="math inline">\(2^3\)</span> em <span class="math inline">\(A, B, C\)</span> com <span class="math inline">\(D-\)</span>; a da direita, o mesmo <span class="math inline">\(2^3\)</span> com <span class="math inline">\(D+\)</span>. Rendimentos de 63,0% a 95,3%. As diferenças entre repetições chegam a 9,9 pontos (<span class="math inline">\(ab\)</span>): o ruído não é pequeno.</p>
+</div>
+<div id="primeira-olhada-as-32-corridas" class="section level4 hasAnchor" number="6.4.1.3">
+<h4><span class="header-section-number">6.4.1.3</span> Primeira olhada: as 32 corridas<a href="biodiesel-2k.html#primeira-olhada-as-32-corridas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-bio-explor"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-bio-explor-1.png" alt="As 32 corridas do 2⁴ do biodiesel em ordem padrão: os pontos são as duas repetições de cada tratamento e o traço é a média do tratamento." width="80%" />
+<p class="caption">
+Figura 6.34: As 32 corridas do 2⁴ do biodiesel em ordem padrão: os pontos são as duas repetições de cada tratamento e o traço é a média do tratamento.
+</p>
+</div>
+<p>Cada traço é a média do tratamento; os pontos são as duas repetições. Não há um fator que, sozinho, separe as médias altas das baixas: os melhores (<span class="math inline">\(b\)</span>, 91,7%; <span class="math inline">\(abcd\)</span>, 88,7%) e os piores (<span class="math inline">\(ab\)</span>, 66,7%) diferem em vários fatores ao mesmo tempo. Sinal de <strong>interações</strong>.</p>
+</div>
+<div id="o-cubo-de-a-b-c-média-sobre-d" class="section level4 hasAnchor" number="6.4.1.4">
+<h4><span class="header-section-number">6.4.1.4</span> O cubo de A, B, C (média sobre D)<a href="biodiesel-2k.html#o-cubo-de-a-b-c-média-sobre-d" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Gire o cubo: cada vértice é a média de 4 corridas (2 níveis de D × 2 repetições). Procure o padrão de <strong>tetraedros</strong>: os vértices <span class="math inline">\(a, b, c, abc\)</span> (número ímpar de letras) contra <span class="math inline">\((1), ab, ac, bc\)</span> — se um tetraedro for sistematicamente mais alto, há interação tripla <span class="math inline">\(ABC\)</span>.</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-bio-cubo3d"></span>
+<div id="htmlwidget-6411a661476a468ac57a" style="width:80%;height:360px;" class="plotly html-widget"></div>
+<script type="application/json" data-for="htmlwidget-6411a661476a468ac57a">{"x":{"visdat":{"1026c62e3fa98":["function () ","plotlyVisDat"]},"cur_data":"1026c62e3fa98","attrs":{"1026c62e3fa98":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,null,-1,-1,null,-1,-1,null,1,1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1,null],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":4},"hoverinfo":"skip","showlegend":false,"inherit":true},"1026c62e3fa98.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,-1,1,-1,1,-1,1],"y":[-1,-1,1,1,-1,-1,1,1],"z":[-1,-1,-1,-1,1,1,1,1],"type":"scatter3d","mode":"markers+text","text":["(1): 76.8","a: 78.8","b: 85.0","ab: 68.5","c: 82.2","ac: 81.8","bc: 79.6","abc: 86.5"],"textposition":"top center","textfont":{"size":13},"hovertext":["<b>(1)<\/b><br>A: razão molar = -1, B: catalisador = -1, C: temperatura = -1<br>média = 76.85 (n = 4)","<b>a<\/b><br>A: razão molar = +1, B: catalisador = -1, C: temperatura = -1<br>média = 78.85 (n = 4)","<b>b<\/b><br>A: razão molar = -1, B: catalisador = +1, C: temperatura = -1<br>média = 85.05 (n = 4)","<b>ab<\/b><br>A: razão molar = +1, B: catalisador = +1, C: temperatura = -1<br>média = 68.475 (n = 4)","<b>c<\/b><br>A: razão molar = -1, B: catalisador = -1, C: temperatura = +1<br>média = 82.175 (n = 4)","<b>ac<\/b><br>A: razão molar = +1, B: catalisador = -1, C: temperatura = +1<br>média = 81.825 (n = 4)","<b>bc<\/b><br>A: razão molar = -1, B: catalisador = +1, C: temperatura = +1<br>média = 79.55 (n = 4)","<b>abc<\/b><br>A: razão molar = +1, B: catalisador = +1, C: temperatura = +1<br>média = 86.5 (n = 4)"],"hoverinfo":"text","showlegend":false,"marker":{"size":11,"color":[76.849999999999994,78.849999999999994,85.049999999999997,68.474999999999994,82.174999999999997,81.825000000000003,79.549999999999997,86.5],"colorscale":"Viridis","showscale":true,"colorbar":{"title":"Rendimiento","len":0.59999999999999998},"line":{"color":"white","width":1}},"inherit":true}},"layout":{"height":360,"margin":{"b":0,"l":0,"t":0,"r":0},"scene":{"xaxis":{"title":"A: razão molar","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"yaxis":{"title":"B: catalisador","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"zaxis":{"title":"C: temperatura","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"aspectmode":"cube","camera":{"eye":{"x":1.75,"y":-1.2,"z":0.84999999999999998}}},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"data":[{"x":[-1,1,null,-1,-1,null,-1,-1,null,1,1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":4},"hoverinfo":["skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip"],"showlegend":false,"marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"frame":null},{"x":[-1,1,-1,1,-1,1,-1,1],"y":[-1,-1,1,1,-1,-1,1,1],"z":[-1,-1,-1,-1,1,1,1,1],"type":"scatter3d","mode":"markers+text","text":["(1): 76.8","a: 78.8","b: 85.0","ab: 68.5","c: 82.2","ac: 81.8","bc: 79.6","abc: 86.5"],"textposition":["top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["<b>(1)<\/b><br>A: razão molar = -1, B: catalisador = -1, C: temperatura = -1<br>média = 76.85 (n = 4)","<b>a<\/b><br>A: razão molar = +1, B: catalisador = -1, C: temperatura = -1<br>média = 78.85 (n = 4)","<b>b<\/b><br>A: razão molar = -1, B: catalisador = +1, C: temperatura = -1<br>média = 85.05 (n = 4)","<b>ab<\/b><br>A: razão molar = +1, B: catalisador = +1, C: temperatura = -1<br>média = 68.475 (n = 4)","<b>c<\/b><br>A: razão molar = -1, B: catalisador = -1, C: temperatura = +1<br>média = 82.175 (n = 4)","<b>ac<\/b><br>A: razão molar = +1, B: catalisador = -1, C: temperatura = +1<br>média = 81.825 (n = 4)","<b>bc<\/b><br>A: razão molar = -1, B: catalisador = +1, C: temperatura = +1<br>média = 79.55 (n = 4)","<b>abc<\/b><br>A: razão molar = +1, B: catalisador = +1, C: temperatura = +1<br>média = 86.5 (n = 4)"],"hoverinfo":["text","text","text","text","text","text","text","text"],"showlegend":false,"marker":{"color":[76.849999999999994,78.849999999999994,85.049999999999997,68.474999999999994,82.174999999999997,81.825000000000003,79.549999999999997,86.5],"size":11,"colorscale":"Viridis","showscale":true,"colorbar":{"title":"Rendimiento","len":0.59999999999999998},"line":{"color":"white","width":1}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"line":{"color":"rgba(255,127,14,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p class="caption">
+Figura 6.35: O cubo de razão molar (A), catalisador (B) e temperatura (C) do biodiesel, com o rendimento médio em cada vértice (média sobre o agente de purificação D).
+</p>
+</div>
+</div>
+<div id="o-24-inteiro-dois-cubos-lado-a-lado" class="section level4 hasAnchor" number="6.4.1.5">
+<h4><span class="header-section-number">6.4.1.5</span> O <span class="math inline">\(2^4\)</span> inteiro: dois cubos lado a lado<a href="biodiesel-2k.html#o-24-inteiro-dois-cubos-lado-a-lado" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Gire: o cubo da <strong>esquerda</strong> é <span class="math inline">\(D-\)</span> e o da <strong>direita</strong> é <span class="math inline">\(D+\)</span> (mesmas posições de <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span>). Passe o mouse para ver a média de cada tratamento. Compare o mesmo vértice nos dois cubos: a diferença é o efeito de <span class="math inline">\(D\)</span> naquele tratamento, e ela <strong>muda de sinal</strong> de vértice para vértice.</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-bio-2cubos"></span>
+<div id="htmlwidget-c52e5e2e7e92be097ae2" style="width:80%;height:360px;" class="plotly html-widget"></div>
+<script type="application/json" data-for="htmlwidget-c52e5e2e7e92be097ae2">{"x":{"visdat":{"1026c4cc4ed75":["function () ","plotlyVisDat"]},"cur_data":"1026c4cc4ed75","attrs":{"1026c4cc4ed75":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-4,-2,-4,-2,-4,-2,-4,-2],"y":[-1,-1,1,1,-1,-1,1,1],"z":[-1,-1,-1,-1,1,1,1,1],"type":"scatter3d","mode":"markers+text","name":"D − (cubo da esquerda)","text":["(1)","a","b","ab","c","ac","bc","abc"],"textposition":"top center","textfont":{"size":13},"hovertext":["A (deslocado por D) = -4<br>B = -1<br>C = -1<br><b>(1)<\/b><br>média = 73,50%","A (deslocado por D) = -2<br>B = -1<br>C = -1<br><b>a<\/b><br>média = 78,00%","A (deslocado por D) = -4<br>B = 1<br>C = -1<br><b>b<\/b><br>média = 91,65%","A (deslocado por D) = -2<br>B = 1<br>C = -1<br><b>ab<\/b><br>média = 66,70%","A (deslocado por D) = -4<br>B = -1<br>C = 1<br><b>c<\/b><br>média = 82,95%","A (deslocado por D) = -2<br>B = -1<br>C = 1<br><b>ac<\/b><br>média = 77,80%","A (deslocado por D) = -4<br>B = 1<br>C = 1<br><b>bc<\/b><br>média = 83,25%","A (deslocado por D) = -2<br>B = 1<br>C = 1<br><b>abc<\/b><br>média = 84,30%"],"hoverinfo":"text","marker":{"size":9,"color":"#1f6fb2","line":{"color":"white","width":1}},"inherit":true},"1026c4cc4ed75.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[2,4,2,4,2,4,2,4],"y":[-1,-1,1,1,-1,-1,1,1],"z":[-1,-1,-1,-1,1,1,1,1],"type":"scatter3d","mode":"markers+text","name":"D + (cubo da direita)","text":["d","ad","bd","abd","cd","acd","bcd","abcd"],"textposition":"top center","textfont":{"size":13},"hovertext":["A (deslocado por D) = 2<br>B = -1<br>C = -1<br><b>d<\/b><br>média = 80,20%","A (deslocado por D) = 4<br>B = -1<br>C = -1<br><b>ad<\/b><br>média = 79,70%","A (deslocado por D) = 2<br>B = 1<br>C = -1<br><b>bd<\/b><br>média = 78,45%","A (deslocado por D) = 4<br>B = 1<br>C = -1<br><b>abd<\/b><br>média = 70,25%","A (deslocado por D) = 2<br>B = -1<br>C = 1<br><b>cd<\/b><br>média = 81,40%","A (deslocado por D) = 4<br>B = -1<br>C = 1<br><b>acd<\/b><br>média = 85,85%","A (deslocado por D) = 2<br>B = 1<br>C = 1<br><b>bcd<\/b><br>média = 75,85%","A (deslocado por D) = 4<br>B = 1<br>C = 1<br><b>abcd<\/b><br>média = 88,70%"],"hoverinfo":"text","marker":{"size":9,"color":"#c46a00","line":{"color":"white","width":1}},"inherit":true},"1026c4cc4ed75.2":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-4,-2,null,-4,-4,null,-4,-4,null,-2,-2,null,-2,-2,null,-4,-2,null,-4,-4,null,-2,-2,null,-4,-2,null,-4,-4,null,-2,-2,null,-4,-2,null],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1,null],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":3},"hoverinfo":"skip","showlegend":false,"inherit":true},"1026c4cc4ed75.3":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[2,4,null,2,2,null,2,2,null,4,4,null,4,4,null,2,4,null,2,2,null,4,4,null,2,4,null,2,2,null,4,4,null,2,4,null],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1,null],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":3},"hoverinfo":"skip","showlegend":false,"inherit":true}},"layout":{"height":360,"margin":{"b":0,"l":0,"t":0,"r":0},"scene":{"xaxis":{"title":"A  (esq.: D−  |  dir.: D+)","range":[-4.5999999999999996,4.5999999999999996],"zeroline":false,"tickvals":[-4,-2,2,4],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"yaxis":{"title":"B","range":[-1.5,1.5],"zeroline":false,"tickvals":[],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"zaxis":{"title":"C","range":[-1.5,1.5],"zeroline":false,"tickvals":[],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"aspectmode":"data","camera":{"eye":{"x":0.40000000000000002,"y":-2,"z":0.90000000000000002}}},"legend":{"orientation":"h","y":-0.02},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["toImage"]},"data":[{"x":[-4,-2,-4,-2,-4,-2,-4,-2],"y":[-1,-1,1,1,-1,-1,1,1],"z":[-1,-1,-1,-1,1,1,1,1],"type":"scatter3d","mode":"markers+text","name":"D − (cubo da esquerda)","text":["(1)","a","b","ab","c","ac","bc","abc"],"textposition":["top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["A (deslocado por D) = -4<br>B = -1<br>C = -1<br><b>(1)<\/b><br>média = 73,50%","A (deslocado por D) = -2<br>B = -1<br>C = -1<br><b>a<\/b><br>média = 78,00%","A (deslocado por D) = -4<br>B = 1<br>C = -1<br><b>b<\/b><br>média = 91,65%","A (deslocado por D) = -2<br>B = 1<br>C = -1<br><b>ab<\/b><br>média = 66,70%","A (deslocado por D) = -4<br>B = -1<br>C = 1<br><b>c<\/b><br>média = 82,95%","A (deslocado por D) = -2<br>B = -1<br>C = 1<br><b>ac<\/b><br>média = 77,80%","A (deslocado por D) = -4<br>B = 1<br>C = 1<br><b>bc<\/b><br>média = 83,25%","A (deslocado por D) = -2<br>B = 1<br>C = 1<br><b>abc<\/b><br>média = 84,30%"],"hoverinfo":["text","text","text","text","text","text","text","text"],"marker":{"color":"#1f6fb2","size":9,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"frame":null},{"x":[2,4,2,4,2,4,2,4],"y":[-1,-1,1,1,-1,-1,1,1],"z":[-1,-1,-1,-1,1,1,1,1],"type":"scatter3d","mode":"markers+text","name":"D + (cubo da direita)","text":["d","ad","bd","abd","cd","acd","bcd","abcd"],"textposition":["top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["A (deslocado por D) = 2<br>B = -1<br>C = -1<br><b>d<\/b><br>média = 80,20%","A (deslocado por D) = 4<br>B = -1<br>C = -1<br><b>ad<\/b><br>média = 79,70%","A (deslocado por D) = 2<br>B = 1<br>C = -1<br><b>bd<\/b><br>média = 78,45%","A (deslocado por D) = 4<br>B = 1<br>C = -1<br><b>abd<\/b><br>média = 70,25%","A (deslocado por D) = 2<br>B = -1<br>C = 1<br><b>cd<\/b><br>média = 81,40%","A (deslocado por D) = 4<br>B = -1<br>C = 1<br><b>acd<\/b><br>média = 85,85%","A (deslocado por D) = 2<br>B = 1<br>C = 1<br><b>bcd<\/b><br>média = 75,85%","A (deslocado por D) = 4<br>B = 1<br>C = 1<br><b>abcd<\/b><br>média = 88,70%"],"hoverinfo":["text","text","text","text","text","text","text","text"],"marker":{"color":"#c46a00","size":9,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"line":{"color":"rgba(255,127,14,1)"},"frame":null},{"x":[-4,-2,null,-4,-4,null,-4,-4,null,-2,-2,null,-2,-2,null,-4,-2,null,-4,-4,null,-2,-2,null,-4,-2,null,-4,-4,null,-2,-2,null,-4,-2],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":3},"hoverinfo":["skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip"],"showlegend":false,"marker":{"color":"rgba(44,160,44,1)","line":{"color":"rgba(44,160,44,1)"}},"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"frame":null},{"x":[2,4,null,2,2,null,2,2,null,4,4,null,4,4,null,2,4,null,2,2,null,4,4,null,2,4,null,2,2,null,4,4,null,2,4],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":3},"hoverinfo":["skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip"],"showlegend":false,"marker":{"color":"rgba(214,39,40,1)","line":{"color":"rgba(214,39,40,1)"}},"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p class="caption">
+Figura 6.36: O 2⁴ do biodiesel inteiro como dois cubos lado a lado: o da esquerda com o agente D no nível baixo e o da direita com D no nível alto.
+</p>
+</div>
+</div>
+<div id="o-modelo-escalar-e-matricial" class="section level4 hasAnchor" number="6.4.1.6">
+<h4><span class="header-section-number">6.4.1.6</span> O modelo, escalar e matricial<a href="biodiesel-2k.html#o-modelo-escalar-e-matricial" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Com <span class="math inline">\(x_{1}, \dots, x_{4} \in \{-1, +1\}\)</span> e <span class="math inline">\(t = 1, 2\)</span> repetições:</p>
+<p><span class="math display">\[y_{it} = \beta_0 + \sum_{j}\beta_j x_{ij} + \sum_{j&lt;l}\beta_{jl}x_{ij}x_{il} + \sum_{j&lt;l&lt;m}\beta_{jlm}x_{ij}x_{il}x_{im} + \beta_{1234}x_{i1}x_{i2}x_{i3}x_{i4} + \varepsilon_{it}\]</span></p>
+<p><span class="math inline">\(\mathbf Y = \mathbf X\boldsymbol\beta + \boldsymbol\varepsilon\)</span>, com <span class="math inline">\(\mathbf X\)</span> de dimensão <span class="math inline">\(32 \times 16\)</span> (intercepto + 4 + 6 + 4 + 1 colunas):</p>
+<div class="sourceCode" id="cb585"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb585-1"><a href="biodiesel-2k.html#cb585-1" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente, <span class="at">data =</span> bio24)</span>
+<span id="cb585-2"><a href="biodiesel-2k.html#cb585-2" tabindex="-1"></a><span class="fu">dim</span>(X)</span></code></pre></div>
+<pre><code>## [1] 32 16</code></pre>
+<div class="sourceCode" id="cb587"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb587-1"><a href="biodiesel-2k.html#cb587-1" tabindex="-1"></a>XtX <span class="ot">&lt;-</span> <span class="fu">t</span>(X) <span class="sc">%*%</span> X</span>
+<span id="cb587-2"><a href="biodiesel-2k.html#cb587-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">fora_da_diagonal_todos_zero =</span> <span class="fu">all</span>(XtX[<span class="fu">upper.tri</span>(XtX)] <span class="sc">==</span> <span class="dv">0</span>), <span class="at">diagonal =</span> <span class="fu">unique</span>(<span class="fu">diag</span>(XtX)))</span></code></pre></div>
+<pre><code>## fora_da_diagonal_todos_zero                    diagonal 
+##                           1                          32</code></pre>
+<p><span class="math inline">\(\mathbf X&#39;\mathbf X = 32\,\mathbf I_{16}\)</span>: cada um dos 16 coeficientes é <span class="math inline">\(\hat\beta_j = \mathbf x_j&#39;\mathbf Y/32\)</span>, independente dos outros.</p>
+</div>
+<div id="da-ortogonalidade-ao-contraste-nos-dados" class="section level4 hasAnchor" number="6.4.1.7">
+<h4><span class="header-section-number">6.4.1.7</span> Da ortogonalidade ao contraste, nos dados<a href="biodiesel-2k.html#da-ortogonalidade-ao-contraste-nos-dados" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb589"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb589-1"><a href="biodiesel-2k.html#cb589-1" tabindex="-1"></a>xa <span class="ot">&lt;-</span> X[, <span class="st">&quot;Relacion&quot;</span>]</span>
+<span id="cb589-2"><a href="biodiesel-2k.html#cb589-2" tabindex="-1"></a>y  <span class="ot">&lt;-</span> bio24<span class="sc">$</span>Rendimiento</span>
+<span id="cb589-3"><a href="biodiesel-2k.html#cb589-3" tabindex="-1"></a><span class="fu">c</span>(<span class="at">contraste =</span> <span class="fu">sum</span>(xa <span class="sc">*</span> y),</span>
+<span id="cb589-4"><a href="biodiesel-2k.html#cb589-4" tabindex="-1"></a>  <span class="at">efeito_por_contraste =</span> <span class="fu">sum</span>(xa <span class="sc">*</span> y) <span class="sc">/</span> (<span class="dv">32</span> <span class="sc">/</span> <span class="dv">2</span>),</span>
+<span id="cb589-5"><a href="biodiesel-2k.html#cb589-5" tabindex="-1"></a>  <span class="at">efeito_por_lm =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(Rendimiento <span class="sc">~</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente,</span>
+<span id="cb589-6"><a href="biodiesel-2k.html#cb589-6" tabindex="-1"></a>                                       <span class="at">data =</span> bio24))[<span class="st">&quot;Relacion&quot;</span>]))</span></code></pre></div>
+<pre><code>##            contraste efeito_por_contraste        efeito_por_lm 
+##            -31.90000             -1.99375             -1.99375</code></pre>
+<p>O mesmo número, por duas contas: contraste <span class="math inline">\(/(N/2)\)</span> e <span class="math inline">\(2\hat\beta\)</span>. Agora o algoritmo de Yates nas 16 médias da ordem padrão:</p>
+<div class="sourceCode" id="cb591"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb591-1"><a href="biodiesel-2k.html#cb591-1" tabindex="-1"></a>ef_y16 <span class="ot">&lt;-</span> <span class="fu">yates</span>(bio_cel<span class="sc">$</span>media)[[<span class="dv">5</span>]] <span class="sc">/</span> <span class="dv">8</span>          <span class="co"># 4 passadas; contraste de médias / 2^(k-1)</span></span>
+<span id="cb591-2"><a href="biodiesel-2k.html#cb591-2" tabindex="-1"></a><span class="fu">names</span>(ef_y16) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Média&quot;</span>, bio_cel<span class="sc">$</span>trat[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">%&gt;%</span> <span class="fu">toupper</span>())</span>
+<span id="cb591-3"><a href="biodiesel-2k.html#cb591-3" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> <span class="fu">lm</span>(Rendimiento <span class="sc">~</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente, <span class="at">data =</span> bio24)</span>
+<span id="cb591-4"><a href="biodiesel-2k.html#cb591-4" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">sort</span>(ef_y16[<span class="sc">-</span><span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">sort</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">coef</span>(fit_full)[<span class="sc">-</span><span class="dv">1</span>])))   <span class="co"># diferença máxima: zero</span></span></code></pre></div>
+<pre><code>## [1] 1.676437e-14</code></pre>
+</div>
+<div id="as-15-estimativas" class="section level4 hasAnchor" number="6.4.1.8">
+<h4><span class="header-section-number">6.4.1.8</span> As 15 estimativas<a href="biodiesel-2k.html#as-15-estimativas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+Termo
+</th>
+<th style="text-align:center;">
+Contraste
+</th>
+<th style="text-align:center;">
+Efeito
+</th>
+<th style="text-align:center;">
+β̂
+</th>
+<th style="text-align:center;">
+SQ
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+A
+</td>
+<td style="text-align:center;">
+-31,9
+</td>
+<td style="text-align:center;">
+-1,994
+</td>
+<td style="text-align:center;">
+-0,997
+</td>
+<td style="text-align:center;">
+31,80
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+B
+</td>
+<td style="text-align:center;">
+-0,5
+</td>
+<td style="text-align:center;">
+-0,031
+</td>
+<td style="text-align:center;">
+-0,016
+</td>
+<td style="text-align:center;">
+0,01
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+C
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+83,3
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+5,206
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+2,603
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+216,84
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+D
+</td>
+<td style="text-align:center;">
+4,5
+</td>
+<td style="text-align:center;">
+0,281
+</td>
+<td style="text-align:center;">
+0,141
+</td>
+<td style="text-align:center;">
+0,63
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+AB
+</td>
+<td style="text-align:center;">
+-45,1
+</td>
+<td style="text-align:center;">
+-2,819
+</td>
+<td style="text-align:center;">
+-1,409
+</td>
+<td style="text-align:center;">
+63,56
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+AC
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+84,7
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+5,294
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+2,647
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+224,19
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+BC
+</td>
+<td style="text-align:center;">
+16,9
+</td>
+<td style="text-align:center;">
+1,056
+</td>
+<td style="text-align:center;">
+0,528
+</td>
+<td style="text-align:center;">
+8,93
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+AD
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+66,3
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+4,144
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+2,072
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+137,37
+</td>
+</tr>
+</tbody>
+</table>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+Termo
+</th>
+<th style="text-align:center;">
+Contraste
+</th>
+<th style="text-align:center;">
+Efeito
+</th>
+<th style="text-align:center;">
+β̂
+</th>
+<th style="text-align:center;">
+SQ
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+BD
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+-55,1
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+-3,444
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+-1,722
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+94,88
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+CD
+</td>
+<td style="text-align:center;">
+9,5
+</td>
+<td style="text-align:center;">
+0,594
+</td>
+<td style="text-align:center;">
+0,297
+</td>
+<td style="text-align:center;">
+2,82
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+ABC
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+103,5
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+6,469
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+3,234
+</td>
+<td style="text-align:center;font-weight: bold;color: rgba(196, 106, 0, 1) !important;">
+334,76
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ABD
+</td>
+<td style="text-align:center;">
+47,9
+</td>
+<td style="text-align:center;">
+2,994
+</td>
+<td style="text-align:center;">
+1,497
+</td>
+<td style="text-align:center;">
+71,70
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ACD
+</td>
+<td style="text-align:center;">
+19,3
+</td>
+<td style="text-align:center;">
+1,206
+</td>
+<td style="text-align:center;">
+0,603
+</td>
+<td style="text-align:center;">
+11,64
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+BCD
+</td>
+<td style="text-align:center;">
+17,1
+</td>
+<td style="text-align:center;">
+1,069
+</td>
+<td style="text-align:center;">
+0,534
+</td>
+<td style="text-align:center;">
+9,14
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ABCD
+</td>
+<td style="text-align:center;">
+-39,1
+</td>
+<td style="text-align:center;">
+-2,444
+</td>
+<td style="text-align:center;">
+-1,222
+</td>
+<td style="text-align:center;">
+47,78
+</td>
+</tr>
+</tbody>
+</table>
+<p>Efeito <span class="math inline">\(=\)</span> contraste <span class="math inline">\(/16 = 2\hat\beta\)</span>; SQ <span class="math inline">\(=\)</span> contraste <span class="math inline">\(^2/32\)</span>. Em laranja, <span class="math inline">\(p &lt; 0{,}05\)</span> na ANOVA. O maior efeito é a tripla <span class="math inline">\(ABC\)</span> (6,47), seguido de <span class="math inline">\(AC\)</span> (5,29) e <span class="math inline">\(C\)</span> (5,21).</p>
+</div>
+<div id="anova-completa-do-24-replicado" class="section level4 hasAnchor" number="6.4.1.9">
+<h4><span class="header-section-number">6.4.1.9</span> ANOVA completa do <span class="math inline">\(2^4\)</span> replicado<a href="biodiesel-2k.html#anova-completa-do-24-replicado" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb593"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb593-1"><a href="biodiesel-2k.html#cb593-1" tabindex="-1"></a><span class="fu">anova</span>(fit_full)</span></code></pre></div>
+<pre><code>## Analysis of Variance Table
+## 
+## Response: Rendimiento
+##                                         Df Sum Sq Mean Sq F value    Pr(&gt;F)    
+## Relacion                                 1  31.80   31.80  1.5378 0.2328312    
+## Catalizador                              1   0.01    0.01  0.0004 0.9847330    
+## Temperatura                              1 216.84  216.84 10.4857 0.0051477 ** 
+## Agente                                   1   0.63    0.63  0.0306 0.8633287    
+## Relacion:Catalizador                     1  63.56   63.56  3.0737 0.0987034 .  
+## Relacion:Temperatura                     1 224.19  224.19 10.8411 0.0045905 ** 
+## Catalizador:Temperatura                  1   8.93    8.93  0.4316 0.5205445    
+## Relacion:Agente                          1 137.37  137.37  6.6425 0.0202521 *  
+## Catalizador:Agente                       1  94.88   94.88  4.5879 0.0479308 *  
+## Temperatura:Agente                       1   2.82    2.82  0.1364 0.7167476    
+## Relacion:Catalizador:Temperatura         1 334.76  334.76 16.1878 0.0009825 ***
+## Relacion:Catalizador:Agente              1  71.70   71.70  3.4672 0.0810674 .  
+## Relacion:Temperatura:Agente              1  11.64   11.64  0.5629 0.4639905    
+## Catalizador:Temperatura:Agente           1   9.14    9.14  0.4419 0.5156868    
+## Relacion:Catalizador:Temperatura:Agente  1  47.78   47.78  2.3103 0.1480368    
+## Residuals                               16 330.88   20.68                      
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p>Cada linha tem 1 gl; o resíduo tem <span class="math inline">\(2^4(2-1) = 16\)</span> gl e é <strong>erro puro</strong> (só discordância entre repetições). <span class="math inline">\(QM_{\text{Res}} =\)</span> 20,68.</p>
+</div>
+<div id="lendo-a-anova" class="section level4 hasAnchor" number="6.4.1.10">
+<h4><span class="header-section-number">6.4.1.10</span> Lendo a ANOVA<a href="biodiesel-2k.html#lendo-a-anova" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Com <span class="math inline">\(\alpha = 0{,}05\)</span> são significativos 5 termos:</p>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+Termo
+</th>
+<th style="text-align:left;">
+Nome
+</th>
+<th style="text-align:center;">
+Efeito
+</th>
+<th style="text-align:center;">
+F
+</th>
+<th style="text-align:center;">
+p
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+ABC
+</td>
+<td style="text-align:left;">
+razão:catalisador:temperatura
+</td>
+<td style="text-align:center;">
+6,47
+</td>
+<td style="text-align:center;">
+16,19
+</td>
+<td style="text-align:center;">
+&lt; 0,001
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+AC
+</td>
+<td style="text-align:left;">
+razão:temperatura
+</td>
+<td style="text-align:center;">
+5,29
+</td>
+<td style="text-align:center;">
+10,84
+</td>
+<td style="text-align:center;">
+0,005
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+C
+</td>
+<td style="text-align:left;">
+temperatura
+</td>
+<td style="text-align:center;">
+5,21
+</td>
+<td style="text-align:center;">
+10,49
+</td>
+<td style="text-align:center;">
+0,005
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+AD
+</td>
+<td style="text-align:left;">
+razão:agente
+</td>
+<td style="text-align:center;">
+4,14
+</td>
+<td style="text-align:center;">
+6,64
+</td>
+<td style="text-align:center;">
+0,020
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+BD
+</td>
+<td style="text-align:left;">
+catalisador:agente
+</td>
+<td style="text-align:center;">
+-3,44
+</td>
+<td style="text-align:center;">
+4,59
+</td>
+<td style="text-align:center;">
+0,048
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A tripla <strong>razão × catalisador × temperatura</strong> (<span class="math inline">\(ABC\)</span>) domina: <span class="math inline">\(F =\)</span> 16,19. Pela regra de interpretação, nenhum de <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(AB\)</span>, <span class="math inline">\(AC\)</span>, <span class="math inline">\(BC\)</span> pode ser lido isoladamente.</li>
+<li><span class="math inline">\(A\)</span> e <span class="math inline">\(B\)</span> isolados têm <span class="math inline">\(p =\)</span> 0,233 e 0,985: <strong>não</strong> quer dizer que razão e catalisador “não importam” — quer dizer que seus efeitos <strong>trocam de sinal</strong> conforme os outros fatores e se cancelam na média.</li>
+<li><span class="math inline">\(D\)</span> (agente) não tem efeito médio (<span class="math inline">\(p =\)</span> 0,863), mas interage com <span class="math inline">\(A\)</span> e com <span class="math inline">\(B\)</span>.</li>
+</ul>
+</div>
+<div id="erro-puro-a-partir-das-duplicatas" class="section level4 hasAnchor" number="6.4.1.11">
+<h4><span class="header-section-number">6.4.1.11</span> Erro puro a partir das duplicatas<a href="biodiesel-2k.html#erro-puro-a-partir-das-duplicatas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Com 2 repetições por tratamento, <span class="math inline">\(S^2 = \sum d_i^2 / (2g)\)</span> com <span class="math inline">\(g = 16\)</span> gl — o mesmo <span class="math inline">\(QM_{\text{Res}}\)</span> do modelo saturado:</p>
+<div class="sourceCode" id="cb595"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb595-1"><a href="biodiesel-2k.html#cb595-1" tabindex="-1"></a>g  <span class="ot">&lt;-</span> <span class="fu">nrow</span>(bio_cel)</span>
+<span id="cb595-2"><a href="biodiesel-2k.html#cb595-2" tabindex="-1"></a>S2 <span class="ot">&lt;-</span> <span class="fu">sum</span>(bio_cel<span class="sc">$</span>d<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> g)</span>
+<span id="cb595-3"><a href="biodiesel-2k.html#cb595-3" tabindex="-1"></a><span class="fu">c</span>(<span class="at">g =</span> g, <span class="at">S2_pelas_diferencas =</span> S2, <span class="at">QM_residuo_anova =</span> an_full[<span class="st">&quot;Residuals&quot;</span>, <span class="st">&quot;Mean Sq&quot;</span>])</span></code></pre></div>
+<pre><code>##                   g S2_pelas_diferencas    QM_residuo_anova 
+##            16.00000            20.67969            20.67969</code></pre>
+<p>Não é coincidência: o modelo saturado ajusta exatamente a média de cada tratamento, e o resíduo <span class="math inline">\(y_{it} - \bar y_{i\cdot} = \pm d_i/2\)</span>. Então <span class="math inline">\(SQ_{\text{Res}} = \sum_i 2(d_i/2)^2 = \sum_i d_i^2/2\)</span> — a <strong>mesma</strong> soma, organizada de outro jeito.</p>
+</div>
+<div id="ep-de-um-efeito-e-o-limite-de-significância" class="section level4 hasAnchor" number="6.4.1.12">
+<h4><span class="header-section-number">6.4.1.12</span> EP de um efeito e o limite de significância<a href="biodiesel-2k.html#ep-de-um-efeito-e-o-limite-de-significância" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><span class="math display">\[\text{Var}(\text{efeito})=\sigma^2\left(\frac{1}{2^{k-1}r}+\frac{1}{2^{k-1}r}\right)=\frac{\sigma^2}{2^{k-2}r}\]</span></p>
+<div class="sourceCode" id="cb597"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb597-1"><a href="biodiesel-2k.html#cb597-1" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">4</span>; r <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb597-2"><a href="biodiesel-2k.html#cb597-2" tabindex="-1"></a>var_ef <span class="ot">&lt;-</span> S2 <span class="sc">*</span> (<span class="dv">2</span> <span class="sc">/</span> (<span class="dv">2</span><span class="sc">^</span>(k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> r))</span>
+<span id="cb597-3"><a href="biodiesel-2k.html#cb597-3" tabindex="-1"></a>EP     <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(var_ef)</span>
+<span id="cb597-4"><a href="biodiesel-2k.html#cb597-4" tabindex="-1"></a>lim    <span class="ot">&lt;-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, g) <span class="sc">*</span> EP</span>
+<span id="cb597-5"><a href="biodiesel-2k.html#cb597-5" tabindex="-1"></a><span class="fu">c</span>(<span class="at">EP =</span> EP, <span class="at">t_crit =</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, g), <span class="at">limite =</span> lim)</span></code></pre></div>
+<pre><code>##       EP   t_crit   limite 
+## 1.607781 2.119905 3.408344</code></pre>
+<p>Cada razão efeito <span class="math inline">\(/\,\widehat{\text{EP}}\)</span> segue <span class="math inline">\(t_{16}\)</span> sob <span class="math inline">\(H_0\)</span>. Critério:</p>
+<p><span class="math inline">\(|\text{efeito}| &gt;\)</span> 2,120 <span class="math inline">\(\times\)</span> 1,61 <span class="math inline">\(=\)</span> 3,41.</p>
+<p>Direto, sem esparsidade, sem mediana de efeitos: é o luxo de ter repetição. <span class="math inline">\(F = (\text{efeito}/\text{EP})^2\)</span> reproduz a ANOVA: para <span class="math inline">\(ABC\)</span>, <span class="math inline">\((6,47/1,61)^2 =\)</span> 16,19.</p>
+</div>
+<div id="os-15-efeitos-em-barras" class="section level4 hasAnchor" number="6.4.1.13">
+<h4><span class="header-section-number">6.4.1.13</span> Os 15 efeitos em barras<a href="biodiesel-2k.html#os-15-efeitos-em-barras" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-biodiesel-efeitos-plot"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-biodiesel-efeitos-plot-1.png" alt="Os 15 efeitos estimados do 2⁴ replicado do biodiesel; em laranja os significativos a 5% pelo teste t com erro puro, e as linhas tracejadas marcam o limite de significância." width="80%" />
+<p class="caption">
+Figura 6.37: Os 15 efeitos estimados do 2⁴ replicado do biodiesel; em laranja os significativos a 5% pelo teste t com erro puro, e as linhas tracejadas marcam o limite de significância.
+</p>
+</div>
+<p>Linhas tracejadas: <span class="math inline">\(\pm\)</span> 3,41 (limite <span class="math inline">\(t\)</span> com erro puro). Os 10 efeitos cinza se amontoam perto de zero: é a <strong>esparsidade</strong> vista com a repetição disponível — o que os métodos sem repetição vão explorar adiante.</p>
+</div>
+<div id="gráficos-de-efeitos-principais" class="section level4 hasAnchor" number="6.4.1.14">
+<h4><span class="header-section-number">6.4.1.14</span> Gráficos de efeitos principais<a href="biodiesel-2k.html#gráficos-de-efeitos-principais" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-bio-principais"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-bio-principais-1.png" alt="Rendimento médio do biodiesel nos níveis baixo e alto de cada um dos quatro fatores (gráficos de efeitos principais)." width="80%" />
+<p class="caption">
+Figura 6.38: Rendimento médio do biodiesel nos níveis baixo e alto de cada um dos quatro fatores (gráficos de efeitos principais).
+</p>
+</div>
+<p>Só a temperatura tem um efeito médio visível (5,21 pontos). Mas <strong>atenção</strong>: com interações grandes, esse gráfico é uma média de efeitos condicionais muito diferentes — as linhas quase horizontais de <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span> e <span class="math inline">\(D\)</span> escondem efeitos que trocam de sinal. O gráfico de efeitos principais é o <strong>último</strong>, não o primeiro, a ser lido.</p>
+</div>
+<div id="gráficos-de-interação-as-seis-duplas" class="section level4 hasAnchor" number="6.4.1.15">
+<h4><span class="header-section-number">6.4.1.15</span> Gráficos de interação: as seis duplas<a href="biodiesel-2k.html#gráficos-de-interação-as-seis-duplas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-bio-interacoes"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-bio-interacoes-1.png" alt="Gráficos das seis interações duplas do biodiesel: rendimento médio no primeiro fator, com uma linha para cada nível do segundo." width="80%" />
+<p class="caption">
+Figura 6.39: Gráficos das seis interações duplas do biodiesel: rendimento médio no primeiro fator, com uma linha para cada nível do segundo.
+</p>
+</div>
+<p>Retas que se cruzam: <span class="math inline">\(A{\times}C\)</span> (a razão alta ajuda com temperatura alta e atrapalha com baixa), <span class="math inline">\(A{\times}D\)</span> e <span class="math inline">\(B{\times}D\)</span>. Quase paralelas: <span class="math inline">\(B{\times}C\)</span>, <span class="math inline">\(C{\times}D\)</span>. <span class="math inline">\(A{\times}B\)</span> parece moderada, mas ela própria <strong>muda com C</strong> — é a tripla.</p>
+</div>
+<div id="a-interação-tripla-abc-ab-em-cada-temperatura" class="section level4 hasAnchor" number="6.4.1.16">
+<h4><span class="header-section-number">6.4.1.16</span> A interação tripla ABC: AB em cada temperatura<a href="biodiesel-2k.html#a-interação-tripla-abc-ab-em-cada-temperatura" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-bio-abc"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-bio-abc-1.png" alt="A interação tripla ABC do biodiesel: o perfil razão molar × catalisador em cada temperatura. O padrão se inverte de uma temperatura para a outra." width="80%" />
+<p class="caption">
+Figura 6.40: A interação tripla ABC do biodiesel: o perfil razão molar × catalisador em cada temperatura. O padrão se inverte de uma temperatura para a outra.
+</p>
+</div>
+<p>Com temperatura baixa, aumentar a razão <strong>ajuda</strong> com o catalisador 1 e <strong>derruba</strong> o rendimento com o catalisador 2; com temperatura alta, o padrão <strong>se inverte</strong>. <span class="math inline">\(ABC = (3,65 - (-9,29))/2 =\)</span> 6,47 — o mesmo número da tabela de efeitos.</p>
+</div>
+<div id="a-tripla-em-3d-os-tetraedros-do-biodiesel" class="section level4 hasAnchor" number="6.4.1.17">
+<h4><span class="header-section-number">6.4.1.17</span> A tripla, em 3D: os tetraedros do biodiesel<a href="biodiesel-2k.html#a-tripla-em-3d-os-tetraedros-do-biodiesel" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Gire: laranja = tetraedro <span class="math inline">\(ABC = +\)</span> (<span class="math inline">\(a, b, c, abc\)</span>), azul = <span class="math inline">\(ABC = -\)</span> (<span class="math inline">\((1), ab, ac, bc\)</span>), com a média (sobre D e repetições) em cada vértice. O laranja tem média 83,14% e o azul 76,67%: a diferença é o efeito <span class="math inline">\(ABC\)</span>.</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-bio-abc3d"></span>
+<div id="htmlwidget-417c0aee0d89999616dc" style="width:760px;height:360px;" class="plotly html-widget"></div>
+<script type="application/json" data-for="htmlwidget-417c0aee0d89999616dc">{"x":{"visdat":{"1026c329b7396":["function () ","plotlyVisDat"]},"cur_data":"1026c329b7396","attrs":{"1026c329b7396":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,null,-1,-1,null,-1,-1,null,1,1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1,null],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":3},"hoverinfo":"skip","showlegend":false,"inherit":true},"1026c329b7396.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,-1,1],"y":[-1,1,1,-1],"z":[-1,-1,1,1],"type":"scatter3d","mode":"markers+text","name":"ABC = −","text":["(1): 76,8","ab: 68,5","bc: 79,5","ac: 81,8"],"textposition":"top center","textfont":{"size":13},"hovertext":["A: razão = -1<br>B: catalisador = -1<br>C: temperatura = -1<br><b>(1): 76,8<\/b>","A: razão = 1<br>B: catalisador = 1<br>C: temperatura = -1<br><b>ab: 68,5<\/b>","A: razão = -1<br>B: catalisador = 1<br>C: temperatura = 1<br><b>bc: 79,5<\/b>","A: razão = 1<br>B: catalisador = -1<br>C: temperatura = 1<br><b>ac: 81,8<\/b>"],"hoverinfo":"text","marker":{"size":9,"color":"#1f6fb2","line":{"color":"white","width":1}},"inherit":true},"1026c329b7396.2":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,-1,1],"y":[1,-1,-1,1],"z":[-1,-1,1,1],"type":"scatter3d","mode":"markers+text","name":"ABC = +","text":["b: 85,0","a: 78,8","c: 82,2","abc: 86,5"],"textposition":"top center","textfont":{"size":13},"hovertext":["A: razão = -1<br>B: catalisador = 1<br>C: temperatura = -1<br><b>b: 85,0<\/b>","A: razão = 1<br>B: catalisador = -1<br>C: temperatura = -1<br><b>a: 78,8<\/b>","A: razão = -1<br>B: catalisador = -1<br>C: temperatura = 1<br><b>c: 82,2<\/b>","A: razão = 1<br>B: catalisador = 1<br>C: temperatura = 1<br><b>abc: 86,5<\/b>"],"hoverinfo":"text","marker":{"size":9,"color":"#c46a00","line":{"color":"white","width":1}},"inherit":true},"1026c329b7396.3":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,null,-1,-1,null,-1,1,null,1,-1,null,1,1,null,-1,1,null],"y":[-1,1,null,-1,1,null,-1,-1,null,1,1,null,1,-1,null,1,-1,null],"z":[-1,-1,null,-1,1,null,-1,1,null,-1,1,null,-1,1,null,1,1,null],"type":"scatter3d","mode":"lines","line":{"color":"#1f6fb2","width":5},"hoverinfo":"skip","showlegend":false,"inherit":true},"1026c329b7396.4":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,null,-1,-1,null,-1,1,null,1,-1,null,1,1,null,-1,1,null],"y":[1,-1,null,1,-1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null],"z":[-1,-1,null,-1,1,null,-1,1,null,-1,1,null,-1,1,null,1,1,null],"type":"scatter3d","mode":"lines","line":{"color":"#c46a00","width":5},"hoverinfo":"skip","showlegend":false,"inherit":true}},"layout":{"width":760,"height":360,"margin":{"b":0,"l":0,"t":0,"r":0},"scene":{"xaxis":{"title":"A: razão","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"yaxis":{"title":"B: catalisador","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"zaxis":{"title":"C: temperatura","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"aspectmode":"cube","camera":{"eye":{"x":1.75,"y":-1.2,"z":0.84999999999999998}}},"legend":{"orientation":"h","y":-0.02},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["toImage"]},"data":[{"x":[-1,1,null,-1,-1,null,-1,-1,null,1,1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":3},"hoverinfo":["skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip"],"showlegend":false,"marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"frame":null},{"x":[-1,1,-1,1],"y":[-1,1,1,-1],"z":[-1,-1,1,1],"type":"scatter3d","mode":"markers+text","name":"ABC = −","text":["(1): 76,8","ab: 68,5","bc: 79,5","ac: 81,8"],"textposition":["top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["A: razão = -1<br>B: catalisador = -1<br>C: temperatura = -1<br><b>(1): 76,8<\/b>","A: razão = 1<br>B: catalisador = 1<br>C: temperatura = -1<br><b>ab: 68,5<\/b>","A: razão = -1<br>B: catalisador = 1<br>C: temperatura = 1<br><b>bc: 79,5<\/b>","A: razão = 1<br>B: catalisador = -1<br>C: temperatura = 1<br><b>ac: 81,8<\/b>"],"hoverinfo":["text","text","text","text"],"marker":{"color":"#1f6fb2","size":9,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"line":{"color":"rgba(255,127,14,1)"},"frame":null},{"x":[-1,1,-1,1],"y":[1,-1,-1,1],"z":[-1,-1,1,1],"type":"scatter3d","mode":"markers+text","name":"ABC = +","text":["b: 85,0","a: 78,8","c: 82,2","abc: 86,5"],"textposition":["top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["A: razão = -1<br>B: catalisador = 1<br>C: temperatura = -1<br><b>b: 85,0<\/b>","A: razão = 1<br>B: catalisador = -1<br>C: temperatura = -1<br><b>a: 78,8<\/b>","A: razão = -1<br>B: catalisador = -1<br>C: temperatura = 1<br><b>c: 82,2<\/b>","A: razão = 1<br>B: catalisador = 1<br>C: temperatura = 1<br><b>abc: 86,5<\/b>"],"hoverinfo":["text","text","text","text"],"marker":{"color":"#c46a00","size":9,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"line":{"color":"rgba(44,160,44,1)"},"frame":null},{"x":[-1,1,null,-1,-1,null,-1,1,null,1,-1,null,1,1,null,-1,1],"y":[-1,1,null,-1,1,null,-1,-1,null,1,1,null,1,-1,null,1,-1],"z":[-1,-1,null,-1,1,null,-1,1,null,-1,1,null,-1,1,null,1,1],"type":"scatter3d","mode":"lines","line":{"color":"#1f6fb2","width":5},"hoverinfo":["skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip"],"showlegend":false,"marker":{"color":"rgba(214,39,40,1)","line":{"color":"rgba(214,39,40,1)"}},"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"frame":null},{"x":[-1,1,null,-1,-1,null,-1,1,null,1,-1,null,1,1,null,-1,1],"y":[1,-1,null,1,-1,null,1,1,null,-1,-1,null,-1,1,null,-1,1],"z":[-1,-1,null,-1,1,null,-1,1,null,-1,1,null,-1,1,null,1,1],"type":"scatter3d","mode":"lines","line":{"color":"#c46a00","width":5},"hoverinfo":["skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip"],"showlegend":false,"marker":{"color":"rgba(148,103,189,1)","line":{"color":"rgba(148,103,189,1)"}},"error_y":{"color":"rgba(148,103,189,1)"},"error_x":{"color":"rgba(148,103,189,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p class="caption">
+Figura 6.41: A interação tripla ABC do biodiesel em três dimensões: os dois tetraedros, com o rendimento médio em cada vértice.
+</p>
+</div>
+</div>
+<div id="modelo-reduzido-hierárquico" class="section level4 hasAnchor" number="6.4.1.18">
+<h4><span class="header-section-number">6.4.1.18</span> Modelo reduzido (hierárquico)<a href="biodiesel-2k.html#modelo-reduzido-hierárquico" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Mantemos os termos significativos e, pela <strong>hierarquia</strong>, todos os termos de ordem menor contidos neles (<span class="math inline">\(ABC\)</span> exige <span class="math inline">\(A, B, C, AB, AC, BC\)</span>; <span class="math inline">\(AD\)</span> e <span class="math inline">\(BD\)</span> exigem <span class="math inline">\(D\)</span>):</p>
+<div class="sourceCode" id="cb599"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb599-1"><a href="biodiesel-2k.html#cb599-1" tabindex="-1"></a>fit_red <span class="ot">&lt;-</span> <span class="fu">lm</span>(Rendimiento <span class="sc">~</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">+</span> Agente <span class="sc">+</span></span>
+<span id="cb599-2"><a href="biodiesel-2k.html#cb599-2" tabindex="-1"></a>                Relacion<span class="sc">:</span>Agente <span class="sc">+</span> Catalizador<span class="sc">:</span>Agente, <span class="at">data =</span> bio24)</span>
+<span id="cb599-3"><a href="biodiesel-2k.html#cb599-3" tabindex="-1"></a><span class="fu">anova</span>(fit_red, fit_full)          <span class="co"># os 5 termos retirados, juntos</span></span></code></pre></div>
+<pre><code>## Analysis of Variance Table
+## 
+## Model 1: Rendimiento ~ Relacion * Catalizador * Temperatura + Agente + 
+##     Relacion:Agente + Catalizador:Agente
+## Model 2: Rendimiento ~ Relacion * Catalizador * Temperatura * Agente
+##   Res.Df    RSS Df Sum of Sq      F Pr(&gt;F)
+## 1     21 473.95                           
+## 2     16 330.88  5    143.07 1.3837 0.2822</code></pre>
+<p>O teste conjunto dos 5 termos retirados (<span class="math inline">\(ABD\)</span>, <span class="math inline">\(ACD\)</span>, <span class="math inline">\(BCD\)</span>, <span class="math inline">\(ABCD\)</span>, <span class="math inline">\(CD\)</span>) dá <span class="math inline">\(F =\)</span> 1,38 e <span class="math inline">\(p =\)</span> 0,282: não há evidência contra a redução. <span class="math inline">\(R^2\)</span> cai de 0,79 para 0,70.</p>
+</div>
+<div id="o-modelo-reduzido-coeficientes" class="section level4 hasAnchor" number="6.4.1.19">
+<h4><span class="header-section-number">6.4.1.19</span> O modelo reduzido: coeficientes<a href="biodiesel-2k.html#o-modelo-reduzido-coeficientes" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb601"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb601-1"><a href="biodiesel-2k.html#cb601-1" tabindex="-1"></a><span class="fu">summary</span>(fit_red)</span></code></pre></div>
+<pre><code>## 
+## Call:
+## lm(formula = Rendimiento ~ Relacion * Catalizador * Temperatura + 
+##     Agente + Relacion:Agente + Catalizador:Agente, data = bio24)
+## 
+## Residuals:
+##    Min     1Q Median     3Q    Max 
+## -7.597 -2.783 -0.025  2.922  6.984 
+## 
+## Coefficients:
+##                                  Estimate Std. Error t value Pr(&gt;|t|)    
+## (Intercept)                      79.90938    0.83981  95.152  &lt; 2e-16 ***
+## Relacion                         -0.99687    0.83981  -1.187 0.248473    
+## Catalizador                      -0.01562    0.83981  -0.019 0.985332    
+## Temperatura                       2.60313    0.83981   3.100 0.005427 ** 
+## Agente                            0.14063    0.83981   0.167 0.868619    
+## Relacion:Catalizador             -1.40938    0.83981  -1.678 0.108128    
+## Relacion:Temperatura              2.64687    0.83981   3.152 0.004812 ** 
+## Catalizador:Temperatura           0.52812    0.83981   0.629 0.536220    
+## Relacion:Agente                   2.07187    0.83981   2.467 0.022306 *  
+## Catalizador:Agente               -1.72188    0.83981  -2.050 0.053024 .  
+## Relacion:Catalizador:Temperatura  3.23437    0.83981   3.851 0.000926 ***
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## Residual standard error: 4.751 on 21 degrees of freedom
+## Multiple R-squared:  0.7013, Adjusted R-squared:  0.5591 
+## F-statistic: 4.931 on 10 and 21 DF,  p-value: 0.001019</code></pre>
+<p><strong>Pela ortogonalidade, nenhuma estimativa mudou</strong>: <span class="math inline">\(2\hat\beta_{ABC} =\)</span> 6,469 no reduzido e no completo. Muda o resíduo: 21 gl, <span class="math inline">\(QM =\)</span> 22,57 (erro puro + os 5 termos retirados).</p>
+</div>
+<div id="diagnóstico-do-modelo-reduzido" class="section level4 hasAnchor" number="6.4.1.20">
+<h4><span class="header-section-number">6.4.1.20</span> Diagnóstico do modelo reduzido<a href="biodiesel-2k.html#diagnóstico-do-modelo-reduzido" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-bio-diag"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-bio-diag-1.png" alt="Diagnóstico do modelo reduzido do biodiesel: resíduos padronizados contra ajustados, gráfico quantil-quantil normal e resíduos por repetição." width="80%" />
+<p class="caption">
+Figura 6.42: Diagnóstico do modelo reduzido do biodiesel: resíduos padronizados contra ajustados, gráfico quantil-quantil normal e resíduos por repetição.
+</p>
+</div>
+<ul>
+<li><strong>Resíduos × ajustados:</strong> sem funil nem curva; variância aproximadamente constante.</li>
+<li><strong>QQ normal:</strong> pontos próximos da reta; Shapiro-Wilk <span class="math inline">\(W =\)</span> 0,976, <span class="math inline">\(p =\)</span> 0,668.</li>
+<li><strong>Por repetição:</strong> a repetição 2 não está sistematicamente acima ou abaixo da 1 (média dos resíduos: -0,05 e 0,05), o que sugere que não houve deriva grande entre as duas rodadas. O arquivo não traz a ordem de execução, então a independência no tempo <strong>não</strong> pode ser verificada diretamente.</li>
+</ul>
+</div>
+<div id="que-combinação-escolher" class="section level4 hasAnchor" number="6.4.1.21">
+<h4><span class="header-section-number">6.4.1.21</span> Que combinação escolher?<a href="biodiesel-2k.html#que-combinação-escolher" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Trat
+</th>
+<th style="text-align:center;">
+A
+</th>
+<th style="text-align:center;">
+B
+</th>
+<th style="text-align:center;">
+C
+</th>
+<th style="text-align:center;">
+D
+</th>
+<th style="text-align:center;">
+Média observada
+</th>
+<th style="text-align:center;">
+Previsto (reduzido)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+b
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+91,65
+</td>
+<td style="text-align:center;">
+88,70
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+abcd
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+88,70
+</td>
+<td style="text-align:center;">
+86,99
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+abc
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+84,30
+</td>
+<td style="text-align:center;">
+86,01
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+acd
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+85,85
+</td>
+<td style="text-align:center;">
+85,76
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+bc
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+83,25
+</td>
+<td style="text-align:center;">
+83,20
+</td>
+</tr>
+</tbody>
+</table></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul>
+<p>O modelo reduzido aponta b (previsto 88,70%, intervalo de confiança (IC) de 95% para a média: 82,91 a 94,50%), seguido de perto por abcd e abc. As diferenças entre os primeiros colocados são menores que o EP de uma média prevista — <strong>não</strong> há um vencedor claro, e uma confirmação com novas corridas nessas condições é o passo seguinte natural.</p>
+</div>
+</div>
+<div id="biodiesel-sem-repeticao" class="section level3 hasAnchor" number="6.4.2">
+<h3><span class="header-section-number">6.4.2</span> O mesmo <span class="math inline">\(2^4\)</span> sem repetição<a href="biodiesel-2k.html#biodiesel-sem-repeticao" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="fingindo-uma-única-repetição" class="section level4 hasAnchor" number="6.4.2.1">
+<h4><span class="header-section-number">6.4.2.1</span> Fingindo uma única repetição<a href="biodiesel-2k.html#fingindo-uma-única-repetição" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Na prática, rodar o <span class="math inline">\(2^4\)</span> duas vezes é caro. Usemos <strong>só a repetição 1</strong> e vejamos o que os métodos sem repetição recuperam:</p>
+<div class="sourceCode" id="cb603"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb603-1"><a href="biodiesel-2k.html#cb603-1" tabindex="-1"></a>rep1    <span class="ot">&lt;-</span> bio24 <span class="sc">%&gt;%</span> <span class="fu">filter</span>(rep <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb603-2"><a href="biodiesel-2k.html#cb603-2" tabindex="-1"></a>mod_sat <span class="ot">&lt;-</span> <span class="fu">lm</span>(Rendimiento <span class="sc">~</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente, <span class="at">data =</span> rep1)</span>
+<span id="cb603-3"><a href="biodiesel-2k.html#cb603-3" tabindex="-1"></a>mod_sat<span class="sc">$</span>df.residual                   <span class="co"># zero gl de resíduo: não há erro puro</span></span></code></pre></div>
+<pre><code>## [1] 0</code></pre>
+<div class="sourceCode" id="cb605"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb605-1"><a href="biodiesel-2k.html#cb605-1" tabindex="-1"></a>ef <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">coef</span>(mod_sat)[<span class="sc">-</span><span class="dv">1</span>], <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb605-2"><a href="biodiesel-2k.html#cb605-2" tabindex="-1"></a><span class="fu">names</span>(ef) <span class="ot">&lt;-</span> <span class="fu">rot_ef</span>(<span class="fu">names</span>(ef))</span>
+<span id="cb605-3"><a href="biodiesel-2k.html#cb605-3" tabindex="-1"></a><span class="fu">round</span>(ef, <span class="dv">2</span>)</span></code></pre></div>
+<pre><code>##   ABC    AC   ABD   ACD     C    AD     D     B    BC   BCD     A    CD    AB 
+##  8.29  2.56  2.39  2.34  2.09  1.76  1.69  1.59  0.61  0.34 -0.61 -0.79 -1.29 
+##    BD  ABCD 
+## -2.19 -3.04</code></pre>
+</div>
+<div id="saída-1-agrupar-as-interações-altas-um-erro-instrutivo" class="section level4 hasAnchor" number="6.4.2.2">
+<h4><span class="header-section-number">6.4.2.2</span> Saída 1, agrupar as interações altas: um erro instrutivo<a href="biodiesel-2k.html#saída-1-agrupar-as-interações-altas-um-erro-instrutivo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Se supusermos que todas as triplas e a quádrupla são nulas, elas viram um “erro” de 5 gl:</p>
+<div class="sourceCode" id="cb607"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb607-1"><a href="biodiesel-2k.html#cb607-1" tabindex="-1"></a>mod_pool <span class="ot">&lt;-</span> <span class="fu">lm</span>(Rendimiento <span class="sc">~</span> (Relacion <span class="sc">+</span> Catalizador <span class="sc">+</span> Temperatura <span class="sc">+</span> Agente)<span class="sc">^</span><span class="dv">2</span>, <span class="at">data =</span> rep1)</span>
+<span id="cb607-2"><a href="biodiesel-2k.html#cb607-2" tabindex="-1"></a><span class="fu">anova</span>(mod_pool)[, <span class="fu">c</span>(<span class="st">&quot;Df&quot;</span>, <span class="st">&quot;F value&quot;</span>, <span class="st">&quot;Pr(&gt;F)&quot;</span>)] <span class="sc">%&gt;%</span> <span class="fu">round</span>(<span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##                         Df F value Pr(&gt;F)
+## Relacion                 1   0.021  0.890
+## Catalizador              1   0.141  0.722
+## Temperatura              1   0.244  0.642
+## Agente                   1   0.160  0.706
+## Relacion:Catalizador     1   0.093  0.773
+## Relacion:Temperatura     1   0.368  0.571
+## Relacion:Agente          1   0.174  0.694
+## Catalizador:Temperatura  1   0.021  0.890
+## Catalizador:Agente       1   0.268  0.627
+## Temperatura:Agente       1   0.035  0.859
+## Residuals                5</code></pre>
+<p>Resultado: <strong>nada</strong> é significativo, e o maior efeito (<span class="math inline">\(ABC =\)</span> 8,29) foi <strong>jogado dentro do erro</strong>, inflando o <span class="math inline">\(QM\)</span> residual para 71,35 (contra 20,68 de erro puro). A hipótese de hierarquia, aqui, é falsa — e agrupar às cegas apaga exatamente o que importava.</p>
+</div>
+<div id="saída-2-gráfico-meio-normal-de-daniel" class="section level4 hasAnchor" number="6.4.2.3">
+<h4><span class="header-section-number">6.4.2.3</span> Saída 2: gráfico meio-normal de Daniel<a href="biodiesel-2k.html#saída-2-gráfico-meio-normal-de-daniel" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-halfnormal"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-halfnormal-1.png" alt="Gráfico meio-normal de Daniel dos 15 efeitos do biodiesel calculados só com a repetição 1; a reta tracejada passa pela origem com inclinação igual ao pseudoerro-padrão de Lenth." width="80%" />
+<p class="caption">
+Figura 6.43: Gráfico meio-normal de Daniel dos 15 efeitos do biodiesel calculados só com a repetição 1; a reta tracejada passa pela origem com inclinação igual ao pseudoerro-padrão de Lenth.
+</p>
+</div>
+<p>Os 14 menores efeitos seguem aproximadamente uma reta pela origem: são compatíveis com ruído. <strong>Só</strong> <span class="math inline">\(ABC\)</span> (8,29) se descola claramente para cima. <span class="math inline">\(ABCD\)</span>, <span class="math inline">\(AC\)</span> e as demais ficam na reta ou perto dela.</p>
+</div>
+<div id="saída-3-lenth-à-mão" class="section level4 hasAnchor" number="6.4.2.4">
+<h4><span class="header-section-number">6.4.2.4</span> Saída 3: Lenth, à mão<a href="biodiesel-2k.html#saída-3-lenth-à-mão" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+i
+</th>
+<th style="text-align:center;">
+Termo
+</th>
+<th style="text-align:center;">
+|efeito|
+</th>
+<th style="text-align:center;">
+</th>
+<th style="text-align:center;">
+i
+</th>
+<th style="text-align:center;">
+Termo
+</th>
+<th style="text-align:center;">
+|efeito|
+</th>
+<th style="text-align:center;">
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+BCD
+</td>
+<td style="text-align:center;">
+0,34
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+9
+</td>
+<td style="text-align:center;">
+C
+</td>
+<td style="text-align:center;">
+2,09
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+BC
+</td>
+<td style="text-align:center;">
+0,61
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+10
+</td>
+<td style="text-align:center;">
+BD
+</td>
+<td style="text-align:center;">
+2,19
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+A
+</td>
+<td style="text-align:center;">
+0,61
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+11
+</td>
+<td style="text-align:center;">
+ACD
+</td>
+<td style="text-align:center;">
+2,34
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+CD
+</td>
+<td style="text-align:center;">
+0,79
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+12
+</td>
+<td style="text-align:center;">
+ABD
+</td>
+<td style="text-align:center;">
+2,39
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+AB
+</td>
+<td style="text-align:center;">
+1,29
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+13
+</td>
+<td style="text-align:center;">
+AC
+</td>
+<td style="text-align:center;">
+2,56
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+B
+</td>
+<td style="text-align:center;">
+1,59
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+14
+</td>
+<td style="text-align:center;">
+ABCD
+</td>
+<td style="text-align:center;">
+3,04
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+D
+</td>
+<td style="text-align:center;">
+1,69
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+15
+</td>
+<td style="text-align:center;">
+ABC
+</td>
+<td style="text-align:center;">
+8,29
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+8
+</td>
+<td style="text-align:center;">
+AD
+</td>
+<td style="text-align:center;">
+1,76
+</td>
+<td style="text-align:center;">
+← mediana
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+</tbody>
+</table>
+<ol style="list-style-type: decimal">
+<li>Mediana dos 15 <span class="math inline">\(|e_i|\)</span> (o 8º) <span class="math inline">\(=\)</span> 1,76, e <span class="math inline">\(s_0 = 1{,}5\times\)</span> 1,76 <span class="math inline">\(=\)</span> 2,644.</li>
+<li>Corte <span class="math inline">\(2{,}5\,s_0 =\)</span> 6,61: sai só ABC; mediana dos 14 restantes <span class="math inline">\(=\)</span> 1,725, e <span class="math inline">\(\text{PSE} =\)</span> 2,588.</li>
+<li><span class="math inline">\(d = 15/3 = 5\)</span> gl: <span class="math inline">\(\text{ME} = t_{0{,}975;5}\times\text{PSE} =\)</span> 2,571 <span class="math inline">\(\times\)</span> 2,588 <span class="math inline">\(=\)</span> 6,65; <span class="math inline">\(\gamma =\)</span> 0,9983, <span class="math inline">\(\text{SME} = t_{\gamma;5}\times\text{PSE} =\)</span> 5,219 <span class="math inline">\(\times\)</span> 2,588 <span class="math inline">\(=\)</span> 13,50.</li>
+</ol>
+</div>
+<div id="lenth-pareto-com-me-e-sme" class="section level4 hasAnchor" number="6.4.2.5">
+<h4><span class="header-section-number">6.4.2.5</span> Lenth: Pareto com ME e SME<a href="biodiesel-2k.html#lenth-pareto-com-me-e-sme" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-pareto"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-pareto-1.png" alt="Gráfico de Pareto dos valores absolutos dos 15 efeitos (só a repetição 1), com a margem de erro (ME) e a margem de erro simultânea (SME) de Lenth." width="80%" />
+<p class="caption">
+Figura 6.44: Gráfico de Pareto dos valores absolutos dos 15 efeitos (só a repetição 1), com a margem de erro (ME) e a margem de erro simultânea (SME) de Lenth.
+</p>
+</div>
+<p><span class="math inline">\(ABC\)</span> (8,29) passa da ME (6,65) mas <strong>não</strong> da SME (13,50): “possivelmente ativo”. Nenhum outro passa da ME.</p>
+</div>
+<div id="com-uma-repetição-com-duas-o-que-se-perdeu" class="section level4 hasAnchor" number="6.4.2.6">
+<h4><span class="header-section-number">6.4.2.6</span> Com uma repetição × com duas: o que se perdeu<a href="biodiesel-2k.html#com-uma-repetição-com-duas-o-que-se-perdeu" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+Termo
+</th>
+<th style="text-align:center;">
+2 rep.: efeito
+</th>
+<th style="text-align:center;">
+2 rep.: p
+</th>
+<th style="text-align:center;">
+1 rep.: efeito
+</th>
+<th style="text-align:center;">
+1 rep.: Lenth
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+ABC
+</td>
+<td style="text-align:center;">
+6,47
+</td>
+<td style="text-align:center;">
+&lt; 0,001
+</td>
+<td style="text-align:center;">
+8,29
+</td>
+<td style="text-align:center;">
+&gt; ME
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+AC
+</td>
+<td style="text-align:center;">
+5,29
+</td>
+<td style="text-align:center;">
+0,005
+</td>
+<td style="text-align:center;">
+2,56
+</td>
+<td style="text-align:center;">
+—
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+C
+</td>
+<td style="text-align:center;">
+5,21
+</td>
+<td style="text-align:center;">
+0,005
+</td>
+<td style="text-align:center;">
+2,09
+</td>
+<td style="text-align:center;">
+—
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+AD
+</td>
+<td style="text-align:center;">
+4,14
+</td>
+<td style="text-align:center;">
+0,020
+</td>
+<td style="text-align:center;">
+1,76
+</td>
+<td style="text-align:center;">
+—
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+BD
+</td>
+<td style="text-align:center;">
+-3,44
+</td>
+<td style="text-align:center;">
+0,048
+</td>
+<td style="text-align:center;">
+-2,19
+</td>
+<td style="text-align:center;">
+—
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ABD
+</td>
+<td style="text-align:center;">
+2,99
+</td>
+<td style="text-align:center;">
+0,081
+</td>
+<td style="text-align:center;">
+2,39
+</td>
+<td style="text-align:center;">
+—
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+AB
+</td>
+<td style="text-align:center;">
+-2,82
+</td>
+<td style="text-align:center;">
+0,099
+</td>
+<td style="text-align:center;">
+-1,29
+</td>
+<td style="text-align:center;">
+—
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Com duas repetições (erro puro, 16 gl), 5 termos têm <span class="math inline">\(p &lt; 0{,}05\)</span>. Com uma só, Lenth acerta o dominante (<span class="math inline">\(ABC\)</span>) e perde os outros quatro.</li>
+<li>Não é defeito do método: com 16 corridas e <span class="math inline">\(\sigma \approx\)</span> 4,5, o EP de um efeito é 2,27, e efeitos de 4–5 pontos simplesmente não se distinguem do ruído. É <strong>poder</strong>, não viés.</li>
+<li>E os efeitos da repetição 1 <strong>não</strong> são os do conjunto completo (ex.: <span class="math inline">\(AC\)</span> caiu para 2,56): uma repetição é uma amostra mais ruidosa da mesma realidade.</li>
+</ul>
+</div>
+</div>
+<div id="biodiesel-confusao" class="section level3 hasAnchor" number="6.4.3">
+<h3><span class="header-section-number">6.4.3</span> Confusão no biodiesel<a href="biodiesel-2k.html#biodiesel-confusao" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="confusão-no-biodiesel-2-blocos-de-8-abcd-confundido" class="section level4 hasAnchor" number="6.4.3.1">
+<h4><span class="header-section-number">6.4.3.1</span> Confusão no biodiesel: 2 blocos de 8, ABCD confundido<a href="biodiesel-2k.html#confusão-no-biodiesel-2-blocos-de-8-abcd-confundido" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Suponha que as 16 corridas de uma repetição só coubessem em <strong>2 lotes de óleo</strong> de 8 corridas. Contraste definidor <span class="math inline">\(ABCD\)</span>: <span class="math inline">\(L = x_1 + x_2 + x_3 + x_4 \bmod 2\)</span>.</p>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+Bloco
+</th>
+<th style="text-align:left;">
+Tratamentos
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Bloco 1 (principal, ABCD = +)
+</td>
+<td style="text-align:left;">
+(1), ab, ac, bc, ad, bd, cd, abcd
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Bloco 2 (alternativo, ABCD = −)
+</td>
+<td style="text-align:left;">
+a, b, c, abc, d, abd, acd, bcd
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>O bloco principal tem <span class="math inline">\((1)\)</span> e todo tratamento com número <strong>par</strong> de letras; o alternativo, os de número ímpar (<span class="math inline">\(a\cdot\)</span> principal).</li>
+<li>Cada bloco é um <span class="math inline">\(2^{4-1}\)</span>: dentro dele, cada efeito principal e cada dupla e tripla aparecem balanceados.</li>
+<li>Perde-se só <span class="math inline">\(ABCD\)</span>, que na análise com duas repetições tinha <span class="math inline">\(p =\)</span> 0,148 — escolha coerente com a hierarquia.</li>
+</ul>
+</div>
+<div id="confusão-do-abcd-com-o-bloco-colinearidade-em-ação" class="section level4 hasAnchor" number="6.4.3.2">
+<h4><span class="header-section-number">6.4.3.2</span> Confusão do ABCD com o bloco: colinearidade em ação<a href="biodiesel-2k.html#confusão-do-abcd-com-o-bloco-colinearidade-em-ação" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb609"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb609-1"><a href="biodiesel-2k.html#cb609-1" tabindex="-1"></a>comb <span class="ot">&lt;-</span> rep1 <span class="sc">%&gt;%</span></span>
+<span id="cb609-2"><a href="biodiesel-2k.html#cb609-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ABCD  =</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente,</span>
+<span id="cb609-3"><a href="biodiesel-2k.html#cb609-3" tabindex="-1"></a>         <span class="at">bloco =</span> <span class="fu">factor</span>(<span class="fu">if_else</span>(ABCD <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">&quot;Bloco 1&quot;</span>, <span class="st">&quot;Bloco 2&quot;</span>)))</span>
+<span id="cb609-4"><a href="biodiesel-2k.html#cb609-4" tabindex="-1"></a></span>
+<span id="cb609-5"><a href="biodiesel-2k.html#cb609-5" tabindex="-1"></a><span class="fu">cor</span>(comb<span class="sc">$</span>ABCD, <span class="fu">as.numeric</span>(comb<span class="sc">$</span>bloco))   <span class="co"># correlação perfeita (em módulo): mesma coluna</span></span></code></pre></div>
+<pre><code>## [1] -1</code></pre>
+<div class="sourceCode" id="cb611"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb611-1"><a href="biodiesel-2k.html#cb611-1" tabindex="-1"></a>mod_conf <span class="ot">&lt;-</span> <span class="fu">lm</span>(Rendimiento <span class="sc">~</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente <span class="sc">+</span> bloco, <span class="at">data =</span> comb)</span>
+<span id="cb611-2"><a href="biodiesel-2k.html#cb611-2" tabindex="-1"></a><span class="fu">coef</span>(mod_conf)[<span class="fu">c</span>(<span class="st">&quot;blocoBloco 2&quot;</span>, <span class="st">&quot;Relacion:Catalizador:Temperatura:Agente&quot;</span>)]</span></code></pre></div>
+<pre><code>##                            blocoBloco 2 Relacion:Catalizador:Temperatura:Agente 
+##                                  3.0375                                      NA</code></pre>
+<p>O <code>NA</code> na interação de 4ª ordem é o R relatando que as duas colunas de <span class="math inline">\(\mathbf X\)</span> colidem (o <code>lm()</code> descarta a coluna <strong>mais nova</strong> na ordem da fórmula). <strong>Não existe</strong> informação nos dados para separar o efeito de bloco do efeito <span class="math inline">\(ABCD\)</span>.</p>
+</div>
+<div id="e-se-tivéssemos-escolhido-mal-o-gerador" class="section level4 hasAnchor" number="6.4.3.3">
+<h4><span class="header-section-number">6.4.3.3</span> E se tivéssemos escolhido mal o gerador?<a href="biodiesel-2k.html#e-se-tivéssemos-escolhido-mal-o-gerador" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><span class="math inline">\(\mathbf X&#39;\mathbf X\)</span> não distingue “efeito sem importância” de “efeito crucial” — só a escolha do gerador decide. Suponha que, por logística, as corridas de temperatura alta fossem feitas numa segunda-feira e as de temperatura baixa numa terça: <strong>dia</strong> e <strong>Temperatura</strong> viram a mesma coluna.</p>
+<div class="sourceCode" id="cb613"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb613-1"><a href="biodiesel-2k.html#cb613-1" tabindex="-1"></a>comb_ruim <span class="ot">&lt;-</span> rep1 <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">dia =</span> <span class="fu">factor</span>(<span class="fu">if_else</span>(Temperatura <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">&quot;Segunda&quot;</span>, <span class="st">&quot;Terca&quot;</span>)))</span>
+<span id="cb613-2"><a href="biodiesel-2k.html#cb613-2" tabindex="-1"></a></span>
+<span id="cb613-3"><a href="biodiesel-2k.html#cb613-3" tabindex="-1"></a>mod_so_temp <span class="ot">&lt;-</span> <span class="fu">lm</span>(Rendimiento <span class="sc">~</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente, <span class="at">data =</span> comb_ruim)</span>
+<span id="cb613-4"><a href="biodiesel-2k.html#cb613-4" tabindex="-1"></a>mod_so_dia  <span class="ot">&lt;-</span> <span class="fu">lm</span>(Rendimiento <span class="sc">~</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Agente <span class="sc">*</span> dia, <span class="at">data =</span> comb_ruim)</span>
+<span id="cb613-5"><a href="biodiesel-2k.html#cb613-5" tabindex="-1"></a></span>
+<span id="cb613-6"><a href="biodiesel-2k.html#cb613-6" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">fitted</span>(mod_so_temp) <span class="sc">-</span> <span class="fu">fitted</span>(mod_so_dia)))   <span class="co"># zero: previsões idênticas, ponto a ponto</span></span></code></pre></div>
+<pre><code>## [1] 0</code></pre>
+<p>Os dois modelos preveem <strong>exatamente o mesmo valor</strong> em cada corrida. Diferente de confundir <span class="math inline">\(ABCD\)</span> (que ninguém esperava ser grande), aqui não há como saber, <strong>nem em princípio</strong>, se o ganho de rendimento veio da temperatura ou de algo que mudou de um dia para o outro (calibração, umidade do ar). O próprio desenho apagou a distinção.</p>
+</div>
+<div id="confusão-parcial-com-as-duas-repetições-do-biodiesel" class="section level4 hasAnchor" number="6.4.3.4">
+<h4><span class="header-section-number">6.4.3.4</span> Confusão parcial com as duas repetições do biodiesel<a href="biodiesel-2k.html#confusão-parcial-com-as-duas-repetições-do-biodiesel" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Agora cada repetição em 2 blocos de 8, com geradores <strong>diferentes</strong>: <span class="math inline">\(ABCD\)</span> na repetição 1 e <span class="math inline">\(ABC\)</span> na repetição 2 (4 blocos ao todo).</p>
+<div class="sourceCode" id="cb615"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb615-1"><a href="biodiesel-2k.html#cb615-1" tabindex="-1"></a>bio_bl <span class="ot">&lt;-</span> bio24 <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(</span>
+<span id="cb615-2"><a href="biodiesel-2k.html#cb615-2" tabindex="-1"></a>  <span class="at">gerador =</span> <span class="fu">ifelse</span>(rep <span class="sc">==</span> <span class="dv">1</span>, Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente,</span>
+<span id="cb615-3"><a href="biodiesel-2k.html#cb615-3" tabindex="-1"></a>                             Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura),</span>
+<span id="cb615-4"><a href="biodiesel-2k.html#cb615-4" tabindex="-1"></a>  <span class="at">bloco =</span> <span class="fu">factor</span>(<span class="fu">paste0</span>(<span class="st">&quot;rep&quot;</span>, rep, <span class="fu">ifelse</span>(gerador <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">&quot;+&quot;</span>, <span class="st">&quot;-&quot;</span>))))</span>
+<span id="cb615-5"><a href="biodiesel-2k.html#cb615-5" tabindex="-1"></a><span class="fu">table</span>(bio_bl<span class="sc">$</span>bloco)</span></code></pre></div>
+<pre><code>## 
+## rep1- rep1+ rep2- rep2+ 
+##     8     8     8     8</code></pre>
+<div class="sourceCode" id="cb617"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb617-1"><a href="biodiesel-2k.html#cb617-1" tabindex="-1"></a>fit_parc <span class="ot">&lt;-</span> <span class="fu">lm</span>(Rendimiento <span class="sc">~</span> bloco <span class="sc">+</span> Relacion <span class="sc">*</span> Catalizador <span class="sc">*</span> Temperatura <span class="sc">*</span> Agente, <span class="at">data =</span> bio_bl)</span>
+<span id="cb617-2"><a href="biodiesel-2k.html#cb617-2" tabindex="-1"></a>ep <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">coef</span>(<span class="fu">summary</span>(fit_parc))[, <span class="st">&quot;Std. Error&quot;</span>]</span>
+<span id="cb617-3"><a href="biodiesel-2k.html#cb617-3" tabindex="-1"></a><span class="fu">round</span>(ep[<span class="fu">c</span>(<span class="st">&quot;Relacion&quot;</span>, <span class="st">&quot;Relacion:Catalizador:Temperatura&quot;</span>, <span class="st">&quot;Relacion:Catalizador:Temperatura:Agente&quot;</span>)], <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##                                Relacion        Relacion:Catalizador:Temperatura 
+##                                   1.700                                   2.404 
+## Relacion:Catalizador:Temperatura:Agente 
+##                                   2.404</code></pre>
+<p><span class="math inline">\(ABC\)</span> e <span class="math inline">\(ABCD\)</span> continuam estimáveis, cada um com a informação de <strong>uma</strong> repetição: EP 2,40 contra 1,70 dos demais (razão 1,41).</p>
+</div>
+</div>
+</div>
+<!-- Rodape de direitos autorais em toda pagina do gitbook. O gitbook troca o conteudo
+     da pagina sem recarregar ao navegar, por isso o rodape e reinserido a cada troca. -->
+<script>
+(function () {
+  var TEXTO = '© 2026 Raydonal Ospina Martínez — Departamento de Estatística, UFBA. ' +
+    '<strong>Versão preliminar, em construção.</strong> Uso exclusivo dos estudantes de MATD48; ' +
+    'reprodução, distribuição ou uso sem citação proibidos sem autorização do autor (Lei nº 9.610/1998).';
+  function poe() {
+    var alvo = document.querySelector('.page-inner section.normal');
+    if (!alvo || alvo.querySelector('.aviso-rodape')) return;
+    var d = document.createElement('div');
+    d.className = 'aviso-rodape'; d.innerHTML = TEXTO; alvo.appendChild(d);
+  }
+  // o gitbook rotula a bibliografia de cada pagina como "References"; em portugues.
+  // (reference-section-title no YAML quebra o split_chapters do bookdown.)
+  function traduz() {
+    document.querySelectorAll('.page-inner h1, .page-inner h2, .page-inner h3').forEach(function (h) {
+      if (h.textContent.trim() === 'References') h.textContent = 'Referências';
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () { poe(); traduz(); });
+  if (window.gitbook && gitbook.events) gitbook.events.bind('page.change', function () { poe(); traduz(); });
+})();
+</script>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="confusao-2k.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="fatoriais-3k.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": {
+    "github": false,
+    "facebook": false,
+    "twitter": false,
+    "linkedin": false,
+    "weibo": false,
+    "instapaper": false,
+    "vk": false,
+    "whatsapp": false,
+    "all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+  },
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": null,
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": ["livro-doe.pdf"],
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section",
+    "scroll_highlight": true
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

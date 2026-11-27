@@ -1,0 +1,95 @@
+<script>
+/* Zoom nos slides com Ctrl + / Ctrl - / Ctrl 0 (Cmd no Mac) e Ctrl + roda.
+   O zoom normal do navegador não funciona no remark: ele reescala o slide para
+   caber na janela e anula o efeito. Aqui o próprio slide é ampliado; a parte
+   que sai da tela é vista rolando (roda do mouse ou barras). Com zoom > 100%
+   a roda rola o slide em vez de trocar de slide; as setas continuam trocando,
+   e o zoom é mantido entre slides até Ctrl 0. Incluído em cada deck por
+   `includes: after_body:` (pedido do professor, nov/2026). */
+(function () {
+  var NIVEIS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+  var k = 0;                                   /* índice em NIVEIS */
+  var W0 = 908, H0 = 681;                      /* slide 4:3 do xaringan */
+  var aviso = null, tAviso = null;
+
+  function z() { return NIVEIS[k]; }
+
+  function aplicar(voltarAoTopo) {
+    var zz = z();
+    document.body.classList.toggle('zoom-ativo', zz > 1);
+    document.querySelectorAll('.remark-slide-container').forEach(function (c) {
+      var sc = c.querySelector('.remark-slide-scaler');
+      if (!sc) return;
+      var W = c.clientWidth, H = c.clientHeight;
+      if (!W || !H) return;
+      var s = Math.min(W / W0, H / H0) * zz;
+      sc.style.transform = 'scale(' + s + ')';
+      sc.style.left = Math.max(0, (W - W0 * s) / 2) + 'px';
+      sc.style.top  = Math.max(0, (H - H0 * s) / 2) + 'px';
+      if (voltarAoTopo) { c.scrollTop = 0; c.scrollLeft = 0; }
+    });
+  }
+
+  function mostrarAviso() {
+    if (!aviso) {
+      aviso = document.createElement('div');
+      aviso.className = 'zoom-aviso';
+      document.body.appendChild(aviso);
+    }
+    aviso.textContent = 'Zoom ' + Math.round(z() * 100) + '%' +
+      (z() > 1 ? ' · roda rola o slide · Ctrl 0 volta' : '');
+    aviso.classList.add('visivel');
+    clearTimeout(tAviso);
+    tAviso = setTimeout(function () { aviso.classList.remove('visivel'); }, 1800);
+  }
+
+  function mudar(passo) {
+    var novo = passo === 0 ? 0 : Math.min(NIVEIS.length - 1, Math.max(0, k + passo));
+    if (novo === k && passo !== 0) { mostrarAviso(); return; }
+    k = novo;
+    aplicar(true);
+    mostrarAviso();
+  }
+
+  window.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var t = e.key;
+    var passo = (t === '+' || t === '=' || e.code === 'NumpadAdd') ? 1 :
+                (t === '-' || t === '_' || e.code === 'NumpadSubtract') ? -1 :
+                (t === '0' || e.code === 'Numpad0') ? 0 : null;
+    if (passo === null) return;
+    e.preventDefault(); e.stopPropagation();
+    mudar(passo);
+  }, true);
+
+  /* No document, não no window: um listener de 'wheel' no window faz o Chrome
+     deixar de entregar ao remark o 'mousewheel' que troca de slide (testado). */
+  document.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.metaKey) {              /* Ctrl + roda, ou pinça no touchpad */
+      e.preventDefault(); e.stopPropagation();
+      mudar(e.deltaY < 0 ? 1 : -1);
+    } else if (z() > 1) {
+      e.stopPropagation();                     /* rola o slide, não troca de slide */
+    }
+  }, { capture: true, passive: false });
+  /* O remark troca de slide no evento antigo 'mousewheel'/'DOMMouseScroll'. */
+  ['mousewheel', 'DOMMouseScroll'].forEach(function (tipo) {
+    document.addEventListener(tipo, function (e) {
+      if (z() > 1 || e.ctrlKey || e.metaKey) e.stopPropagation();
+    }, true);
+  });
+
+  /* O remark reescala todos os slides ao redimensionar a janela: reaplica depois. */
+  window.addEventListener('resize', function () {
+    if (z() > 1) setTimeout(function () { aplicar(false); }, 0);
+  });
+
+  function ligar() {
+    if (typeof slideshow === 'undefined') { return setTimeout(ligar, 200); }
+    slideshow.on('afterShowSlide', function () {
+      if (z() > 1) setTimeout(function () { aplicar(true); }, 0);
+    });
+  }
+  ligar();
+})();
+</script>

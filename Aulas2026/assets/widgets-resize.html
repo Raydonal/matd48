@@ -1,0 +1,47 @@
+<script>
+/* Gráficos interativos (plotly/htmlwidgets) em slides xaringan: o remark esconde
+   os slides que não estão na tela, e um widget criado escondido nasce com
+   tamanho zero ou, no 3D, sem a tela WebGL (aparece em branco). Ao mostrar cada
+   slide, redesenha os widgets dele. Incluído em cada deck por `includes: after_body:`.
+
+   Armadilha (nov/2026, medida em Chrome): a cena 3D do plotly se reajusta sozinha
+   a cada evento 'resize' da janela usando o tamanho JÁ ESCALADO pelo remark
+   (transform: scale), e a tela WebGL fica ~1,5x maior que o gráfico, vazando
+   para fora do slide. Por isso: (1) o auto-ajuste da cena 3D é desligado e
+   (2) o tamanho é sempre reaplicado com Plotly.relayout(offsetWidth/Height),
+   que são medidas sem a escala. Plotly.Plots.resize NÃO corrige. */
+(function () {
+  function ajustar(el) {
+    if (!window.Plotly || !el._fullLayout) return;
+    Object.keys(el._fullLayout).forEach(function (k) {
+      var sc = el._fullLayout[k] && el._fullLayout[k]._scene;
+      if (sc && sc.glplot) sc.glplot.autoResize = false;
+    });
+    if (el.offsetWidth && el.offsetHeight) {
+      Plotly.relayout(el, { width: el.offsetWidth, height: el.offsetHeight });
+    }
+  }
+  function redesenhar() {
+    var vis = document.querySelector('.remark-visible');
+    if (!vis || !window.Plotly) return;
+    vis.querySelectorAll('.js-plotly-plot').forEach(function (el) {
+      /* Cena 3D criada escondida fica sem <canvas> WebGL: recria o gráfico. */
+      if (!el.querySelector('canvas') && el.data && /3d|surface|mesh/.test(JSON.stringify(el.data.map(function (d) { return d.type; })))) {
+        Plotly.newPlot(el, el.data, el.layout, el._context).then(function () { ajustar(el); });
+      } else {
+        ajustar(el);
+      }
+    });
+  }
+  var t = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(t); t = setTimeout(redesenhar, 150);
+  });
+  function ligar() {
+    if (typeof slideshow === 'undefined') { return setTimeout(ligar, 200); }
+    slideshow.on('afterShowSlide', function () { setTimeout(redesenhar, 60); });
+    setTimeout(redesenhar, 300);
+  }
+  ligar();
+})();
+</script>

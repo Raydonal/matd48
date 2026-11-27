@@ -4,18 +4,18 @@
 
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>6.5 Fatoriais fracionados de dois níveis: a ideia geral | Planejamento e Análise de Experimentos</title>
+  <title>6.6 Fatoriais fracionados de dois níveis: a ideia geral | Planejamento e Análise de Experimentos</title>
   <meta name="description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
   <meta name="generator" content="bookdown 0.48 and GitBook 2.6.7" />
 
-  <meta property="og:title" content="6.5 Fatoriais fracionados de dois níveis: a ideia geral | Planejamento e Análise de Experimentos" />
+  <meta property="og:title" content="6.6 Fatoriais fracionados de dois níveis: a ideia geral | Planejamento e Análise de Experimentos" />
   <meta property="og:type" content="book" />
   
   <meta property="og:description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
   
 
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="6.5 Fatoriais fracionados de dois níveis: a ideia geral | Planejamento e Análise de Experimentos" />
+  <meta name="twitter:title" content="6.6 Fatoriais fracionados de dois níveis: a ideia geral | Planejamento e Análise de Experimentos" />
   
   <meta name="twitter:description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
   
@@ -53,6 +53,13 @@
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
 <script src="libs/kePrint-0.0.1/kePrint.js"></script>
 <link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 <!-- Liga $...$ no MathJax. O pandoc ja converte a matematica da prosa, mas nao
      toca no que esta dentro de blocos ```{=html} (caixas caixa-aplicacao/discussao/r):
      sem isto, toda formula nessas caixas aparece como LaTeX cru no site e no PDF. -->
@@ -343,38 +350,61 @@ div.csl-indent {
 <li class="chapter" data-level="4.1" data-path="dbca.html"><a href="dbca.html"><i class="fa fa-check"></i><b>4.1</b> O delineamento em blocos completos aleatorizados (DBCA)</a>
 <ul>
 <li class="chapter" data-level="4.1.1" data-path="dbca.html"><a href="dbca.html#motivação-o-que-dá-errado-sem-controle-local-fatores-confundidos"><i class="fa fa-check"></i><b>4.1.1</b> Motivação: o que dá errado sem controle local — fatores confundidos</a></li>
-<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#o-modelo-1"><i class="fa fa-check"></i><b>4.1.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#notação-matricial-yxbetavarepsilon"><i class="fa fa-check"></i><b>4.1.3</b> Notação matricial: <span class="math inline">\(Y=X\beta+\varepsilon\)</span></a></li>
-<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#blocagem-como-aleatorização-restrita-a-camada-causal"><i class="fa fa-check"></i><b>4.1.4</b> Blocagem como aleatorização restrita: a camada causal</a></li>
-<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#tabela-de-anova"><i class="fa fa-check"></i><b>4.1.5</b> Tabela de ANOVA</a></li>
-<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#esperança-dos-quadrados-médios"><i class="fa fa-check"></i><b>4.1.6</b> Esperança dos quadrados médios</a></li>
-<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#visualizando-aditividade-o-gráfico-de-perfis"><i class="fa fa-check"></i><b>4.1.7</b> Visualizando aditividade: o gráfico de perfis</a></li>
+<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#dbca-campo"><i class="fa fa-check"></i><b>4.1.2</b> Um campo com gradiente: o que o bloco faz</a></li>
+<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#dbca-definicao"><i class="fa fa-check"></i><b>4.1.3</b> Definição e sorteio</a></li>
+<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#dbca-populacao"><i class="fa fa-check"></i><b>4.1.4</b> Da população conceitual ao modelo: o sorteio cria o erro</a></li>
+<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#dbca-matricial"><i class="fa fa-check"></i><b>4.1.5</b> O modelo em notação matricial: posto, estimadores e ortogonalidade</a></li>
+<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#dbca-anova"><i class="fa fa-check"></i><b>4.1.6</b> Partição das somas de quadrados e tabela de ANOVA</a></li>
+<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#dbca-bloco-aleatorio"><i class="fa fa-check"></i><b>4.1.7</b> Bloco aleatório</a></li>
 <li class="chapter" data-level="4.1.8" data-path="dbca.html"><a href="dbca.html#tukey-nao-aditividade"><i class="fa fa-check"></i><b>4.1.8</b> O teste de não aditividade de Tukey</a></li>
-<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#diagrama-de-hasse-do-dbca-por-que-não-há-nó-de-interação"><i class="fa fa-check"></i><b>4.1.9</b> Diagrama de Hasse do DBCA: por que não há nó de interação</a></li>
-<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dados-faltantes-estimação-do-valor-perdido"><i class="fa fa-check"></i><b>4.1.10</b> Dados faltantes: estimação do valor perdido</a></li>
-<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#eficiência-relativa-do-dbca-frente-ao-dca"><i class="fa fa-check"></i><b>4.1.11</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#dbca-faltante"><i class="fa fa-check"></i><b>4.1.9</b> Dados faltantes: a fórmula de Yates</a></li>
+<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dbca-eficiencia"><i class="fa fa-check"></i><b>4.1.10</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#dbca-pepino"><i class="fa fa-check"></i><b>4.1.11</b> Exemplo completo: irrigação, silício e altura de pepineiros</a></li>
+<li class="chapter" data-level="4.1.12" data-path="dbca.html"><a href="dbca.html#dbca-algodao"><i class="fa fa-check"></i><b>4.1.12</b> Segundo exemplo: potássio e resistência da fibra de algodão</a></li>
+<li class="chapter" data-level="4.1.13" data-path="dbca.html"><a href="dbca.html#dbca-simulacao"><i class="fa fa-check"></i><b>4.1.13</b> Quanto o bloco rende: simulação, teste de aleatorização e não aditividade</a></li>
+<li class="chapter" data-level="4.1.14" data-path="dbca.html"><a href="dbca.html#dbca-no-r"><i class="fa fa-check"></i><b>4.1.14</b> O DBCA no R: funções e roteiro</a></li>
 </ul></li>
 <li class="chapter" data-level="4.2" data-path="friedman.html"><a href="friedman.html"><i class="fa fa-check"></i><b>4.2</b> Teste de Friedman</a>
 <ul>
-<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.1</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#friedman-postos"><i class="fa fa-check"></i><b>4.2.1</b> Postos dentro do bloco e a hipótese nula</a></li>
+<li class="chapter" data-level="4.2.2" data-path="friedman.html"><a href="friedman.html#friedman-estatistica"><i class="fa fa-check"></i><b>4.2.2</b> A estatística de Friedman e sua distribuição</a></li>
+<li class="chapter" data-level="4.2.3" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.3</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.4" data-path="friedman.html"><a href="friedman.html#friedman-hasse"><i class="fa fa-check"></i><b>4.2.4</b> Estrutura do DBCA de medidas repetidas</a></li>
+<li class="chapter" data-level="4.2.5" data-path="friedman.html"><a href="friedman.html#friedman-terapia"><i class="fa fa-check"></i><b>4.2.5</b> Exemplo: técnicas terapêuticas, bloco = paciente</a></li>
+<li class="chapter" data-level="4.2.6" data-path="friedman.html"><a href="friedman.html#friedman-likert"><i class="fa fa-check"></i><b>4.2.6</b> Exemplo: usabilidade de interfaces em escala Likert</a></li>
 </ul></li>
-<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a></li>
+<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="bib.html"><a href="bib.html#bib-parametros"><i class="fa fa-check"></i><b>4.3.1</b> Por que balancear pares: parâmetros e identidades</a></li>
+<li class="chapter" data-level="4.3.2" data-path="bib.html"><a href="bib.html#bib-construcao"><i class="fa fa-check"></i><b>4.3.2</b> Construção e aleatorização de um BIB</a></li>
+<li class="chapter" data-level="4.3.3" data-path="bib.html"><a href="bib.html#bib-modelo"><i class="fa fa-check"></i><b>4.3.3</b> Modelo, equações normais reduzidas e ANOVA</a></li>
+<li class="chapter" data-level="4.3.4" data-path="bib.html"><a href="bib.html#bib-cafe"><i class="fa fa-check"></i><b>4.3.4</b> Exemplo: painel sensorial de cafés</a></li>
+<li class="chapter" data-level="4.3.5" data-path="bib.html"><a href="bib.html#bib-controle"><i class="fa fa-check"></i><b>4.3.5</b> Quem monta o bloco incompleto: controle e limites das conclusões</a></li>
+<li class="chapter" data-level="4.3.6" data-path="bib.html"><a href="bib.html#friedman-bib-no-r"><i class="fa fa-check"></i><b>4.3.6</b> Friedman e BIB no R</a></li>
+</ul></li>
 <li class="chapter" data-level="4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html"><i class="fa fa-check"></i><b>4.4</b> Delineamento em quadrado latino</a>
 <ul>
-<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#motivação-dois-gradientes-ortogonais-e-por-que-um-bloqueio-simples-não-basta"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes ortogonais, e por que um bloqueio simples não basta</a></li>
-<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#o-modelo-2"><i class="fa fa-check"></i><b>4.4.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#diagrama-de-hasse-do-quadrado-latino-três-fatores-cruzados-dois-a-dois"><i class="fa fa-check"></i><b>4.4.3</b> Diagrama de Hasse do quadrado latino: três fatores cruzados dois a dois</a></li>
-<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#aleatorização-de-um-quadrado-latino-yates1933latin"><i class="fa fa-check"></i><b>4.4.4</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
-<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quadrados-latinos-replicados"><i class="fa fa-check"></i><b>4.4.5</b> Quadrados latinos replicados</a></li>
-<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quantas-réplicas-uma-análise-de-poder"><i class="fa fa-check"></i><b>4.4.6</b> Quantas réplicas? Uma análise de poder</a></li>
-<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.7</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
-<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.8</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
-<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.9</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
+<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-motivacao"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes, e por que um bloqueio simples não basta</a></li>
+<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-definicao"><i class="fa fa-check"></i><b>4.4.2</b> Definição e geometria: o quadrado como fração do cubo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-aleatorizacao"><i class="fa fa-check"></i><b>4.4.3</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
+<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-modelo"><i class="fa fa-check"></i><b>4.4.4</b> O modelo, a forma matricial e a ANOVA</a></li>
+<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-hasse"><i class="fa fa-check"></i><b>4.4.5</b> Diagrama de Hasse do quadrado latino</a></li>
+<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.6</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
+<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-replicado"><i class="fa fa-check"></i><b>4.4.7</b> Quadrados latinos replicados</a></li>
+<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-adubos"><i class="fa fa-check"></i><b>4.4.8</b> Exemplo completo: quatro adubos com dois gradientes</a></li>
+<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-replicas"><i class="fa fa-check"></i><b>4.4.9</b> Exemplo: réplicas de quadrados</a></li>
+<li class="chapter" data-level="4.4.10" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.10</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
+<li class="chapter" data-level="4.4.11" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.11</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
 </ul></li>
 <li class="chapter" data-level="4.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html"><i class="fa fa-check"></i><b>4.5</b> Delineamento em quadrado greco-latino</a>
 <ul>
 <li class="chapter" data-level="4.5.1" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#mols"><i class="fa fa-check"></i><b>4.5.1</b> Quadrados latinos mutuamente ortogonais (MOLS): existência e o problema de Euler</a></li>
-<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#o-modelo-3"><i class="fa fa-check"></i><b>4.5.2</b> O modelo</a></li>
+<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-construcao-gf"><i class="fa fa-check"></i><b>4.5.2</b> Ortogonalidade e construção por corpos finitos</a></li>
+<li class="chapter" data-level="4.5.3" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-modelo"><i class="fa fa-check"></i><b>4.5.3</b> O modelo do greco-latino</a></li>
+<li class="chapter" data-level="4.5.4" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-polimeros"><i class="fa fa-check"></i><b>4.5.4</b> Exemplo: polímeros com três fontes de ruído</a></li>
+<li class="chapter" data-level="4.5.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-dois-fatores"><i class="fa fa-check"></i><b>4.5.5</b> A letra grega como segundo fator de tratamento</a></li>
+<li class="chapter" data-level="4.5.6" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-controle"><i class="fa fa-check"></i><b>4.5.6</b> Quadrado fixo ou sorteado: o que o balanceamento não controla</a></li>
+<li class="chapter" data-level="4.5.7" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-no-r"><i class="fa fa-check"></i><b>4.5.7</b> Quadrado latino e greco-latino no R</a></li>
 </ul></li>
 <li class="chapter" data-level="4.6" data-path="split-plot.html"><a href="split-plot.html"><i class="fa fa-check"></i><b>4.6</b> Parcelas subdivididas (<em>split-plot</em>)</a>
 <ul>
@@ -386,36 +416,67 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="5" data-path="fatoriais.html"><a href="fatoriais.html"><i class="fa fa-check"></i><b>5</b> Delineamentos com arranjos fatoriais</a>
 <ul>
-<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a></li>
-<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a></li>
+<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#fatorial-vocabulario"><i class="fa fa-check"></i><b>5.1.1</b> Estruturas fatoriais e vocabulário</a></li>
+<li class="chapter" data-level="5.1.2" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#ofat-simulacao"><i class="fa fa-check"></i><b>5.1.2</b> O OFAT na prática: uma simulação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="modelo-axb.html"><a href="modelo-axb.html#intuicao-2x2"><i class="fa fa-check"></i><b>5.2.1</b> Construindo a intuição num 2×2</a></li>
+<li class="chapter" data-level="5.2.2" data-path="modelo-axb.html"><a href="modelo-axb.html#efeitos-desvios"><i class="fa fa-check"></i><b>5.2.2</b> Do 2×2 ao <span class="math inline">\(a\times b\)</span>: médias, efeitos e interação como desvios</a></li>
+<li class="chapter" data-level="5.2.3" data-path="modelo-axb.html"><a href="modelo-axb.html#graficos-perfil"><i class="fa fa-check"></i><b>5.2.3</b> Gráficos de perfil e o que eles dizem sobre a interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.3" data-path="anova-axb.html"><a href="anova-axb.html"><i class="fa fa-check"></i><b>5.3</b> Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado</a>
 <ul>
 <li class="chapter" data-level="5.3.1" data-path="anova-axb.html"><a href="anova-axb.html#medias-admissiveis"><i class="fa fa-check"></i><b>5.3.1</b> Médias parciais admissíveis: da estrutura à tabela</a></li>
 <li class="chapter" data-level="5.3.2" data-path="anova-axb.html"><a href="anova-axb.html#a-decomposição-em-geral"><i class="fa fa-check"></i><b>5.3.2</b> A decomposição em geral</a></li>
-<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.3</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#hasse-axb"><i class="fa fa-check"></i><b>5.3.3</b> A identidade nos dados e o diagrama de Hasse do A×B</a></li>
+<li class="chapter" data-level="5.3.4" data-path="anova-axb.html"><a href="anova-axb.html#axb-misto"><i class="fa fa-check"></i><b>5.3.4</b> Um fator aleatório: E[QM] no modelo misto</a></li>
+<li class="chapter" data-level="5.3.5" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.5</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.6" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq-ab"><i class="fa fa-check"></i><b>5.3.6</b> Exemplo: teste A/B com tráfego desigual</a></li>
 </ul></li>
-<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a></li>
+<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="matriz-axb.html"><a href="matriz-axb.html#matriz-axb-passos"><i class="fa fa-check"></i><b>5.4.1</b> A matriz passo a passo: posto, contrastes soma-zero e o teste de interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.5" data-path="axbxc.html"><a href="axbxc.html"><i class="fa fa-check"></i><b>5.5</b> Fatoriais A×B×C: interações duplas e tripla</a>
 <ul>
-<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.1</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
-<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.2</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
+<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-quimico"><i class="fa fa-check"></i><b>5.5.1</b> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo</a></li>
+<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.2</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
+<li class="chapter" data-level="5.5.3" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.3</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
 </ul></li>
 <li class="chapter" data-level="5.6" data-path="fatoriais-blocos.html"><a href="fatoriais-blocos.html"><i class="fa fa-check"></i><b>5.6</b> Fatoriais de dois fatores em blocos completos</a></li>
-<li class="chapter" data-level="5.7" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.7</b> Controlado × não controlado: fatores que andam juntos</a></li>
-<li class="chapter" data-level="5.8" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="5.7" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html"><i class="fa fa-check"></i><b>5.7</b> Exemplos completos</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-pepino"><i class="fa fa-check"></i><b>5.7.1</b> Irrigação × silício no pepino: fatorial 2×4 em blocos</a></li>
+<li class="chapter" data-level="5.7.2" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-quimico"><i class="fa fa-check"></i><b>5.7.2</b> O engenheiro químico: um <span class="math inline">\(2^3\)</span> com réplicas</a></li>
+<li class="chapter" data-level="5.7.3" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-extracao"><i class="fa fa-check"></i><b>5.7.3</b> Extração de composto volátil: um <span class="math inline">\(3^3\)</span> com duas injeções</a></li>
+<li class="chapter" data-level="5.7.4" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-biodiesel"><i class="fa fa-check"></i><b>5.7.4</b> Quando a interação tripla é grande: biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.8</b> Controlado × não controlado: fatores que andam juntos</a>
+<ul>
+<li class="chapter" data-level="5.8.1" data-path="cnc-cap5.html"><a href="cnc-cap5.html#cnc-cap5-exemplos"><i class="fa fa-check"></i><b>5.8.1</b> Outros exemplos de fatores que andam juntos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="fatorial-no-r.html"><a href="fatorial-no-r.html"><i class="fa fa-check"></i><b>5.9</b> O fatorial no R</a></li>
+<li class="chapter" data-level="5.10" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="6" data-path="fatoriais-avancado.html"><a href="fatoriais-avancado.html"><i class="fa fa-check"></i><b>6</b> Fatoriais avançados: confusão, fracionamento e superfície de resposta</a>
 <ul>
 <li class="chapter" data-level="6.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html"><i class="fa fa-check"></i><b>6.1</b> Fatoriais <span class="math inline">\(2^k\)</span>: notação e análise de variância (ANOVA)</a>
 <ul>
-<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.1</b> Ortogonalidade da matriz de desenho</a></li>
-<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.2</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#cubo-2k"><i class="fa fa-check"></i><b>6.1.1</b> O <span class="math inline">\(2^3\)</span> como cubo: efeitos e interações em três dimensões</a></li>
+<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.2</b> Ortogonalidade da matriz de desenho</a></li>
+<li class="chapter" data-level="6.1.3" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.3</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.4" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#planta-piloto"><i class="fa fa-check"></i><b>6.1.4</b> Um exemplo feito à mão: a planta piloto</a></li>
+<li class="chapter" data-level="6.1.5" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#hasse-2k"><i class="fa fa-check"></i><b>6.1.5</b> O <span class="math inline">\(2^k\)</span> replicado: diagrama de Hasse e ANOVA</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="nao-replicado.html"><a href="nao-replicado.html"><i class="fa fa-check"></i><b>6.2</b> Análise de um fatorial <span class="math inline">\(2^k\)</span> não replicado</a>
 <ul>
 <li class="chapter" data-level="6.2.1" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-probabilidade-normal-half-normal-plot"><i class="fa fa-check"></i><b>6.2.1</b> Gráfico de probabilidade normal (half-normal plot)</a></li>
 <li class="chapter" data-level="6.2.2" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-pareto-dos-efeitos"><i class="fa fa-check"></i><b>6.2.2</b> Gráfico de Pareto dos efeitos</a></li>
 <li class="chapter" data-level="6.2.3" data-path="nao-replicado.html"><a href="nao-replicado.html#margem-de-erro-pelo-método-de-lenth"><i class="fa fa-check"></i><b>6.2.3</b> Margem de erro pelo método de Lenth</a></li>
+<li class="chapter" data-level="6.2.4" data-path="nao-replicado.html"><a href="nao-replicado.html#esparsidade"><i class="fa fa-check"></i><b>6.2.4</b> Sem repetição: esparsidade, Daniel e Lenth</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="confusao-2k.html"><a href="confusao-2k.html"><i class="fa fa-check"></i><b>6.3</b> Confusão em <span class="math inline">\(2^k\)</span>: designação de tratamentos a blocos</a>
 <ul>
@@ -423,15 +484,39 @@ div.csl-indent {
 <li class="chapter" data-level="6.3.2" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-projecao"><i class="fa fa-check"></i><b>6.3.2</b> Confusão como colinearidade em <span class="math inline">\(\mathbf{X}\)</span></a></li>
 <li class="chapter" data-level="6.3.3" data-path="confusao-2k.html"><a href="confusao-2k.html#confusão-total-vs.-confusão-parcial"><i class="fa fa-check"></i><b>6.3.3</b> Confusão total vs. confusão parcial</a></li>
 <li class="chapter" data-level="6.3.4" data-path="confusao-2k.html"><a href="confusao-2k.html#hasse-confusao"><i class="fa fa-check"></i><b>6.3.4</b> Visualizando a confusão com um diagrama de Hasse</a></li>
+<li class="chapter" data-level="6.3.5" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-piloto"><i class="fa fa-check"></i><b>6.3.5</b> A confusão no cubo do piloto</a></li>
+<li class="chapter" data-level="6.3.6" data-path="confusao-2k.html"><a href="confusao-2k.html#pontos-centrais-2k"><i class="fa fa-check"></i><b>6.3.6</b> Pontos centrais: curvatura e erro puro baratos</a></li>
 </ul></li>
-<li class="chapter" data-level="6.4" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.4</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a></li>
-<li class="chapter" data-level="6.5" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<li class="chapter" data-level="6.4" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html"><i class="fa fa-check"></i><b>6.4</b> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span></a>
 <ul>
-<li class="chapter" data-level="6.5.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.5.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.4.1" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-dados"><i class="fa fa-check"></i><b>6.4.1</b> Os dados e o modelo</a></li>
+<li class="chapter" data-level="6.4.2" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-sem-repeticao"><i class="fa fa-check"></i><b>6.4.2</b> O mesmo <span class="math inline">\(2^4\)</span> sem repetição</a></li>
+<li class="chapter" data-level="6.4.3" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-confusao"><i class="fa fa-check"></i><b>6.4.3</b> Confusão no biodiesel</a></li>
 </ul></li>
-<li class="chapter" data-level="6.6" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.6</b> Rumo à otimização: superfície de resposta</a></li>
-<li class="chapter" data-level="6.7" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.7</b> Controlado × não controlado: confusão planejada e confusão acidental</a></li>
-<li class="chapter" data-level="6.8" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="6.5" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#energia-corte-3k"><i class="fa fa-check"></i><b>6.5.1</b> Por que três níveis, polinômios ortogonais e a energia de corte</a></li>
+<li class="chapter" data-level="6.5.2" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#blocos-3k"><i class="fa fa-check"></i><b>6.5.2</b> Confusão do <span class="math inline">\(3^k\)</span> em 3 blocos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.6</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<ul>
+<li class="chapter" data-level="6.6.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.6.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.6.2" data-path="fracionados.html"><a href="fracionados.html#fracionados-palavras"><i class="fa fa-check"></i><b>6.6.2</b> A menor fração, a projeção e a álgebra das palavras</a></li>
+<li class="chapter" data-level="6.6.3" data-path="fracionados.html"><a href="fracionados.html#resolucao"><i class="fa fa-check"></i><b>6.6.3</b> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra</a></li>
+<li class="chapter" data-level="6.6.4" data-path="fracionados.html"><a href="fracionados.html#biodiesel-meia-fracao"><i class="fa fa-check"></i><b>6.6.4</b> Exemplo: e se o biodiesel tivesse sido uma meia fração?</a></li>
+</ul></li>
+<li class="chapter" data-level="6.7" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.7</b> Rumo à otimização: superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.7.1" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#msr-introducao"><i class="fa fa-check"></i><b>6.7.1</b> Da pergunta “o que importa” à pergunta “qual é o ótimo”</a></li>
+<li class="chapter" data-level="6.7.2" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#secagem"><i class="fa fa-check"></i><b>6.7.2</b> Exemplo simulado: secagem de fruta, do primeiro fatorial ao ótimo</a></li>
+<li class="chapter" data-level="6.7.3" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#energia-corte-msr"><i class="fa fa-check"></i><b>6.7.3</b> Exemplo: energia de corte, um ponto de sela</a></li>
+</ul></li>
+<li class="chapter" data-level="6.8" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.8</b> Controlado × não controlado: confusão planejada e confusão acidental</a>
+<ul>
+<li class="chapter" data-level="6.8.1" data-path="cnc-cap6.html"><a href="cnc-cap6.html#cnc-cap6-biodiesel"><i class="fa fa-check"></i><b>6.8.1</b> A matriz de aliases e o biodiesel sem controle</a></li>
+</ul></li>
+<li class="chapter" data-level="6.9" data-path="fatoriais-avancado-no-r.html"><a href="fatoriais-avancado-no-r.html"><i class="fa fa-check"></i><b>6.9</b> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R</a></li>
+<li class="chapter" data-level="6.10" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="7" data-path="superficie-resposta-cap.html"><a href="superficie-resposta-cap.html"><i class="fa fa-check"></i><b>7</b> Metodologia de superfície de resposta</a>
 <ul>
@@ -449,7 +534,10 @@ div.csl-indent {
 <li class="chapter" data-level="7.5.1" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-proposta-original-de-taguchi-e-por-que-ela-foi-revista"><i class="fa fa-check"></i><b>7.5.1</b> A proposta original de Taguchi, e por que ela foi revista</a></li>
 <li class="chapter" data-level="7.5.2" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-alternativa-duas-superfícies-de-resposta-uma-única-maquinaria"><i class="fa fa-check"></i><b>7.5.2</b> A alternativa: duas superfícies de resposta, uma única maquinaria</a></li>
 </ul></li>
-<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a></li>
+<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a>
+<ul>
+<li class="chapter" data-level="7.6.1" data-path="cnc-cap7.html"><a href="cnc-cap7.html#cnc-cap7-detalhe"><i class="fa fa-check"></i><b>7.6.1</b> Dados de acaso: o argumento em detalhe</a></li>
+</ul></li>
 <li class="chapter" data-level="7.7" data-path="resumo-do-capítulo-6.html"><a href="resumo-do-capítulo-6.html"><i class="fa fa-check"></i><b>7.7</b> Resumo do capítulo</a></li>
 <li class="chapter" data-level="7.8" data-path="fim-do-programa-do-semestre.html"><a href="fim-do-programa-do-semestre.html"><i class="fa fa-check"></i><b>7.8</b> Fim do programa do semestre</a></li>
 </ul></li>
@@ -495,8 +583,8 @@ div.csl-indent {
           <div class="page-inner">
 
             <section class="normal" id="section-">
-<div id="fracionados" class="section level2 hasAnchor" number="6.5">
-<h2><span class="header-section-number">6.5</span> Fatoriais fracionados de dois níveis: a ideia geral<a href="fracionados.html#fracionados" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="fracionados" class="section level2 hasAnchor" number="6.6">
+<h2><span class="header-section-number">6.6</span> Fatoriais fracionados de dois níveis: a ideia geral<a href="fracionados.html#fracionados" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>Quando <span class="math inline">\(k\)</span> é grande (a partir de aproximadamente <span class="math inline">\(k=5\)</span> ou <span class="math inline">\(6\)</span>), mesmo um <span class="math inline">\(2^k\)</span> completo pode ter
 mais corridas do que o orçamento do experimento permite — e, pelo princípio da esparsidade dos
 efeitos, grande parte dessas corridas está sendo “gasta” para estimar interações de ordem alta que
@@ -531,8 +619,8 @@ a priori, como desprezíveis — a mesma lógica de custo-benefício da confusã
 efeitos de tratamento em vez de ao bloco. O leitor interessado em construir geradores para <span class="math inline">\(k\)</span>
 maiores e tabelas de resolução encontra o tratamento completo em <span class="citation">Montgomery (<a href="#ref-montgomery2017design">2017</a>)</span> (Cap. 8) e
 <span class="citation">Box et al. (<a href="#ref-boxhunterhunter2005">2005</a>)</span> (Cap. 6).</p>
-<div id="interacao-generalizada" class="section level3 hasAnchor" number="6.5.1">
-<h3><span class="header-section-number">6.5.1</span> Mais de um gerador: a interação generalizada<a href="fracionados.html#interacao-generalizada" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="interacao-generalizada" class="section level3 hasAnchor" number="6.6.1">
+<h3><span class="header-section-number">6.6.1</span> Mais de um gerador: a interação generalizada<a href="fracionados.html#interacao-generalizada" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>Com <span class="math inline">\(p \geq 2\)</span> geradores, a relação definidora <strong>não</strong> tem <span class="math inline">\(p\)</span> palavras, e sim <span class="math inline">\(2^p - 1\)</span>: além dos
 próprios geradores, entram todos os seus produtos, chamados <strong>interações generalizadas</strong>. Como
 cada letra satisfaz <span class="math inline">\(A^2 = I\)</span> (a coluna de sinais <span class="math inline">\(\pm1\)</span> multiplicada por ela mesma é a coluna de
@@ -545,21 +633,21 @@ experimentador a acreditar que tem um desenho melhor do que tem: se as duas pala
 tivessem comprimento 4, uma interação generalizada de comprimento 3 ainda rebaixaria o desenho
 para resolução III. Em geral, cada efeito fica aliasado com <span class="math inline">\(2^p - 1\)</span> outros, e os <span class="math inline">\(2^k\)</span> efeitos
 se repartem em <span class="math inline">\(2^{k-p}\)</span> grupos, um por grau de liberdade das corridas.</p>
-<div class="sourceCode" id="cb336"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb336-1"><a href="fracionados.html#cb336-1" tabindex="-1"></a>base_frac <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb336-2"><a href="fracionados.html#cb336-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">D =</span> A <span class="sc">*</span> B, <span class="at">E =</span> A <span class="sc">*</span> C)                       <span class="co"># os dois geradores</span></span>
-<span id="cb336-3"><a href="fracionados.html#cb336-3" tabindex="-1"></a></span>
-<span id="cb336-4"><a href="fracionados.html#cb336-4" tabindex="-1"></a>letras <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;D&quot;</span>, <span class="st">&quot;E&quot;</span>)</span>
-<span id="cb336-5"><a href="fracionados.html#cb336-5" tabindex="-1"></a>efeitos <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">I =</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">nrow</span>(base_frac)))</span>
-<span id="cb336-6"><a href="fracionados.html#cb336-6" tabindex="-1"></a><span class="cf">for</span> (m <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) <span class="cf">for</span> (cb <span class="cf">in</span> <span class="fu">combn</span>(letras, m, <span class="at">simplify =</span> <span class="cn">FALSE</span>))</span>
-<span id="cb336-7"><a href="fracionados.html#cb336-7" tabindex="-1"></a>  efeitos[[<span class="fu">paste</span>(cb, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>)]] <span class="ot">&lt;-</span> <span class="fu">Reduce</span>(<span class="st">`</span><span class="at">*</span><span class="st">`</span>, base_frac[cb])</span>
-<span id="cb336-8"><a href="fracionados.html#cb336-8" tabindex="-1"></a><span class="co"># dois efeitos são aliases quando têm a mesma coluna de sinais (a menos do sinal global)</span></span>
-<span id="cb336-9"><a href="fracionados.html#cb336-9" tabindex="-1"></a>chave  <span class="ot">&lt;-</span> <span class="fu">map_chr</span>(efeitos, <span class="sc">~</span> <span class="fu">paste</span>(.x[<span class="dv">1</span>] <span class="sc">*</span> .x, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>))</span>
-<span id="cb336-10"><a href="fracionados.html#cb336-10" tabindex="-1"></a>grupos <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="fu">names</span>(efeitos), chave)</span>
-<span id="cb336-11"><a href="fracionados.html#cb336-11" tabindex="-1"></a></span>
-<span id="cb336-12"><a href="fracionados.html#cb336-12" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Efeitos com a mesma coluna de sinais</span><span class="st">`</span> <span class="ot">=</span></span>
-<span id="cb336-13"><a href="fracionados.html#cb336-13" tabindex="-1"></a>         <span class="fu">map_chr</span>(grupos, <span class="sc">~</span> <span class="fu">paste</span>(<span class="fu">sort</span>(.x), <span class="at">collapse =</span> <span class="st">&quot; = &quot;</span>))) <span class="sc">%&gt;%</span></span>
-<span id="cb336-14"><a href="fracionados.html#cb336-14" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">&quot;Estrutura de aliases do fatorial fracionado 2^(5-2) com D = AB e E = AC&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb336-15"><a href="fracionados.html#cb336-15" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb630"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb630-1"><a href="fracionados.html#cb630-1" tabindex="-1"></a>base_frac <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb630-2"><a href="fracionados.html#cb630-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">D =</span> A <span class="sc">*</span> B, <span class="at">E =</span> A <span class="sc">*</span> C)                       <span class="co"># os dois geradores</span></span>
+<span id="cb630-3"><a href="fracionados.html#cb630-3" tabindex="-1"></a></span>
+<span id="cb630-4"><a href="fracionados.html#cb630-4" tabindex="-1"></a>letras <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;D&quot;</span>, <span class="st">&quot;E&quot;</span>)</span>
+<span id="cb630-5"><a href="fracionados.html#cb630-5" tabindex="-1"></a>efeitos <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">I =</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">nrow</span>(base_frac)))</span>
+<span id="cb630-6"><a href="fracionados.html#cb630-6" tabindex="-1"></a><span class="cf">for</span> (m <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) <span class="cf">for</span> (cb <span class="cf">in</span> <span class="fu">combn</span>(letras, m, <span class="at">simplify =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb630-7"><a href="fracionados.html#cb630-7" tabindex="-1"></a>  efeitos[[<span class="fu">paste</span>(cb, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>)]] <span class="ot">&lt;-</span> <span class="fu">Reduce</span>(<span class="st">`</span><span class="at">*</span><span class="st">`</span>, base_frac[cb])</span>
+<span id="cb630-8"><a href="fracionados.html#cb630-8" tabindex="-1"></a><span class="co"># dois efeitos são aliases quando têm a mesma coluna de sinais (a menos do sinal global)</span></span>
+<span id="cb630-9"><a href="fracionados.html#cb630-9" tabindex="-1"></a>chave  <span class="ot">&lt;-</span> <span class="fu">map_chr</span>(efeitos, <span class="sc">~</span> <span class="fu">paste</span>(.x[<span class="dv">1</span>] <span class="sc">*</span> .x, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>))</span>
+<span id="cb630-10"><a href="fracionados.html#cb630-10" tabindex="-1"></a>grupos <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="fu">names</span>(efeitos), chave)</span>
+<span id="cb630-11"><a href="fracionados.html#cb630-11" tabindex="-1"></a></span>
+<span id="cb630-12"><a href="fracionados.html#cb630-12" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Efeitos com a mesma coluna de sinais</span><span class="st">`</span> <span class="ot">=</span></span>
+<span id="cb630-13"><a href="fracionados.html#cb630-13" tabindex="-1"></a>         <span class="fu">map_chr</span>(grupos, <span class="sc">~</span> <span class="fu">paste</span>(<span class="fu">sort</span>(.x), <span class="at">collapse =</span> <span class="st">&quot; = &quot;</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb630-14"><a href="fracionados.html#cb630-14" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">&quot;Estrutura de aliases do fatorial fracionado 2^(5-2) com D = AB e E = AC&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb630-15"><a href="fracionados.html#cb630-15" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
 <caption>
 <span id="tab:alias-2-5-2">Tabela 6.3: </span>Estrutura de aliases do fatorial fracionado 2^(5-2) com D = AB e E = AC
@@ -618,6 +706,1563 @@ ABD = ACE = BCDE = I
 8 corridas. Lida linha a linha, a tabela confirma a conta feita à mão: o grupo de <span class="math inline">\(I\)</span> contém
 exatamente <span class="math inline">\(ABD\)</span>, <span class="math inline">\(ACE\)</span> e <span class="math inline">\(BCDE\)</span>, e o efeito principal <span class="math inline">\(A\)</span> está aliasado com as interações duplas
 <span class="math inline">\(BD\)</span> e <span class="math inline">\(CE\)</span>. Fracionar não cria informação: só decide de antemão como ela será repartida.</p>
+</div>
+<div id="fracionados-palavras" class="section level3 hasAnchor" number="6.6.2">
+<h3><span class="header-section-number">6.6.2</span> A menor fração, a projeção e a álgebra das palavras<a href="fracionados.html#fracionados-palavras" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="por-que-fracionar-o-número-de-corridas-explode" class="section level4 hasAnchor" number="6.6.2.1">
+<h4><span class="header-section-number">6.6.2.1</span> Por que fracionar: o número de corridas explode<a href="fracionados.html#por-que-fracionar-o-número-de-corridas-explode" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table table-condensed" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+k
+</th>
+<th style="text-align:center;">
+Corridas do 2^k
+</th>
+<th style="text-align:center;">
+Efeitos principais + duplas
+</th>
+<th style="text-align:center;">
+Interações de ordem ≥ 3
+</th>
+<th style="text-align:center;">
+% das corridas “gastas” em ordem ≥ 3
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+8
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+14
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+32
+</td>
+<td style="text-align:center;">
+15
+</td>
+<td style="text-align:center;">
+16
+</td>
+<td style="text-align:center;">
+52
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+128
+</td>
+<td style="text-align:center;">
+28
+</td>
+<td style="text-align:center;">
+99
+</td>
+<td style="text-align:center;">
+78
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+10
+</td>
+<td style="text-align:center;">
+1024
+</td>
+<td style="text-align:center;">
+55
+</td>
+<td style="text-align:center;">
+968
+</td>
+<td style="text-align:center;">
+95
+</td>
+</tr>
+</tbody>
+</table>
+<p>Três princípios empíricos justificam rodar só uma fração:</p>
+<ul>
+<li><strong>Esparsidade dos efeitos:</strong> poucos efeitos são grandes.</li>
+<li><strong>Hierarquia:</strong> efeitos principais tendem a ser maiores que duplas, e duplas maiores que triplas.</li>
+<li><strong>Projeção:</strong> se só alguns fatores importam, a fração “colapsa” num fatorial completo nesses fatores (veremos em 3D).</li>
+</ul>
+<p>Ideia de Finney (1945), para ensaios agrícolas com muitos fatores; os arranjos ortogonais de Taguchi são, essencialmente, frações deste tipo.</p>
+</div>
+<div id="a-menor-fração-23-1-construída-a-partir-do-23" class="section level4 hasAnchor" number="6.6.2.2">
+<h4><span class="header-section-number">6.6.2.2</span> A menor fração: <span class="math inline">\(2^{3-1}\)</span>, construída a partir do <span class="math inline">\(2^3\)</span><a href="fracionados.html#a-menor-fração-23-1-construída-a-partir-do-23" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table table-condensed" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Fração
+</th>
+<th style="text-align:center;">
+Trat.
+</th>
+<th style="text-align:center;">
+A
+</th>
+<th style="text-align:center;">
+B
+</th>
+<th style="text-align:center;">
+C
+</th>
+<th style="text-align:center;">
+AB
+</th>
+<th style="text-align:center;">
+AC
+</th>
+<th style="text-align:center;">
+BC
+</th>
+<th style="text-align:center;">
+ABC
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;vertical-align: middle !important;" rowspan="4">
+principal (I = +ABC)
+</td>
+<td style="text-align:center;">
+a
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+</tr>
+<tr></li>
+</ul></li>
+</ul>
+<td style="text-align:center;">
+b
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+</tr>
+<tr></li>
+</ul></li>
+</ul></li>
+</ul>
+<td style="text-align:center;">
+c
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+</tr>
+<tr></li>
+</ul></li>
+</ul></li>
+</ul>
+<td style="text-align:center;">
+abc
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+</tr>
+<tr>
+<td style="text-align:center;vertical-align: middle !important;" rowspan="4">
+alternativa (I = −ABC)
+</td>
+<td style="text-align:center;">
+<ol style="list-style-type: decimal">
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+</tr>
+<tr></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ol></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul>
+<td style="text-align:center;">
+ab
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+</tr>
+<tr></li>
+</ul></li>
+</ul></li>
+</ul>
+<td style="text-align:center;">
+ac
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+</tr>
+<tr></li>
+</ul></li>
+</ul></li>
+</ul>
+<td style="text-align:center;">
+bc
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+</tr>
+</tbody>
+</table></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li><strong>Gerador:</strong> <span class="math inline">\(C = AB\)</span> (a coluna de <span class="math inline">\(C\)</span> é o produto das de <span class="math inline">\(A\)</span> e <span class="math inline">\(B\)</span>). Multiplicando por <span class="math inline">\(C\)</span>: <span class="math inline">\(C^2 = ABC\)</span>, isto é, <span class="math inline">\(I = ABC\)</span> — a <strong>relação definidora</strong>.</li>
+<li>Nas 4 corridas da fração principal, a coluna <span class="math inline">\(A\)</span> é <strong>igual</strong> à coluna <span class="math inline">\(BC\)</span>, <span class="math inline">\(B = AC\)</span> e <span class="math inline">\(C = AB\)</span>: com 4 corridas há só 3 contrastes, e cada um carrega dois rótulos.</li>
+</ul>
+</div>
+<div id="fração-principal-alternativa-gire-o-cubo" class="section level4 hasAnchor" number="6.6.2.3">
+<h4><span class="header-section-number">6.6.2.3</span> Fração principal × alternativa: gire o cubo<a href="fracionados.html#fração-principal-alternativa-gire-o-cubo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-meia-23-3d"></span>
+<div id="htmlwidget-0ea8e308c89d7e171b5e" style="width:80%;height:420px;" class="plotly html-widget"></div>
+<script type="application/json" data-for="htmlwidget-0ea8e308c89d7e171b5e">{"x":{"visdat":{"1026c3d1483eb":["function () ","plotlyVisDat"]},"cur_data":"1026c3d1483eb","attrs":{"1026c3d1483eb":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,null,-1,-1,null,-1,-1,null,1,1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1,null],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":3},"hoverinfo":"skip","showlegend":false,"inherit":true},"1026c3d1483eb.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[1,-1],"y":[-1,1],"z":[-1,-1],"type":"scatter3d","mode":"lines","hoverinfo":"skip","showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"inherit":true},"1026c3d1483eb.2":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[1,-1],"y":[-1,-1],"z":[-1,1],"type":"scatter3d","mode":"lines","hoverinfo":"skip","showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"inherit":true},"1026c3d1483eb.3":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[1,1],"y":[-1,1],"z":[-1,1],"type":"scatter3d","mode":"lines","hoverinfo":"skip","showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"inherit":true},"1026c3d1483eb.4":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,-1],"y":[1,-1],"z":[-1,1],"type":"scatter3d","mode":"lines","hoverinfo":"skip","showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"inherit":true},"1026c3d1483eb.5":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1],"y":[1,1],"z":[-1,1],"type":"scatter3d","mode":"lines","hoverinfo":"skip","showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"inherit":true},"1026c3d1483eb.6":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1],"y":[-1,1],"z":[1,1],"type":"scatter3d","mode":"lines","hoverinfo":"skip","showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"inherit":true},"1026c3d1483eb.7":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[1,-1,-1,1],"y":[-1,1,-1,1],"z":[-1,-1,1,1],"type":"scatter3d","mode":"markers+text","name":"Fração principal (I = +ABC)","text":["a","b","c","abc"],"textposition":"top center","textfont":{"size":13},"hovertext":["A = 1<br>B = -1<br>C = -1<br><b>a<\/b>","A = -1<br>B = 1<br>C = -1<br><b>b<\/b>","A = -1<br>B = -1<br>C = 1<br><b>c<\/b>","A = 1<br>B = 1<br>C = 1<br><b>abc<\/b>"],"hoverinfo":"text","marker":{"size":11,"color":"#1f6fb2","line":{"color":"white","width":1}},"inherit":true},"1026c3d1483eb.8":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,1,-1],"y":[-1,1,-1,1],"z":[-1,-1,1,1],"type":"scatter3d","mode":"markers+text","name":"Fração alternativa (I = −ABC)","text":["(1)","ab","ac","bc"],"textposition":"top center","textfont":{"size":13},"hovertext":["A = -1<br>B = -1<br>C = -1<br><b>(1)<\/b>","A = 1<br>B = 1<br>C = -1<br><b>ab<\/b>","A = 1<br>B = -1<br>C = 1<br><b>ac<\/b>","A = -1<br>B = 1<br>C = 1<br><b>bc<\/b>"],"hoverinfo":"text","marker":{"size":11,"color":"#c46a00","line":{"color":"white","width":1}},"inherit":true}},"layout":{"height":420,"margin":{"b":0,"l":0,"t":0,"r":0},"scene":{"xaxis":{"title":"A","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"yaxis":{"title":"B","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"zaxis":{"title":"C","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"aspectmode":"cube","camera":{"eye":{"x":1.75,"y":-1.2,"z":0.84999999999999998}}},"legend":{"orientation":"h","y":-0.02},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["toImage"]},"data":[{"x":[-1,1,null,-1,-1,null,-1,-1,null,1,1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":3},"hoverinfo":["skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip"],"showlegend":false,"marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"frame":null},{"x":[1,-1],"y":[-1,1],"z":[-1,-1],"type":"scatter3d","mode":"lines","hoverinfo":["skip","skip"],"showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"marker":{"color":"rgba(255,127,14,1)","line":{"color":"rgba(255,127,14,1)"}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"frame":null},{"x":[1,-1],"y":[-1,-1],"z":[-1,1],"type":"scatter3d","mode":"lines","hoverinfo":["skip","skip"],"showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"marker":{"color":"rgba(44,160,44,1)","line":{"color":"rgba(44,160,44,1)"}},"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"frame":null},{"x":[1,1],"y":[-1,1],"z":[-1,1],"type":"scatter3d","mode":"lines","hoverinfo":["skip","skip"],"showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"marker":{"color":"rgba(214,39,40,1)","line":{"color":"rgba(214,39,40,1)"}},"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"frame":null},{"x":[-1,-1],"y":[1,-1],"z":[-1,1],"type":"scatter3d","mode":"lines","hoverinfo":["skip","skip"],"showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"marker":{"color":"rgba(148,103,189,1)","line":{"color":"rgba(148,103,189,1)"}},"error_y":{"color":"rgba(148,103,189,1)"},"error_x":{"color":"rgba(148,103,189,1)"},"frame":null},{"x":[-1,1],"y":[1,1],"z":[-1,1],"type":"scatter3d","mode":"lines","hoverinfo":["skip","skip"],"showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"marker":{"color":"rgba(140,86,75,1)","line":{"color":"rgba(140,86,75,1)"}},"error_y":{"color":"rgba(140,86,75,1)"},"error_x":{"color":"rgba(140,86,75,1)"},"frame":null},{"x":[-1,1],"y":[-1,1],"z":[1,1],"type":"scatter3d","mode":"lines","hoverinfo":["skip","skip"],"showlegend":false,"line":{"color":"#c46a00","width":4,"dash":"dash"},"marker":{"color":"rgba(227,119,194,1)","line":{"color":"rgba(227,119,194,1)"}},"error_y":{"color":"rgba(227,119,194,1)"},"error_x":{"color":"rgba(227,119,194,1)"},"frame":null},{"x":[1,-1,-1,1],"y":[-1,1,-1,1],"z":[-1,-1,1,1],"type":"scatter3d","mode":"markers+text","name":"Fração principal (I = +ABC)","text":["a","b","c","abc"],"textposition":["top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["A = 1<br>B = -1<br>C = -1<br><b>a<\/b>","A = -1<br>B = 1<br>C = -1<br><b>b<\/b>","A = -1<br>B = -1<br>C = 1<br><b>c<\/b>","A = 1<br>B = 1<br>C = 1<br><b>abc<\/b>"],"hoverinfo":["text","text","text","text"],"marker":{"color":"#1f6fb2","size":11,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(127,127,127,1)"},"error_x":{"color":"rgba(127,127,127,1)"},"line":{"color":"rgba(127,127,127,1)"},"frame":null},{"x":[-1,1,1,-1],"y":[-1,1,-1,1],"z":[-1,-1,1,1],"type":"scatter3d","mode":"markers+text","name":"Fração alternativa (I = −ABC)","text":["(1)","ab","ac","bc"],"textposition":["top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["A = -1<br>B = -1<br>C = -1<br><b>(1)<\/b>","A = 1<br>B = 1<br>C = -1<br><b>ab<\/b>","A = 1<br>B = -1<br>C = 1<br><b>ac<\/b>","A = -1<br>B = 1<br>C = 1<br><b>bc<\/b>"],"hoverinfo":["text","text","text","text"],"marker":{"color":"#c46a00","size":11,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(188,189,34,1)"},"error_x":{"color":"rgba(188,189,34,1)"},"line":{"color":"rgba(188,189,34,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p class="caption">
+Figura 6.52: As duas meias frações do 2³ no cubo: a fração principal (I = ABC) e a alternativa (I = −ABC), cada uma com 4 vértices não adjacentes formando um tetraedro.
+</p>
+</div>
+<p>Cada fração ocupa <strong>vértices não adjacentes</strong> do cubo — um <strong>tetraedro</strong> (tracejado: a principal). Gire até olhar de frente para uma face: os 4 pontos de cada fração <strong>projetam</strong> nos 4 cantos do quadrado.</p>
+</div>
+<div id="a-projeção-toda-face-recebe-um-22-completo" class="section level4 hasAnchor" number="6.6.2.4">
+<h4><span class="header-section-number">6.6.2.4</span> A projeção: toda face recebe um <span class="math inline">\(2^2\)</span> completo<a href="fracionados.html#a-projeção-toda-face-recebe-um-22-completo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-projecoes"></span>
+<img src="06-fatoriais-avancado_files/figure-html/c6-projecoes-1.png" alt="As projeções da meia fração 2³⁻¹ em cada face do cubo: em todas, as 4 corridas formam um fatorial 2² completo nos dois fatores restantes." width="100%" />
+<p class="caption">
+Figura 6.53: As projeções da meia fração 2³⁻¹ em cada face do cubo: em todas, as 4 corridas formam um fatorial 2² completo nos dois fatores restantes.
+</p>
+</div>
+<p>Se um dos três fatores <strong>não tem efeito</strong>, as 4 corridas da fração formam um fatorial <span class="math inline">\(2^2\)</span> <strong>completo</strong> nos outros dois — nenhuma informação perdida sobre eles. Regra geral: uma fração de resolução <span class="math inline">\(R\)</span> projeta num fatorial completo em quaisquer <span class="math inline">\(R - 1\)</span> fatores. Aqui, <span class="math inline">\(R = 3\)</span> → completo em quaisquer 2.</p>
+</div>
+<div id="a-álgebra-das-palavras-multiplicar-é-cancelar-letras-repetidas" class="section level4 hasAnchor" number="6.6.2.5">
+<h4><span class="header-section-number">6.6.2.5</span> A álgebra das palavras: multiplicar é cancelar letras repetidas<a href="fracionados.html#a-álgebra-das-palavras-multiplicar-é-cancelar-letras-repetidas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Regras: <span class="math inline">\(A^2 = B^2 = \dots = I\)</span> (coluna <span class="math inline">\(\pm1\)</span> vezes ela mesma é a coluna de uns) e <span class="math inline">\(I \cdot X = X\)</span>. O alias de um efeito é ele <strong>multiplicado pela relação definidora</strong>:</p>
+<table class="table table-condensed" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Efeito
+</th>
+<th style="text-align:center;">
+Conta (I = ABC)
+</th>
+<th style="text-align:center;">
+O contraste da fração principal estima
+</th>
+<th style="text-align:center;">
+O da fração alternativa (I = −ABC) estima
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+A
+</td>
+<td style="text-align:center;">
+A · ABC = A²BC = BC
+</td>
+<td style="text-align:center;">
+A + BC
+</td>
+<td style="text-align:center;">
+A − BC
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+B
+</td>
+<td style="text-align:center;">
+B · ABC = AB²C = AC
+</td>
+<td style="text-align:center;">
+B + AC
+</td>
+<td style="text-align:center;">
+B − AC
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+C
+</td>
+<td style="text-align:center;">
+C · ABC = ABC² = AB
+</td>
+<td style="text-align:center;">
+C + AB
+</td>
+<td style="text-align:center;">
+C − AB
+</td>
+</tr>
+</tbody>
+</table>
+<p>Por quê? Na fração principal, <span class="math inline">\(x_A x_{BC} = x_{ABC} = +1\)</span> em toda corrida, logo <span class="math inline">\(x_A = x_{BC}\)</span>: o contraste <span class="math inline">\(\ell_A = \frac{1}{2}\sum x_A y\)</span> tem esperança <span class="math inline">\(A + BC\)</span>. Na alternativa, <span class="math inline">\(x_{ABC} = -1\)</span>, logo <span class="math inline">\(x_A = -x_{BC}\)</span> e <span class="math inline">\(\mathrm{E}(\ell_A&#39;) = A - BC\)</span>. <strong>Juntando as duas</strong> (que é rodar o <span class="math inline">\(2^3\)</span> inteiro), <span class="math inline">\(\frac{1}{2}(\ell_A + \ell_A&#39;)\)</span> estima <span class="math inline">\(A\)</span> e <span class="math inline">\(\frac{1}{2}(\ell_A - \ell_A&#39;)\)</span> estima <span class="math inline">\(BC\)</span>: é a ideia da <strong>dobra</strong>.</p>
+</div>
+</div>
+<div id="resolucao" class="section level3 hasAnchor" number="6.6.3">
+<h3><span class="header-section-number">6.6.3</span> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra<a href="fracionados.html#resolucao" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="fracionados-2k-p-a-ideia-geral" class="section level4 hasAnchor" number="6.6.3.1">
+<h4><span class="header-section-number">6.6.3.1</span> Fracionados <span class="math inline">\(2^{k-p}\)</span>: a ideia geral<a href="fracionados.html#fracionados-2k-p-a-ideia-geral" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Quando <span class="math inline">\(k\)</span> é grande, roda-se só uma fração <span class="math inline">\(1/2^p\)</span>, escolhida por <span class="math inline">\(p\)</span> <strong>relações geradoras</strong>.
+Alguns efeitos ficam <strong>aliasados</strong> — indistinguíveis entre si.</p>
+<p>Exemplo: gerador <span class="math inline">\(D=ABC\)</span> (<span class="math inline">\(I=ABCD\)</span>) em um <span class="math inline">\(2^{4-1}\)</span> de 8 corridas. Multiplicando por <span class="math inline">\(A\)</span>
+(usando <span class="math inline">\(A^2=I\)</span>): <span class="math inline">\(A\cdot I = A\cdot ABCD = A^2BCD = BCD\)</span>, logo <strong><span class="math inline">\(A\)</span> e <span class="math inline">\(BCD\)</span> são aliasados</strong>.</p>
+<p><strong>Definição (resolução).</strong> A resolução de um fracionado é o <strong>comprimento da menor palavra</strong> da relação definidora. Não é uma convenção: é o que determina quem fica confundido com quem.</p>
+<ul>
+<li><strong>III</strong> — principais aliasados com duplas.</li>
+<li><strong>IV</strong> — principais limpos de duplas; duplas aliasadas entre si.</li>
+<li><strong>V</strong> — principais e duplas todos limpos.
+No exemplo, <span class="math inline">\(I=ABCD\)</span> tem uma palavra de comprimento <strong>4</strong> — logo o <span class="math inline">\(2^{4-1}\)</span> com <span class="math inline">\(D=ABC\)</span> é de <strong>resolução IV</strong>, e é por isso que <span class="math inline">\(A\)</span> apareceu aliasado com uma <strong>tripla</strong> (<span class="math inline">\(BCD\)</span>), não com uma dupla.</li>
+</ul>
+</div>
+<div id="o-24-1-com-i-abcd-todos-os-aliases-multiplicados" class="section level4 hasAnchor" number="6.6.3.2">
+<h4><span class="header-section-number">6.6.3.2</span> O <span class="math inline">\(2^{4-1}\)</span> com <span class="math inline">\(I = ABCD\)</span>: todos os aliases, multiplicados<a href="fracionados.html#o-24-1-com-i-abcd-todos-os-aliases-multiplicados" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table table-condensed" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Efeito
+</th>
+<th style="text-align:center;">
+Multiplicação por I = ABCD
+</th>
+<th style="text-align:center;">
+Alias
+</th>
+<th style="text-align:center;">
+Grupo (o que o contraste estima)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+A
+</td>
+<td style="text-align:center;">
+A · ABCD = A²BCD = BCD
+</td>
+<td style="text-align:center;">
+BCD
+</td>
+<td style="text-align:center;">
+A + BCD
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+B
+</td>
+<td style="text-align:center;">
+B · ABCD = AB²CD = ACD
+</td>
+<td style="text-align:center;">
+ACD
+</td>
+<td style="text-align:center;">
+B + ACD
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+C
+</td>
+<td style="text-align:center;">
+C · ABCD = ABC²D = ABD
+</td>
+<td style="text-align:center;">
+ABD
+</td>
+<td style="text-align:center;">
+C + ABD
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+D
+</td>
+<td style="text-align:center;">
+D · ABCD = ABCD² = ABC
+</td>
+<td style="text-align:center;">
+ABC
+</td>
+<td style="text-align:center;">
+D + ABC
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+AB
+</td>
+<td style="text-align:center;">
+AB · ABCD = A²B²CD = CD
+</td>
+<td style="text-align:center;">
+CD
+</td>
+<td style="text-align:center;">
+AB + CD
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+AC
+</td>
+<td style="text-align:center;">
+AC · ABCD = A²BC²D = BD
+</td>
+<td style="text-align:center;">
+BD
+</td>
+<td style="text-align:center;">
+AC + BD
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+AD
+</td>
+<td style="text-align:center;">
+AD · ABCD = A²BCD² = BC
+</td>
+<td style="text-align:center;">
+BC
+</td>
+<td style="text-align:center;">
+AD + BC
+</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(2^4 = 16\)</span> efeitos (contando <span class="math inline">\(I\)</span>) em <span class="math inline">\(2^{4-1} = 8\)</span> grupos de 2: <span class="math inline">\(I = ABCD\)</span>, 4 grupos “principal + tripla” e 3 grupos “dupla + dupla”. <strong>Resolução IV</strong>: os efeitos principais saem limpos de duplas (desde que as triplas sejam desprezíveis), mas <span class="math inline">\(AB\)</span> não se separa de <span class="math inline">\(CD\)</span>, nem <span class="math inline">\(AC\)</span> de <span class="math inline">\(BD\)</span>, nem <span class="math inline">\(AD\)</span> de <span class="math inline">\(BC\)</span>.</p>
+</div>
+<div id="resolução-o-que-cada-uma-permite-e-o-que-não-permite" class="section level4 hasAnchor" number="6.6.3.3">
+<h4><span class="header-section-number">6.6.3.3</span> Resolução: o que cada uma permite (e o que não permite)<a href="fracionados.html#resolução-o-que-cada-uma-permite-e-o-que-não-permite" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table>
+<colgroup>
+<col width="21%" />
+<col width="21%" />
+<col width="21%" />
+<col width="21%" />
+<col width="15%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center">Resolução</th>
+<th align="center">Menor palavra</th>
+<th align="center">Efeito principal aliasado com</th>
+<th align="center">Dupla aliasada com</th>
+<th align="left">Permite estimar, supondo desprezíveis as interações de ordem mais alta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center"><strong>III</strong></td>
+<td align="center">3 letras</td>
+<td align="center">dupla</td>
+<td align="center">principal</td>
+<td align="left">só efeitos principais, <strong>se</strong> as duplas forem nulas (triagem)</td>
+</tr>
+<tr class="even">
+<td align="center"><strong>IV</strong></td>
+<td align="center">4 letras</td>
+<td align="center">tripla</td>
+<td align="center">outra dupla</td>
+<td align="left">efeitos principais limpos; duplas só em grupos</td>
+</tr>
+<tr class="odd">
+<td align="center"><strong>V</strong></td>
+<td align="center">5 letras</td>
+<td align="center">quádrupla</td>
+<td align="center">tripla</td>
+<td align="left">todos os principais e todas as duplas</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Projeção:</strong> resolução <span class="math inline">\(R\)</span> → fatorial completo em quaisquer <span class="math inline">\(R-1\)</span> fatores (III: 2 fatores; IV: 3; V: 4).</li>
+<li><strong>Custo:</strong> para o mesmo <span class="math inline">\(k\)</span>, resolução maior exige fração maior. Com <span class="math inline">\(k = 5\)</span>: o <span class="math inline">\(2^{5-2}\)</span> (8 corridas) é III; o <span class="math inline">\(2^{5-1}\)</span> (16 corridas, <span class="math inline">\(I = ABCDE\)</span>) é V.</li>
+<li><strong>Uso típico:</strong> III para <strong>triagem</strong> de muitos fatores no início; IV quando se quer os principais limpos; V quando as duplas importam (antes de uma superfície de resposta, por exemplo).</li>
+</ul>
+</div>
+<div id="desenhos-usuais-a-resolução-calculada-não-decorada" class="section level4 hasAnchor" number="6.6.3.4">
+<h4><span class="header-section-number">6.6.3.4</span> Desenhos usuais: a resolução calculada, não decorada<a href="fracionados.html#desenhos-usuais-a-resolução-calculada-não-decorada" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb631"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb631-1"><a href="fracionados.html#cb631-1" tabindex="-1"></a>desenhos <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">&quot;2^(4-1)&quot;</span> <span class="ot">=</span> <span class="st">&quot;ABCD&quot;</span>,            <span class="st">&quot;2^(5-1)&quot;</span> <span class="ot">=</span> <span class="st">&quot;ABCDE&quot;</span>,</span>
+<span id="cb631-2"><a href="fracionados.html#cb631-2" tabindex="-1"></a>                 <span class="st">&quot;2^(5-2)&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;ABD&quot;</span>, <span class="st">&quot;ACE&quot;</span>),   <span class="st">&quot;2^(6-2)&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;ABCE&quot;</span>, <span class="st">&quot;BCDF&quot;</span>),</span>
+<span id="cb631-3"><a href="fracionados.html#cb631-3" tabindex="-1"></a>                 <span class="st">&quot;2^(6-3)&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;ABD&quot;</span>, <span class="st">&quot;ACE&quot;</span>, <span class="st">&quot;BCF&quot;</span>),</span>
+<span id="cb631-4"><a href="fracionados.html#cb631-4" tabindex="-1"></a>                 <span class="st">&quot;2^(7-4)&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;ABD&quot;</span>, <span class="st">&quot;ACE&quot;</span>, <span class="st">&quot;BCF&quot;</span>, <span class="st">&quot;ABCG&quot;</span>),</span>
+<span id="cb631-5"><a href="fracionados.html#cb631-5" tabindex="-1"></a>                 <span class="st">&quot;2^(7-3)&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;ABCE&quot;</span>, <span class="st">&quot;BCDF&quot;</span>, <span class="st">&quot;ACDG&quot;</span>))</span>
+<span id="cb631-6"><a href="fracionados.html#cb631-6" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">Desenho =</span> <span class="fu">names</span>(desenhos),</span>
+<span id="cb631-7"><a href="fracionados.html#cb631-7" tabindex="-1"></a>       <span class="at">Geradores =</span> <span class="fu">map_chr</span>(desenhos, <span class="sc">~</span> <span class="fu">paste</span>(.x, <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>)),</span>
+<span id="cb631-8"><a href="fracionados.html#cb631-8" tabindex="-1"></a>       <span class="st">`</span><span class="at">Relação definidora (I = ...)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_chr</span>(desenhos, <span class="sc">~</span> <span class="fu">paste</span>(<span class="fu">relacao_definidora</span>(.x), <span class="at">collapse =</span> <span class="st">&quot; = &quot;</span>)),</span>
+<span id="cb631-9"><a href="fracionados.html#cb631-9" tabindex="-1"></a>       <span class="at">Resolucao =</span> <span class="fu">as.character</span>(<span class="fu">as.roman</span>(<span class="fu">map_int</span>(desenhos, resolucao)))) <span class="sc">%&gt;%</span></span>
+<span id="cb631-10"><a href="fracionados.html#cb631-10" tabindex="-1"></a>  <span class="fu">tab14</span>(<span class="at">fs =</span> <span class="dv">12</span>)</span></code></pre></div>
+<table class="table table-condensed" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+Desenho
+</th>
+<th style="text-align:left;">
+Geradores
+</th>
+<th style="text-align:left;">
+Relação definidora (I = …)
+</th>
+<th style="text-align:left;">
+Resolucao
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+2^(4-1)
+</td>
+<td style="text-align:left;">
+ABCD
+</td>
+<td style="text-align:left;">
+ABCD
+</td>
+<td style="text-align:left;">
+IV
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2^(5-1)
+</td>
+<td style="text-align:left;">
+ABCDE
+</td>
+<td style="text-align:left;">
+ABCDE
+</td>
+<td style="text-align:left;">
+V
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2^(5-2)
+</td>
+<td style="text-align:left;">
+ABD, ACE
+</td>
+<td style="text-align:left;">
+ABD = ACE = BCDE
+</td>
+<td style="text-align:left;">
+III
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2^(6-2)
+</td>
+<td style="text-align:left;">
+ABCE, BCDF
+</td>
+<td style="text-align:left;">
+ABCE = BCDF = ADEF
+</td>
+<td style="text-align:left;">
+IV
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2^(6-3)
+</td>
+<td style="text-align:left;">
+ABD, ACE, BCF
+</td>
+<td style="text-align:left;">
+ABD = ACE = BCF = BCDE = ACDF = ABEF = DEF
+</td>
+<td style="text-align:left;">
+III
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2^(7-4)
+</td>
+<td style="text-align:left;">
+ABD, ACE, BCF, ABCG
+</td>
+<td style="text-align:left;">
+ABD = ACE = BCF = ABCG = BCDE = ACDF = CDG = ABEF = BEG = AFG = DEF = ADEG = BDFG = CEFG = ABCDEFG
+</td>
+<td style="text-align:left;">
+III
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2^(7-3)
+</td>
+<td style="text-align:left;">
+ABCE, BCDF, ACDG
+</td>
+<td style="text-align:left;">
+ABCE = BCDF = ACDG = ADEF = BDEG = ABFG = CEFG
+</td>
+<td style="text-align:left;">
+IV
+</td>
+</tr>
+</tbody>
+</table>
+<p>As funções <code>relacao_definidora()</code> e <code>resolucao()</code> (Seção <a href="fatoriais-avancado-no-r.html#fatoriais-avancado-no-r">6.9</a>) multiplicam todos os subconjuntos de geradores. O <span class="math inline">\(2^{7-4}\)</span> estuda <strong>7 fatores em 8 corridas</strong> — saturado, resolução III: ótimo para triagem, inútil para interações.</p>
+</div>
+<div id="com-p-geq-2-a-interação-generalizada" class="section level4 hasAnchor" number="6.6.3.5">
+<h4><span class="header-section-number">6.6.3.5</span> Com <span class="math inline">\(p \geq 2\)</span>: a interação generalizada<a href="fracionados.html#com-p-geq-2-a-interação-generalizada" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Com <span class="math inline">\(p\)</span> geradores, a relação definidora <strong>não</strong> tem <span class="math inline">\(p\)</span> palavras: tem <span class="math inline">\(2^p-1\)</span>. As que faltam são as <strong>interações generalizadas</strong> — produtos dos geradores.</p>
+<p>Exemplo: <span class="math inline">\(2^{5-2}\)</span> em 8 corridas, geradores <span class="math inline">\(D=AB\)</span> e <span class="math inline">\(E=AC\)</span>, isto é <span class="math inline">\(I=ABD\)</span> e <span class="math inline">\(I=ACE\)</span>. O produto dá a terceira palavra:</p>
+<p><span class="math display">\[(ABD)(ACE)=A^2BCDE=BCDE \qquad\Longrightarrow\qquad I=ABD=ACE=BCDE\]</span></p>
+<p>Menor palavra: comprimento <strong>3</strong> → <strong>resolução III</strong>. Esquecer a interação generalizada faz o experimentador acreditar que tem resolução IV quando tem III.</p>
+<p>Conferindo com a função: <code>relacao_definidora(c("ABD", "ACE"))</code> devolve ABD, ACE, BCDE, e a resolução é III.</p>
+</div>
+<div id="a-estrutura-de-alias-calculada" class="section level4 hasAnchor" number="6.6.3.6">
+<h4><span class="header-section-number">6.6.3.6</span> A estrutura de alias, calculada<a href="fracionados.html#a-estrutura-de-alias-calculada" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb632"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb632-1"><a href="fracionados.html#cb632-1" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb632-2"><a href="fracionados.html#cb632-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">D =</span> A <span class="sc">*</span> B, <span class="at">E =</span> A <span class="sc">*</span> C)                      <span class="co"># os dois geradores</span></span>
+<span id="cb632-3"><a href="fracionados.html#cb632-3" tabindex="-1"></a></span>
+<span id="cb632-4"><a href="fracionados.html#cb632-4" tabindex="-1"></a>cols  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>,<span class="st">&quot;D&quot;</span>,<span class="st">&quot;E&quot;</span>); todos <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">I =</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">nrow</span>(base)))</span>
+<span id="cb632-5"><a href="fracionados.html#cb632-5" tabindex="-1"></a><span class="cf">for</span> (m <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) <span class="cf">for</span> (cb <span class="cf">in</span> <span class="fu">combn</span>(cols, m, <span class="at">simplify =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb632-6"><a href="fracionados.html#cb632-6" tabindex="-1"></a>  todos[[<span class="fu">paste</span>(cb, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>)]] <span class="ot">&lt;-</span> <span class="fu">Reduce</span>(<span class="st">`</span><span class="at">*</span><span class="st">`</span>, base[cb])</span>
+<span id="cb632-7"><a href="fracionados.html#cb632-7" tabindex="-1"></a>chave  <span class="ot">&lt;-</span> <span class="fu">map_chr</span>(todos, <span class="sc">~</span> <span class="fu">paste</span>(.x[<span class="dv">1</span>] <span class="sc">*</span> .x, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>))  <span class="co"># mesma coluna de sinais</span></span>
+<span id="cb632-8"><a href="fracionados.html#cb632-8" tabindex="-1"></a>grupos <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="fu">names</span>(todos), chave)</span>
+<span id="cb632-9"><a href="fracionados.html#cb632-9" tabindex="-1"></a></span>
+<span id="cb632-10"><a href="fracionados.html#cb632-10" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">grupo =</span> <span class="fu">map_chr</span>(grupos, <span class="sc">~</span> <span class="fu">paste</span>(<span class="fu">sort</span>(.x), <span class="at">collapse =</span> <span class="st">&quot; = &quot;</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb632-11"><a href="fracionados.html#cb632-11" tabindex="-1"></a>  <span class="fu">kable</span>() <span class="sc">%&gt;%</span> <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+grupo
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+ABC = ADE = BE = CD
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ABE = ACD = BC = DE
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ABDE = AC = BCD = E
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ABCD = AE = BDE = C
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+AB = ACDE = BCE = D
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ABCE = AD = B = CDE
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+A = ABCDE = BD = CE
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ABD = ACE = BCDE = I
+</td>
+</tr>
+</tbody>
+</table>
+<p>Oito grupos para oito corridas, 1 gl cada. <strong>Fracionar não cria informação: redistribui.</strong></p>
+</div>
+<div id="o-que-aliasado-significa-para-o-número-que-você-vê" class="section level4 hasAnchor" number="6.6.3.7">
+<h4><span class="header-section-number">6.6.3.7</span> O que “aliasado” significa para o número que você vê<a href="fracionados.html#o-que-aliasado-significa-para-o-número-que-você-vê" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>A tabela anterior mostrou <span class="math inline">\(A=BD=CE\)</span> (mesma coluna de sinais). Isso não é só uma curiosidade
+algébrica — é uma afirmação sobre <strong>o que o coeficiente rotulado “A” está de fato estimando</strong>.</p>
+<div class="sourceCode" id="cb633"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb633-1"><a href="fracionados.html#cb633-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb633-2"><a href="fracionados.html#cb633-2" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb633-3"><a href="fracionados.html#cb633-3" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">D =</span> A <span class="sc">*</span> B, <span class="at">E =</span> A <span class="sc">*</span> C)             <span class="co"># mesmos geradores de antes: I = ABD = ACE = BCDE</span></span>
+<span id="cb633-4"><a href="fracionados.html#cb633-4" tabindex="-1"></a></span>
+<span id="cb633-5"><a href="fracionados.html#cb633-5" tabindex="-1"></a>efeito_A_real <span class="ot">&lt;-</span> <span class="dv">5</span>; efeito_BD_real <span class="ot">&lt;-</span> <span class="dv">3</span>    <span class="co"># dois efeitos VERDADEIROS, diferentes, sobrepostos por design</span></span>
+<span id="cb633-6"><a href="fracionados.html#cb633-6" tabindex="-1"></a>base<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="dv">20</span> <span class="sc">+</span> (efeito_A_real<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span>base<span class="sc">$</span>A <span class="sc">+</span> (efeito_BD_real<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span>(base<span class="sc">$</span>B<span class="sc">*</span>base<span class="sc">$</span>D) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">8</span>, <span class="dv">0</span>, <span class="fl">0.3</span>)</span>
+<span id="cb633-7"><a href="fracionados.html#cb633-7" tabindex="-1"></a></span>
+<span id="cb633-8"><a href="fracionados.html#cb633-8" tabindex="-1"></a>contraste_rotulado_A <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">mean</span>(base<span class="sc">$</span>y <span class="sc">*</span> base<span class="sc">$</span>A)</span>
+<span id="cb633-9"><a href="fracionados.html#cb633-9" tabindex="-1"></a><span class="fu">c</span>(<span class="at">estimado =</span> <span class="fu">round</span>(contraste_rotulado_A, <span class="dv">2</span>), <span class="at">soma_dos_dois_efeitos =</span> efeito_A_real <span class="sc">+</span> efeito_BD_real)</span></code></pre></div>
+<pre><code>##              estimado soma_dos_dois_efeitos 
+##                  7.67                  8.00</code></pre>
+<p>O contraste rotulado “<span class="math inline">\(A\)</span>” recupera a <strong>soma</strong> <span class="math inline">\(A+BD\)</span> (8),
+não o efeito de <span class="math inline">\(A\)</span> isolado (<span class="math inline">\(5\)</span>): o experimento, por construção, não guarda informação para
+separá-los. Rodar este fracionado e reportar “<span class="math inline">\(A\)</span> tem efeito 5” seria simplesmente <strong>falso</strong> aqui
+— o número certo a reportar é “a soma de <span class="math inline">\(A\)</span> com <span class="math inline">\(BD\)</span> é 8”, exatamente o que a coluna de alias já
+avisava antes de qualquer dado existir.</p>
+</div>
+<div id="a-dobra-foldover-rodar-a-fração-espelhada" class="section level4 hasAnchor" number="6.6.3.8">
+<h4><span class="header-section-number">6.6.3.8</span> A dobra (<em>foldover</em>): rodar a fração espelhada<a href="fracionados.html#a-dobra-foldover-rodar-a-fração-espelhada" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Se a primeira fração deixou uma ambiguidade importante, roda-se uma <strong>segunda fração</strong> escolhida para desfazê-la.</p>
+<ul>
+<li><strong>Dobra completa:</strong> trocar o sinal de <strong>todos</strong> os fatores. Palavras de comprimento <strong>ímpar</strong> mudam de sinal, as de comprimento <strong>par</strong> não. Juntando as duas frações, só sobrevivem as palavras pares na relação definidora: uma resolução III vira <strong>IV</strong> — os efeitos principais ficam livres de todas as duplas.</li>
+<li><strong>Dobra de um fator:</strong> trocar o sinal só de um fator (ex.: <span class="math inline">\(D\)</span>). Libera <span class="math inline">\(D\)</span> e todas as duplas que contêm <span class="math inline">\(D\)</span>.</li>
+<li>Em termos de contrastes: com <span class="math inline">\(\ell\)</span> da fração original e <span class="math inline">\(\ell&#39;\)</span> da dobrada, <span class="math inline">\(\frac{1}{2}(\ell + \ell&#39;)\)</span> e <span class="math inline">\(\frac{1}{2}(\ell - \ell&#39;)\)</span> separam o que estava somado.</li>
+<li>É também a resposta prática a “e agora?” depois de uma triagem: a dobra custa outras <span class="math inline">\(2^{k-p}\)</span> corridas, mas só é rodada <strong>se</strong> a ambiguidade importar — experimentação sequencial.</li>
+</ul>
+<p>Convém rodar a segunda fração como um <strong>bloco</strong> separado (outro dia, outro lote): a diferença entre as duas metades fica confundida com uma palavra da relação definidora, não com um efeito de interesse.</p>
+</div>
+<div id="a-dobra-calculada-o-25-2-e-seu-espelho" class="section level4 hasAnchor" number="6.6.3.9">
+<h4><span class="header-section-number">6.6.3.9</span> A dobra calculada: o <span class="math inline">\(2^{5-2}\)</span> e seu espelho<a href="fracionados.html#a-dobra-calculada-o-25-2-e-seu-espelho" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb635"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb635-1"><a href="fracionados.html#cb635-1" tabindex="-1"></a>fr_orig  <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">D =</span> A <span class="sc">*</span> B, <span class="at">E =</span> A <span class="sc">*</span> C)</span>
+<span id="cb635-2"><a href="fracionados.html#cb635-2" tabindex="-1"></a>fr_dobra <span class="ot">&lt;-</span> <span class="sc">-</span>fr_orig                              <span class="co"># dobra completa: troca o sinal de tudo</span></span>
+<span id="cb635-3"><a href="fracionados.html#cb635-3" tabindex="-1"></a>combinado <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(fr_orig, fr_dobra)         <span class="co"># 16 corridas</span></span>
+<span id="cb635-4"><a href="fracionados.html#cb635-4" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">map_chr</span>(<span class="fu">grupos_alias</span>(combinado), <span class="sc">~</span> <span class="fu">paste</span>(.x, <span class="at">collapse =</span> <span class="st">&quot; = &quot;</span>))</span>
+<span id="cb635-5"><a href="fracionados.html#cb635-5" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Grupos 1–8</span><span class="st">`</span> <span class="ot">=</span> g[<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>], <span class="st">`</span><span class="at">Grupos 9–16</span><span class="st">`</span> <span class="ot">=</span> g[<span class="dv">9</span><span class="sc">:</span><span class="dv">16</span>]) <span class="sc">%&gt;%</span> <span class="fu">tab14</span>(<span class="at">fs =</span> <span class="dv">12</span>)</span></code></pre></div>
+<table class="table table-condensed" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:left;">
+Grupos 1–8
+</th>
+<th style="text-align:left;">
+Grupos 9–16
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+E = BCD
+</td>
+<td style="text-align:left;">
+AC = ABDE
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+C = BDE
+</td>
+<td style="text-align:left;">
+AE = ABCD
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+D = BCE
+</td>
+<td style="text-align:left;">
+AB = ACDE
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+B = CDE
+</td>
+<td style="text-align:left;">
+AD = ABCE
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+A = ABCDE
+</td>
+<td style="text-align:left;">
+BD = CE
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+I = BCDE
+</td>
+<td style="text-align:left;">
+ABC = ADE
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+BE = CD
+</td>
+<td style="text-align:left;">
+ABE = ACD
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+BC = DE
+</td>
+<td style="text-align:left;">
+ABD = ACE
+</td>
+</tr>
+</tbody>
+</table>
+<p>Antes da dobra, <span class="math inline">\(A = BD = CE\)</span> (resolução III). Depois, a relação definidora do desenho combinado é só a palavra <strong>par</strong> <span class="math inline">\(I = BCDE\)</span> (as ímpares <span class="math inline">\(ABD\)</span> e <span class="math inline">\(ACE\)</span> trocaram de sinal entre as metades e se cancelaram): <span class="math inline">\(A\)</span> fica aliasado só com <span class="math inline">\(ABCDE\)</span>, e <span class="math inline">\(B, C, D, E\)</span> com triplas (<span class="math inline">\(B = CDE\)</span>, …). Nenhum efeito principal divide coluna com uma dupla: 16 corridas, resolução IV.</p>
+</div>
+</div>
+<div id="biodiesel-meia-fracao" class="section level3 hasAnchor" number="6.6.4">
+<h3><span class="header-section-number">6.6.4</span> Exemplo: e se o biodiesel tivesse sido uma meia fração?<a href="fracionados.html#biodiesel-meia-fracao" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><strong>Contexto (dados reais, Cap. 6 do livro):</strong> rendimento de biodiesel (%) num <span class="math inline">\(2^4\)</span> com duas repetições (32 corridas): <span class="math inline">\(A\)</span> = razão molar álcool:óleo, <span class="math inline">\(B\)</span> = catalisador, <span class="math inline">\(C\)</span> = temperatura, <span class="math inline">\(D\)</span> = agente de purificação. Sabemos, pelo experimento completo, o que é verdade.</p>
+<p><strong>Pergunta:</strong> se a equipe tivesse rodado só a <strong>meia fração</strong> <span class="math inline">\(I = ABCD\)</span> (8 tratamentos × 2 repetições = 16 corridas), o que teria concluído? Quais conclusões estariam certas, e quais seriam artefatos do alias?</p>
+<div class="sourceCode" id="cb636"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb636-1"><a href="fracionados.html#cb636-1" tabindex="-1"></a>bio <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/biodiesel.csv&quot;</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb636-2"><a href="fracionados.html#cb636-2" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">A =</span> Relacion, <span class="at">B =</span> Catalizador, <span class="at">C =</span> Temperatura, <span class="at">D =</span> Agente, <span class="at">y =</span> Rendimiento)</span>
+<span id="cb636-3"><a href="fracionados.html#cb636-3" tabindex="-1"></a>bio_frac <span class="ot">&lt;-</span> bio <span class="sc">%&gt;%</span> <span class="fu">filter</span>(A <span class="sc">*</span> B <span class="sc">*</span> C <span class="sc">*</span> D <span class="sc">==</span> <span class="dv">1</span>)   <span class="co"># fração principal: 8 tratamentos, 2 repetições</span></span>
+<span id="cb636-4"><a href="fracionados.html#cb636-4" tabindex="-1"></a><span class="fu">nrow</span>(bio_frac)</span></code></pre></div>
+<pre><code>## [1] 16</code></pre>
+<p>A fração <strong>é planejada</strong>: os 8 tratamentos são escolhidos pela relação definidora antes de qualquer dado, e a ordem das 16 corridas é sorteada. Os aliases são conhecidos de antemão — é a diferença entre confusão planejada e acidental.</p>
+<div id="os-dados-da-fração-antes-do-modelo" class="section level4 hasAnchor" number="6.6.4.1">
+<h4><span class="header-section-number">6.6.4.1</span> Os dados da fração, antes do modelo<a href="fracionados.html#os-dados-da-fração-antes-do-modelo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table table-condensed" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Trat.
+</th>
+<th style="text-align:center;">
+A
+</th>
+<th style="text-align:center;">
+B
+</th>
+<th style="text-align:center;">
+C
+</th>
+<th style="text-align:center;">
+D
+</th>
+<th style="text-align:center;">
+ABC
+</th>
+<th style="text-align:center;">
+Rep. 1
+</th>
+<th style="text-align:center;">
+Rep. 2
+</th>
+<th style="text-align:center;">
+Média
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+<ol style="list-style-type: decimal">
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+<td style="text-align:center;">
+69.5
+</td>
+<td style="text-align:center;">
+77.5
+</td>
+<td style="text-align:center;">
+73.50
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+ab
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+<td style="text-align:center;">
+70.4
+</td>
+<td style="text-align:center;">
+63.0
+</td>
+<td style="text-align:center;">
+66.70
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+ac
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+<td style="text-align:center;">
+73.4
+</td>
+<td style="text-align:center;">
+82.2
+</td>
+<td style="text-align:center;">
+77.80
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+bc
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+−
+</td>
+<td style="text-align:center;">
+79.6
+</td>
+<td style="text-align:center;">
+86.9
+</td>
+<td style="text-align:center;">
+83.25
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+ad
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+80.9
+</td>
+<td style="text-align:center;">
+78.5
+</td>
+<td style="text-align:center;">
+79.70
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+bd
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+83.1
+</td>
+<td style="text-align:center;">
+73.8
+</td>
+<td style="text-align:center;">
+78.45
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+cd
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+−
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+81.2
+</td>
+<td style="text-align:center;">
+81.6
+</td>
+<td style="text-align:center;">
+81.40
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+abcd
+</td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+<ul>
+<li></td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;background-color: rgba(255, 243, 196, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;">
+87.6
+</td>
+<td style="text-align:center;">
+89.8
+</td>
+<td style="text-align:center;">
+88.70
+</td>
+</tr>
+</tbody>
+</table></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ol>
+<p>As colunas destacadas são <strong>idênticas</strong>: na fração, a coluna de <span class="math inline">\(D\)</span> é a coluna de <span class="math inline">\(ABC\)</span> (é o gerador <span class="math inline">\(D = ABC\)</span>). Qualquer coisa que o dado diga sobre “<span class="math inline">\(D\)</span>” diz, na mesma medida, sobre “<span class="math inline">\(ABC\)</span>”.</p>
+</div>
+<div id="hasse-esquemático-da-meia-fração-replicada" class="section level4 hasAnchor" number="6.6.4.2">
+<h4><span class="header-section-number">6.6.4.2</span> Hasse esquemático da meia fração replicada<a href="fracionados.html#hasse-esquemático-da-meia-fração-replicada" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c6-hasse-frac"></span>
+<img src="figuras/hasse/c6-14-frac-2-4-1.svg" alt="Diagrama de Hasse esquemático da meia fração 2⁴⁻¹ com I = ABCD e 2 repetições (N = 16): cada nó carrega dois rótulos, o efeito e o seu alias." width="100%" />
+<p class="caption">
+Figura 6.54: Diagrama de Hasse esquemático da meia fração 2⁴⁻¹ com I = ABCD e 2 repetições (N = 16): cada nó carrega dois rótulos, o efeito e o seu alias.
+</p>
+</div>
+<ul>
+<li><strong><span class="math inline">\(1 + 4 + 3 + 8 = 16 = N\)</span>.</strong> Os 8 tratamentos dão 8 gl (média + 7 contrastes); as repetições, 8 gl de erro puro.</li>
+<li>Cada nó carrega <strong>dois rótulos</strong> por contraste: a fração não tem gl para separá-los. Até a média vem “somada” a <span class="math inline">\(ABCD\)</span>.</li>
+<li>Compare com o <span class="math inline">\(2^4\)</span> completo replicado: 16 gl de tratamento, cada efeito com seu próprio nó. <strong>Metade das corridas, metade dos lugares</strong> no diagrama.</li>
+</ul>
+</div>
+<div id="o-ajuste-na-fração-saída-completa" class="section level4 hasAnchor" number="6.6.4.3">
+<h4><span class="header-section-number">6.6.4.3</span> O ajuste na fração: saída completa<a href="fracionados.html#o-ajuste-na-fração-saída-completa" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb638"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb638-1"><a href="fracionados.html#cb638-1" tabindex="-1"></a>m_frac <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> A <span class="sc">+</span> B <span class="sc">+</span> C <span class="sc">+</span> D <span class="sc">+</span> A<span class="sc">:</span>B <span class="sc">+</span> A<span class="sc">:</span>C <span class="sc">+</span> A<span class="sc">:</span>D, <span class="at">data =</span> bio_frac)   <span class="co"># 7 contrastes estimáveis</span></span>
+<span id="cb638-2"><a href="fracionados.html#cb638-2" tabindex="-1"></a><span class="fu">summary</span>(m_frac)</span></code></pre></div>
+<pre><code>## 
+## Call:
+## lm(formula = y ~ A + B + C + D + A:B + A:C + A:D, data = bio_frac)
+## 
+## Residuals:
+##    Min     1Q Median     3Q    Max 
+## -4.650 -3.663  0.000  3.663  4.650 
+## 
+## Coefficients:
+##             Estimate Std. Error t value Pr(&gt;|t|)    
+## (Intercept)  78.6875     1.1638  67.612 2.55e-12 ***
+## A            -0.4625     1.1638  -0.397  0.70146    
+## B             0.5875     1.1638   0.505  0.62730    
+## C             4.1000     1.1638   3.523  0.00781 ** 
+## D             3.3750     1.1638   2.900  0.01989 *  
+## A:B          -1.1125     1.1638  -0.956  0.36711    
+## A:C           0.9250     1.1638   0.795  0.44966    
+## A:D           2.6000     1.1638   2.234  0.05594 .  
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## Residual standard error: 4.655 on 8 degrees of freedom
+## Multiple R-squared:  0.7763, Adjusted R-squared:  0.5807 
+## F-statistic: 3.967 on 7 and 8 DF,  p-value: 0.03599</code></pre>
+<p>O R não sabe dos aliases: chama de “<code>D</code>” o coeficiente que, na fração, é o da coluna <span class="math inline">\(D = ABC\)</span>. Rótulos de saída <strong>não</strong> são interpretação.</p>
+</div>
+<div id="lendo-a-saída-da-fração-e-conferindo-com-o-experimento-completo" class="section level4 hasAnchor" number="6.6.4.4">
+<h4><span class="header-section-number">6.6.4.4</span> Lendo a saída da fração… e conferindo com o experimento completo<a href="fracionados.html#lendo-a-saída-da-fração-e-conferindo-com-o-experimento-completo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table table-condensed" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Rótulo do R
+</th>
+<th style="text-align:center;">
+Alias
+</th>
+<th style="text-align:center;">
+Efeito na fração
+</th>
+<th style="text-align:center;">
+p (fração)
+</th>
+<th style="text-align:center;">
+Efeito (completo)
+</th>
+<th style="text-align:center;">
+Alias (completo)
+</th>
+<th style="text-align:center;">
+Soma no completo
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+A
+</td>
+<td style="text-align:center;">
+BCD
+</td>
+<td style="text-align:center;">
+-0,92
+</td>
+<td style="text-align:center;">
+0,701
+</td>
+<td style="text-align:center;">
+-1,99
+</td>
+<td style="text-align:center;">
+1,07
+</td>
+<td style="text-align:center;">
+-0,92
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+B
+</td>
+<td style="text-align:center;">
+ACD
+</td>
+<td style="text-align:center;">
+1,18
+</td>
+<td style="text-align:center;">
+0,627
+</td>
+<td style="text-align:center;">
+-0,03
+</td>
+<td style="text-align:center;">
+1,21
+</td>
+<td style="text-align:center;">
+1,18
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+C
+</td>
+<td style="text-align:center;">
+ABD
+</td>
+<td style="text-align:center;">
+8,20
+</td>
+<td style="text-align:center;">
+0,008
+</td>
+<td style="text-align:center;">
+5,21
+</td>
+<td style="text-align:center;">
+2,99
+</td>
+<td style="text-align:center;">
+8,20
+</td>
+</tr>
+<tr>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+D
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+ABC
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+6,75
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+0,020
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+0,28
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+6,47
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+6,75
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+AB
+</td>
+<td style="text-align:center;">
+CD
+</td>
+<td style="text-align:center;">
+-2,23
+</td>
+<td style="text-align:center;">
+0,367
+</td>
+<td style="text-align:center;">
+-2,82
+</td>
+<td style="text-align:center;">
+0,59
+</td>
+<td style="text-align:center;">
+-2,23
+</td>
+</tr>
+<tr>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+AC
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+BD
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+1,85
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+0,450
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+5,29
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+-3,44
+</td>
+<td style="text-align:center;background-color: rgba(253, 230, 200, 1) !important;">
+1,85
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+AD
+</td>
+<td style="text-align:center;">
+BC
+</td>
+<td style="text-align:center;">
+5,20
+</td>
+<td style="text-align:center;">
+0,056
+</td>
+<td style="text-align:center;">
+4,14
+</td>
+<td style="text-align:center;">
+1,06
+</td>
+<td style="text-align:center;">
+5,20
+</td>
+</tr>
+</tbody>
+</table>
+<p>Efeito <span class="math inline">\(= 2\hat\beta\)</span>. A coluna “Efeito na fração” é <strong>idêntica</strong> à “Soma no completo”: não é aproximação, é álgebra (<span class="math inline">\(\ell_A = A + BCD\)</span> exatamente, porque as 16 corridas da fração estão dentro das 32 do completo).</p>
+<ul>
+<li><strong>“<span class="math inline">\(D\)</span>”</strong> sai com efeito 6,75 e <span class="math inline">\(p\)</span> = 0,020: a fração diria “o agente de purificação importa muito”. O completo mostra que <span class="math inline">\(D\)</span> sozinho vale 0,28; quase tudo é a <strong>tripla <span class="math inline">\(ABC\)</span></strong> (6,47).</li>
+<li><strong>“<span class="math inline">\(AC\)</span>”</strong> sai 1,85 (<span class="math inline">\(p\)</span> NA): parece nada, mas é <span class="math inline">\(AC\)</span> (5,29) <strong>mais</strong> <span class="math inline">\(BD\)</span> (-3,44) — dois efeitos reais que se <strong>cancelam</strong>.</li>
+</ul>
+</div>
+<div id="o-que-a-meia-fração-permite-e-não-permite-afirmar" class="section level4 hasAnchor" number="6.6.4.5">
+<h4><span class="header-section-number">6.6.4.5</span> O que a meia fração permite e não permite afirmar<a href="fracionados.html#o-que-a-meia-fração-permite-e-não-permite-afirmar" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<ul>
+<li><strong>Certo:</strong> “<span class="math inline">\(C\)</span>” (temperatura) sai com efeito 8,20, e no completo <span class="math inline">\(C\)</span> = 5,21 com <span class="math inline">\(ABD\)</span> = 2,99: a direção está certa, o tamanho está <strong>inflado</strong> pela tripla.</li>
+<li><strong>Errado por alias:</strong> atribuir ao agente de purificação (<span class="math inline">\(D\)</span>) o que é uma interação tripla. A resolução IV protege os principais <strong>das duplas</strong>, não das <strong>triplas</strong> — e aqui a tripla <span class="math inline">\(ABC\)</span> é o maior efeito do processo, violando a hierarquia dos efeitos.</li>
+<li><strong>Errado por cancelamento:</strong> concluir “razão × temperatura não interagem”. Ausência de efeito no contraste <span class="math inline">\(AC + BD\)</span> não é ausência de <span class="math inline">\(AC\)</span>.</li>
+<li><strong>Causal, mas sobre somas:</strong> a aleatorização garante que cada contraste estima <strong>sem viés</strong> a soma do seu grupo de alias (efeito causal médio da combinação de colunas). O que falta não é aleatorização — é <strong>identificação</strong> dos termos individuais.</li>
+</ul>
+<p><strong>Lição:</strong> um fracionado é uma aposta explícita (“as triplas são desprezíveis”). Quando a aposta parece duvidosa (um “efeito principal” enorme e sem explicação física), a resposta é a <strong>dobra</strong>.</p>
+</div>
+<div id="a-dobra-na-prática-rodar-a-outra-metade" class="section level4 hasAnchor" number="6.6.4.6">
+<h4><span class="header-section-number">6.6.4.6</span> A dobra na prática: rodar a outra metade<a href="fracionados.html#a-dobra-na-prática-rodar-a-outra-metade" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb640"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb640-1"><a href="fracionados.html#cb640-1" tabindex="-1"></a>bio_alt <span class="ot">&lt;-</span> bio <span class="sc">%&gt;%</span> <span class="fu">filter</span>(A <span class="sc">*</span> B <span class="sc">*</span> C <span class="sc">*</span> D <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>)            <span class="co"># fração alternativa: I = -ABCD</span></span>
+<span id="cb640-2"><a href="fracionados.html#cb640-2" tabindex="-1"></a>m_alt <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> A <span class="sc">+</span> B <span class="sc">+</span> C <span class="sc">+</span> D <span class="sc">+</span> A<span class="sc">:</span>B <span class="sc">+</span> A<span class="sc">:</span>C <span class="sc">+</span> A<span class="sc">:</span>D, <span class="at">data =</span> bio_alt)</span>
+<span id="cb640-3"><a href="fracionados.html#cb640-3" tabindex="-1"></a>l  <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">coef</span>(m_frac)[<span class="fu">c</span>(<span class="st">&quot;D&quot;</span>, <span class="st">&quot;A:C&quot;</span>)]; l2 <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">coef</span>(m_alt)[<span class="fu">c</span>(<span class="st">&quot;D&quot;</span>, <span class="st">&quot;A:C&quot;</span>)]</span>
+<span id="cb640-4"><a href="fracionados.html#cb640-4" tabindex="-1"></a><span class="fu">rbind</span>(<span class="st">`</span><span class="at">fração principal (soma)</span><span class="st">`</span>    <span class="ot">=</span> l,  <span class="st">`</span><span class="at">fração alternativa (diferença)</span><span class="st">`</span> <span class="ot">=</span> l2,</span>
+<span id="cb640-5"><a href="fracionados.html#cb640-5" tabindex="-1"></a>      <span class="st">`</span><span class="at">(l + l&#39;)/2 -&gt; D e AC</span><span class="st">`</span>         <span class="ot">=</span> (l <span class="sc">+</span> l2) <span class="sc">/</span> <span class="dv">2</span>, <span class="st">`</span><span class="at">(l - l&#39;)/2 -&gt; ABC e BD</span><span class="st">`</span> <span class="ot">=</span> (l <span class="sc">-</span> l2) <span class="sc">/</span> <span class="dv">2</span>)</span></code></pre></div>
+<pre><code>##                                       D      A:C
+## fração principal (soma)         6.75000  1.85000
+## fração alternativa (diferença) -6.18750  8.73750
+## (l + l&#39;)/2 -&gt; D e AC            0.28125  5.29375
+## (l - l&#39;)/2 -&gt; ABC e BD          6.46875 -3.44375</code></pre>
+<p>Com as duas metades: <span class="math inline">\((\ell_D + \ell_D&#39;)/2 =\)</span> 0,28 é o efeito de <span class="math inline">\(D\)</span> e <span class="math inline">\((\ell_D - \ell_D&#39;)/2 =\)</span> 6,47 o de <span class="math inline">\(ABC\)</span>, os mesmos valores do <span class="math inline">\(2^4\)</span> completo. Juntar as duas metades <strong>é</strong> o fatorial completo; rodá-las em dois blocos confunde só <span class="math inline">\(ABCD\)</span> com o bloco — a confusão da Seção <a href="confusao-2k.html#confusao-2k">6.3</a>.</p>
+</div>
 </div>
 </div>
 <h3>References</h3>

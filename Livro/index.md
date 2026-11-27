@@ -2,7 +2,7 @@
 title: "Planejamento e Análise de Experimentos"
 subtitle: "Notas de curso — MATD48"
 author: "Raydonal Ospina Martínez"
-date: "24 de outubro de 2026"
+date: "26 de novembro de 2026"
 site: bookdown::bookdown_site
 documentclass: book
 bibliography: refs.bib
@@ -123,6 +123,7 @@ rápida:
 | DCA | Delineamento completamente aleatorizado |
 | DMS | Diferença mínima significativa |
 | DP | Desvio-padrão |
+| EP | Erro-padrão |
 | ER | Eficiência relativa |
 | FWER | Taxa de erro por família (*family-wise error rate*) |
 | FWL | Teorema de Frisch-Waugh-Lovell |
@@ -144,6 +145,7 @@ rápida:
 | QL | Quadrado latino |
 | QM, QME | Quadrado médio; quadrado médio do erro |
 | REQM | Raiz do erro quadrático médio |
+| SME | Margem de erro simultânea (método de Lenth) |
 | SNK | Teste de Student-Newman-Keuls |
 | SPRT | Teste sequencial da razão de probabilidades (*sequential probability ratio test*) |
 | SQ, SQE | Soma de quadrados; soma de quadrados dos erros |

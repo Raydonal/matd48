@@ -53,6 +53,13 @@
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
 <script src="libs/kePrint-0.0.1/kePrint.js"></script>
 <link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 <!-- Liga $...$ no MathJax. O pandoc ja converte a matematica da prosa, mas nao
      toca no que esta dentro de blocos ```{=html} (caixas caixa-aplicacao/discussao/r):
      sem isto, toda formula nessas caixas aparece como LaTeX cru no site e no PDF. -->
@@ -343,38 +350,61 @@ div.csl-indent {
 <li class="chapter" data-level="4.1" data-path="dbca.html"><a href="dbca.html"><i class="fa fa-check"></i><b>4.1</b> O delineamento em blocos completos aleatorizados (DBCA)</a>
 <ul>
 <li class="chapter" data-level="4.1.1" data-path="dbca.html"><a href="dbca.html#motivação-o-que-dá-errado-sem-controle-local-fatores-confundidos"><i class="fa fa-check"></i><b>4.1.1</b> Motivação: o que dá errado sem controle local — fatores confundidos</a></li>
-<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#o-modelo-1"><i class="fa fa-check"></i><b>4.1.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#notação-matricial-yxbetavarepsilon"><i class="fa fa-check"></i><b>4.1.3</b> Notação matricial: <span class="math inline">\(Y=X\beta+\varepsilon\)</span></a></li>
-<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#blocagem-como-aleatorização-restrita-a-camada-causal"><i class="fa fa-check"></i><b>4.1.4</b> Blocagem como aleatorização restrita: a camada causal</a></li>
-<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#tabela-de-anova"><i class="fa fa-check"></i><b>4.1.5</b> Tabela de ANOVA</a></li>
-<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#esperança-dos-quadrados-médios"><i class="fa fa-check"></i><b>4.1.6</b> Esperança dos quadrados médios</a></li>
-<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#visualizando-aditividade-o-gráfico-de-perfis"><i class="fa fa-check"></i><b>4.1.7</b> Visualizando aditividade: o gráfico de perfis</a></li>
+<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#dbca-campo"><i class="fa fa-check"></i><b>4.1.2</b> Um campo com gradiente: o que o bloco faz</a></li>
+<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#dbca-definicao"><i class="fa fa-check"></i><b>4.1.3</b> Definição e sorteio</a></li>
+<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#dbca-populacao"><i class="fa fa-check"></i><b>4.1.4</b> Da população conceitual ao modelo: o sorteio cria o erro</a></li>
+<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#dbca-matricial"><i class="fa fa-check"></i><b>4.1.5</b> O modelo em notação matricial: posto, estimadores e ortogonalidade</a></li>
+<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#dbca-anova"><i class="fa fa-check"></i><b>4.1.6</b> Partição das somas de quadrados e tabela de ANOVA</a></li>
+<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#dbca-bloco-aleatorio"><i class="fa fa-check"></i><b>4.1.7</b> Bloco aleatório</a></li>
 <li class="chapter" data-level="4.1.8" data-path="dbca.html"><a href="dbca.html#tukey-nao-aditividade"><i class="fa fa-check"></i><b>4.1.8</b> O teste de não aditividade de Tukey</a></li>
-<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#diagrama-de-hasse-do-dbca-por-que-não-há-nó-de-interação"><i class="fa fa-check"></i><b>4.1.9</b> Diagrama de Hasse do DBCA: por que não há nó de interação</a></li>
-<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dados-faltantes-estimação-do-valor-perdido"><i class="fa fa-check"></i><b>4.1.10</b> Dados faltantes: estimação do valor perdido</a></li>
-<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#eficiência-relativa-do-dbca-frente-ao-dca"><i class="fa fa-check"></i><b>4.1.11</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#dbca-faltante"><i class="fa fa-check"></i><b>4.1.9</b> Dados faltantes: a fórmula de Yates</a></li>
+<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dbca-eficiencia"><i class="fa fa-check"></i><b>4.1.10</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#dbca-pepino"><i class="fa fa-check"></i><b>4.1.11</b> Exemplo completo: irrigação, silício e altura de pepineiros</a></li>
+<li class="chapter" data-level="4.1.12" data-path="dbca.html"><a href="dbca.html#dbca-algodao"><i class="fa fa-check"></i><b>4.1.12</b> Segundo exemplo: potássio e resistência da fibra de algodão</a></li>
+<li class="chapter" data-level="4.1.13" data-path="dbca.html"><a href="dbca.html#dbca-simulacao"><i class="fa fa-check"></i><b>4.1.13</b> Quanto o bloco rende: simulação, teste de aleatorização e não aditividade</a></li>
+<li class="chapter" data-level="4.1.14" data-path="dbca.html"><a href="dbca.html#dbca-no-r"><i class="fa fa-check"></i><b>4.1.14</b> O DBCA no R: funções e roteiro</a></li>
 </ul></li>
 <li class="chapter" data-level="4.2" data-path="friedman.html"><a href="friedman.html"><i class="fa fa-check"></i><b>4.2</b> Teste de Friedman</a>
 <ul>
-<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.1</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#friedman-postos"><i class="fa fa-check"></i><b>4.2.1</b> Postos dentro do bloco e a hipótese nula</a></li>
+<li class="chapter" data-level="4.2.2" data-path="friedman.html"><a href="friedman.html#friedman-estatistica"><i class="fa fa-check"></i><b>4.2.2</b> A estatística de Friedman e sua distribuição</a></li>
+<li class="chapter" data-level="4.2.3" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.3</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.4" data-path="friedman.html"><a href="friedman.html#friedman-hasse"><i class="fa fa-check"></i><b>4.2.4</b> Estrutura do DBCA de medidas repetidas</a></li>
+<li class="chapter" data-level="4.2.5" data-path="friedman.html"><a href="friedman.html#friedman-terapia"><i class="fa fa-check"></i><b>4.2.5</b> Exemplo: técnicas terapêuticas, bloco = paciente</a></li>
+<li class="chapter" data-level="4.2.6" data-path="friedman.html"><a href="friedman.html#friedman-likert"><i class="fa fa-check"></i><b>4.2.6</b> Exemplo: usabilidade de interfaces em escala Likert</a></li>
 </ul></li>
-<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a></li>
+<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="bib.html"><a href="bib.html#bib-parametros"><i class="fa fa-check"></i><b>4.3.1</b> Por que balancear pares: parâmetros e identidades</a></li>
+<li class="chapter" data-level="4.3.2" data-path="bib.html"><a href="bib.html#bib-construcao"><i class="fa fa-check"></i><b>4.3.2</b> Construção e aleatorização de um BIB</a></li>
+<li class="chapter" data-level="4.3.3" data-path="bib.html"><a href="bib.html#bib-modelo"><i class="fa fa-check"></i><b>4.3.3</b> Modelo, equações normais reduzidas e ANOVA</a></li>
+<li class="chapter" data-level="4.3.4" data-path="bib.html"><a href="bib.html#bib-cafe"><i class="fa fa-check"></i><b>4.3.4</b> Exemplo: painel sensorial de cafés</a></li>
+<li class="chapter" data-level="4.3.5" data-path="bib.html"><a href="bib.html#bib-controle"><i class="fa fa-check"></i><b>4.3.5</b> Quem monta o bloco incompleto: controle e limites das conclusões</a></li>
+<li class="chapter" data-level="4.3.6" data-path="bib.html"><a href="bib.html#friedman-bib-no-r"><i class="fa fa-check"></i><b>4.3.6</b> Friedman e BIB no R</a></li>
+</ul></li>
 <li class="chapter" data-level="4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html"><i class="fa fa-check"></i><b>4.4</b> Delineamento em quadrado latino</a>
 <ul>
-<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#motivação-dois-gradientes-ortogonais-e-por-que-um-bloqueio-simples-não-basta"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes ortogonais, e por que um bloqueio simples não basta</a></li>
-<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#o-modelo-2"><i class="fa fa-check"></i><b>4.4.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#diagrama-de-hasse-do-quadrado-latino-três-fatores-cruzados-dois-a-dois"><i class="fa fa-check"></i><b>4.4.3</b> Diagrama de Hasse do quadrado latino: três fatores cruzados dois a dois</a></li>
-<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#aleatorização-de-um-quadrado-latino-yates1933latin"><i class="fa fa-check"></i><b>4.4.4</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
-<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quadrados-latinos-replicados"><i class="fa fa-check"></i><b>4.4.5</b> Quadrados latinos replicados</a></li>
-<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quantas-réplicas-uma-análise-de-poder"><i class="fa fa-check"></i><b>4.4.6</b> Quantas réplicas? Uma análise de poder</a></li>
-<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.7</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
-<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.8</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
-<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.9</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
+<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-motivacao"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes, e por que um bloqueio simples não basta</a></li>
+<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-definicao"><i class="fa fa-check"></i><b>4.4.2</b> Definição e geometria: o quadrado como fração do cubo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-aleatorizacao"><i class="fa fa-check"></i><b>4.4.3</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
+<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-modelo"><i class="fa fa-check"></i><b>4.4.4</b> O modelo, a forma matricial e a ANOVA</a></li>
+<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-hasse"><i class="fa fa-check"></i><b>4.4.5</b> Diagrama de Hasse do quadrado latino</a></li>
+<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.6</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
+<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-replicado"><i class="fa fa-check"></i><b>4.4.7</b> Quadrados latinos replicados</a></li>
+<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-adubos"><i class="fa fa-check"></i><b>4.4.8</b> Exemplo completo: quatro adubos com dois gradientes</a></li>
+<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-replicas"><i class="fa fa-check"></i><b>4.4.9</b> Exemplo: réplicas de quadrados</a></li>
+<li class="chapter" data-level="4.4.10" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.10</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
+<li class="chapter" data-level="4.4.11" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.11</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
 </ul></li>
 <li class="chapter" data-level="4.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html"><i class="fa fa-check"></i><b>4.5</b> Delineamento em quadrado greco-latino</a>
 <ul>
 <li class="chapter" data-level="4.5.1" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#mols"><i class="fa fa-check"></i><b>4.5.1</b> Quadrados latinos mutuamente ortogonais (MOLS): existência e o problema de Euler</a></li>
-<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#o-modelo-3"><i class="fa fa-check"></i><b>4.5.2</b> O modelo</a></li>
+<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-construcao-gf"><i class="fa fa-check"></i><b>4.5.2</b> Ortogonalidade e construção por corpos finitos</a></li>
+<li class="chapter" data-level="4.5.3" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-modelo"><i class="fa fa-check"></i><b>4.5.3</b> O modelo do greco-latino</a></li>
+<li class="chapter" data-level="4.5.4" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-polimeros"><i class="fa fa-check"></i><b>4.5.4</b> Exemplo: polímeros com três fontes de ruído</a></li>
+<li class="chapter" data-level="4.5.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-dois-fatores"><i class="fa fa-check"></i><b>4.5.5</b> A letra grega como segundo fator de tratamento</a></li>
+<li class="chapter" data-level="4.5.6" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-controle"><i class="fa fa-check"></i><b>4.5.6</b> Quadrado fixo ou sorteado: o que o balanceamento não controla</a></li>
+<li class="chapter" data-level="4.5.7" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-no-r"><i class="fa fa-check"></i><b>4.5.7</b> Quadrado latino e greco-latino no R</a></li>
 </ul></li>
 <li class="chapter" data-level="4.6" data-path="split-plot.html"><a href="split-plot.html"><i class="fa fa-check"></i><b>4.6</b> Parcelas subdivididas (<em>split-plot</em>)</a>
 <ul>
@@ -386,36 +416,67 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="5" data-path="fatoriais.html"><a href="fatoriais.html"><i class="fa fa-check"></i><b>5</b> Delineamentos com arranjos fatoriais</a>
 <ul>
-<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a></li>
-<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a></li>
+<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#fatorial-vocabulario"><i class="fa fa-check"></i><b>5.1.1</b> Estruturas fatoriais e vocabulário</a></li>
+<li class="chapter" data-level="5.1.2" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#ofat-simulacao"><i class="fa fa-check"></i><b>5.1.2</b> O OFAT na prática: uma simulação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="modelo-axb.html"><a href="modelo-axb.html#intuicao-2x2"><i class="fa fa-check"></i><b>5.2.1</b> Construindo a intuição num 2×2</a></li>
+<li class="chapter" data-level="5.2.2" data-path="modelo-axb.html"><a href="modelo-axb.html#efeitos-desvios"><i class="fa fa-check"></i><b>5.2.2</b> Do 2×2 ao <span class="math inline">\(a\times b\)</span>: médias, efeitos e interação como desvios</a></li>
+<li class="chapter" data-level="5.2.3" data-path="modelo-axb.html"><a href="modelo-axb.html#graficos-perfil"><i class="fa fa-check"></i><b>5.2.3</b> Gráficos de perfil e o que eles dizem sobre a interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.3" data-path="anova-axb.html"><a href="anova-axb.html"><i class="fa fa-check"></i><b>5.3</b> Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado</a>
 <ul>
 <li class="chapter" data-level="5.3.1" data-path="anova-axb.html"><a href="anova-axb.html#medias-admissiveis"><i class="fa fa-check"></i><b>5.3.1</b> Médias parciais admissíveis: da estrutura à tabela</a></li>
 <li class="chapter" data-level="5.3.2" data-path="anova-axb.html"><a href="anova-axb.html#a-decomposição-em-geral"><i class="fa fa-check"></i><b>5.3.2</b> A decomposição em geral</a></li>
-<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.3</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#hasse-axb"><i class="fa fa-check"></i><b>5.3.3</b> A identidade nos dados e o diagrama de Hasse do A×B</a></li>
+<li class="chapter" data-level="5.3.4" data-path="anova-axb.html"><a href="anova-axb.html#axb-misto"><i class="fa fa-check"></i><b>5.3.4</b> Um fator aleatório: E[QM] no modelo misto</a></li>
+<li class="chapter" data-level="5.3.5" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.5</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.6" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq-ab"><i class="fa fa-check"></i><b>5.3.6</b> Exemplo: teste A/B com tráfego desigual</a></li>
 </ul></li>
-<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a></li>
+<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="matriz-axb.html"><a href="matriz-axb.html#matriz-axb-passos"><i class="fa fa-check"></i><b>5.4.1</b> A matriz passo a passo: posto, contrastes soma-zero e o teste de interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.5" data-path="axbxc.html"><a href="axbxc.html"><i class="fa fa-check"></i><b>5.5</b> Fatoriais A×B×C: interações duplas e tripla</a>
 <ul>
-<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.1</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
-<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.2</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
+<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-quimico"><i class="fa fa-check"></i><b>5.5.1</b> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo</a></li>
+<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.2</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
+<li class="chapter" data-level="5.5.3" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.3</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
 </ul></li>
 <li class="chapter" data-level="5.6" data-path="fatoriais-blocos.html"><a href="fatoriais-blocos.html"><i class="fa fa-check"></i><b>5.6</b> Fatoriais de dois fatores em blocos completos</a></li>
-<li class="chapter" data-level="5.7" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.7</b> Controlado × não controlado: fatores que andam juntos</a></li>
-<li class="chapter" data-level="5.8" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="5.7" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html"><i class="fa fa-check"></i><b>5.7</b> Exemplos completos</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-pepino"><i class="fa fa-check"></i><b>5.7.1</b> Irrigação × silício no pepino: fatorial 2×4 em blocos</a></li>
+<li class="chapter" data-level="5.7.2" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-quimico"><i class="fa fa-check"></i><b>5.7.2</b> O engenheiro químico: um <span class="math inline">\(2^3\)</span> com réplicas</a></li>
+<li class="chapter" data-level="5.7.3" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-extracao"><i class="fa fa-check"></i><b>5.7.3</b> Extração de composto volátil: um <span class="math inline">\(3^3\)</span> com duas injeções</a></li>
+<li class="chapter" data-level="5.7.4" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-biodiesel"><i class="fa fa-check"></i><b>5.7.4</b> Quando a interação tripla é grande: biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.8</b> Controlado × não controlado: fatores que andam juntos</a>
+<ul>
+<li class="chapter" data-level="5.8.1" data-path="cnc-cap5.html"><a href="cnc-cap5.html#cnc-cap5-exemplos"><i class="fa fa-check"></i><b>5.8.1</b> Outros exemplos de fatores que andam juntos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="fatorial-no-r.html"><a href="fatorial-no-r.html"><i class="fa fa-check"></i><b>5.9</b> O fatorial no R</a></li>
+<li class="chapter" data-level="5.10" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="6" data-path="fatoriais-avancado.html"><a href="fatoriais-avancado.html"><i class="fa fa-check"></i><b>6</b> Fatoriais avançados: confusão, fracionamento e superfície de resposta</a>
 <ul>
 <li class="chapter" data-level="6.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html"><i class="fa fa-check"></i><b>6.1</b> Fatoriais <span class="math inline">\(2^k\)</span>: notação e análise de variância (ANOVA)</a>
 <ul>
-<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.1</b> Ortogonalidade da matriz de desenho</a></li>
-<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.2</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#cubo-2k"><i class="fa fa-check"></i><b>6.1.1</b> O <span class="math inline">\(2^3\)</span> como cubo: efeitos e interações em três dimensões</a></li>
+<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.2</b> Ortogonalidade da matriz de desenho</a></li>
+<li class="chapter" data-level="6.1.3" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.3</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.4" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#planta-piloto"><i class="fa fa-check"></i><b>6.1.4</b> Um exemplo feito à mão: a planta piloto</a></li>
+<li class="chapter" data-level="6.1.5" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#hasse-2k"><i class="fa fa-check"></i><b>6.1.5</b> O <span class="math inline">\(2^k\)</span> replicado: diagrama de Hasse e ANOVA</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="nao-replicado.html"><a href="nao-replicado.html"><i class="fa fa-check"></i><b>6.2</b> Análise de um fatorial <span class="math inline">\(2^k\)</span> não replicado</a>
 <ul>
 <li class="chapter" data-level="6.2.1" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-probabilidade-normal-half-normal-plot"><i class="fa fa-check"></i><b>6.2.1</b> Gráfico de probabilidade normal (half-normal plot)</a></li>
 <li class="chapter" data-level="6.2.2" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-pareto-dos-efeitos"><i class="fa fa-check"></i><b>6.2.2</b> Gráfico de Pareto dos efeitos</a></li>
 <li class="chapter" data-level="6.2.3" data-path="nao-replicado.html"><a href="nao-replicado.html#margem-de-erro-pelo-método-de-lenth"><i class="fa fa-check"></i><b>6.2.3</b> Margem de erro pelo método de Lenth</a></li>
+<li class="chapter" data-level="6.2.4" data-path="nao-replicado.html"><a href="nao-replicado.html#esparsidade"><i class="fa fa-check"></i><b>6.2.4</b> Sem repetição: esparsidade, Daniel e Lenth</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="confusao-2k.html"><a href="confusao-2k.html"><i class="fa fa-check"></i><b>6.3</b> Confusão em <span class="math inline">\(2^k\)</span>: designação de tratamentos a blocos</a>
 <ul>
@@ -423,15 +484,39 @@ div.csl-indent {
 <li class="chapter" data-level="6.3.2" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-projecao"><i class="fa fa-check"></i><b>6.3.2</b> Confusão como colinearidade em <span class="math inline">\(\mathbf{X}\)</span></a></li>
 <li class="chapter" data-level="6.3.3" data-path="confusao-2k.html"><a href="confusao-2k.html#confusão-total-vs.-confusão-parcial"><i class="fa fa-check"></i><b>6.3.3</b> Confusão total vs. confusão parcial</a></li>
 <li class="chapter" data-level="6.3.4" data-path="confusao-2k.html"><a href="confusao-2k.html#hasse-confusao"><i class="fa fa-check"></i><b>6.3.4</b> Visualizando a confusão com um diagrama de Hasse</a></li>
+<li class="chapter" data-level="6.3.5" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-piloto"><i class="fa fa-check"></i><b>6.3.5</b> A confusão no cubo do piloto</a></li>
+<li class="chapter" data-level="6.3.6" data-path="confusao-2k.html"><a href="confusao-2k.html#pontos-centrais-2k"><i class="fa fa-check"></i><b>6.3.6</b> Pontos centrais: curvatura e erro puro baratos</a></li>
 </ul></li>
-<li class="chapter" data-level="6.4" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.4</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a></li>
-<li class="chapter" data-level="6.5" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<li class="chapter" data-level="6.4" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html"><i class="fa fa-check"></i><b>6.4</b> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span></a>
 <ul>
-<li class="chapter" data-level="6.5.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.5.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.4.1" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-dados"><i class="fa fa-check"></i><b>6.4.1</b> Os dados e o modelo</a></li>
+<li class="chapter" data-level="6.4.2" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-sem-repeticao"><i class="fa fa-check"></i><b>6.4.2</b> O mesmo <span class="math inline">\(2^4\)</span> sem repetição</a></li>
+<li class="chapter" data-level="6.4.3" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-confusao"><i class="fa fa-check"></i><b>6.4.3</b> Confusão no biodiesel</a></li>
 </ul></li>
-<li class="chapter" data-level="6.6" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.6</b> Rumo à otimização: superfície de resposta</a></li>
-<li class="chapter" data-level="6.7" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.7</b> Controlado × não controlado: confusão planejada e confusão acidental</a></li>
-<li class="chapter" data-level="6.8" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="6.5" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#energia-corte-3k"><i class="fa fa-check"></i><b>6.5.1</b> Por que três níveis, polinômios ortogonais e a energia de corte</a></li>
+<li class="chapter" data-level="6.5.2" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#blocos-3k"><i class="fa fa-check"></i><b>6.5.2</b> Confusão do <span class="math inline">\(3^k\)</span> em 3 blocos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.6</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<ul>
+<li class="chapter" data-level="6.6.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.6.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.6.2" data-path="fracionados.html"><a href="fracionados.html#fracionados-palavras"><i class="fa fa-check"></i><b>6.6.2</b> A menor fração, a projeção e a álgebra das palavras</a></li>
+<li class="chapter" data-level="6.6.3" data-path="fracionados.html"><a href="fracionados.html#resolucao"><i class="fa fa-check"></i><b>6.6.3</b> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra</a></li>
+<li class="chapter" data-level="6.6.4" data-path="fracionados.html"><a href="fracionados.html#biodiesel-meia-fracao"><i class="fa fa-check"></i><b>6.6.4</b> Exemplo: e se o biodiesel tivesse sido uma meia fração?</a></li>
+</ul></li>
+<li class="chapter" data-level="6.7" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.7</b> Rumo à otimização: superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.7.1" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#msr-introducao"><i class="fa fa-check"></i><b>6.7.1</b> Da pergunta “o que importa” à pergunta “qual é o ótimo”</a></li>
+<li class="chapter" data-level="6.7.2" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#secagem"><i class="fa fa-check"></i><b>6.7.2</b> Exemplo simulado: secagem de fruta, do primeiro fatorial ao ótimo</a></li>
+<li class="chapter" data-level="6.7.3" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#energia-corte-msr"><i class="fa fa-check"></i><b>6.7.3</b> Exemplo: energia de corte, um ponto de sela</a></li>
+</ul></li>
+<li class="chapter" data-level="6.8" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.8</b> Controlado × não controlado: confusão planejada e confusão acidental</a>
+<ul>
+<li class="chapter" data-level="6.8.1" data-path="cnc-cap6.html"><a href="cnc-cap6.html#cnc-cap6-biodiesel"><i class="fa fa-check"></i><b>6.8.1</b> A matriz de aliases e o biodiesel sem controle</a></li>
+</ul></li>
+<li class="chapter" data-level="6.9" data-path="fatoriais-avancado-no-r.html"><a href="fatoriais-avancado-no-r.html"><i class="fa fa-check"></i><b>6.9</b> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R</a></li>
+<li class="chapter" data-level="6.10" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="7" data-path="superficie-resposta-cap.html"><a href="superficie-resposta-cap.html"><i class="fa fa-check"></i><b>7</b> Metodologia de superfície de resposta</a>
 <ul>
@@ -449,7 +534,10 @@ div.csl-indent {
 <li class="chapter" data-level="7.5.1" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-proposta-original-de-taguchi-e-por-que-ela-foi-revista"><i class="fa fa-check"></i><b>7.5.1</b> A proposta original de Taguchi, e por que ela foi revista</a></li>
 <li class="chapter" data-level="7.5.2" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-alternativa-duas-superfícies-de-resposta-uma-única-maquinaria"><i class="fa fa-check"></i><b>7.5.2</b> A alternativa: duas superfícies de resposta, uma única maquinaria</a></li>
 </ul></li>
-<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a></li>
+<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a>
+<ul>
+<li class="chapter" data-level="7.6.1" data-path="cnc-cap7.html"><a href="cnc-cap7.html#cnc-cap7-detalhe"><i class="fa fa-check"></i><b>7.6.1</b> Dados de acaso: o argumento em detalhe</a></li>
+</ul></li>
 <li class="chapter" data-level="7.7" data-path="resumo-do-capítulo-6.html"><a href="resumo-do-capítulo-6.html"><i class="fa fa-check"></i><b>7.7</b> Resumo do capítulo</a></li>
 <li class="chapter" data-level="7.8" data-path="fim-do-programa-do-semestre.html"><a href="fim-do-programa-do-semestre.html"><i class="fa fa-check"></i><b>7.8</b> Fim do programa do semestre</a></li>
 </ul></li>
@@ -502,6 +590,445 @@ blocos, distribuições muito assimétricas — o <strong>teste de Friedman</str
 alternativa não paramétrica ao DBCA. É particularmente natural quando <strong>o bloco é o próprio
 sujeito</strong> em um desenho de medidas repetidas: cada indivíduo é observado sob todos os tratamentos,
 e a comparação entre tratamentos é feita <em>dentro</em> de cada indivíduo, exatamente como no DBCA.</p>
+<div id="friedman-postos" class="section level3 hasAnchor" number="4.2.1">
+<h3><span class="header-section-number">4.2.1</span> Postos dentro do bloco e a hipótese nula<a href="friedman.html#friedman-postos" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="quando-o-dbca-blocos-completos-aleatorizados-não-serve" class="section level4 hasAnchor" number="4.2.1.1">
+<h4><span class="header-section-number">4.2.1.1</span> Quando o DBCA (blocos completos aleatorizados) não serve<a href="friedman.html#quando-o-dbca-blocos-completos-aleatorizados-não-serve" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>O DBCA assume <span class="math inline">\(\varepsilon_{ij}\sim N(0,\sigma^2)\)</span>. Isso fica implausível quando:</p>
+<ul>
+<li>a resposta é <strong>ordinal</strong> (ranking, escala Likert): “4” não está a uma distância bem definida de “3”;</li>
+<li>há <strong>poucos blocos</strong> e distribuição muito <strong>assimétrica</strong>: o teorema central do limite ainda não ajudou;</li>
+<li>há <strong>valores extremos</strong> (um erro de digitação, um paciente atípico) que dominam a soma de quadrados.</li>
+</ul>
+<p>O <strong>teste de Friedman</strong> (Friedman, 1937) troca a suposição de normalidade por uma suposição bem
+mais fraca: sob <span class="math inline">\(H_0\)</span>, qualquer ordenação dos <span class="math inline">\(t\)</span> tratamentos dentro de um bloco é igualmente
+provável.</p>
+<p>Especialmente natural quando <strong>bloco = sujeito</strong> em medidas repetidas: cada pessoa é comparada
+<strong>consigo mesma</strong>, e só a ordem das suas respostas importa.</p>
+</div>
+<div id="intuição-um-único-valor-errado-derruba-a-anova" class="section level4 hasAnchor" number="4.2.1.2">
+<h4><span class="header-section-number">4.2.1.2</span> Intuição: um único valor errado derruba a ANOVA<a href="friedman.html#intuição-um-único-valor-errado-derruba-a-anova" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-outlier-fig"></span>
+<img src="04-blocos_files/figure-html/c4-outlier-fig-1.png" alt="Três tratamentos em blocos, com os dados originais e com um único valor digitado errado (+25) no tratamento A do bloco 3. Um só valor extremo desloca a média de A e infla a variância do erro da ANOVA." width="75%" />
+<p class="caption">
+Figura 4.22: Três tratamentos em blocos, com os dados originais e com um único valor digitado errado (+25) no tratamento A do bloco 3. Um só valor extremo desloca a média de A e infla a variância do erro da ANOVA.
+</p>
+</div>
+<p>8 blocos, 3 tratamentos; em <strong>todos</strong> os blocos a ordem é A &lt; B &lt; C.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>ANOVA do DBCA</th>
+<th>Friedman</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>correto</td>
+<td><span class="math inline">\(p\)</span> = &lt; 0,001</td>
+<td><span class="math inline">\(p\)</span> = &lt; 0,001</td>
+</tr>
+<tr class="even">
+<td>com erro</td>
+<td><span class="math inline">\(p\)</span> = 0,711</td>
+<td><span class="math inline">\(p\)</span> = 0,005</td>
+</tr>
+</tbody>
+</table>
+<p>Um único valor errado (linha vermelha) infla a SQ (soma de quadrados) do erro e a ANOVA perde
+o efeito (<span class="math inline">\(F\)</span> cai de 93,5 para 0,35). No Friedman, o valor errado
+só troca a ordem <strong>dentro do bloco 3</strong>: ele conta como “A é o maior”, não como “A é 25 unidades
+maior”.</p>
+</div>
+<div id="a-ideia-substituir-valores-por-postos-dentro-de-cada-bloco" class="section level4 hasAnchor" number="4.2.1.3">
+<h4><span class="header-section-number">4.2.1.3</span> A ideia: substituir valores por postos <strong>dentro</strong> de cada bloco<a href="friedman.html#a-ideia-substituir-valores-por-postos-dentro-de-cada-bloco" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Bloco
+</th>
+<th style="text-align:center;">
+A
+</th>
+<th style="text-align:center;">
+B
+</th>
+<th style="text-align:center;">
+C
+</th>
+<th style="text-align:center;">
+posto A
+</th>
+<th style="text-align:center;">
+posto B
+</th>
+<th style="text-align:center;">
+posto C
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+20.4
+</td>
+<td style="text-align:center;">
+22.1
+</td>
+<td style="text-align:center;">
+22.8
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+15.6
+</td>
+<td style="text-align:center;">
+16.4
+</td>
+<td style="text-align:center;">
+18.2
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;">
+41.8
+</td>
+<td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;">
+18.4
+</td>
+<td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;">
+19.3
+</td>
+<td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(253, 226, 226, 1) !important;">
+2
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+23.8
+</td>
+<td style="text-align:center;">
+25.0
+</td>
+<td style="text-align:center;">
+26.0
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+22.4
+</td>
+<td style="text-align:center;">
+22.5
+</td>
+<td style="text-align:center;">
+24.3
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+17.1
+</td>
+<td style="text-align:center;">
+17.3
+</td>
+<td style="text-align:center;">
+19.0
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+19.9
+</td>
+<td style="text-align:center;">
+21.4
+</td>
+<td style="text-align:center;">
+22.5
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+8
+</td>
+<td style="text-align:center;">
+16.8
+</td>
+<td style="text-align:center;">
+18.1
+</td>
+<td style="text-align:center;">
+19.8
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Cada linha vira uma <strong>permutação</strong> de <span class="math inline">\(1, 2, 3\)</span>: o nível do bloco (blocos 2 e 5 respondem ~26, os outros ~17–20) desaparece <strong>por construção</strong> — a soma dos postos de toda linha é <span class="math inline">\(t(t+1)/2 = 6\)</span>.</li>
+<li>O valor extremo do bloco 3 vira apenas um “3” no lugar de um “1”.</li>
+</ul>
+</div>
+<div id="a-hipótese-nula-em-resultados-potenciais" class="section level4 hasAnchor" number="4.2.1.4">
+<h4><span class="header-section-number">4.2.1.4</span> A hipótese nula em resultados potenciais<a href="friedman.html#a-hipótese-nula-em-resultados-potenciais" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Para o bloco <span class="math inline">\(j\)</span> (um paciente), sejam <span class="math inline">\(Y_j(1), \dots, Y_j(t)\)</span> as respostas <strong>potenciais</strong> sob cada um dos <span class="math inline">\(t\)</span> tratamentos. O sorteio decide qual tratamento ocupa cada posição (sessão) do bloco.</p>
+<p><strong><span class="math inline">\(H_0\)</span> “afiada” de Fisher:</strong> <span class="math inline">\(Y_j(1) = Y_j(2) = \cdots = Y_j(t)\)</span> para <strong>todo</strong> bloco <span class="math inline">\(j\)</span> — o tratamento não muda nada em ninguém.</p>
+<p>Sob ela, o vetor de respostas do bloco é fixo; o sorteio só troca os <strong>rótulos</strong>. Então a atribuição dos postos <span class="math inline">\(1,\dots,t\)</span> aos tratamentos é uma das <span class="math inline">\(t!\)</span> permutações, <strong>todas igualmente prováveis</strong>, e independente entre blocos. A distribuição nula do teste vem do <strong>sorteio</strong>, não de um modelo para os erros.</p>
+<p><strong><span class="math inline">\(H_0\)</span> distribucional (mais fraca):</strong> dentro de cada bloco, <span class="math inline">\((Y_{1j},\dots,Y_{tj})\)</span> é <strong>permutável</strong> — as <span class="math inline">\(t\)</span> distribuições <span class="math inline">\(F_{1j}=\cdots=F_{tj}\)</span> coincidem. A alternativa de interesse é de <strong>deslocamento</strong>: algum tratamento tende a produzir respostas maiores que outro.</p>
+</div>
+<div id="como-os-postos-se-comportam-sob-h_0" class="section level4 hasAnchor" number="4.2.1.5">
+<h4><span class="header-section-number">4.2.1.5</span> Como os postos se comportam sob <span class="math inline">\(H_0\)</span><a href="friedman.html#como-os-postos-se-comportam-sob-h_0" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Seja <span class="math inline">\(r_{ij}\)</span> o posto do tratamento <span class="math inline">\(i\)</span> no bloco <span class="math inline">\(j\)</span>. Sob <span class="math inline">\(H_0\)</span>, <span class="math inline">\(r_{ij}\)</span> é uniforme em <span class="math inline">\(\{1,\dots,t\}\)</span>:</p>
+<p><span class="math display">\[E(r_{ij}) = \frac{t+1}{2}, \qquad \mathrm{Var}(r_{ij}) = \frac{t^2-1}{12}, \qquad \mathrm{Cov}(r_{ij}, r_{i&#39;j}) = -\frac{t+1}{12}\ (i\neq i&#39;).\]</span></p>
+<p>A covariância sai de <span class="math inline">\(\mathrm{Var}\big(\sum_i r_{ij}\big) = 0\)</span> (a soma da linha é fixa): <span class="math inline">\(t\,\mathrm{Var} + t(t-1)\,\mathrm{Cov} = 0\)</span>.</p>
+<p>Somando nos <span class="math inline">\(b\)</span> blocos independentes, para <span class="math inline">\(R_i = \sum_j r_{ij}\)</span>:</p>
+<p><span class="math display">\[E(R_i) = \frac{b(t+1)}{2}, \qquad \mathrm{Var}(R_i) = \frac{b(t^2-1)}{12}, \qquad \mathrm{Var}(R_i - R_{i&#39;}) = \frac{b\,t(t+1)}{6}.\]</span></p>
+<p>A última é a base do pós-teste de Nemenyi; as duas primeiras, da estatística de Friedman.</p>
+</div>
+</div>
+<div id="friedman-estatistica" class="section level3 hasAnchor" number="4.2.2">
+<h3><span class="header-section-number">4.2.2</span> A estatística de Friedman e sua distribuição<a href="friedman.html#friedman-estatistica" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="a-estatística-de-friedman" class="section level4 hasAnchor" number="4.2.2.1">
+<h4><span class="header-section-number">4.2.2.1</span> A estatística de Friedman<a href="friedman.html#a-estatística-de-friedman" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Dentro de cada bloco <span class="math inline">\(j\)</span>, atribua postos <span class="math inline">\(1,\dots,t\)</span> às <span class="math inline">\(t\)</span> respostas. Sejam
+<span class="math inline">\(R_i=\sum_j \text{posto}(Y_{ij})\)</span> as somas de posto por tratamento.</p>
+<p><span class="math display">\[F_r = \frac{12}{bt(t+1)}\sum_{i=1}^t \Big(R_i - \frac{b(t+1)}{2}\Big)^2 = \frac{12}{bt(t+1)}\sum_{i=1}^t R_i^2 - 3b(t+1)\]</span></p>
+<p><strong>De onde vem o 12/(bt(t+1)).</strong> Padronizando cada <span class="math inline">\(R_i\)</span> pela sua variância, <span class="math inline">\(\sum_i (R_i - E R_i)^2 / \mathrm{Var}(R_i)\)</span> teria esperança <span class="math inline">\(t\)</span>; mas os <span class="math inline">\(R_i\)</span> somam uma constante (perde-se 1 grau de liberdade, gl), e o fator <span class="math inline">\((t-1)/t\)</span> corrige isso: <span class="math inline">\(\frac{12}{b(t^2-1)}\cdot\frac{t-1}{t} = \frac{12}{bt(t+1)}\)</span>.</p>
+<p>Sob <span class="math inline">\(H_0\)</span>, pelo teorema central do limite aplicado aos <span class="math inline">\(b\)</span> blocos independentes, <span class="math inline">\(F_r \overset{aprox}{\sim} \chi^2_{t-1}\)</span>.</p>
+<p>Preço da robustez: quando a normalidade <strong>de fato</strong> vale, o teste de Friedman é menos sensível que
+a ANOVA do DBCA — ele usa só a ordem das respostas dentro de cada bloco, não seus valores exatos.
+A eficiência relativa assintótica é <span class="math inline">\(0{,}955\,t/(t+1)\)</span>: cerca de 72% com <span class="math inline">\(t=3\)</span>, 76% com <span class="math inline">\(t=4\)</span>.</p>
+</div>
+<div id="empates-postos-médios-e-a-correção-c" class="section level4 hasAnchor" number="4.2.2.2">
+<h4><span class="header-section-number">4.2.2.2</span> Empates: postos médios e a correção <span class="math inline">\(C\)</span><a href="friedman.html#empates-postos-médios-e-a-correção-c" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Respostas iguais no mesmo bloco recebem o <strong>posto médio</strong> (dois empatados nos postos 1 e 2 recebem 1,5 cada). Isso <strong>reduz</strong> a variância dos postos, e <span class="math inline">\(F_r\)</span> sem correção fica pequeno demais (conservador).</p>
+<p>Se o bloco <span class="math inline">\(j\)</span> tem grupos de empate de tamanhos <span class="math inline">\(\tau_{j1}, \tau_{j2}, \dots\)</span>:</p>
+<p><span class="math display">\[C = 1 - \frac{\sum_j \sum_g (\tau_{jg}^3 - \tau_{jg})}{b\,t\,(t^2 - 1)}, \qquad F_r^{*} = \frac{F_r}{C}.\]</span></p>
+<ul>
+<li>Sem empates, <span class="math inline">\(C = 1\)</span>.</li>
+<li>Um par empatado num bloco contribui <span class="math inline">\(2^3 - 2 = 6\)</span> ao numerador.</li>
+<li>É exatamente o que <code>friedman.test()</code> calcula; em escala Likert, com muitos empates, a correção pode mudar bastante o valor.</li>
+</ul>
+</div>
+<div id="qui-quadrado-distribuição-exata" class="section level4 hasAnchor" number="4.2.2.3">
+<h4><span class="header-section-number">4.2.2.3</span> Qui-quadrado × distribuição exata<a href="friedman.html#qui-quadrado-distribuição-exata" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Para <span class="math inline">\(b\)</span> pequeno a distribuição de <span class="math inline">\(F_r\)</span> é <strong>discreta</strong> e o qui-quadrado pode errar. Com <span class="math inline">\(t=3\)</span> e <span class="math inline">\(b=4\)</span> há só <span class="math inline">\(6^4 = 1296\)</span> configurações de postos igualmente prováveis: dá para enumerar todas.</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-friedman-exata"></span>
+<img src="04-blocos_files/figure-html/c4-friedman-exata-1.png" alt="Distribuição exata da estatística de Friedman sob a hipótese nula, obtida enumerando as ordenações dentro dos blocos, comparada com a aproximação qui-quadrado com t - 1 graus de liberdade." width="75%" />
+<p class="caption">
+Figura 4.23: Distribuição exata da estatística de Friedman sob a hipótese nula, obtida enumerando as ordenações dentro dos blocos, comparada com a aproximação qui-quadrado com t - 1 graus de liberdade.
+</p>
+</div>
+<p><span class="math inline">\(P(F_r \ge 6{,}5)\)</span>: exata = 0,042, qui-quadrado = 0,039. <span class="math inline">\(P(F_r \ge 8)\)</span>: exata = 0,005, qui-quadrado = 0,018. Com poucos blocos, prefira a distribuição exata ou a de <strong>permutação</strong> (sorteando de novo a ordem dentro de cada bloco), que é a própria distribuição de aleatorização.</p>
+</div>
+</div>
+<div id="nemenyi" class="section level3 hasAnchor" number="4.2.3">
+<h3><span class="header-section-number">4.2.3</span> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi<a href="friedman.html#nemenyi" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Friedman diz <em>que</em> há diferença, não <em>onde</em> — o mesmo problema do teste <span class="math inline">\(F\)</span> da ANOVA (Capítulo 3, Seção <a href="comparacoes-multiplas.html#comparacoes-multiplas">3.7</a>). O
+pós-teste padrão para postos em blocos é o de <strong>Nemenyi (1963)</strong>: com <span class="math inline">\(\bar R_i\)</span> o posto <strong>médio</strong> do tratamento <span class="math inline">\(i\)</span> nos <span class="math inline">\(b\)</span> blocos, dois tratamentos diferem se</p>
+<p><span class="math display">\[|\bar R_i - \bar R_j| &gt; \underbrace{\frac{q_\alpha}{\sqrt2}}_{\text{amplitude studentizada}} \sqrt{\frac{t(t+1)}{6b}} \;=\; \text{DC}\ (\text{diferença crítica}).\]</span></p>
+<p><strong>De onde vem a DC.</strong> Da seção anterior, <span class="math inline">\(\mathrm{Var}(\bar R_i - \bar R_j) = t(t+1)/(6b)\)</span>. Para <span class="math inline">\(b\)</span> moderado, as <span class="math inline">\(t\)</span> médias de postos se comportam como <span class="math inline">\(t\)</span> normais; a maior diferença entre elas, dividida pelo desvio-padrão de <strong>uma</strong> média, segue a amplitude studentizada <span class="math inline">\(q_{\alpha;\,t,\infty}\)</span> (a mesma do Tukey, com gl infinitos porque a variância é conhecida sob <span class="math inline">\(H_0\)</span>). O <span class="math inline">\(\sqrt2\)</span> converte o desvio-padrão da diferença no de uma média.</p>
+<ul>
+<li>A DC <strong>não depende dos dados</strong>, só de <span class="math inline">\(t\)</span>, <span class="math inline">\(b\)</span> e <span class="math inline">\(\alpha\)</span>: dá para calcular antes do experimento.</li>
+<li>Ela cai com <span class="math inline">\(\sqrt b\)</span>: dobrar o número de blocos reduz a DC em cerca de 29%.</li>
+</ul>
+<div id="nemenyi-cuidados" class="section level4 hasAnchor" number="4.2.3.1">
+<h4><span class="header-section-number">4.2.3.1</span> Nemenyi: cuidados<a href="friedman.html#nemenyi-cuidados" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><strong>Cuidado, não é automático</strong>: a distância crítica de Nemenyi vem de uma aproximação diferente da
+usada no próprio teste de Friedman — em amostras pequenas, os dois podem <strong>discordar</strong>
+(Nemenyi aponta uma diferença de par que o omnibus não confirmou, ou vice-versa). Por isso, na
+dúvida, prefira reportar o pós-teste só quando o Friedman global já rejeitou <span class="math inline">\(H_0\)</span>, e trate
+divergências como sinal de que <span class="math inline">\(b\)</span> é pequeno demais para conclusões firmes por par.</p>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<caption>
+<span id="tab:c4-nemenyi-dc-tabela">Tabela 4.1: </span>Diferença crítica de Nemenyi (5%) em postos médios
+</caption>
+<thead>
+<tr>
+<th style="text-align:right;">
+t
+</th>
+<th style="text-align:right;">
+b = 6
+</th>
+<th style="text-align:right;">
+b = 10
+</th>
+<th style="text-align:right;">
+b = 20
+</th>
+<th style="text-align:right;">
+b = 40
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;">
+1.35
+</td>
+<td style="text-align:right;">
+1.05
+</td>
+<td style="text-align:right;">
+0.74
+</td>
+<td style="text-align:right;">
+0.52
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+4
+</td>
+<td style="text-align:right;">
+1.91
+</td>
+<td style="text-align:right;">
+1.48
+</td>
+<td style="text-align:right;">
+1.05
+</td>
+<td style="text-align:right;">
+0.74
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:right;">
+2.49
+</td>
+<td style="text-align:right;">
+1.93
+</td>
+<td style="text-align:right;">
+1.36
+</td>
+<td style="text-align:right;">
+0.96
+</td>
+</tr>
+</tbody>
+</table>
+<p>Os postos médios variam de 1 a <span class="math inline">\(t\)</span>; com <span class="math inline">\(t=4\)</span> e <span class="math inline">\(b=6\)</span> a DC passa de 1,9 — quase metade da escala inteira.</p>
+</div>
+</div>
+<div id="friedman-hasse" class="section level3 hasAnchor" number="4.2.4">
+<h3><span class="header-section-number">4.2.4</span> Estrutura do DBCA de medidas repetidas<a href="friedman.html#friedman-hasse" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-hasse-terapia"></span>
+<img src="figuras/hasse/c4-10-friedman.svg" alt="Diagrama de Hasse do DBCA de medidas repetidas da terapia: paciente (bloco) e técnica cruzados, convergindo no erro; os graus de liberdade saem da contagem de classes de cada termo." width="100%" />
+<p class="caption">
+Figura 4.24: Diagrama de Hasse do DBCA de medidas repetidas da terapia: paciente (bloco) e técnica cruzados, convergindo no erro; os graus de liberdade saem da contagem de classes de cada termo.
+</p>
+</div>
+<p><strong>Classes → gl.</strong> O gl de cada nó é o número de classes menos o gl de tudo que está acima:</p>
+<ul>
+<li>Técnica: <span class="math inline">\(3 - 1 = 2\)</span>; Paciente: <span class="math inline">\(12 - 1 = 11\)</span>;</li>
+<li>Erro: <span class="math inline">\(36 - 1 - 2 - 11 = 22\)</span>.</li>
+</ul>
+<p>Técnica e Paciente estão no <strong>mesmo nível</strong> (cruzados) e <strong>todo</strong> paciente recebe <strong>toda</strong> técnica uma vez: a estrutura é <strong>ortogonal</strong>, e as SQ se separam sem depender da ordem.</p>
+<p>O teste de Friedman usa a mesma estrutura: os postos dentro de linha zeram a SQ de Paciente por construção e comparam Técnica contra o que sobra.</p>
+</div>
+<div id="friedman-terapia" class="section level3 hasAnchor" number="4.2.5">
+<h3><span class="header-section-number">4.2.5</span> Exemplo: técnicas terapêuticas, bloco = paciente<a href="friedman.html#friedman-terapia" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <div class="caixa-aplicacao">
 <strong>Aplicação — Psicologia: bloco = paciente em um desenho terapêutico</strong><br>
 Uma clínica compara três técnicas terapêuticas breves — <strong>TCC</strong> (terapia
@@ -512,80 +1039,488 @@ diferentes, em ordem aleatorizada, com período de washout entre elas. A respost
 direita (a maioria melhora pouco, alguns melhoram muito), o que torna a suposição de normalidade
 do DBCA questionável com apenas 12 blocos.
 </div>
-<p>Quando o bloco é o paciente, o que o desenho controla além do bloco é a <strong>ordem</strong> das técnicas,
-sorteada para cada paciente, com intervalo de <em>washout</em>. Em prontuários em que o terapeuta escolheu
-a ordem, a técnica aplicada por último coincidiria com o paciente que já está melhorando, e o
-bloco não removeria essa confusão.</p>
-<p>Dentro de cada bloco <span class="math inline">\(j\)</span>, atribuem-se postos <span class="math inline">\(1,\dots,t\)</span> às <span class="math inline">\(t\)</span> respostas (do menor para o maior).
-Sejam <span class="math inline">\(R_i = \sum_j \text{posto}(Y_{ij})\)</span> as somas de posto por tratamento. Sob <span class="math inline">\(H_0\)</span> (nenhuma
-diferença sistemática entre tratamentos), a estatística de Friedman</p>
-<p><span class="math display">\[
-F_r = \frac{12}{bt(t+1)}\sum_{i=1}^t R_i^2 - 3b(t+1)
-\]</span></p>
-<p>segue, aproximadamente, uma distribuição <span class="math inline">\(\chi^2_{t-1}\)</span> para <span class="math inline">\(b\)</span> ou <span class="math inline">\(t\)</span> não muito pequenos.</p>
-<div class="caixa-r"><strong>Uso do R</strong> — <code>friedman.test()</code></div>
-<div class="sourceCode" id="cb240"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb240-1"><a href="friedman.html#cb240-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb240-2"><a href="friedman.html#cb240-2" tabindex="-1"></a>n_pac <span class="ot">&lt;-</span> <span class="dv">12</span></span>
-<span id="cb240-3"><a href="friedman.html#cb240-3" tabindex="-1"></a>tecnicas <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;TCC&quot;</span>, <span class="st">&quot;Terapia_Interpessoal&quot;</span>, <span class="st">&quot;Ativacao_Comportamental&quot;</span>)</span>
-<span id="cb240-4"><a href="friedman.html#cb240-4" tabindex="-1"></a>efeito_pac <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n_pac, <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">8</span>)                 <span class="co"># heterogeneidade entre pacientes, assimétrica</span></span>
-<span id="cb240-5"><a href="friedman.html#cb240-5" tabindex="-1"></a>efeito_tec <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">TCC =</span> <span class="dv">2</span>, <span class="at">Terapia_Interpessoal =</span> <span class="dv">0</span>, <span class="at">Ativacao_Comportamental =</span> <span class="dv">4</span>)</span>
-<span id="cb240-6"><a href="friedman.html#cb240-6" tabindex="-1"></a></span>
-<span id="cb240-7"><a href="friedman.html#cb240-7" tabindex="-1"></a>dados_terapia <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">paciente =</span> <span class="dv">1</span><span class="sc">:</span>n_pac, <span class="at">tecnica =</span> tecnicas) <span class="sc">%&gt;%</span></span>
-<span id="cb240-8"><a href="friedman.html#cb240-8" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb240-9"><a href="friedman.html#cb240-9" tabindex="-1"></a>    <span class="at">tecnica =</span> <span class="fu">factor</span>(tecnica, <span class="at">levels =</span> tecnicas),</span>
-<span id="cb240-10"><a href="friedman.html#cb240-10" tabindex="-1"></a>    <span class="at">reducao =</span> <span class="fu">round</span>(<span class="dv">5</span> <span class="sc">+</span> efeito_pac[paciente] <span class="sc">+</span> efeito_tec[<span class="fu">as.character</span>(tecnica)] <span class="sc">+</span></span>
-<span id="cb240-11"><a href="friedman.html#cb240-11" tabindex="-1"></a>                     <span class="fu">rexp</span>(<span class="fu">n</span>(), <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">2</span>), <span class="dv">1</span>)</span>
-<span id="cb240-12"><a href="friedman.html#cb240-12" tabindex="-1"></a>  )</span>
-<span id="cb240-13"><a href="friedman.html#cb240-13" tabindex="-1"></a></span>
-<span id="cb240-14"><a href="friedman.html#cb240-14" tabindex="-1"></a>mat <span class="ot">&lt;-</span> dados_terapia <span class="sc">%&gt;%</span></span>
-<span id="cb240-15"><a href="friedman.html#cb240-15" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> tecnica, <span class="at">values_from =</span> reducao) <span class="sc">%&gt;%</span></span>
-<span id="cb240-16"><a href="friedman.html#cb240-16" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>paciente) <span class="sc">%&gt;%</span></span>
-<span id="cb240-17"><a href="friedman.html#cb240-17" tabindex="-1"></a>  <span class="fu">as.matrix</span>()</span>
-<span id="cb240-18"><a href="friedman.html#cb240-18" tabindex="-1"></a></span>
-<span id="cb240-19"><a href="friedman.html#cb240-19" tabindex="-1"></a><span class="fu">friedman.test</span>(mat) <span class="sc">%&gt;%</span> broom<span class="sc">::</span><span class="fu">tidy</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb240-20"><a href="friedman.html#cb240-20" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>, <span class="at">caption =</span> <span class="st">&quot;Teste de Friedman — redução de sintomas por técnica&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb240-21"><a href="friedman.html#cb240-21" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<p>Três técnicas terapêuticas breves — <strong>TCC</strong> (terapia cognitivo-comportamental), <strong>terapia interpessoal</strong>, <strong>ativação
+comportamental</strong> — comparadas quanto à redução percentual de sintomas depressivos.</p>
+<ul>
+<li>12 pacientes (<strong>bloco</strong>), cada um recebe as 3 técnicas em ordem aleatorizada, com <em>washout</em>.</li>
+<li>Resposta assimétrica à direita: normalidade questionável com só 12 blocos → Friedman.</li>
+</ul>
+<p><strong>Pergunta causal:</strong> para um mesmo paciente, alguma técnica tende a produzir redução maior que outra? Em resultados potenciais, comparamos <span class="math inline">\(Y_j(\text{TCC})\)</span>, <span class="math inline">\(Y_j(\text{TI})\)</span> e <span class="math inline">\(Y_j(\text{AC})\)</span> do <strong>mesmo</strong> paciente <span class="math inline">\(j\)</span> — possível aqui porque cada paciente passa por todas.</p>
+<div id="quem-decidiu-a-ordem-das-técnicas" class="section level4 hasAnchor" number="4.2.5.1">
+<h4><span class="header-section-number">4.2.5.1</span> Quem decidiu a ordem das técnicas?<a href="friedman.html#quem-decidiu-a-ordem-das-técnicas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><strong>O sorteio:</strong> cada paciente recebe as três técnicas numa ordem sorteada, com <em>washout</em> entre elas.</p>
+<p><strong>A versão não controlada:</strong> prontuários em que cada paciente passou pelas técnicas na ordem que o terapeuta achou adequada (começando pela mais leve, por exemplo).</p>
+<ul>
+<li>A técnica aplicada por último coincidiria com o paciente que já está melhorando, ou mais cansado do tratamento.</li>
+<li>O bloco “paciente” continuaria removendo as diferenças entre pacientes, mas não a confusão entre <strong>técnica</strong> e <strong>posição na sequência</strong>.</li>
+</ul>
+</div>
+<div id="simulando-os-dados" class="section level4 hasAnchor" number="4.2.5.2">
+<h4><span class="header-section-number">4.2.5.2</span> Simulando os dados<a href="friedman.html#simulando-os-dados" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb282"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb282-1"><a href="friedman.html#cb282-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb282-2"><a href="friedman.html#cb282-2" tabindex="-1"></a>n_pac <span class="ot">&lt;-</span> <span class="dv">12</span></span>
+<span id="cb282-3"><a href="friedman.html#cb282-3" tabindex="-1"></a>tecnicas <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;TCC&quot;</span>, <span class="st">&quot;Terapia_Interpessoal&quot;</span>, <span class="st">&quot;Ativacao_Comportamental&quot;</span>)</span>
+<span id="cb282-4"><a href="friedman.html#cb282-4" tabindex="-1"></a>efeito_pac <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n_pac, <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">8</span>)            <span class="co"># heterogeneidade entre pacientes, assimétrica</span></span>
+<span id="cb282-5"><a href="friedman.html#cb282-5" tabindex="-1"></a>efeito_tec <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">TCC =</span> <span class="dv">2</span>, <span class="at">Terapia_Interpessoal =</span> <span class="dv">0</span>, <span class="at">Ativacao_Comportamental =</span> <span class="dv">4</span>)</span>
+<span id="cb282-6"><a href="friedman.html#cb282-6" tabindex="-1"></a></span>
+<span id="cb282-7"><a href="friedman.html#cb282-7" tabindex="-1"></a>dados_terapia <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">paciente =</span> <span class="dv">1</span><span class="sc">:</span>n_pac, <span class="at">tecnica =</span> tecnicas) <span class="sc">%&gt;%</span></span>
+<span id="cb282-8"><a href="friedman.html#cb282-8" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb282-9"><a href="friedman.html#cb282-9" tabindex="-1"></a>    <span class="at">tecnica =</span> <span class="fu">factor</span>(tecnica, <span class="at">levels =</span> tecnicas),</span>
+<span id="cb282-10"><a href="friedman.html#cb282-10" tabindex="-1"></a>    <span class="at">reducao =</span> <span class="fu">round</span>(<span class="dv">5</span> <span class="sc">+</span> efeito_pac[paciente] <span class="sc">+</span> efeito_tec[<span class="fu">as.character</span>(tecnica)] <span class="sc">+</span></span>
+<span id="cb282-11"><a href="friedman.html#cb282-11" tabindex="-1"></a>                     <span class="fu">rexp</span>(<span class="fu">n</span>(), <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">2</span>), <span class="dv">1</span>)</span>
+<span id="cb282-12"><a href="friedman.html#cb282-12" tabindex="-1"></a>  )</span>
+<span id="cb282-13"><a href="friedman.html#cb282-13" tabindex="-1"></a></span>
+<span id="cb282-14"><a href="friedman.html#cb282-14" tabindex="-1"></a>mat <span class="ot">&lt;-</span> dados_terapia <span class="sc">%&gt;%</span></span>
+<span id="cb282-15"><a href="friedman.html#cb282-15" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> tecnica, <span class="at">values_from =</span> reducao) <span class="sc">%&gt;%</span></span>
+<span id="cb282-16"><a href="friedman.html#cb282-16" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span>paciente) <span class="sc">%&gt;%</span> <span class="fu">as.matrix</span>()</span></code></pre></div>
+<p>Na simulação <strong>há</strong> efeito: a ativação comportamental soma 4 pontos e a TCC 2, frente à terapia interpessoal. O erro é exponencial (assimétrico), e o efeito do paciente também.</p>
+</div>
+<div id="como-são-os-dados-uma-linha-por-paciente-bloco-com-os-postos" class="section level4 hasAnchor" number="4.2.5.3">
+<h4><span class="header-section-number">4.2.5.3</span> Como são os dados: uma linha por paciente (bloco), com os postos<a href="friedman.html#como-são-os-dados-uma-linha-por-paciente-bloco-com-os-postos" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>
-<span id="tab:friedman-sim">Tabela 4.4: </span>Teste de Friedman — redução de sintomas por técnica
-</caption>
 <thead>
 <tr>
-<th style="text-align:right;">
-statistic
+<th style="text-align:center;">
+Paciente
 </th>
-<th style="text-align:right;">
-p.value
+<th style="text-align:center;">
+TCC
 </th>
-<th style="text-align:right;">
-parameter
+<th style="text-align:center;">
+Interpessoal
 </th>
-<th style="text-align:left;">
-method
+<th style="text-align:center;">
+Ativação
+</th>
+<th style="text-align:center;">
+posto TCC
+</th>
+<th style="text-align:center;">
+posto TI
+</th>
+<th style="text-align:center;">
+posto AC
 </th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align:right;">
-2.085
+<td style="text-align:center;">
+1
 </td>
-<td style="text-align:right;">
-0.353
+<td style="text-align:center;">
+33.7
 </td>
-<td style="text-align:right;">
+<td style="text-align:center;">
+36.1
+</td>
+<td style="text-align:center;">
+34.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
 2
 </td>
-<td style="text-align:left;">
-Friedman rank sum test
+</tr>
+<tr>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+15.2
+</td>
+<td style="text-align:center;">
+12.8
+</td>
+<td style="text-align:center;">
+14.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+10.3
+</td>
+<td style="text-align:center;">
+7.8
+</td>
+<td style="text-align:center;">
+12.4
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+7.6
+</td>
+<td style="text-align:center;">
+9.0
+</td>
+<td style="text-align:center;">
+11.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+12.4
+</td>
+<td style="text-align:center;">
+11.6
+</td>
+<td style="text-align:center;">
+14.6
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+51.5
+</td>
+<td style="text-align:center;">
+45.7
+</td>
+<td style="text-align:center;">
+49.7
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+16.1
+</td>
+<td style="text-align:center;">
+20.3
+</td>
+<td style="text-align:center;">
+18.3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+8
+</td>
+<td style="text-align:center;">
+9.2
+</td>
+<td style="text-align:center;">
+8.4
+</td>
+<td style="text-align:center;">
+10.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+9
+</td>
+<td style="text-align:center;">
+19.2
+</td>
+<td style="text-align:center;">
+15.0
+</td>
+<td style="text-align:center;">
+24.9
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+10
+</td>
+<td style="text-align:center;">
+9.7
+</td>
+<td style="text-align:center;">
+7.8
+</td>
+<td style="text-align:center;">
+12.6
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+11
+</td>
+<td style="text-align:center;">
+11.5
+</td>
+<td style="text-align:center;">
+7.4
+</td>
+<td style="text-align:center;">
+10.7
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+12
+</td>
+<td style="text-align:center;">
+17.5
+</td>
+<td style="text-align:center;">
+15.7
+</td>
+<td style="text-align:center;">
+17.3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2
 </td>
 </tr>
 </tbody>
 </table>
+<p><br>
+Redução de sintomas (%) e <strong>postos dentro da linha</strong> (1 = menor redução daquele paciente). Friedman só usa os postos: o paciente 6, que melhora muito com tudo, pesa o mesmo que um que melhora pouco. O paciente (amarelo) tem <strong>empate</strong>: TCC e terapia interpessoal valem , e cada uma recebe o posto médio 1,5.</p>
+</div>
+<div id="uma-linha-por-paciente" class="section level4 hasAnchor" number="4.2.5.4">
+<h4><span class="header-section-number">4.2.5.4</span> Uma linha por paciente<a href="friedman.html#uma-linha-por-paciente" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-friedman-perfis"></span>
+<img src="04-blocos_files/figure-html/c4-friedman-perfis-1.png" alt="Redução de sintomas (%) dos 12 pacientes sob as três técnicas terapêuticas, com uma linha por paciente (bloco): as diferenças entre pacientes são grandes, e a comparação de interesse é dentro de cada linha." width="75%" />
+<p class="caption">
+Figura 4.25: Redução de sintomas (%) dos 12 pacientes sob as três técnicas terapêuticas, com uma linha por paciente (bloco): as diferenças entre pacientes são grandes, e a comparação de interesse é dentro de cada linha.
+</p>
+</div>
+<p>Assimetria à direita (poucos melhoram muito) e linhas que se cruzam bastante — poucos pacientes
+mantêm a mesma ordenação relativa entre técnicas. A diferença <strong>entre pacientes</strong> (altura das linhas) é muito maior que a diferença <strong>entre técnicas</strong> (inclinação): é por isso que o bloco é indispensável.</p>
+</div>
+<div id="o-mesmo-gráfico-em-postos" class="section level4 hasAnchor" number="4.2.5.5">
+<h4><span class="header-section-number">4.2.5.5</span> O mesmo gráfico, em postos<a href="friedman.html#o-mesmo-gráfico-em-postos" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-friedman-postos-fig"></span>
+<img src="04-blocos_files/figure-html/c4-friedman-postos-fig-1.png" alt="Os mesmos dados da terapia convertidos em postos dentro de cada paciente: a escala de cada paciente desaparece e resta só a ordenação das três técnicas." width="75%" />
+<p class="caption">
+Figura 4.26: Os mesmos dados da terapia convertidos em postos dentro de cada paciente: a escala de cada paciente desaparece e resta só a ordenação das três técnicas.
+</p>
+</div>
+<p>A coluna da ativação comportamental tem mais “3” (azul) que as outras: em 6 dos 12 pacientes ela foi a melhor. Mas TCC e terapia interpessoal estão misturadas. Os postos tiram a altura das linhas e deixam só a ordem.</p>
+</div>
+<div id="a-estatística-passo-a-passo-à-mão" class="section level4 hasAnchor" number="4.2.5.6">
+<h4><span class="header-section-number">4.2.5.6</span> A estatística, passo a passo à mão<a href="friedman.html#a-estatística-passo-a-passo-à-mão" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>
-<span id="tab:friedman-ranks">Tabela 4.5: </span>Soma de postos por técnica (12 blocos, postos de 1 a 3)
-</caption>
+<thead>
+<tr>
+<th style="text-align:center;">
+Técnica
+</th>
+<th style="text-align:center;">
+R_i
+</th>
+<th style="text-align:center;">
+E(R_i) = b(t+1)/2
+</th>
+<th style="text-align:center;">
+R_i − E(R_i)
+</th>
+<th style="text-align:center;">
+(R_i − E(R_i))²
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+TCC
+</td>
+<td style="text-align:center;">
+25
+</td>
+<td style="text-align:center;">
+24
+</td>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+1
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+Interpessoal
+</td>
+<td style="text-align:center;">
+17
+</td>
+<td style="text-align:center;">
+24
+</td>
+<td style="text-align:center;">
+-7
+</td>
+<td style="text-align:center;">
+49
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+Ativação
+</td>
+<td style="text-align:center;">
+30
+</td>
+<td style="text-align:center;">
+24
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+36
+</td>
+</tr>
+<tr>
+<td style="text-align:center;font-weight: bold;">
+Soma
+</td>
+<td style="text-align:center;font-weight: bold;">
+72
+</td>
+<td style="text-align:center;font-weight: bold;">
+72
+</td>
+<td style="text-align:center;font-weight: bold;">
+0
+</td>
+<td style="text-align:center;font-weight: bold;">
+86
+</td>
+</tr>
+</tbody>
+</table>
+<p>Com <span class="math inline">\(b = 12\)</span> e <span class="math inline">\(t = 3\)</span>:</p>
+<p><span class="math display">\[F_r = \frac{12}{12 \cdot 3 \cdot 4}\times 86{,}00 = 7{,}1667.\]</span></p>
+<p>A soma dos <span class="math inline">\(R_i\)</span> é sempre <span class="math inline">\(bt(t+1)/2 = 72\)</span>, por isso os desvios somam zero e só <span class="math inline">\(t - 1 = 2\)</span> deles são livres.</p>
+</div>
+<div id="correção-de-empates-e-conferência-com-friedman.test" class="section level4 hasAnchor" number="4.2.5.7">
+<h4><span class="header-section-number">4.2.5.7</span> Correção de empates e conferência com <code>friedman.test()</code><a href="friedman.html#correção-de-empates-e-conferência-com-friedman.test" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb283"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb283-1"><a href="friedman.html#cb283-1" tabindex="-1"></a>tam_emp <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">apply</span>(mat, <span class="dv">1</span>, <span class="cf">function</span>(x) <span class="fu">table</span>(x)))   <span class="co"># tamanhos dos grupos de valores</span></span>
+<span id="cb283-2"><a href="friedman.html#cb283-2" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(tam_emp<span class="sc">^</span><span class="dv">3</span> <span class="sc">-</span> tam_emp) <span class="sc">/</span> (b_ <span class="sc">*</span> t_ <span class="sc">*</span> (t_<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb283-3"><a href="friedman.html#cb283-3" tabindex="-1"></a><span class="fu">c</span>(<span class="at">Fr_sem_correcao =</span> Fr_sem, <span class="at">C =</span> C, <span class="at">Fr_corrigido =</span> Fr_sem <span class="sc">/</span> C)</span></code></pre></div>
+<pre><code>## Fr_sem_correcao               C    Fr_corrigido 
+##        7.166667        1.000000        7.166667</code></pre>
+<div class="sourceCode" id="cb285"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb285-1"><a href="friedman.html#cb285-1" tabindex="-1"></a><span class="fu">friedman.test</span>(mat)</span></code></pre></div>
+<pre><code>## 
+##  Friedman rank sum test
+## 
+## data:  mat
+## Friedman chi-squared = 7.1667, df = 2, p-value = 0.02778</code></pre>
+<p>Um único par empatado (paciente ) dá <span class="math inline">\(C = 1 - 6/288 = 1{,}0000\)</span>, e <span class="math inline">\(F_r^* = 7{,}1667\)</span>, exatamente o <code>Friedman chi-squared</code> do R.</p>
+</div>
+<div id="interpretando" class="section level4 hasAnchor" number="4.2.5.8">
+<h4><span class="header-section-number">4.2.5.8</span> Interpretando<a href="friedman.html#interpretando" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
 <thead>
 <tr>
 <th style="text-align:left;">
@@ -593,6 +1528,9 @@ Técnica
 </th>
 <th style="text-align:right;">
 Soma de postos
+</th>
+<th style="text-align:right;">
+Posto médio
 </th>
 </tr>
 </thead>
@@ -602,115 +1540,505 @@ Soma de postos
 TCC
 </td>
 <td style="text-align:right;">
-21.5
+25
+</td>
+<td style="text-align:right;">
+2.08
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-Terapia_Interpessoal
+Interpessoal
 </td>
 <td style="text-align:right;">
-22.5
+17
+</td>
+<td style="text-align:right;">
+1.42
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-Ativacao_Comportamental
+Ativação
 </td>
 <td style="text-align:right;">
-28.0
+30
+</td>
+<td style="text-align:right;">
+2.50
 </td>
 </tr>
 </tbody>
 </table>
-<p>O gráfico de perfis usado para o DBCA (Seção anterior) tem uma versão natural aqui: uma linha por
-paciente, ligando sua resposta nas três técnicas, sobreposta a um boxplot por técnica que resume a
-distribuição marginal.</p>
-<div class="sourceCode" id="cb241"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb241-1"><a href="friedman.html#cb241-1" tabindex="-1"></a><span class="fu">ggplot</span>(dados_terapia, <span class="fu">aes</span>(<span class="at">x =</span> tecnica, <span class="at">y =</span> reducao)) <span class="sc">+</span></span>
-<span id="cb241-2"><a href="friedman.html#cb241-2" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">group =</span> paciente), <span class="at">color =</span> <span class="st">&quot;grey70&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb241-3"><a href="friedman.html#cb241-3" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(<span class="at">fill =</span> tecnica), <span class="at">width =</span> <span class="fl">0.35</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
-<span id="cb241-4"><a href="friedman.html#cb241-4" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> tecnica), <span class="at">size =</span> <span class="fl">1.8</span>) <span class="sc">+</span></span>
-<span id="cb241-5"><a href="friedman.html#cb241-5" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> pal_blocos, <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
-<span id="cb241-6"><a href="friedman.html#cb241-6" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> pal_blocos, <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
-<span id="cb241-7"><a href="friedman.html#cb241-7" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Redução de sintomas (%)&quot;</span>,</span>
-<span id="cb241-8"><a href="friedman.html#cb241-8" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">&quot;Redução de sintomas por técnica, uma linha por paciente&quot;</span>) <span class="sc">+</span></span>
-<span id="cb241-9"><a href="friedman.html#cb241-9" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
-<span id="cb241-10"><a href="friedman.html#cb241-10" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">15</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span></code></pre></div>
-<div class="figure" style="text-align: center"><span style="display:block;" id="fig:friedman-perfis"></span>
-<img src="04-blocos_files/figure-html/friedman-perfis-1.png" alt="Redução de sintomas (%) por técnica terapêutica, com um boxplot por técnica e uma linha cinza ligando as três medidas de cada paciente (o bloco). As distribuições são assimétricas à direita nas três técnicas, e as linhas se cruzam com frequência: poucos pacientes mantêm a mesma ordem entre as técnicas." width="75%" />
+<p><span class="math inline">\(\chi^2_2=\)</span> 7,17, <span class="math inline">\(p=\)</span> 0,03: sem evidência de diferença sistemática, apesar de a ativação
+comportamental ter a maior soma de postos (mais frequentemente “melhor” por paciente) — a
+diferença não supera a variabilidade entre pacientes com apenas 12 blocos.</p>
+<p><strong>Não rejeitar não é provar igualdade</strong>: a simulação <strong>tem</strong> efeito (4 pontos para a ativação). O teste não teve sensibilidade para detectá-lo com 12 pacientes e erro assimétrico — um problema de poder, não uma prova de que as técnicas são equivalentes.</p>
+</div>
+<div id="distribuição-exata-por-permutação" class="section level4 hasAnchor" number="4.2.5.9">
+<h4><span class="header-section-number">4.2.5.9</span> Distribuição exata por permutação<a href="friedman.html#distribuição-exata-por-permutação" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb287"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb287-1"><a href="friedman.html#cb287-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb287-2"><a href="friedman.html#cb287-2" tabindex="-1"></a>fr_stat <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">unname</span>(<span class="fu">friedman.test</span>(m)<span class="sc">$</span>statistic)</span>
+<span id="cb287-3"><a href="friedman.html#cb287-3" tabindex="-1"></a>perm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">fr_stat</span>(<span class="fu">t</span>(<span class="fu">apply</span>(mat, <span class="dv">1</span>, sample))))   <span class="co"># re-sorteia a ordem em cada paciente</span></span>
+<span id="cb287-4"><a href="friedman.html#cb287-4" tabindex="-1"></a>p_perm <span class="ot">&lt;-</span> <span class="fu">mean</span>(perm <span class="sc">&gt;=</span> <span class="fu">fr_stat</span>(mat))</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-friedman-perm-fig"></span>
+<img src="04-blocos_files/figure-html/c4-friedman-perm-fig-1.png" alt="Distribuição por permutação da estatística de Friedman (5 000 reatribuições da ordem dentro de cada paciente, histograma), a densidade qui-quadrado com 2 graus de liberdade (curva) e o valor observado (tracejado)." width="75%" />
 <p class="caption">
-Figura 4.8: Redução de sintomas (%) por técnica terapêutica, com um boxplot por técnica e uma linha cinza ligando as três medidas de cada paciente (o bloco). As distribuições são assimétricas à direita nas três técnicas, e as linhas se cruzam com frequência: poucos pacientes mantêm a mesma ordem entre as técnicas.
+Figura 4.27: Distribuição por permutação da estatística de Friedman (5 000 reatribuições da ordem dentro de cada paciente, histograma), a densidade qui-quadrado com 2 graus de liberdade (curva) e o valor observado (tracejado).
 </p>
 </div>
-<p>Duas coisas ficam visíveis que a estatística de Friedman, por si só, não mostra: (i) a assimetria à
-direita mencionada na motivação — a maioria dos pacientes melhora pouco e uma cauda melhora muito,
-em todas as três técnicas, o que já é um sinal contra a normalidade assumida pelo DBCA; e (ii) as
-linhas cinzas cruzam-se com frequência — poucos pacientes mantêm a mesma ordenação relativa entre
-as três técnicas —, o que é visualmente coerente com a soma de postos pouco discrepante e o
-<span class="math inline">\(p\)</span>-valor não significativo do teste.</p>
-<p>Com <span class="math inline">\(\chi^2_2 = 2,09\)</span> e
-<span class="math inline">\(p = 0,35\)</span>, não há evidência, nesta amostra simulada, de diferença
-sistemática entre as três técnicas — apesar de a soma de postos da ativação comportamental ser a
-maior (indicando a técnica mais frequentemente “melhor” em cada paciente), a diferença não é
-grande o bastante frente à variabilidade entre pacientes para ser distinguida de acaso com apenas
-12 blocos. O teste de Friedman troca sensibilidade (ele usa menos informação que a ANOVA quando a
-normalidade de fato vale) por robustez: não assume forma alguma para a distribuição dos erros,
-apenas que, sob <span class="math inline">\(H_0\)</span>, qualquer ordenação dos <span class="math inline">\(t\)</span> tratamentos dentro de um bloco é igualmente
-provável.</p>
-<div id="nemenyi" class="section level3 hasAnchor" number="4.2.1">
-<h3><span class="header-section-number">4.2.1</span> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi<a href="friedman.html#nemenyi" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<p>Como o <span class="math inline">\(F\)</span> da ANOVA, o teste de Friedman diz <em>que</em> há diferença, não <em>onde</em>. O pós-teste padrão
-para postos em blocos completos é o de Nemenyi <span class="citation">(<a href="#ref-nemenyi1963">Nemenyi, 1963</a>)</span>: com <span class="math inline">\(R_i\)</span> a soma de postos do
-tratamento <span class="math inline">\(i\)</span> em <span class="math inline">\(b\)</span> blocos, dois tratamentos diferem quando</p>
-<p><span class="math display">\[|R_i - R_j| &gt; \frac{q_{\alpha;\,t,\infty}}{\sqrt 2}\,\sqrt{\frac{b\,t(t+1)}{6}},\]</span></p>
-<p>em que <span class="math inline">\(q_{\alpha;\,t,\infty}\)</span> é o quantil da amplitude estudentizada (a mesma distribuição do
-teste de Tukey, Seção <a href="comparacoes-multiplas.html#comparacoes-multiplas">3.7</a>) com <span class="math inline">\(t\)</span> médias e infinitos graus de liberdade.
-A justificativa é a mesma do Friedman: sob <span class="math inline">\(H_0\)</span>, os postos de cada bloco são uma permutação
-uniforme de <span class="math inline">\(1,\ldots,t\)</span>, com variância <span class="math inline">\((t^2-1)/12\)</span>, de modo que <span class="math inline">\(R_i - R_j\)</span> tem variância
-<span class="math inline">\(b\,t(t+1)/6\)</span> e, para <span class="math inline">\(b\)</span> moderado, a amplitude das <span class="math inline">\(t\)</span> somas padronizadas se comporta como a
-de <span class="math inline">\(t\)</span> normais independentes.</p>
-<div class="sourceCode" id="cb242"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb242-1"><a href="friedman.html#cb242-1" tabindex="-1"></a>t_trat <span class="ot">&lt;-</span> <span class="fu">ncol</span>(mat); b_bl <span class="ot">&lt;-</span> <span class="fu">nrow</span>(mat)</span>
-<span id="cb242-2"><a href="friedman.html#cb242-2" tabindex="-1"></a>R_soma <span class="ot">&lt;-</span> <span class="fu">colSums</span>(<span class="fu">t</span>(<span class="fu">apply</span>(mat, <span class="dv">1</span>, rank)))</span>
-<span id="cb242-3"><a href="friedman.html#cb242-3" tabindex="-1"></a>dc_nemenyi <span class="ot">&lt;-</span> <span class="fu">qtukey</span>(<span class="fl">0.95</span>, <span class="at">nmeans =</span> t_trat, <span class="at">df =</span> <span class="cn">Inf</span>) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">2</span>) <span class="sc">*</span></span>
-<span id="cb242-4"><a href="friedman.html#cb242-4" tabindex="-1"></a>  <span class="fu">sqrt</span>(b_bl <span class="sc">*</span> t_trat <span class="sc">*</span> (t_trat <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">6</span>)</span>
-<span id="cb242-5"><a href="friedman.html#cb242-5" tabindex="-1"></a>dif_R <span class="ot">&lt;-</span> <span class="fu">outer</span>(R_soma, R_soma, <span class="st">&quot;-&quot;</span>)</span>
-<span id="cb242-6"><a href="friedman.html#cb242-6" tabindex="-1"></a>pares <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">upper.tri</span>(dif_R), <span class="at">arr.ind =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb242-7"><a href="friedman.html#cb242-7" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">Par =</span> <span class="fu">paste</span>(<span class="fu">colnames</span>(mat)[pares[, <span class="dv">1</span>]], <span class="st">&quot;×&quot;</span>, <span class="fu">colnames</span>(mat)[pares[, <span class="dv">2</span>]]),</span>
-<span id="cb242-8"><a href="friedman.html#cb242-8" tabindex="-1"></a>       <span class="st">`</span><span class="at">|R_i - R_j|</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">abs</span>(dif_R[pares]),</span>
-<span id="cb242-9"><a href="friedman.html#cb242-9" tabindex="-1"></a>       <span class="st">`</span><span class="at">Distância crítica</span><span class="st">`</span> <span class="ot">=</span> dc_nemenyi,</span>
-<span id="cb242-10"><a href="friedman.html#cb242-10" tabindex="-1"></a>       <span class="at">Difere =</span> <span class="fu">ifelse</span>(<span class="fu">abs</span>(dif_R[pares]) <span class="sc">&gt;</span> dc_nemenyi, <span class="st">&quot;sim&quot;</span>, <span class="st">&quot;não&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb242-11"><a href="friedman.html#cb242-11" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">&quot;Pós-teste de Nemenyi (5%) sobre as somas de postos das três técnicas&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb242-12"><a href="friedman.html#cb242-12" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<p><span class="math inline">\(p\)</span> por permutação = 0,027; <span class="math inline">\(p\)</span> pelo qui-quadrado = 0,028. Com 12 blocos as duas distribuições quase coincidem (histograma × curva vermelha): a aproximação é boa aqui. A permutação reproduz o <strong>próprio sorteio</strong> do experimento — é a <span class="math inline">\(H_0\)</span> de Fisher da Seção <a href="friedman.html#friedman-postos">4.2.1</a> posta em prática.</p>
+</div>
+<div id="os-mesmos-dados-na-anova-do-dbca" class="section level4 hasAnchor" number="4.2.5.10">
+<h4><span class="header-section-number">4.2.5.10</span> Os mesmos dados na ANOVA do DBCA<a href="friedman.html#os-mesmos-dados-na-anova-do-dbca" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb288"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb288-1"><a href="friedman.html#cb288-1" tabindex="-1"></a>fit_ter <span class="ot">&lt;-</span> <span class="fu">lm</span>(reducao <span class="sc">~</span> <span class="fu">factor</span>(paciente) <span class="sc">+</span> tecnica, <span class="at">data =</span> dados_terapia)</span>
+<span id="cb288-2"><a href="friedman.html#cb288-2" tabindex="-1"></a><span class="fu">anova</span>(fit_ter)</span></code></pre></div>
+<pre><code>## Analysis of Variance Table
+## 
+## Response: reducao
+##                  Df Sum Sq Mean Sq  F value    Pr(&gt;F)    
+## factor(paciente) 11 4884.2  444.02 117.7265 &lt; 2.2e-16 ***
+## tecnica           2   46.5   23.25   6.1632  0.007495 ** 
+## Residuals        22   83.0    3.77                       
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li>Técnica: <span class="math inline">\(F\)</span> = 6,16, <span class="math inline">\(p\)</span> = 0,01. Friedman deu <span class="math inline">\(p\)</span> = 0,03: as duas análises <strong>concordam</strong> — nenhuma detecta o efeito.</li>
+<li>Paciente: <span class="math inline">\(F\)</span> = 117,7. A SQ de pacientes (4884) é 59 vezes a SQ residual: sem bloco, esse volume iria para o erro.</li>
+</ul>
+</div>
+<div id="diagnóstico-do-dbca-nos-dados-de-terapia" class="section level4 hasAnchor" number="4.2.5.11">
+<h4><span class="header-section-number">4.2.5.11</span> Diagnóstico do DBCA nos dados de terapia<a href="friedman.html#diagnóstico-do-dbca-nos-dados-de-terapia" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-terapia-diag"></span>
+<img src="04-blocos_files/figure-html/c4-terapia-diag-1.png" alt="Diagnóstico dos resíduos da ANOVA do DBCA ajustada aos dados da terapia: resíduo contra ajustado e gráfico quantil-quantil normal." width="75%" />
+<p class="caption">
+Figura 4.28: Diagnóstico dos resíduos da ANOVA do DBCA ajustada aos dados da terapia: resíduo contra ajustado e gráfico quantil-quantil normal.
+</p>
+</div>
+<p>Shapiro-Wilk: <span class="math inline">\(W\)</span> = 0,965, <span class="math inline">\(p\)</span> = 0,30. Os resíduos <strong>não</strong> parecem tão anormais: o efeito do paciente (a parte mais assimétrica) foi absorvido pelo bloco, e o erro exponencial com 22 gl não chega a destoar do Q-Q. Lição: a “falta de normalidade” que motiva o Friedman é a <strong>do erro</strong>, e é aqui que se olha — não no histograma bruto da resposta.</p>
+</div>
+</div>
+<div id="friedman-likert" class="section level3 hasAnchor" number="4.2.6">
+<h3><span class="header-section-number">4.2.6</span> Exemplo: usabilidade de interfaces em escala Likert<a href="friedman.html#friedman-likert" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Uma equipe de produto compara <strong>4 protótipos de interface</strong> (A, B, C, D) de um aplicativo. Cada um de <strong>10 usuários</strong> (o bloco) usa os quatro, em <strong>ordem sorteada</strong>, e dá uma nota de facilidade de uso em escala <strong>Likert de 1 a 7</strong>.</p>
+<ul>
+<li>A resposta é <strong>ordinal</strong>: a distância entre “6” e “7” não precisa ser a mesma que entre “3” e “4”.</li>
+<li>Usuários têm “régua” própria (uns dão notas altas a tudo): o usuário é o bloco natural.</li>
+<li>Com 7 categorias e 4 protótipos, <strong>empates</strong> dentro do usuário serão frequentes.</li>
+</ul>
+<p><strong>Pergunta causal:</strong> para um mesmo usuário, algum protótipo é percebido como mais fácil que outro?</p>
+<div id="os-dados-notas-e-postos-por-usuário" class="section level4 hasAnchor" number="4.2.6.1">
+<h4><span class="header-section-number">4.2.6.1</span> Os dados: notas e postos por usuário<a href="friedman.html#os-dados-notas-e-postos-por-usuário" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>
-<span id="tab:nemenyi">Tabela 4.6: </span>Pós-teste de Nemenyi (5%) sobre as somas de postos das três técnicas
-</caption>
+<thead>
+<tr>
+<th style="text-align:center;">
+Usuário
+</th>
+<th style="text-align:center;">
+A
+</th>
+<th style="text-align:center;">
+B
+</th>
+<th style="text-align:center;">
+C
+</th>
+<th style="text-align:center;">
+D
+</th>
+<th style="text-align:center;">
+posto A
+</th>
+<th style="text-align:center;">
+posto B
+</th>
+<th style="text-align:center;">
+posto C
+</th>
+<th style="text-align:center;">
+posto D
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+1
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+4.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+4.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.5
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+4.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+4.0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+4.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.5
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+7
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+2.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.5
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+8
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1.0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+9
+</td>
+<td style="text-align:center;">
+2
+</td>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+10
+</td>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
+4
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1.5
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+3.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+4.0
+</td>
+<td style="text-align:center;background-color: rgba(238, 244, 251, 1) !important;">
+1.5
+</td>
+</tr>
+</tbody>
+</table>
+<p>Todos os 10 usuários têm ao menos um empate (veja os postos x,5). O protótipo C tem posto médio 3,30, o A 1,75.</p>
+</div>
+<div id="gráfico-exploratório-a-distribuição-das-notas" class="section level4 hasAnchor" number="4.2.6.2">
+<h4><span class="header-section-number">4.2.6.2</span> Gráfico exploratório: a distribuição das notas<a href="friedman.html#gráfico-exploratório-a-distribuição-das-notas" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-likert-fig"></span>
+<img src="04-blocos_files/figure-html/c4-likert-fig-1.png" alt="Distribuição das notas de facilidade de uso (escala Likert de 1 a 7) dadas pelos usuários a cada um dos quatro protótipos de interface." width="75%" />
+<p class="caption">
+Figura 4.29: Distribuição das notas de facilidade de uso (escala Likert de 1 a 7) dadas pelos usuários a cada um dos quatro protótipos de interface.
+</p>
+</div>
+<p>À esquerda, a composição das notas: C concentra 5–7, A concentra 2–4. À direita, um usuário por linha: os níveis variam muito entre usuários, mas a subida de A para C se repete na maioria deles.</p>
+</div>
+<div id="friedman-com-muitos-empates" class="section level4 hasAnchor" number="4.2.6.3">
+<h4><span class="header-section-number">4.2.6.3</span> Friedman com muitos empates<a href="friedman.html#friedman-com-muitos-empates" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb290"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb290-1"><a href="friedman.html#cb290-1" tabindex="-1"></a>b_l <span class="ot">&lt;-</span> <span class="fu">nrow</span>(lik); t_l <span class="ot">&lt;-</span> <span class="fu">ncol</span>(lik)</span>
+<span id="cb290-2"><a href="friedman.html#cb290-2" tabindex="-1"></a>R_l  <span class="ot">&lt;-</span> <span class="fu">colSums</span>(pos_l)</span>
+<span id="cb290-3"><a href="friedman.html#cb290-3" tabindex="-1"></a>Fr_l <span class="ot">&lt;-</span> <span class="dv">12</span> <span class="sc">/</span> (b_l <span class="sc">*</span> t_l <span class="sc">*</span> (t_l <span class="sc">+</span> <span class="dv">1</span>)) <span class="sc">*</span> <span class="fu">sum</span>((R_l <span class="sc">-</span> b_l <span class="sc">*</span> (t_l <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb290-4"><a href="friedman.html#cb290-4" tabindex="-1"></a>emp  <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">apply</span>(lik, <span class="dv">1</span>, table))</span>
+<span id="cb290-5"><a href="friedman.html#cb290-5" tabindex="-1"></a>C_l  <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(emp<span class="sc">^</span><span class="dv">3</span> <span class="sc">-</span> emp) <span class="sc">/</span> (b_l <span class="sc">*</span> t_l <span class="sc">*</span> (t_l<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb290-6"><a href="friedman.html#cb290-6" tabindex="-1"></a><span class="fu">c</span>(R_l, <span class="at">Fr_sem =</span> Fr_l, <span class="at">C =</span> C_l, <span class="at">Fr_corrigido =</span> Fr_l <span class="sc">/</span> C_l)</span></code></pre></div>
+<pre><code>##            A            B            C            D       Fr_sem            C 
+##     17.50000     25.50000     33.00000     24.00000      7.29000      0.70000 
+## Fr_corrigido 
+##     10.41429</code></pre>
+<div class="sourceCode" id="cb292"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb292-1"><a href="friedman.html#cb292-1" tabindex="-1"></a>(ft_l <span class="ot">&lt;-</span> <span class="fu">friedman.test</span>(lik))</span></code></pre></div>
+<pre><code>## 
+##  Friedman rank sum test
+## 
+## data:  lik
+## Friedman chi-squared = 10.414, df = 3, p-value = 0.01535</code></pre>
+<p>A correção pesa: <span class="math inline">\(C\)</span> = 0,700, e <span class="math inline">\(F_r\)</span> sobe de 7,29 para 10,41. Com <span class="math inline">\(p\)</span> = 0,015, <strong>rejeitamos</strong> <span class="math inline">\(H_0\)</span>: a ordem das notas dentro de cada usuário não é a de um sorteio de rótulos.</p>
+</div>
+<div id="onde-está-a-diferença-nemenyi" class="section level4 hasAnchor" number="4.2.6.4">
+<h4><span class="header-section-number">4.2.6.4</span> Onde está a diferença? Nemenyi<a href="friedman.html#onde-está-a-diferença-nemenyi" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb294"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb294-1"><a href="friedman.html#cb294-1" tabindex="-1"></a>Rbar <span class="ot">&lt;-</span> R_l <span class="sc">/</span> b_l</span>
+<span id="cb294-2"><a href="friedman.html#cb294-2" tabindex="-1"></a>DC <span class="ot">&lt;-</span> <span class="fu">qtukey</span>(<span class="fl">0.95</span>, <span class="at">nmeans =</span> t_l, <span class="at">df =</span> <span class="cn">Inf</span>) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">2</span>) <span class="sc">*</span> <span class="fu">sqrt</span>(t_l <span class="sc">*</span> (t_l <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> (<span class="dv">6</span> <span class="sc">*</span> b_l))</span>
+<span id="cb294-3"><a href="friedman.html#cb294-3" tabindex="-1"></a>pares <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="fu">colnames</span>(lik), <span class="dv">2</span>)</span>
+<span id="cb294-4"><a href="friedman.html#cb294-4" tabindex="-1"></a>nem <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">par =</span> <span class="fu">paste</span>(pares[<span class="dv">1</span>, ], <span class="st">&quot;×&quot;</span>, pares[<span class="dv">2</span>, ]),</span>
+<span id="cb294-5"><a href="friedman.html#cb294-5" tabindex="-1"></a>              <span class="at">dif =</span> <span class="fu">abs</span>(Rbar[pares[<span class="dv">1</span>, ]] <span class="sc">-</span> Rbar[pares[<span class="dv">2</span>, ]]),</span>
+<span id="cb294-6"><a href="friedman.html#cb294-6" tabindex="-1"></a>              <span class="at">difere =</span> <span class="fu">ifelse</span>(dif <span class="sc">&gt;</span> DC, <span class="st">&quot;sim&quot;</span>, <span class="st">&quot;não&quot;</span>))</span>
+<span id="cb294-7"><a href="friedman.html#cb294-7" tabindex="-1"></a>DC</span></code></pre></div>
+<pre><code>## [1] 1.483231</code></pre>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
 <thead>
 <tr>
 <th style="text-align:left;">
 Par
 </th>
 <th style="text-align:right;">
-|R_i - R_j|
-</th>
-<th style="text-align:right;">
-Distância crítica
+|R̄i − R̄j|
 </th>
 <th style="text-align:left;">
-Difere
+Difere?
 </th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align:left;">
-TCC × Terapia_Interpessoal
+A × B
 </td>
 <td style="text-align:right;">
-1.0
+0.80
+</td>
+<td style="text-align:left;">
+não
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;background-color: rgba(207, 227, 247, 1) !important;">
+A × C
+</td>
+<td style="text-align:right;font-weight: bold;background-color: rgba(207, 227, 247, 1) !important;">
+1.55
+</td>
+<td style="text-align:left;font-weight: bold;background-color: rgba(207, 227, 247, 1) !important;">
+sim
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+A × D
 </td>
 <td style="text-align:right;">
-11.48
+0.65
 </td>
 <td style="text-align:left;">
 não
@@ -718,13 +2046,10 @@ não
 </tr>
 <tr>
 <td style="text-align:left;">
-TCC × Ativacao_Comportamental
+B × C
 </td>
 <td style="text-align:right;">
-6.5
-</td>
-<td style="text-align:right;">
-11.48
+0.75
 </td>
 <td style="text-align:left;">
 não
@@ -732,13 +2057,21 @@ não
 </tr>
 <tr>
 <td style="text-align:left;">
-Terapia_Interpessoal × Ativacao_Comportamental
+B × D
 </td>
 <td style="text-align:right;">
-5.5
+0.15
+</td>
+<td style="text-align:left;">
+não
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+C × D
 </td>
 <td style="text-align:right;">
-11.48
+0.90
 </td>
 <td style="text-align:left;">
 não
@@ -746,24 +2079,102 @@ não
 </tr>
 </tbody>
 </table>
-<p>Com <span class="math inline">\(t = 3\)</span> técnicas e <span class="math inline">\(b = 12\)</span> pacientes, a distância crítica é
-11,48 pontos de soma de postos, e a maior diferença
-observada é 6,5: nenhum par difere,
-coerente com o Friedman global que não rejeitou <span class="math inline">\(H_0\)</span>. A tabela foi calculada aqui só para mostrar
-o procedimento; com o global não significativo, a prática recomendada é <strong>não</strong> reportar o
-pós-teste. Há também um cuidado próprio do método: a distância de Nemenyi vem de uma aproximação
-diferente da usada no qui-quadrado do Friedman, e em amostras pequenas os dois podem discordar
-(Nemenyi aponta um par que o global não confirmou, ou o contrário). Trate essa discordância como
-sinal de que <span class="math inline">\(b\)</span> é pequeno demais para conclusões firmes par a par.</p>
+<p><span class="math inline">\(q_{0,05;\,4,\infty}\)</span> = 3,633, então <span class="math inline">\(\text{DC} = \frac{3{,}633}{\sqrt2}\sqrt{\frac{4\cdot5}{6\cdot10}}\)</span> = 1,48.</p>
+<p>Só <strong>A × C</strong> supera a DC. O omnibus rejeitou, mas o Nemenyi só “localiza” um par: com 10 usuários, a DC é 1,48 numa escala de postos que vai de 1 a 4.</p>
+</div>
+<div id="o-diagrama-de-diferença-crítica" class="section level4 hasAnchor" number="4.2.6.5">
+<h4><span class="header-section-number">4.2.6.5</span> O diagrama de diferença crítica<a href="friedman.html#o-diagrama-de-diferença-crítica" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-likert-cd"></span>
+<img src="04-blocos_files/figure-html/c4-likert-cd-1.png" alt="Diagrama de diferença crítica de Nemenyi para os quatro protótipos: postos médios no eixo, e protótipos ligados pela mesma barra não diferem ao nível de 5%." width="75%" />
+<p class="caption">
+Figura 4.30: Diagrama de diferença crítica de Nemenyi para os quatro protótipos: postos médios no eixo, e protótipos ligados pela mesma barra não diferem ao nível de 5%.
+</p>
+</div>
+<p>Leitura: dois protótipos cujos postos médios estão a menos de uma barra vermelha de distância <strong>não</strong> podem ser separados. A (1,75) e C (3,30) estão a mais de uma DC; B e D ficam no meio, indistinguíveis de ambos. Conclusão prática: C é preferido a A; sobre B e D, os 10 usuários não bastam.</p>
+</div>
+<div id="a-anova-do-dbca-na-escala-likert-concorda" class="section level4 hasAnchor" number="4.2.6.6">
+<h4><span class="header-section-number">4.2.6.6</span> A ANOVA do DBCA na escala Likert: concorda?<a href="friedman.html#a-anova-do-dbca-na-escala-likert-concorda" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb296"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb296-1"><a href="friedman.html#cb296-1" tabindex="-1"></a>d_lik <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">nota =</span> <span class="fu">c</span>(lik), <span class="at">prototipo =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">colnames</span>(lik), <span class="at">each =</span> b_l)),</span>
+<span id="cb296-2"><a href="friedman.html#cb296-2" tabindex="-1"></a>                <span class="at">usuario =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>b_l, t_l)))</span>
+<span id="cb296-3"><a href="friedman.html#cb296-3" tabindex="-1"></a>a_lik <span class="ot">&lt;-</span> <span class="fu">anova</span>(<span class="fu">lm</span>(nota <span class="sc">~</span> usuario <span class="sc">+</span> prototipo, <span class="at">data =</span> d_lik)); a_lik</span></code></pre></div>
+<pre><code>## Analysis of Variance Table
+## 
+## Response: nota
+##           Df Sum Sq Mean Sq F value    Pr(&gt;F)    
+## usuario    9   35.9  3.9889  6.6894 5.404e-05 ***
+## prototipo  3    9.9  3.3000  5.5342  0.004289 ** 
+## Residuals 27   16.1  0.5963                      
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p>ANOVA: <span class="math inline">\(F\)</span> = 5,53, <span class="math inline">\(p\)</span> = 0,004; Friedman: <span class="math inline">\(p\)</span> = 0,015. <strong>Concordam.</strong> Mas a ANOVA trata a nota como intervalar (“7 − 6 = 4 − 3”) e responde sobre <strong>médias</strong> de uma escala ordinal; o Friedman responde só sobre a <strong>ordem</strong> dentro do usuário, que é o que a escala realmente mede.</p>
+</div>
+<div id="quando-concordam-e-quando-não-simulação-de-poder" class="section level4 hasAnchor" number="4.2.6.7">
+<h4><span class="header-section-number">4.2.6.7</span> Quando concordam e quando não: simulação de poder<a href="friedman.html#quando-concordam-e-quando-não-simulação-de-poder" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Mesmo experimento (<span class="math inline">\(b=12\)</span> blocos, <span class="math inline">\(t=3\)</span>, efeitos <span class="math inline">\(0;\ 0{,}5;\ 1\)</span>, blocos com desvio-padrão 2), três distribuições do erro com a mesma escala. Proporção de rejeições a 5% em 2000 réplicas:</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-poder-sim"></span>
+<img src="04-blocos_files/figure-html/c4-poder-sim-1.png" alt="Poder simulado do teste de Friedman e da ANOVA do DBCA para o mesmo efeito de tratamento, com erros normais e com erros de cauda pesada: a ANOVA ganha com erros normais, o Friedman ganha quando há valores extremos." width="75%" />
+<p class="caption">
+Figura 4.31: Poder simulado do teste de Friedman e da ANOVA do DBCA para o mesmo efeito de tratamento, com erros normais e com erros de cauda pesada: a ANOVA ganha com erros normais, o Friedman ganha quando há valores extremos.
+</p>
+</div>
+<p>Erro normal: a ANOVA vence (0,52 × 0,45), como prevê a eficiência <span class="math inline">\(0{,}955\cdot 3/4 \approx 0{,}72\)</span>. Caudas pesadas ou assimetria: o Friedman vence (0,44 × 0,29 e 0,68 × 0,57).</p>
+</div>
+<div id="friedman-anova-resumo-do-que-vimos" class="section level4 hasAnchor" number="4.2.6.8">
+<h4><span class="header-section-number">4.2.6.8</span> Friedman × ANOVA: resumo do que vimos<a href="friedman.html#friedman-anova-resumo-do-que-vimos" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situação</th>
+<th>ANOVA do DBCA</th>
+<th>Friedman</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>erro normal</td>
+<td>mais poder</td>
+<td>~72–76% da eficiência</td>
+</tr>
+<tr class="even">
+<td>erro assimétrico / caudas pesadas</td>
+<td>perde poder, <span class="math inline">\(p\)</span> instável</td>
+<td>mais poder</td>
+</tr>
+<tr class="odd">
+<td>um valor extremo (erro de digitação)</td>
+<td>pode perder todo o efeito</td>
+<td>quase imune</td>
+</tr>
+<tr class="even">
+<td>escala ordinal (Likert)</td>
+<td>supõe escala intervalar</td>
+<td>usa só a ordem</td>
+</tr>
+<tr class="odd">
+<td>quer estimar <strong>quanto</strong> um é melhor</td>
+<td>estima diferença de médias com intervalo</td>
+<td>só diz <strong>qual</strong> tende a ser maior</td>
+</tr>
+<tr class="even">
+<td>interação bloco × tratamento</td>
+<td>não testável (1 obs. por célula)</td>
+<td>idem</td>
+</tr>
+</tbody>
+</table>
+<p>Na terapia e no Likert as duas <strong>concordaram</strong>; no exemplo com o valor digitado errado, <strong>discordaram</strong> (ANOVA <span class="math inline">\(p\)</span> = 0,711, Friedman <span class="math inline">\(p\)</span> = 0,005). Discordância é sinal para olhar os dados, não para escolher o <span class="math inline">\(p\)</span> mais conveniente.</p>
+</div>
 </div>
 </div>
 <h3>References</h3>
 <div id="refs" class="references csl-bib-body hanging-indent" line-spacing="2">
 <div id="ref-friedman1937" class="csl-entry">
 Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. <em>Journal of the American Statistical Association</em>, <em>32</em>(200), 675–701.
-</div>
-<div id="ref-nemenyi1963" class="csl-entry">
-Nemenyi, P. B. (1963). <em>Distribution-free multiple comparisons</em> [PhD thesis]. Princeton University.
 </div>
 </div>
 <!-- Rodape de direitos autorais em toda pagina do gitbook. O gitbook troca o conteudo

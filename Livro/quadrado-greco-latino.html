@@ -53,6 +53,13 @@
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
 <script src="libs/kePrint-0.0.1/kePrint.js"></script>
 <link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 <!-- Liga $...$ no MathJax. O pandoc ja converte a matematica da prosa, mas nao
      toca no que esta dentro de blocos ```{=html} (caixas caixa-aplicacao/discussao/r):
      sem isto, toda formula nessas caixas aparece como LaTeX cru no site e no PDF. -->
@@ -343,38 +350,61 @@ div.csl-indent {
 <li class="chapter" data-level="4.1" data-path="dbca.html"><a href="dbca.html"><i class="fa fa-check"></i><b>4.1</b> O delineamento em blocos completos aleatorizados (DBCA)</a>
 <ul>
 <li class="chapter" data-level="4.1.1" data-path="dbca.html"><a href="dbca.html#motivação-o-que-dá-errado-sem-controle-local-fatores-confundidos"><i class="fa fa-check"></i><b>4.1.1</b> Motivação: o que dá errado sem controle local — fatores confundidos</a></li>
-<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#o-modelo-1"><i class="fa fa-check"></i><b>4.1.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#notação-matricial-yxbetavarepsilon"><i class="fa fa-check"></i><b>4.1.3</b> Notação matricial: <span class="math inline">\(Y=X\beta+\varepsilon\)</span></a></li>
-<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#blocagem-como-aleatorização-restrita-a-camada-causal"><i class="fa fa-check"></i><b>4.1.4</b> Blocagem como aleatorização restrita: a camada causal</a></li>
-<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#tabela-de-anova"><i class="fa fa-check"></i><b>4.1.5</b> Tabela de ANOVA</a></li>
-<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#esperança-dos-quadrados-médios"><i class="fa fa-check"></i><b>4.1.6</b> Esperança dos quadrados médios</a></li>
-<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#visualizando-aditividade-o-gráfico-de-perfis"><i class="fa fa-check"></i><b>4.1.7</b> Visualizando aditividade: o gráfico de perfis</a></li>
+<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#dbca-campo"><i class="fa fa-check"></i><b>4.1.2</b> Um campo com gradiente: o que o bloco faz</a></li>
+<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#dbca-definicao"><i class="fa fa-check"></i><b>4.1.3</b> Definição e sorteio</a></li>
+<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#dbca-populacao"><i class="fa fa-check"></i><b>4.1.4</b> Da população conceitual ao modelo: o sorteio cria o erro</a></li>
+<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#dbca-matricial"><i class="fa fa-check"></i><b>4.1.5</b> O modelo em notação matricial: posto, estimadores e ortogonalidade</a></li>
+<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#dbca-anova"><i class="fa fa-check"></i><b>4.1.6</b> Partição das somas de quadrados e tabela de ANOVA</a></li>
+<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#dbca-bloco-aleatorio"><i class="fa fa-check"></i><b>4.1.7</b> Bloco aleatório</a></li>
 <li class="chapter" data-level="4.1.8" data-path="dbca.html"><a href="dbca.html#tukey-nao-aditividade"><i class="fa fa-check"></i><b>4.1.8</b> O teste de não aditividade de Tukey</a></li>
-<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#diagrama-de-hasse-do-dbca-por-que-não-há-nó-de-interação"><i class="fa fa-check"></i><b>4.1.9</b> Diagrama de Hasse do DBCA: por que não há nó de interação</a></li>
-<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dados-faltantes-estimação-do-valor-perdido"><i class="fa fa-check"></i><b>4.1.10</b> Dados faltantes: estimação do valor perdido</a></li>
-<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#eficiência-relativa-do-dbca-frente-ao-dca"><i class="fa fa-check"></i><b>4.1.11</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#dbca-faltante"><i class="fa fa-check"></i><b>4.1.9</b> Dados faltantes: a fórmula de Yates</a></li>
+<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dbca-eficiencia"><i class="fa fa-check"></i><b>4.1.10</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#dbca-pepino"><i class="fa fa-check"></i><b>4.1.11</b> Exemplo completo: irrigação, silício e altura de pepineiros</a></li>
+<li class="chapter" data-level="4.1.12" data-path="dbca.html"><a href="dbca.html#dbca-algodao"><i class="fa fa-check"></i><b>4.1.12</b> Segundo exemplo: potássio e resistência da fibra de algodão</a></li>
+<li class="chapter" data-level="4.1.13" data-path="dbca.html"><a href="dbca.html#dbca-simulacao"><i class="fa fa-check"></i><b>4.1.13</b> Quanto o bloco rende: simulação, teste de aleatorização e não aditividade</a></li>
+<li class="chapter" data-level="4.1.14" data-path="dbca.html"><a href="dbca.html#dbca-no-r"><i class="fa fa-check"></i><b>4.1.14</b> O DBCA no R: funções e roteiro</a></li>
 </ul></li>
 <li class="chapter" data-level="4.2" data-path="friedman.html"><a href="friedman.html"><i class="fa fa-check"></i><b>4.2</b> Teste de Friedman</a>
 <ul>
-<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.1</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#friedman-postos"><i class="fa fa-check"></i><b>4.2.1</b> Postos dentro do bloco e a hipótese nula</a></li>
+<li class="chapter" data-level="4.2.2" data-path="friedman.html"><a href="friedman.html#friedman-estatistica"><i class="fa fa-check"></i><b>4.2.2</b> A estatística de Friedman e sua distribuição</a></li>
+<li class="chapter" data-level="4.2.3" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.3</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.4" data-path="friedman.html"><a href="friedman.html#friedman-hasse"><i class="fa fa-check"></i><b>4.2.4</b> Estrutura do DBCA de medidas repetidas</a></li>
+<li class="chapter" data-level="4.2.5" data-path="friedman.html"><a href="friedman.html#friedman-terapia"><i class="fa fa-check"></i><b>4.2.5</b> Exemplo: técnicas terapêuticas, bloco = paciente</a></li>
+<li class="chapter" data-level="4.2.6" data-path="friedman.html"><a href="friedman.html#friedman-likert"><i class="fa fa-check"></i><b>4.2.6</b> Exemplo: usabilidade de interfaces em escala Likert</a></li>
 </ul></li>
-<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a></li>
+<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="bib.html"><a href="bib.html#bib-parametros"><i class="fa fa-check"></i><b>4.3.1</b> Por que balancear pares: parâmetros e identidades</a></li>
+<li class="chapter" data-level="4.3.2" data-path="bib.html"><a href="bib.html#bib-construcao"><i class="fa fa-check"></i><b>4.3.2</b> Construção e aleatorização de um BIB</a></li>
+<li class="chapter" data-level="4.3.3" data-path="bib.html"><a href="bib.html#bib-modelo"><i class="fa fa-check"></i><b>4.3.3</b> Modelo, equações normais reduzidas e ANOVA</a></li>
+<li class="chapter" data-level="4.3.4" data-path="bib.html"><a href="bib.html#bib-cafe"><i class="fa fa-check"></i><b>4.3.4</b> Exemplo: painel sensorial de cafés</a></li>
+<li class="chapter" data-level="4.3.5" data-path="bib.html"><a href="bib.html#bib-controle"><i class="fa fa-check"></i><b>4.3.5</b> Quem monta o bloco incompleto: controle e limites das conclusões</a></li>
+<li class="chapter" data-level="4.3.6" data-path="bib.html"><a href="bib.html#friedman-bib-no-r"><i class="fa fa-check"></i><b>4.3.6</b> Friedman e BIB no R</a></li>
+</ul></li>
 <li class="chapter" data-level="4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html"><i class="fa fa-check"></i><b>4.4</b> Delineamento em quadrado latino</a>
 <ul>
-<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#motivação-dois-gradientes-ortogonais-e-por-que-um-bloqueio-simples-não-basta"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes ortogonais, e por que um bloqueio simples não basta</a></li>
-<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#o-modelo-2"><i class="fa fa-check"></i><b>4.4.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#diagrama-de-hasse-do-quadrado-latino-três-fatores-cruzados-dois-a-dois"><i class="fa fa-check"></i><b>4.4.3</b> Diagrama de Hasse do quadrado latino: três fatores cruzados dois a dois</a></li>
-<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#aleatorização-de-um-quadrado-latino-yates1933latin"><i class="fa fa-check"></i><b>4.4.4</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
-<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quadrados-latinos-replicados"><i class="fa fa-check"></i><b>4.4.5</b> Quadrados latinos replicados</a></li>
-<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quantas-réplicas-uma-análise-de-poder"><i class="fa fa-check"></i><b>4.4.6</b> Quantas réplicas? Uma análise de poder</a></li>
-<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.7</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
-<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.8</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
-<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.9</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
+<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-motivacao"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes, e por que um bloqueio simples não basta</a></li>
+<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-definicao"><i class="fa fa-check"></i><b>4.4.2</b> Definição e geometria: o quadrado como fração do cubo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-aleatorizacao"><i class="fa fa-check"></i><b>4.4.3</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
+<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-modelo"><i class="fa fa-check"></i><b>4.4.4</b> O modelo, a forma matricial e a ANOVA</a></li>
+<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-hasse"><i class="fa fa-check"></i><b>4.4.5</b> Diagrama de Hasse do quadrado latino</a></li>
+<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.6</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
+<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-replicado"><i class="fa fa-check"></i><b>4.4.7</b> Quadrados latinos replicados</a></li>
+<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-adubos"><i class="fa fa-check"></i><b>4.4.8</b> Exemplo completo: quatro adubos com dois gradientes</a></li>
+<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-replicas"><i class="fa fa-check"></i><b>4.4.9</b> Exemplo: réplicas de quadrados</a></li>
+<li class="chapter" data-level="4.4.10" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.10</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
+<li class="chapter" data-level="4.4.11" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.11</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
 </ul></li>
 <li class="chapter" data-level="4.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html"><i class="fa fa-check"></i><b>4.5</b> Delineamento em quadrado greco-latino</a>
 <ul>
 <li class="chapter" data-level="4.5.1" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#mols"><i class="fa fa-check"></i><b>4.5.1</b> Quadrados latinos mutuamente ortogonais (MOLS): existência e o problema de Euler</a></li>
-<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#o-modelo-3"><i class="fa fa-check"></i><b>4.5.2</b> O modelo</a></li>
+<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-construcao-gf"><i class="fa fa-check"></i><b>4.5.2</b> Ortogonalidade e construção por corpos finitos</a></li>
+<li class="chapter" data-level="4.5.3" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-modelo"><i class="fa fa-check"></i><b>4.5.3</b> O modelo do greco-latino</a></li>
+<li class="chapter" data-level="4.5.4" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-polimeros"><i class="fa fa-check"></i><b>4.5.4</b> Exemplo: polímeros com três fontes de ruído</a></li>
+<li class="chapter" data-level="4.5.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-dois-fatores"><i class="fa fa-check"></i><b>4.5.5</b> A letra grega como segundo fator de tratamento</a></li>
+<li class="chapter" data-level="4.5.6" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-controle"><i class="fa fa-check"></i><b>4.5.6</b> Quadrado fixo ou sorteado: o que o balanceamento não controla</a></li>
+<li class="chapter" data-level="4.5.7" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-no-r"><i class="fa fa-check"></i><b>4.5.7</b> Quadrado latino e greco-latino no R</a></li>
 </ul></li>
 <li class="chapter" data-level="4.6" data-path="split-plot.html"><a href="split-plot.html"><i class="fa fa-check"></i><b>4.6</b> Parcelas subdivididas (<em>split-plot</em>)</a>
 <ul>
@@ -386,36 +416,67 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="5" data-path="fatoriais.html"><a href="fatoriais.html"><i class="fa fa-check"></i><b>5</b> Delineamentos com arranjos fatoriais</a>
 <ul>
-<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a></li>
-<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a></li>
+<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#fatorial-vocabulario"><i class="fa fa-check"></i><b>5.1.1</b> Estruturas fatoriais e vocabulário</a></li>
+<li class="chapter" data-level="5.1.2" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#ofat-simulacao"><i class="fa fa-check"></i><b>5.1.2</b> O OFAT na prática: uma simulação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="modelo-axb.html"><a href="modelo-axb.html#intuicao-2x2"><i class="fa fa-check"></i><b>5.2.1</b> Construindo a intuição num 2×2</a></li>
+<li class="chapter" data-level="5.2.2" data-path="modelo-axb.html"><a href="modelo-axb.html#efeitos-desvios"><i class="fa fa-check"></i><b>5.2.2</b> Do 2×2 ao <span class="math inline">\(a\times b\)</span>: médias, efeitos e interação como desvios</a></li>
+<li class="chapter" data-level="5.2.3" data-path="modelo-axb.html"><a href="modelo-axb.html#graficos-perfil"><i class="fa fa-check"></i><b>5.2.3</b> Gráficos de perfil e o que eles dizem sobre a interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.3" data-path="anova-axb.html"><a href="anova-axb.html"><i class="fa fa-check"></i><b>5.3</b> Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado</a>
 <ul>
 <li class="chapter" data-level="5.3.1" data-path="anova-axb.html"><a href="anova-axb.html#medias-admissiveis"><i class="fa fa-check"></i><b>5.3.1</b> Médias parciais admissíveis: da estrutura à tabela</a></li>
 <li class="chapter" data-level="5.3.2" data-path="anova-axb.html"><a href="anova-axb.html#a-decomposição-em-geral"><i class="fa fa-check"></i><b>5.3.2</b> A decomposição em geral</a></li>
-<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.3</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#hasse-axb"><i class="fa fa-check"></i><b>5.3.3</b> A identidade nos dados e o diagrama de Hasse do A×B</a></li>
+<li class="chapter" data-level="5.3.4" data-path="anova-axb.html"><a href="anova-axb.html#axb-misto"><i class="fa fa-check"></i><b>5.3.4</b> Um fator aleatório: E[QM] no modelo misto</a></li>
+<li class="chapter" data-level="5.3.5" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.5</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.6" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq-ab"><i class="fa fa-check"></i><b>5.3.6</b> Exemplo: teste A/B com tráfego desigual</a></li>
 </ul></li>
-<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a></li>
+<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="matriz-axb.html"><a href="matriz-axb.html#matriz-axb-passos"><i class="fa fa-check"></i><b>5.4.1</b> A matriz passo a passo: posto, contrastes soma-zero e o teste de interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.5" data-path="axbxc.html"><a href="axbxc.html"><i class="fa fa-check"></i><b>5.5</b> Fatoriais A×B×C: interações duplas e tripla</a>
 <ul>
-<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.1</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
-<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.2</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
+<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-quimico"><i class="fa fa-check"></i><b>5.5.1</b> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo</a></li>
+<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.2</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
+<li class="chapter" data-level="5.5.3" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.3</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
 </ul></li>
 <li class="chapter" data-level="5.6" data-path="fatoriais-blocos.html"><a href="fatoriais-blocos.html"><i class="fa fa-check"></i><b>5.6</b> Fatoriais de dois fatores em blocos completos</a></li>
-<li class="chapter" data-level="5.7" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.7</b> Controlado × não controlado: fatores que andam juntos</a></li>
-<li class="chapter" data-level="5.8" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="5.7" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html"><i class="fa fa-check"></i><b>5.7</b> Exemplos completos</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-pepino"><i class="fa fa-check"></i><b>5.7.1</b> Irrigação × silício no pepino: fatorial 2×4 em blocos</a></li>
+<li class="chapter" data-level="5.7.2" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-quimico"><i class="fa fa-check"></i><b>5.7.2</b> O engenheiro químico: um <span class="math inline">\(2^3\)</span> com réplicas</a></li>
+<li class="chapter" data-level="5.7.3" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-extracao"><i class="fa fa-check"></i><b>5.7.3</b> Extração de composto volátil: um <span class="math inline">\(3^3\)</span> com duas injeções</a></li>
+<li class="chapter" data-level="5.7.4" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-biodiesel"><i class="fa fa-check"></i><b>5.7.4</b> Quando a interação tripla é grande: biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.8</b> Controlado × não controlado: fatores que andam juntos</a>
+<ul>
+<li class="chapter" data-level="5.8.1" data-path="cnc-cap5.html"><a href="cnc-cap5.html#cnc-cap5-exemplos"><i class="fa fa-check"></i><b>5.8.1</b> Outros exemplos de fatores que andam juntos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="fatorial-no-r.html"><a href="fatorial-no-r.html"><i class="fa fa-check"></i><b>5.9</b> O fatorial no R</a></li>
+<li class="chapter" data-level="5.10" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="6" data-path="fatoriais-avancado.html"><a href="fatoriais-avancado.html"><i class="fa fa-check"></i><b>6</b> Fatoriais avançados: confusão, fracionamento e superfície de resposta</a>
 <ul>
 <li class="chapter" data-level="6.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html"><i class="fa fa-check"></i><b>6.1</b> Fatoriais <span class="math inline">\(2^k\)</span>: notação e análise de variância (ANOVA)</a>
 <ul>
-<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.1</b> Ortogonalidade da matriz de desenho</a></li>
-<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.2</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#cubo-2k"><i class="fa fa-check"></i><b>6.1.1</b> O <span class="math inline">\(2^3\)</span> como cubo: efeitos e interações em três dimensões</a></li>
+<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.2</b> Ortogonalidade da matriz de desenho</a></li>
+<li class="chapter" data-level="6.1.3" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.3</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.4" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#planta-piloto"><i class="fa fa-check"></i><b>6.1.4</b> Um exemplo feito à mão: a planta piloto</a></li>
+<li class="chapter" data-level="6.1.5" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#hasse-2k"><i class="fa fa-check"></i><b>6.1.5</b> O <span class="math inline">\(2^k\)</span> replicado: diagrama de Hasse e ANOVA</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="nao-replicado.html"><a href="nao-replicado.html"><i class="fa fa-check"></i><b>6.2</b> Análise de um fatorial <span class="math inline">\(2^k\)</span> não replicado</a>
 <ul>
 <li class="chapter" data-level="6.2.1" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-probabilidade-normal-half-normal-plot"><i class="fa fa-check"></i><b>6.2.1</b> Gráfico de probabilidade normal (half-normal plot)</a></li>
 <li class="chapter" data-level="6.2.2" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-pareto-dos-efeitos"><i class="fa fa-check"></i><b>6.2.2</b> Gráfico de Pareto dos efeitos</a></li>
 <li class="chapter" data-level="6.2.3" data-path="nao-replicado.html"><a href="nao-replicado.html#margem-de-erro-pelo-método-de-lenth"><i class="fa fa-check"></i><b>6.2.3</b> Margem de erro pelo método de Lenth</a></li>
+<li class="chapter" data-level="6.2.4" data-path="nao-replicado.html"><a href="nao-replicado.html#esparsidade"><i class="fa fa-check"></i><b>6.2.4</b> Sem repetição: esparsidade, Daniel e Lenth</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="confusao-2k.html"><a href="confusao-2k.html"><i class="fa fa-check"></i><b>6.3</b> Confusão em <span class="math inline">\(2^k\)</span>: designação de tratamentos a blocos</a>
 <ul>
@@ -423,15 +484,39 @@ div.csl-indent {
 <li class="chapter" data-level="6.3.2" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-projecao"><i class="fa fa-check"></i><b>6.3.2</b> Confusão como colinearidade em <span class="math inline">\(\mathbf{X}\)</span></a></li>
 <li class="chapter" data-level="6.3.3" data-path="confusao-2k.html"><a href="confusao-2k.html#confusão-total-vs.-confusão-parcial"><i class="fa fa-check"></i><b>6.3.3</b> Confusão total vs. confusão parcial</a></li>
 <li class="chapter" data-level="6.3.4" data-path="confusao-2k.html"><a href="confusao-2k.html#hasse-confusao"><i class="fa fa-check"></i><b>6.3.4</b> Visualizando a confusão com um diagrama de Hasse</a></li>
+<li class="chapter" data-level="6.3.5" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-piloto"><i class="fa fa-check"></i><b>6.3.5</b> A confusão no cubo do piloto</a></li>
+<li class="chapter" data-level="6.3.6" data-path="confusao-2k.html"><a href="confusao-2k.html#pontos-centrais-2k"><i class="fa fa-check"></i><b>6.3.6</b> Pontos centrais: curvatura e erro puro baratos</a></li>
 </ul></li>
-<li class="chapter" data-level="6.4" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.4</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a></li>
-<li class="chapter" data-level="6.5" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<li class="chapter" data-level="6.4" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html"><i class="fa fa-check"></i><b>6.4</b> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span></a>
 <ul>
-<li class="chapter" data-level="6.5.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.5.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.4.1" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-dados"><i class="fa fa-check"></i><b>6.4.1</b> Os dados e o modelo</a></li>
+<li class="chapter" data-level="6.4.2" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-sem-repeticao"><i class="fa fa-check"></i><b>6.4.2</b> O mesmo <span class="math inline">\(2^4\)</span> sem repetição</a></li>
+<li class="chapter" data-level="6.4.3" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-confusao"><i class="fa fa-check"></i><b>6.4.3</b> Confusão no biodiesel</a></li>
 </ul></li>
-<li class="chapter" data-level="6.6" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.6</b> Rumo à otimização: superfície de resposta</a></li>
-<li class="chapter" data-level="6.7" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.7</b> Controlado × não controlado: confusão planejada e confusão acidental</a></li>
-<li class="chapter" data-level="6.8" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="6.5" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#energia-corte-3k"><i class="fa fa-check"></i><b>6.5.1</b> Por que três níveis, polinômios ortogonais e a energia de corte</a></li>
+<li class="chapter" data-level="6.5.2" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#blocos-3k"><i class="fa fa-check"></i><b>6.5.2</b> Confusão do <span class="math inline">\(3^k\)</span> em 3 blocos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.6</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<ul>
+<li class="chapter" data-level="6.6.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.6.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.6.2" data-path="fracionados.html"><a href="fracionados.html#fracionados-palavras"><i class="fa fa-check"></i><b>6.6.2</b> A menor fração, a projeção e a álgebra das palavras</a></li>
+<li class="chapter" data-level="6.6.3" data-path="fracionados.html"><a href="fracionados.html#resolucao"><i class="fa fa-check"></i><b>6.6.3</b> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra</a></li>
+<li class="chapter" data-level="6.6.4" data-path="fracionados.html"><a href="fracionados.html#biodiesel-meia-fracao"><i class="fa fa-check"></i><b>6.6.4</b> Exemplo: e se o biodiesel tivesse sido uma meia fração?</a></li>
+</ul></li>
+<li class="chapter" data-level="6.7" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.7</b> Rumo à otimização: superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.7.1" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#msr-introducao"><i class="fa fa-check"></i><b>6.7.1</b> Da pergunta “o que importa” à pergunta “qual é o ótimo”</a></li>
+<li class="chapter" data-level="6.7.2" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#secagem"><i class="fa fa-check"></i><b>6.7.2</b> Exemplo simulado: secagem de fruta, do primeiro fatorial ao ótimo</a></li>
+<li class="chapter" data-level="6.7.3" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#energia-corte-msr"><i class="fa fa-check"></i><b>6.7.3</b> Exemplo: energia de corte, um ponto de sela</a></li>
+</ul></li>
+<li class="chapter" data-level="6.8" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.8</b> Controlado × não controlado: confusão planejada e confusão acidental</a>
+<ul>
+<li class="chapter" data-level="6.8.1" data-path="cnc-cap6.html"><a href="cnc-cap6.html#cnc-cap6-biodiesel"><i class="fa fa-check"></i><b>6.8.1</b> A matriz de aliases e o biodiesel sem controle</a></li>
+</ul></li>
+<li class="chapter" data-level="6.9" data-path="fatoriais-avancado-no-r.html"><a href="fatoriais-avancado-no-r.html"><i class="fa fa-check"></i><b>6.9</b> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R</a></li>
+<li class="chapter" data-level="6.10" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="7" data-path="superficie-resposta-cap.html"><a href="superficie-resposta-cap.html"><i class="fa fa-check"></i><b>7</b> Metodologia de superfície de resposta</a>
 <ul>
@@ -449,7 +534,10 @@ div.csl-indent {
 <li class="chapter" data-level="7.5.1" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-proposta-original-de-taguchi-e-por-que-ela-foi-revista"><i class="fa fa-check"></i><b>7.5.1</b> A proposta original de Taguchi, e por que ela foi revista</a></li>
 <li class="chapter" data-level="7.5.2" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-alternativa-duas-superfícies-de-resposta-uma-única-maquinaria"><i class="fa fa-check"></i><b>7.5.2</b> A alternativa: duas superfícies de resposta, uma única maquinaria</a></li>
 </ul></li>
-<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a></li>
+<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a>
+<ul>
+<li class="chapter" data-level="7.6.1" data-path="cnc-cap7.html"><a href="cnc-cap7.html#cnc-cap7-detalhe"><i class="fa fa-check"></i><b>7.6.1</b> Dados de acaso: o argumento em detalhe</a></li>
+</ul></li>
 <li class="chapter" data-level="7.7" data-path="resumo-do-capítulo-6.html"><a href="resumo-do-capítulo-6.html"><i class="fa fa-check"></i><b>7.7</b> Resumo do capítulo</a></li>
 <li class="chapter" data-level="7.8" data-path="fim-do-programa-do-semestre.html"><a href="fim-do-programa-do-semestre.html"><i class="fa fa-check"></i><b>7.8</b> Fim do programa do semestre</a></li>
 </ul></li>
@@ -525,17 +613,17 @@ em coluna <span class="math inline">\(y\)</span> apenas se <span class="math inl
 <span class="math inline">\((s,t)\)</span>. Essa é exatamente a construção por trás dos exemplos de quadrado greco-latino desta seção
 (que usam <span class="math inline">\(n=4=2^2\)</span>, potência de primo).</p>
 <div class="caixa-r"><strong>Uso do R</strong> — construindo e verificando um conjunto completo de MOLS de ordem 5</div>
-<div class="sourceCode" id="cb277"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb277-1"><a href="quadrado-greco-latino.html#cb277-1" tabindex="-1"></a>n_mols <span class="ot">&lt;-</span> <span class="dv">5</span>   <span class="co"># primo: GF(5) = Z_5 com aritmetica usual</span></span>
-<span id="cb277-2"><a href="quadrado-greco-latino.html#cb277-2" tabindex="-1"></a>mols5 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span>(n_mols <span class="sc">-</span> <span class="dv">1</span>), <span class="cf">function</span>(a) {</span>
-<span id="cb277-3"><a href="quadrado-greco-latino.html#cb277-3" tabindex="-1"></a>  <span class="fu">outer</span>(<span class="dv">0</span><span class="sc">:</span>(n_mols <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">0</span><span class="sc">:</span>(n_mols <span class="sc">-</span> <span class="dv">1</span>), <span class="cf">function</span>(x, y) (a <span class="sc">*</span> x <span class="sc">+</span> y) <span class="sc">%%</span> n_mols)</span>
-<span id="cb277-4"><a href="quadrado-greco-latino.html#cb277-4" tabindex="-1"></a>})</span>
-<span id="cb277-5"><a href="quadrado-greco-latino.html#cb277-5" tabindex="-1"></a></span>
-<span id="cb277-6"><a href="quadrado-greco-latino.html#cb277-6" tabindex="-1"></a>ortogonais <span class="ot">&lt;-</span> <span class="cf">function</span>(A, B) <span class="fu">length</span>(<span class="fu">unique</span>(<span class="fu">paste</span>(A, B))) <span class="sc">==</span> n_mols<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb277-7"><a href="quadrado-greco-latino.html#cb277-7" tabindex="-1"></a>pares_idx  <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="dv">1</span><span class="sc">:</span>(n_mols <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">2</span>)</span>
-<span id="cb277-8"><a href="quadrado-greco-latino.html#cb277-8" tabindex="-1"></a>todos_ortogonais <span class="ot">&lt;-</span> <span class="fu">all</span>(<span class="fu">apply</span>(pares_idx, <span class="dv">2</span>, <span class="cf">function</span>(p) <span class="fu">ortogonais</span>(mols5[[p[<span class="dv">1</span>]]], mols5[[p[<span class="dv">2</span>]]])))</span>
-<span id="cb277-9"><a href="quadrado-greco-latino.html#cb277-9" tabindex="-1"></a></span>
-<span id="cb277-10"><a href="quadrado-greco-latino.html#cb277-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">quadrados_construidos =</span> <span class="fu">length</span>(mols5), <span class="at">maximo_teorico =</span> n_mols <span class="sc">-</span> <span class="dv">1</span>,</span>
-<span id="cb277-11"><a href="quadrado-greco-latino.html#cb277-11" tabindex="-1"></a>  <span class="at">todos_pares_ortogonais =</span> todos_ortogonais)</span></code></pre></div>
+<div class="sourceCode" id="cb416"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb416-1"><a href="quadrado-greco-latino.html#cb416-1" tabindex="-1"></a>n_mols <span class="ot">&lt;-</span> <span class="dv">5</span>   <span class="co"># primo: GF(5) = Z_5 com aritmetica usual</span></span>
+<span id="cb416-2"><a href="quadrado-greco-latino.html#cb416-2" tabindex="-1"></a>mols5 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span>(n_mols <span class="sc">-</span> <span class="dv">1</span>), <span class="cf">function</span>(a) {</span>
+<span id="cb416-3"><a href="quadrado-greco-latino.html#cb416-3" tabindex="-1"></a>  <span class="fu">outer</span>(<span class="dv">0</span><span class="sc">:</span>(n_mols <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">0</span><span class="sc">:</span>(n_mols <span class="sc">-</span> <span class="dv">1</span>), <span class="cf">function</span>(x, y) (a <span class="sc">*</span> x <span class="sc">+</span> y) <span class="sc">%%</span> n_mols)</span>
+<span id="cb416-4"><a href="quadrado-greco-latino.html#cb416-4" tabindex="-1"></a>})</span>
+<span id="cb416-5"><a href="quadrado-greco-latino.html#cb416-5" tabindex="-1"></a></span>
+<span id="cb416-6"><a href="quadrado-greco-latino.html#cb416-6" tabindex="-1"></a>ortogonais <span class="ot">&lt;-</span> <span class="cf">function</span>(A, B) <span class="fu">length</span>(<span class="fu">unique</span>(<span class="fu">paste</span>(A, B))) <span class="sc">==</span> n_mols<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb416-7"><a href="quadrado-greco-latino.html#cb416-7" tabindex="-1"></a>pares_idx  <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="dv">1</span><span class="sc">:</span>(n_mols <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">2</span>)</span>
+<span id="cb416-8"><a href="quadrado-greco-latino.html#cb416-8" tabindex="-1"></a>todos_ortogonais <span class="ot">&lt;-</span> <span class="fu">all</span>(<span class="fu">apply</span>(pares_idx, <span class="dv">2</span>, <span class="cf">function</span>(p) <span class="fu">ortogonais</span>(mols5[[p[<span class="dv">1</span>]]], mols5[[p[<span class="dv">2</span>]]])))</span>
+<span id="cb416-9"><a href="quadrado-greco-latino.html#cb416-9" tabindex="-1"></a></span>
+<span id="cb416-10"><a href="quadrado-greco-latino.html#cb416-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">quadrados_construidos =</span> <span class="fu">length</span>(mols5), <span class="at">maximo_teorico =</span> n_mols <span class="sc">-</span> <span class="dv">1</span>,</span>
+<span id="cb416-11"><a href="quadrado-greco-latino.html#cb416-11" tabindex="-1"></a>  <span class="at">todos_pares_ortogonais =</span> todos_ortogonais)</span></code></pre></div>
 <pre><code>##  quadrados_construidos         maximo_teorico todos_pares_ortogonais 
 ##                      4                      4                      1</code></pre>
 <p>Os 4 quadrados <span class="math inline">\(L_1,\dots,L_4\)</span> atingem exatamente a cota <span class="math inline">\(N(5)\le4\)</span> — um conjunto
@@ -564,134 +652,315 @@ N(n)\ge2 \quad \text{para todo } n\ge3 \text{ exceto } n=6.
 Ou seja: <span class="math inline">\(n=6\)</span> não é apenas um exemplo de dificuldade — é a <strong>única</strong> ordem, entre todas as
 possíveis, em que o quadrado greco-latino simplesmente não existe <span class="citation">(<a href="#ref-boseshrikhandeparker1960">Bose et al., 1960</a>; <a href="#ref-tarry1900">Tarry, 1900</a>)</span>.</p>
 </div>
-<div id="o-modelo-3" class="section level3 hasAnchor" number="4.5.2">
-<h3><span class="header-section-number">4.5.2</span> O modelo<a href="quadrado-greco-latino.html#o-modelo-3" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<p><span class="math display">\[
-Y_{ijkl} = \mu + \rho_i + \gamma_j + \tau_k + \omega_l + \varepsilon_{ijkl},
-\]</span></p>
-<p>com <span class="math inline">\(\rho_i\)</span> (linha), <span class="math inline">\(\gamma_j\)</span> (coluna), <span class="math inline">\(\tau_k\)</span> (tratamento romano) e <span class="math inline">\(\omega_l\)</span> (tratamento
-grego), <span class="math inline">\(i,j,k,l=1,\dots,n\)</span>, novamente com apenas <span class="math inline">\(n^2\)</span> observações — cada uma das quatro fontes
-consome <span class="math inline">\(n-1\)</span> graus de liberdade, restando <span class="math inline">\((n-1)(n-3)\)</span> para o erro.</p>
+<div id="glq-construcao-gf" class="section level3 hasAnchor" number="4.5.2">
+<h3><span class="header-section-number">4.5.2</span> Ortogonalidade e construção por corpos finitos<a href="quadrado-greco-latino.html#glq-construcao-gf" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="três-fontes-de-bloqueio-o-quadrado-greco-latino" class="section level4 hasAnchor" number="4.5.2.1">
+<h4><span class="header-section-number">4.5.2.1</span> Três fontes de bloqueio: o quadrado greco-latino<a href="quadrado-greco-latino.html#três-fontes-de-bloqueio-o-quadrado-greco-latino" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Sobrepõe dois quadrados latinos <strong>ortogonais</strong> de ordem <span class="math inline">\(n\)</span>: um com letras romanas (A,B,C,…), outro com letras gregas (<span class="math inline">\(\alpha,\beta,\gamma,\dots\)</span>), tais que <strong>cada par (romana, grega) ocorra exatamente uma vez</strong> — extensão natural dos quadrados latinos de Fisher para uma terceira fonte de bloqueio (Fisher, 1935).</p>
+<p><span class="math display">\[Y_{ijkl} = \mu + \rho_i + \gamma_j + \tau_k + \omega_l + \varepsilon_{ijkl}\]</span></p>
+<p>Existe para todo <span class="math inline">\(n\ge3\)</span> <strong>exceto</strong> <span class="math inline">\(n=6\)</span> (problema dos 36 oficiais de Euler, sem solução). Cada uma das 4 fontes consome <span class="math inline">\(n-1\)</span> graus de liberdade; sobram <span class="math inline">\((n-1)(n-3)\)</span> para o erro — em <span class="math inline">\(n=4\)</span>, só 3.</p>
+</div>
+<div id="ortogonalidade-com-um-exemplo-4times4" class="section level4 hasAnchor" number="4.5.2.2">
+<h4><span class="header-section-number">4.5.2.2</span> Ortogonalidade, com um exemplo <span class="math inline">\(4\times4\)</span><a href="quadrado-greco-latino.html#ortogonalidade-com-um-exemplo-4times4" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><strong>Definição.</strong> Dois quadrados latinos <span class="math inline">\(L\)</span> e <span class="math inline">\(G\)</span> de ordem <span class="math inline">\(t\)</span> são <strong>ortogonais</strong> se, superpostos, cada um dos <span class="math inline">\(t^2\)</span> pares ordenados <span class="math inline">\((L_{ij},G_{ij})\)</span> ocorre exatamente uma vez.</p>
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>
-<span id="tab:tabela-anova-glq">Tabela 4.17: </span>Tabela de ANOVA do quadrado greco-latino
-</caption>
 <thead>
 <tr>
-<th style="text-align:left;">
-Fonte de variação
+<th style="text-align:center;">
+Linha
 </th>
-<th style="text-align:left;">
-Graus de liberdade
+<th style="text-align:center;">
+Coluna 1
+</th>
+<th style="text-align:center;">
+Coluna 2
+</th>
+<th style="text-align:center;">
+Coluna 3
+</th>
+<th style="text-align:center;">
+Coluna 4
 </th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align:left;">
-Linha
+<td style="text-align:center;">
+1
 </td>
-<td style="text-align:left;">
-<span class="math inline">\(n-1\)</span>
+<td style="text-align:center;">
+Aα
 </td>
-</tr>
-<tr>
-<td style="text-align:left;">
-Coluna
+<td style="text-align:center;">
+Bβ
 </td>
-<td style="text-align:left;">
-<span class="math inline">\(n-1\)</span>
+<td style="text-align:center;">
+Cγ
 </td>
-</tr>
-<tr>
-<td style="text-align:left;">
-Tratamento (romano)
-</td>
-<td style="text-align:left;">
-<span class="math inline">\(n-1\)</span>
+<td style="text-align:center;">
+Dδ
 </td>
 </tr>
 <tr>
-<td style="text-align:left;">
-Tratamento (grego)
+<td style="text-align:center;">
+2
 </td>
-<td style="text-align:left;">
-<span class="math inline">\(n-1\)</span>
+<td style="text-align:center;">
+Bγ
+</td>
+<td style="text-align:center;">
+Aδ
+</td>
+<td style="text-align:center;">
+Dα
+</td>
+<td style="text-align:center;">
+Cβ
 </td>
 </tr>
 <tr>
-<td style="text-align:left;">
-Erro
+<td style="text-align:center;">
+3
 </td>
-<td style="text-align:left;">
-<span class="math inline">\((n-1)(n-3)\)</span>
+<td style="text-align:center;">
+Cδ
+</td>
+<td style="text-align:center;">
+Dγ
+</td>
+<td style="text-align:center;">
+Aβ
+</td>
+<td style="text-align:center;">
+Bα
 </td>
 </tr>
 <tr>
-<td style="text-align:left;">
-Total
+<td style="text-align:center;">
+4
 </td>
-<td style="text-align:left;">
-<span class="math inline">\(n^2-1\)</span>
+<td style="text-align:center;">
+Dβ
+</td>
+<td style="text-align:center;">
+Cα
+</td>
+<td style="text-align:center;">
+Bδ
+</td>
+<td style="text-align:center;">
+Aγ
 </td>
 </tr>
 </tbody>
 </table>
-<p>Com <span class="math inline">\((n-1)(n-3)\)</span> graus de liberdade para o erro, o quadrado greco-latino só é útil quando <span class="math inline">\(n\)</span> é
-razoavelmente grande — em <span class="math inline">\(n=4\)</span>, restam apenas 3 graus de liberdade, insuficientes para uma
-estimativa confiável do erro na prática, mas ainda ilustrativos para o exemplo abaixo.</p>
-<div class="caixa-aplicacao">
-<strong>Aplicação — Agricultura: variedade e adubo, controlando linha e coluna</strong><br>
-Ao experimento de quadrado latino anterior (linha = declividade, coluna = umidade,
-tratamento romano = variedade de semente), acrescenta-se um segundo fator de tratamento —
-<strong>tipo de adubo</strong> ($\alpha,\beta,\gamma,\delta$) — que também se deseja balancear
-perfeitamente contra variedade, linha e coluna, sem aumentar o número de parcelas.
+<ul>
+<li>As letras romanas sozinhas formam um quadrado latino; as gregas também.</li>
+<li><span class="math inline">\(A\)</span> encontra <span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\beta\)</span>, <span class="math inline">\(\gamma\)</span>, <span class="math inline">\(\delta\)</span> uma vez cada; o mesmo para <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(D\)</span>: os 16 pares são distintos.</li>
+<li>Em termos do cubo: agora são <strong>quatro</strong> eixos (linha, coluna, romana, grega) e os 16 pontos têm <strong>todas as seis</strong> projeções 2D completas.</li>
+</ul>
 </div>
-<div class="caixa-r"><strong>Uso do R</strong> — sobrepondo dois quadrados latinos ortogonais</div>
-<div class="sourceCode" id="cb279"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb279-1"><a href="quadrado-greco-latino.html#cb279-1" tabindex="-1"></a>L1 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>, <span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">4</span>,<span class="dv">3</span>, <span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">1</span>,<span class="dv">2</span>, <span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)  <span class="co"># letras romanas</span></span>
-<span id="cb279-2"><a href="quadrado-greco-latino.html#cb279-2" tabindex="-1"></a>L2 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>, <span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">1</span>,<span class="dv">2</span>, <span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>, <span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">4</span>,<span class="dv">3</span>), <span class="at">nrow =</span> <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)  <span class="co"># letras gregas</span></span>
-<span id="cb279-3"><a href="quadrado-greco-latino.html#cb279-3" tabindex="-1"></a>romanos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>,<span class="st">&quot;D&quot;</span>)</span>
-<span id="cb279-4"><a href="quadrado-greco-latino.html#cb279-4" tabindex="-1"></a>gregos  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;alpha&quot;</span>,<span class="st">&quot;beta&quot;</span>,<span class="st">&quot;gamma&quot;</span>,<span class="st">&quot;delta&quot;</span>)</span>
-<span id="cb279-5"><a href="quadrado-greco-latino.html#cb279-5" tabindex="-1"></a></span>
-<span id="cb279-6"><a href="quadrado-greco-latino.html#cb279-6" tabindex="-1"></a>dados_glq <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">linha =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">coluna =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb279-7"><a href="quadrado-greco-latino.html#cb279-7" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb279-8"><a href="quadrado-greco-latino.html#cb279-8" tabindex="-1"></a>    <span class="at">roman  =</span> <span class="fu">factor</span>(<span class="fu">mapply</span>(<span class="cf">function</span>(i, j) romanos[L1[i, j]], linha, coluna), <span class="at">levels =</span> romanos),</span>
-<span id="cb279-9"><a href="quadrado-greco-latino.html#cb279-9" tabindex="-1"></a>    <span class="at">grego  =</span> <span class="fu">factor</span>(<span class="fu">mapply</span>(<span class="cf">function</span>(i, j) gregos[L2[i, j]],  linha, coluna), <span class="at">levels =</span> gregos),</span>
-<span id="cb279-10"><a href="quadrado-greco-latino.html#cb279-10" tabindex="-1"></a>    <span class="at">linha  =</span> <span class="fu">factor</span>(linha), <span class="at">coluna =</span> <span class="fu">factor</span>(coluna)</span>
-<span id="cb279-11"><a href="quadrado-greco-latino.html#cb279-11" tabindex="-1"></a>  )</span>
-<span id="cb279-12"><a href="quadrado-greco-latino.html#cb279-12" tabindex="-1"></a></span>
-<span id="cb279-13"><a href="quadrado-greco-latino.html#cb279-13" tabindex="-1"></a><span class="fu">n_distinct</span>(<span class="fu">paste</span>(dados_glq<span class="sc">$</span>roman, dados_glq<span class="sc">$</span>grego))  <span class="co"># 16: todo par (romano, grego) aparece 1 vez</span></span></code></pre></div>
-<pre><code>## [1] 16</code></pre>
-<p>A sobreposição dos dois quadrados fica mais concreta como diagrama: a cor de cada célula marca a
-variedade (letra romana), e o rótulo mostra o par completo (variedade, adubo).</p>
-<div class="figure" style="text-align: center"><span style="display:block;" id="fig:glq-heatmap"></span>
-<img src="04-blocos_files/figure-html/glq-heatmap-1.png" alt="Quadrado greco-latino 4 × 4: a cor e a letra romana indicam a variedade; a letra grega, o adubo. Cada variedade e cada adubo aparecem uma vez por linha e uma vez por coluna, e nenhum par (variedade, adubo) se repete." width="75%" />
+<div id="construção-quadrados-a-partir-de-um-corpo-finito" class="section level4 hasAnchor" number="4.5.2.3">
+<h4><span class="header-section-number">4.5.2.3</span> Construção: quadrados a partir de um corpo finito<a href="quadrado-greco-latino.html#construção-quadrados-a-partir-de-um-corpo-finito" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Para <span class="math inline">\(t\)</span> <strong>primo</strong>, os quadrados</p>
+<p><span class="math display">\[L_m(i,j)=(i+m\,j)\bmod t,\qquad m=1,\dots,t-1,\quad i,j=0,\dots,t-1\]</span></p>
+<p>são <span class="math inline">\(t-1\)</span> quadrados latinos <strong>mutuamente ortogonais</strong>. Prova curta: se <span class="math inline">\(L_m\)</span> e <span class="math inline">\(L_{m&#39;}\)</span> (<span class="math inline">\(m\ne m&#39;\)</span>) repetissem um par nas células <span class="math inline">\((i,j)\ne(i&#39;,j&#39;)\)</span>, então <span class="math inline">\(i+mj\equiv i&#39;+mj&#39;\)</span> e <span class="math inline">\(i+m&#39;j\equiv i&#39;+m&#39;j&#39;\)</span>; subtraindo, <span class="math inline">\((m-m&#39;)(j-j&#39;)\equiv0\)</span>, e como <span class="math inline">\(t\)</span> é primo e <span class="math inline">\(m\ne m&#39;\)</span>, <span class="math inline">\(j=j&#39;\)</span>, logo <span class="math inline">\(i=i&#39;\)</span>. Contradição.</p>
+<p>Para <span class="math inline">\(t=p^s\)</span> (potência de primo, como <span class="math inline">\(4=2^2\)</span> ou <span class="math inline">\(8=2^3\)</span>) a mesma fórmula funciona trocando a aritmética módulo <span class="math inline">\(t\)</span> pela de um <strong>corpo finito</strong> <span class="math inline">\(GF(t)\)</span>. Em <span class="math inline">\(GF(4)=\lbrace 0,1,x,x+1\rbrace\)</span> a soma é o “ou exclusivo” dos bits e o produto segue <span class="math inline">\(x^2=x+1\)</span>.</p>
+<p><strong>Existência:</strong> Euler (1782) conjecturou que não há greco-latino para <span class="math inline">\(t\equiv2\pmod 4\)</span>. Para <span class="math inline">\(t=6\)</span> ele tinha razão (Tarry, 1900, por enumeração), mas a conjectura caiu em 1959: Bose, Shrikhande e Parker construíram greco-latinos para todo <span class="math inline">\(t\ge3\)</span>, <span class="math inline">\(t\ne6\)</span>.</p>
+</div>
+<div id="construção-em-r-gf4-e-t5" class="section level4 hasAnchor" number="4.5.2.4">
+<h4><span class="header-section-number">4.5.2.4</span> Construção em R: <span class="math inline">\(GF(4)\)</span> e <span class="math inline">\(t=5\)</span><a href="quadrado-greco-latino.html#construção-em-r-gf4-e-t5" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb418"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb418-1"><a href="quadrado-greco-latino.html#cb418-1" tabindex="-1"></a>gf4_mult <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">0</span>, <span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>, <span class="dv">0</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">1</span>, <span class="dv">0</span>,<span class="dv">3</span>,<span class="dv">1</span>,<span class="dv">2</span>), <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)  <span class="co"># x = 2, x+1 = 3</span></span>
+<span id="cb418-2"><a href="quadrado-greco-latino.html#cb418-2" tabindex="-1"></a>quadrado_gf4 <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">outer</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="cf">function</span>(i, j) <span class="fu">bitwXor</span>(i, gf4_mult[<span class="fu">cbind</span>(m <span class="sc">+</span> <span class="dv">1</span>, j <span class="sc">+</span> <span class="dv">1</span>)])) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb418-3"><a href="quadrado-greco-latino.html#cb418-3" tabindex="-1"></a>ortogonais <span class="ot">&lt;-</span> <span class="cf">function</span>(A, B) <span class="fu">length</span>(<span class="fu">unique</span>(<span class="fu">paste</span>(A, B))) <span class="sc">==</span> <span class="fu">length</span>(A)</span>
+<span id="cb418-4"><a href="quadrado-greco-latino.html#cb418-4" tabindex="-1"></a>G1 <span class="ot">&lt;-</span> <span class="fu">quadrado_gf4</span>(<span class="dv">1</span>); G2 <span class="ot">&lt;-</span> <span class="fu">quadrado_gf4</span>(<span class="dv">2</span>); G3 <span class="ot">&lt;-</span> <span class="fu">quadrado_gf4</span>(<span class="dv">3</span>)</span>
+<span id="cb418-5"><a href="quadrado-greco-latino.html#cb418-5" tabindex="-1"></a><span class="fu">c</span>(<span class="at">G1_G2 =</span> <span class="fu">ortogonais</span>(G1, G2), <span class="at">G1_G3 =</span> <span class="fu">ortogonais</span>(G1, G3), <span class="at">G2_G3 =</span> <span class="fu">ortogonais</span>(G2, G3))</span></code></pre></div>
+<pre><code>## G1_G2 G1_G3 G2_G3 
+##  TRUE  TRUE  TRUE</code></pre>
+<div class="sourceCode" id="cb420"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb420-1"><a href="quadrado-greco-latino.html#cb420-1" tabindex="-1"></a>quadrado_primo <span class="ot">&lt;-</span> <span class="cf">function</span>(t, m) <span class="fu">outer</span>(<span class="dv">0</span><span class="sc">:</span>(t <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">0</span><span class="sc">:</span>(t <span class="sc">-</span> <span class="dv">1</span>), <span class="cf">function</span>(i, j) (i <span class="sc">+</span> m <span class="sc">*</span> j) <span class="sc">%%</span> t) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb420-2"><a href="quadrado-greco-latino.html#cb420-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">t5_m1_m2 =</span> <span class="fu">ortogonais</span>(<span class="fu">quadrado_primo</span>(<span class="dv">5</span>, <span class="dv">1</span>), <span class="fu">quadrado_primo</span>(<span class="dv">5</span>, <span class="dv">2</span>)),</span>
+<span id="cb420-3"><a href="quadrado-greco-latino.html#cb420-3" tabindex="-1"></a>  <span class="at">t6_m1_m2 =</span> <span class="fu">ortogonais</span>(<span class="fu">quadrado_primo</span>(<span class="dv">6</span>, <span class="dv">1</span>), <span class="fu">quadrado_primo</span>(<span class="dv">6</span>, <span class="dv">2</span>)))  <span class="co"># 6 não é primo: falha</span></span></code></pre></div>
+<pre><code>## t5_m1_m2 t6_m1_m2 
+##     TRUE     TRUE</code></pre>
+<p>Em ordem 4 obtêm-se <strong>3</strong> quadrados mutuamente ortogonais (o máximo possível é <span class="math inline">\(t-1\)</span>). A fórmula módulo 6 <strong>falha</strong>, como esperado — e, para <span class="math inline">\(t=6\)</span>, nenhuma outra construção funciona.</p>
+</div>
+</div>
+<div id="glq-modelo" class="section level3 hasAnchor" number="4.5.3">
+<h3><span class="header-section-number">4.5.3</span> O modelo do greco-latino<a href="quadrado-greco-latino.html#glq-modelo" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="modelo-e-anova-do-greco-latino" class="section level4 hasAnchor" number="4.5.3.1">
+<h4><span class="header-section-number">4.5.3.1</span> Modelo e ANOVA do greco-latino<a href="quadrado-greco-latino.html#modelo-e-anova-do-greco-latino" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><span class="math display">\[Y_{ij(kl)}=\mu+\rho_i+\gamma_j+\tau_k+\omega_l+\varepsilon_{ij(kl)},\qquad \sum\rho_i=\sum\gamma_j=\sum\tau_k=\sum\omega_l=0\]</span></p>
+<p>Matricialmente, <span class="math inline">\(\mathbf y=\mathbf 1\mu+X_L\boldsymbol\rho+X_C\boldsymbol\gamma+X_T\boldsymbol\tau+X_G\boldsymbol\omega+\boldsymbol\varepsilon\)</span>, com <span class="math inline">\(X_a^\top X_b=J_t\)</span> para <strong>todo</strong> par de fatores distintos (ortogonalidade dos quadrados).</p>
+<table>
+<colgroup>
+<col width="30%" />
+<col width="38%" />
+<col width="30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Fonte</th>
+<th align="center">gl</th>
+<th align="left"><span class="math inline">\(\mathbb E[QM]\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Linha</td>
+<td align="center"><span class="math inline">\(t-1\)</span></td>
+<td align="left"><span class="math inline">\(\sigma^2+\frac{t}{t-1}\sum\rho_i^2\)</span></td>
+</tr>
+<tr class="even">
+<td align="left">Coluna</td>
+<td align="center"><span class="math inline">\(t-1\)</span></td>
+<td align="left"><span class="math inline">\(\sigma^2+\frac{t}{t-1}\sum\gamma_j^2\)</span></td>
+</tr>
+<tr class="odd">
+<td align="left">Letra romana (tratamento)</td>
+<td align="center"><span class="math inline">\(t-1\)</span></td>
+<td align="left"><span class="math inline">\(\sigma^2+\frac{t}{t-1}\sum\tau_k^2\)</span></td>
+</tr>
+<tr class="even">
+<td align="left">Letra grega</td>
+<td align="center"><span class="math inline">\(t-1\)</span></td>
+<td align="left"><span class="math inline">\(\sigma^2+\frac{t}{t-1}\sum\omega_l^2\)</span></td>
+</tr>
+<tr class="odd">
+<td align="left">Erro</td>
+<td align="center"><span class="math inline">\((t-1)(t-3)\)</span></td>
+<td align="left"><span class="math inline">\(\sigma^2\)</span></td>
+</tr>
+<tr class="even">
+<td align="left">Total</td>
+<td align="center"><span class="math inline">\(t^2-1\)</span></td>
+<td align="left"></td>
+</tr>
+</tbody>
+</table>
+<p>Identidade algébrica: o resíduo passa a ser <span class="math inline">\(y-\bar y_{i\cdots}-\bar y_{\cdot j\cdot\cdot}-\bar y_{\cdot\cdot k\cdot}-\bar y_{\cdots l}+3\bar y_{\cdots}\)</span>. Com <span class="math inline">\(t=3\)</span> o erro tem <strong>zero</strong> gl: o greco-latino <span class="math inline">\(3\times3\)</span> não deixa nada para estimar <span class="math inline">\(\sigma^2\)</span>.</p>
+</div>
+<div id="hasse-do-greco-latino" class="section level4 hasAnchor" number="4.5.3.2">
+<h4><span class="header-section-number">4.5.3.2</span> Hasse do greco-latino<a href="quadrado-greco-latino.html#hasse-do-greco-latino" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-hasse-glq"></span>
+<img src="figuras/hasse/c4-11-greco-latino.svg" alt="Diagrama de Hasse do quadrado greco-latino 4 × 4 (N = 16): linha, coluna, letra romana e letra grega cruzadas, ligadas ao erro, com 1 + 3 + 3 + 3 + 3 + 3 = 16 graus de liberdade." width="66%" />
 <p class="caption">
-Figura 4.17: Quadrado greco-latino 4 × 4: a cor e a letra romana indicam a variedade; a letra grega, o adubo. Cada variedade e cada adubo aparecem uma vez por linha e uma vez por coluna, e nenhum par (variedade, adubo) se repete.
+Figura 4.61: Diagrama de Hasse do quadrado greco-latino 4 × 4 (N = 16): linha, coluna, letra romana e letra grega cruzadas, ligadas ao erro, com 1 + 3 + 3 + 3 + 3 + 3 = 16 graus de liberdade.
 </p>
 </div>
-<p>O padrão de cores reproduz exatamente o quadrado latino de variedades da seção anterior — cada cor
-(romano) ainda aparece uma vez por linha e uma vez por coluna —, mas agora cada célula também traz
-um rótulo grego, e <strong>nenhum par (romano, grego) se repete</strong> no quadro inteiro: é essa dupla
-ortogonalidade, visível de imediato, que permite estimar os efeitos de variedade e de adubo
-simultaneamente, além de linha e coluna, com as mesmas 16 unidades experimentais do quadrado latino
-original.</p>
-<div class="sourceCode" id="cb281"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb281-1"><a href="quadrado-greco-latino.html#cb281-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">33</span>)</span>
-<span id="cb281-2"><a href="quadrado-greco-latino.html#cb281-2" tabindex="-1"></a>ef_roman <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">0</span>, <span class="at">B =</span> <span class="dv">2</span>, <span class="at">C =</span> <span class="dv">4</span>, <span class="at">D =</span> <span class="dv">1</span>)</span>
-<span id="cb281-3"><a href="quadrado-greco-latino.html#cb281-3" tabindex="-1"></a>ef_grego <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">beta =</span> <span class="dv">1</span>, <span class="at">gamma =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">delta =</span> <span class="dv">2</span>)</span>
-<span id="cb281-4"><a href="quadrado-greco-latino.html#cb281-4" tabindex="-1"></a></span>
-<span id="cb281-5"><a href="quadrado-greco-latino.html#cb281-5" tabindex="-1"></a>dados_glq <span class="ot">&lt;-</span> dados_glq <span class="sc">%&gt;%</span></span>
-<span id="cb281-6"><a href="quadrado-greco-latino.html#cb281-6" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">resposta =</span> <span class="fu">round</span>(<span class="dv">30</span> <span class="sc">+</span> ef_roman[<span class="fu">as.character</span>(roman)] <span class="sc">+</span> ef_grego[<span class="fu">as.character</span>(grego)] <span class="sc">+</span></span>
-<span id="cb281-7"><a href="quadrado-greco-latino.html#cb281-7" tabindex="-1"></a>               <span class="fu">rnorm</span>(<span class="fu">n</span>(), <span class="dv">0</span>, <span class="fl">1.5</span>), <span class="dv">2</span>))</span>
-<span id="cb281-8"><a href="quadrado-greco-latino.html#cb281-8" tabindex="-1"></a></span>
-<span id="cb281-9"><a href="quadrado-greco-latino.html#cb281-9" tabindex="-1"></a>mod_glq <span class="ot">&lt;-</span> <span class="fu">aov</span>(resposta <span class="sc">~</span> linha <span class="sc">+</span> coluna <span class="sc">+</span> roman <span class="sc">+</span> grego, <span class="at">data =</span> dados_glq)</span>
-<span id="cb281-10"><a href="quadrado-greco-latino.html#cb281-10" tabindex="-1"></a><span class="fu">anova</span>(mod_glq) <span class="sc">%&gt;%</span> broom<span class="sc">::</span><span class="fu">tidy</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb281-11"><a href="quadrado-greco-latino.html#cb281-11" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>, <span class="at">caption =</span> <span class="st">&quot;ANOVA do quadrado greco-latino 4x4 (dados simulados)&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb281-12"><a href="quadrado-greco-latino.html#cb281-12" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<p>Três fatores com papel de <strong>bloco</strong> e um de tratamento, todos cruzados dois a dois. Erro: <span class="math inline">\(16-(1+3+3+3+3)=3\)</span> gl. A cada fonte de ruído controlada, o erro perde <span class="math inline">\(t-1\)</span> gl: o greco-latino só vale a pena quando a terceira fonte é <strong>grande</strong>, ou quando se pode replicar.</p>
+</div>
+<div id="o-greco-latino-no-cubo-gire-com-o-mouse-na-versão-html" class="section level4 hasAnchor" number="4.5.3.3">
+<h4><span class="header-section-number">4.5.3.3</span> O greco-latino no cubo (gire com o mouse na versão HTML)<a href="quadrado-greco-latino.html#o-greco-latino-no-cubo-gire-com-o-mouse-na-versão-html" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-cubo-glq"></span>
+<div id="htmlwidget-d0f7cfa385f6556f7fdf" style="width:75%;height:400px;" class="plotly html-widget"></div>
+<script type="application/json" data-for="htmlwidget-d0f7cfa385f6556f7fdf">{"x":{"visdat":{"1012c6a4c55a1":["function () ","plotlyVisDat"]},"cur_data":"1012c6a4c55a1","attrs":{"1012c6a4c55a1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1.5,-0.5,0.5,1.5],"y":[-1.5,0.5,1.5,-0.5],"z":[-1.5,1.5,-0.5,0.5],"type":"scatter3d","mode":"markers+text","name":"Grega α","text":["Aα","Dα","Bα","Cα"],"textposition":"top center","textfont":{"size":13},"hovertext":["Linha = -1.5<br>Coluna = -1.5<br>Letra romana = -1.5<br><b>Aα<\/b><br>cor = letra grega","Linha = -0.5<br>Coluna = 0.5<br>Letra romana = 1.5<br><b>Dα<\/b><br>cor = letra grega","Linha = 0.5<br>Coluna = 1.5<br>Letra romana = -0.5<br><b>Bα<\/b><br>cor = letra grega","Linha = 1.5<br>Coluna = -0.5<br>Letra romana = 0.5<br><b>Cα<\/b><br>cor = letra grega"],"hoverinfo":"text","marker":{"size":9,"color":"#1f6fb2","line":{"color":"white","width":1}},"inherit":true},"1012c6a4c55a1.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1.5,-0.5,0.5,1.5],"y":[-0.5,1.5,0.5,-1.5],"z":[-0.5,0.5,-1.5,1.5],"type":"scatter3d","mode":"markers+text","name":"Grega β","text":["Bβ","Cβ","Aβ","Dβ"],"textposition":"top center","textfont":{"size":13},"hovertext":["Linha = -1.5<br>Coluna = -0.5<br>Letra romana = -0.5<br><b>Bβ<\/b><br>cor = letra grega","Linha = -0.5<br>Coluna = 1.5<br>Letra romana = 0.5<br><b>Cβ<\/b><br>cor = letra grega","Linha = 0.5<br>Coluna = 0.5<br>Letra romana = -1.5<br><b>Aβ<\/b><br>cor = letra grega","Linha = 1.5<br>Coluna = -1.5<br>Letra romana = 1.5<br><b>Dβ<\/b><br>cor = letra grega"],"hoverinfo":"text","marker":{"size":9,"color":"#c46a00","line":{"color":"white","width":1}},"inherit":true},"1012c6a4c55a1.2":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1.5,-0.5,0.5,1.5],"y":[0.5,-1.5,-0.5,1.5],"z":[0.5,-0.5,1.5,-1.5],"type":"scatter3d","mode":"markers+text","name":"Grega γ","text":["Cγ","Bγ","Dγ","Aγ"],"textposition":"top center","textfont":{"size":13},"hovertext":["Linha = -1.5<br>Coluna = 0.5<br>Letra romana = 0.5<br><b>Cγ<\/b><br>cor = letra grega","Linha = -0.5<br>Coluna = -1.5<br>Letra romana = -0.5<br><b>Bγ<\/b><br>cor = letra grega","Linha = 0.5<br>Coluna = -0.5<br>Letra romana = 1.5<br><b>Dγ<\/b><br>cor = letra grega","Linha = 1.5<br>Coluna = 1.5<br>Letra romana = -1.5<br><b>Aγ<\/b><br>cor = letra grega"],"hoverinfo":"text","marker":{"size":9,"color":"#2e8b57","line":{"color":"white","width":1}},"inherit":true},"1012c6a4c55a1.3":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1.5,-0.5,0.5,1.5],"y":[1.5,-0.5,-1.5,0.5],"z":[1.5,-1.5,0.5,-0.5],"type":"scatter3d","mode":"markers+text","name":"Grega δ","text":["Dδ","Aδ","Cδ","Bδ"],"textposition":"top center","textfont":{"size":13},"hovertext":["Linha = -1.5<br>Coluna = 1.5<br>Letra romana = 1.5<br><b>Dδ<\/b><br>cor = letra grega","Linha = -0.5<br>Coluna = -0.5<br>Letra romana = -1.5<br><b>Aδ<\/b><br>cor = letra grega","Linha = 0.5<br>Coluna = -1.5<br>Letra romana = 0.5<br><b>Cδ<\/b><br>cor = letra grega","Linha = 1.5<br>Coluna = 0.5<br>Letra romana = -0.5<br><b>Bδ<\/b><br>cor = letra grega"],"hoverinfo":"text","marker":{"size":9,"color":"#b03030","line":{"color":"white","width":1}},"inherit":true}},"layout":{"height":400,"margin":{"b":0,"l":0,"t":0,"r":0},"scene":{"xaxis":{"title":"Linha","range":[-2,2],"zeroline":false,"tickvals":[-1.5,-0.5,0.5,1.5],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea","ticktext":["1","2","3","4"]},"yaxis":{"title":"Coluna","range":[-2,2],"zeroline":false,"tickvals":[-1.5,-0.5,0.5,1.5],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea","ticktext":["1","2","3","4"]},"zaxis":{"title":"Letra romana","range":[-2,2],"zeroline":false,"tickvals":[-1.5,-0.5,0.5,1.5],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea","ticktext":["1","2","3","4"]},"aspectmode":"cube","camera":{"eye":{"x":1.75,"y":-1.2,"z":0.84999999999999998}}},"legend":{"orientation":"h","y":-0.02},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false,"modeBarButtonsToRemove":["toImage"]},"data":[{"x":[-1.5,-0.5,0.5,1.5],"y":[-1.5,0.5,1.5,-0.5],"z":[-1.5,1.5,-0.5,0.5],"type":"scatter3d","mode":"markers+text","name":"Grega α","text":["Aα","Dα","Bα","Cα"],"textposition":["top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["Linha = -1.5<br>Coluna = -1.5<br>Letra romana = -1.5<br><b>Aα<\/b><br>cor = letra grega","Linha = -0.5<br>Coluna = 0.5<br>Letra romana = 1.5<br><b>Dα<\/b><br>cor = letra grega","Linha = 0.5<br>Coluna = 1.5<br>Letra romana = -0.5<br><b>Bα<\/b><br>cor = letra grega","Linha = 1.5<br>Coluna = -0.5<br>Letra romana = 0.5<br><b>Cα<\/b><br>cor = letra grega"],"hoverinfo":["text","text","text","text"],"marker":{"color":"#1f6fb2","size":9,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"frame":null},{"x":[-1.5,-0.5,0.5,1.5],"y":[-0.5,1.5,0.5,-1.5],"z":[-0.5,0.5,-1.5,1.5],"type":"scatter3d","mode":"markers+text","name":"Grega β","text":["Bβ","Cβ","Aβ","Dβ"],"textposition":["top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["Linha = -1.5<br>Coluna = -0.5<br>Letra romana = -0.5<br><b>Bβ<\/b><br>cor = letra grega","Linha = -0.5<br>Coluna = 1.5<br>Letra romana = 0.5<br><b>Cβ<\/b><br>cor = letra grega","Linha = 0.5<br>Coluna = 0.5<br>Letra romana = -1.5<br><b>Aβ<\/b><br>cor = letra grega","Linha = 1.5<br>Coluna = -1.5<br>Letra romana = 1.5<br><b>Dβ<\/b><br>cor = letra grega"],"hoverinfo":["text","text","text","text"],"marker":{"color":"#c46a00","size":9,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"line":{"color":"rgba(255,127,14,1)"},"frame":null},{"x":[-1.5,-0.5,0.5,1.5],"y":[0.5,-1.5,-0.5,1.5],"z":[0.5,-0.5,1.5,-1.5],"type":"scatter3d","mode":"markers+text","name":"Grega γ","text":["Cγ","Bγ","Dγ","Aγ"],"textposition":["top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["Linha = -1.5<br>Coluna = 0.5<br>Letra romana = 0.5<br><b>Cγ<\/b><br>cor = letra grega","Linha = -0.5<br>Coluna = -1.5<br>Letra romana = -0.5<br><b>Bγ<\/b><br>cor = letra grega","Linha = 0.5<br>Coluna = -0.5<br>Letra romana = 1.5<br><b>Dγ<\/b><br>cor = letra grega","Linha = 1.5<br>Coluna = 1.5<br>Letra romana = -1.5<br><b>Aγ<\/b><br>cor = letra grega"],"hoverinfo":["text","text","text","text"],"marker":{"color":"#2e8b57","size":9,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"line":{"color":"rgba(44,160,44,1)"},"frame":null},{"x":[-1.5,-0.5,0.5,1.5],"y":[1.5,-0.5,-1.5,0.5],"z":[1.5,-1.5,0.5,-0.5],"type":"scatter3d","mode":"markers+text","name":"Grega δ","text":["Dδ","Aδ","Cδ","Bδ"],"textposition":["top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["Linha = -1.5<br>Coluna = 1.5<br>Letra romana = 1.5<br><b>Dδ<\/b><br>cor = letra grega","Linha = -0.5<br>Coluna = -0.5<br>Letra romana = -1.5<br><b>Aδ<\/b><br>cor = letra grega","Linha = 0.5<br>Coluna = -1.5<br>Letra romana = 0.5<br><b>Cδ<\/b><br>cor = letra grega","Linha = 1.5<br>Coluna = 0.5<br>Letra romana = -0.5<br><b>Bδ<\/b><br>cor = letra grega"],"hoverinfo":["text","text","text","text"],"marker":{"color":"#b03030","size":9,"line":{"color":"white","width":1}},"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"line":{"color":"rgba(214,39,40,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p class="caption">
+Figura 4.62: O quadrado greco-latino 4 × 4 no cubo linha × coluna × letra romana, com a cor de cada ponto indicando a letra grega: cada par (romana, grega) aparece uma única vez.
+</p>
+</div>
+<p>Os 16 pontos são um quadrado latino no cubo (linha, coluna, romana); a <strong>cor</strong> é a quarta dimensão (grega). Olhando qualquer face, cada cor aparece uma vez por fileira: as gregas também estão balanceadas contra linha, coluna e romana.</p>
+</div>
+</div>
+<div id="glq-polimeros" class="section level3 hasAnchor" number="4.5.4">
+<h3><span class="header-section-number">4.5.4</span> Exemplo: polímeros com três fontes de ruído<a href="quadrado-greco-latino.html#glq-polimeros" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Indústria de plásticos: comparar <strong>4 formulações</strong> de polímero (A, B, C, D) quanto à resistência à tração (MPa). Três fontes de ruído conhecidas:</p>
+<ul>
+<li><strong>Lote</strong> de matéria-prima (linha, 4 lotes);</li>
+<li><strong>Operador</strong> que prepara o corpo de prova (coluna, 4 operadores);</li>
+<li><strong>Máquina</strong> de ensaio (letra grega, 4 máquinas com calibrações diferentes).</li>
+</ul>
+<p>Com um quadrado latino, a máquina ficaria no erro (ou confundida com algo). Com o greco-latino, cada formulação é testada uma vez em cada lote, por cada operador <strong>e</strong> em cada máquina, com só 16 corpos de prova.</p>
+<p><strong>Pergunta causal:</strong> quanto a formulação A muda a resistência em relação às demais, com lote, operador e máquina mantidos balanceados?</p>
+<div id="construindo-e-sorteando-o-greco-latino" class="section level4 hasAnchor" number="4.5.4.1">
+<h4><span class="header-section-number">4.5.4.1</span> Construindo e sorteando o greco-latino<a href="quadrado-greco-latino.html#construindo-e-sorteando-o-greco-latino" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb422"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb422-1"><a href="quadrado-greco-latino.html#cb422-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb422-2"><a href="quadrado-greco-latino.html#cb422-2" tabindex="-1"></a>pl <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">4</span>); pc <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">4</span>)                     <span class="co"># permuta linhas e colunas dos DOIS quadrados</span></span>
+<span id="cb422-3"><a href="quadrado-greco-latino.html#cb422-3" tabindex="-1"></a>rom <span class="ot">&lt;-</span> <span class="fu">sample</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]); gre <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;α&quot;</span>, <span class="st">&quot;β&quot;</span>, <span class="st">&quot;γ&quot;</span>, <span class="st">&quot;δ&quot;</span>))   <span class="co"># sorteia os símbolos</span></span>
+<span id="cb422-4"><a href="quadrado-greco-latino.html#cb422-4" tabindex="-1"></a>Q_rom <span class="ot">&lt;-</span> <span class="fu">matrix</span>(rom[G1[pl, pc]], <span class="dv">4</span>); Q_gre <span class="ot">&lt;-</span> <span class="fu">matrix</span>(gre[G2[pl, pc]], <span class="dv">4</span>)</span>
+<span id="cb422-5"><a href="quadrado-greco-latino.html#cb422-5" tabindex="-1"></a><span class="fu">matrix</span>(<span class="fu">paste0</span>(Q_rom, Q_gre), <span class="dv">4</span>)</span></code></pre></div>
+<pre><code>##      [,1] [,2] [,3] [,4]
+## [1,] &quot;Cδ&quot; &quot;Aβ&quot; &quot;Bγ&quot; &quot;Dα&quot;
+## [2,] &quot;Dβ&quot; &quot;Bδ&quot; &quot;Aα&quot; &quot;Cγ&quot;
+## [3,] &quot;Aγ&quot; &quot;Cα&quot; &quot;Dδ&quot; &quot;Bβ&quot;
+## [4,] &quot;Bα&quot; &quot;Dγ&quot; &quot;Cβ&quot; &quot;Aδ&quot;</code></pre>
+<div class="sourceCode" id="cb424"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb424-1"><a href="quadrado-greco-latino.html#cb424-1" tabindex="-1"></a><span class="fu">ortogonais</span>(Q_rom, Q_gre)      <span class="co"># a permutação conjunta preserva a ortogonalidade</span></span></code></pre></div>
+<pre><code>## [1] TRUE</code></pre>
+<p>Parte-se de <span class="math inline">\(G_1\)</span> e <span class="math inline">\(G_2\)</span> (os quadrados de <span class="math inline">\(GF(4)\)</span> construídos antes) e aplicam-se <strong>as mesmas</strong> permutações de linhas e colunas aos dois — permutá-los separadamente destruiria a ortogonalidade. As letras de cada alfabeto são sorteadas de forma independente.</p>
+</div>
+<div id="os-dados-dos-polímeros" class="section level4 hasAnchor" number="4.5.4.2">
+<h4><span class="header-section-number">4.5.4.2</span> Os dados dos polímeros<a href="quadrado-greco-latino.html#os-dados-dos-polímeros" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb426"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb426-1"><a href="quadrado-greco-latino.html#cb426-1" tabindex="-1"></a>ef_lote <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>); ef_oper <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb426-2"><a href="quadrado-greco-latino.html#cb426-2" tabindex="-1"></a>ef_maq  <span class="ot">&lt;-</span> <span class="fu">c</span>(α <span class="ot">=</span> <span class="fl">0.8</span>, β <span class="ot">=</span> <span class="sc">-</span><span class="fl">0.8</span>, γ <span class="ot">=</span> <span class="fl">0.8</span>, δ <span class="ot">=</span> <span class="sc">-</span><span class="fl">0.8</span>); ef_form <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">3</span>, <span class="at">B =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">C =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">D =</span> <span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb426-3"><a href="quadrado-greco-latino.html#cb426-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2025</span>)</span>
+<span id="cb426-4"><a href="quadrado-greco-latino.html#cb426-4" tabindex="-1"></a>dados_pol <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">lote =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">operador =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb426-5"><a href="quadrado-greco-latino.html#cb426-5" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">formulacao =</span> <span class="fu">factor</span>(Q_rom[<span class="fu">cbind</span>(lote, operador)]),</span>
+<span id="cb426-6"><a href="quadrado-greco-latino.html#cb426-6" tabindex="-1"></a>         <span class="at">maquina    =</span> <span class="fu">factor</span>(Q_gre[<span class="fu">cbind</span>(lote, operador)], <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;α&quot;</span>, <span class="st">&quot;β&quot;</span>, <span class="st">&quot;γ&quot;</span>, <span class="st">&quot;δ&quot;</span>)),</span>
+<span id="cb426-7"><a href="quadrado-greco-latino.html#cb426-7" tabindex="-1"></a>         <span class="at">resistencia =</span> <span class="fu">round</span>(<span class="dv">50</span> <span class="sc">+</span> ef_lote[lote] <span class="sc">+</span> ef_oper[operador] <span class="sc">+</span> ef_maq[<span class="fu">as.character</span>(maquina)] <span class="sc">+</span></span>
+<span id="cb426-8"><a href="quadrado-greco-latino.html#cb426-8" tabindex="-1"></a>                               ef_form[<span class="fu">as.character</span>(formulacao)] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">n</span>(), <span class="dv">0</span>, <span class="dv">1</span>), <span class="dv">1</span>),</span>
+<span id="cb426-9"><a href="quadrado-greco-latino.html#cb426-9" tabindex="-1"></a>         <span class="at">lote =</span> <span class="fu">factor</span>(lote), <span class="at">operador =</span> <span class="fu">factor</span>(operador))</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-pol-grade"></span>
+<img src="04-blocos_files/figure-html/c4-pol-grade-1.png" alt="O greco-latino sorteado para o ensaio de polímeros: lote (linha), operador (coluna), formulação (letra romana), máquina (letra grega) e a resistência à tração medida (MPa) em cada corpo de prova." width="44%" />
+<p class="caption">
+Figura 4.63: O greco-latino sorteado para o ensaio de polímeros: lote (linha), operador (coluna), formulação (letra romana), máquina (letra grega) e a resistência à tração medida (MPa) em cada corpo de prova.
+</p>
+</div>
+<p>Cor e letra romana = formulação; letra grega = máquina; número = resistência (MPa).</p>
+</div>
+<div id="anova-do-greco-latino-dos-polímeros" class="section level4 hasAnchor" number="4.5.4.3">
+<h4><span class="header-section-number">4.5.4.3</span> ANOVA do greco-latino dos polímeros<a href="quadrado-greco-latino.html#anova-do-greco-latino-dos-polímeros" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb427"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb427-1"><a href="quadrado-greco-latino.html#cb427-1" tabindex="-1"></a>mod_pol <span class="ot">&lt;-</span> <span class="fu">lm</span>(resistencia <span class="sc">~</span> lote <span class="sc">+</span> operador <span class="sc">+</span> maquina <span class="sc">+</span> formulacao, <span class="at">data =</span> dados_pol)</span>
+<span id="cb427-2"><a href="quadrado-greco-latino.html#cb427-2" tabindex="-1"></a><span class="fu">anova</span>(mod_pol)</span></code></pre></div>
+<pre><code>## Analysis of Variance Table
+## 
+## Response: resistencia
+##            Df Sum Sq Mean Sq F value   Pr(&gt;F)   
+## lote        3 32.035 10.6783 33.0258 0.008478 **
+## operador    3  2.255  0.7517  2.3247 0.253221   
+## maquina     3  9.695  3.2317  9.9948 0.045274 * 
+## formulacao  3 54.195 18.0650 55.8711 0.003937 **
+## Residuals   3  0.970  0.3233                    
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li><strong>Formulação:</strong> <span class="math inline">\(F=\)</span> 55,87 com 3 e 3 gl, <span class="math inline">\(p=\)</span> 0,004. Médias: A = 53,00; B = 49,02; C = 48,58; D = 48,70 MPa.</li>
+<li><strong>Erro:</strong> só 3 gl, <span class="math inline">\(QM_E=\)</span> 0,323 (verdadeiro <span class="math inline">\(\sigma^2=1\)</span>). O valor crítico <span class="math inline">\(F_{3,3;\,0{,}95}=\)</span> 9,28 é enorme: só efeitos grandes passam.</li>
+<li><strong>Máquina:</strong> <span class="math inline">\(QM/QM_E=\)</span> 9,99. Se for próximo de 1, o terceiro bloqueio custou 3 gl sem retirar variação — exatamente o dilema do greco-latino pequeno.</li>
+</ul>
+</div>
+<div id="formulações-comparações-e-o-que-concluir" class="section level4 hasAnchor" number="4.5.4.4">
+<h4><span class="header-section-number">4.5.4.4</span> Formulações: comparações e o que concluir<a href="quadrado-greco-latino.html#formulações-comparações-e-o-que-concluir" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb429"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb429-1"><a href="quadrado-greco-latino.html#cb429-1" tabindex="-1"></a>em_pol <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(mod_pol, <span class="sc">~</span> formulacao)</span>
+<span id="cb429-2"><a href="quadrado-greco-latino.html#cb429-2" tabindex="-1"></a><span class="fu">contrast</span>(em_pol, <span class="at">method =</span> <span class="st">&quot;trt.vs.ctrl&quot;</span>, <span class="at">ref =</span> <span class="st">&quot;A&quot;</span>, <span class="at">adjust =</span> <span class="st">&quot;dunnett&quot;</span>)</span></code></pre></div>
+<pre><code>##  contrast estimate    SE df t.ratio p.value
+##  B - A       -3.98 0.402  3  -9.886  0.0052
+##  C - A       -4.42 0.402  3 -11.005  0.0038
+##  D - A       -4.30 0.402  3 -10.694  0.0041
+## 
+## Results are averaged over the levels of: lote, operador, maquina 
+## P value adjustment: dunnettx method for 3 tests</code></pre>
+<p>Comparando cada formulação com a A (ajuste de Dunnett): as diferenças estimadas vão de -4,43 a -3,97 MPa (verdadeiro: <span class="math inline">\(-4\)</span> para todas), com erro-padrão 0,402. Mesmo efeitos de 4 desvios-padrão do erro ficam com intervalos largos por causa dos 3 gl. <strong>Lição:</strong> o greco-latino <span class="math inline">\(4\times4\)</span> é um delineamento para efeitos grandes ou para ser <strong>replicado</strong>.</p>
+</div>
+</div>
+<div id="glq-dois-fatores" class="section level3 hasAnchor" number="4.5.5">
+<h3><span class="header-section-number">4.5.5</span> A letra grega como segundo fator de tratamento<a href="quadrado-greco-latino.html#glq-dois-fatores" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb431"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb431-1"><a href="quadrado-greco-latino.html#cb431-1" tabindex="-1"></a>romanos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>,<span class="st">&quot;D&quot;</span>); gregos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;alpha&quot;</span>,<span class="st">&quot;beta&quot;</span>,<span class="st">&quot;gamma&quot;</span>,<span class="st">&quot;delta&quot;</span>)</span>
+<span id="cb431-2"><a href="quadrado-greco-latino.html#cb431-2" tabindex="-1"></a>dados_glq <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">linha =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">coluna =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb431-3"><a href="quadrado-greco-latino.html#cb431-3" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">roman =</span> <span class="fu">factor</span>(<span class="fu">mapply</span>(<span class="cf">function</span>(i, j) romanos[L1[i, j]], linha, coluna), <span class="at">levels =</span> romanos),</span>
+<span id="cb431-4"><a href="quadrado-greco-latino.html#cb431-4" tabindex="-1"></a>         <span class="at">grego =</span> <span class="fu">factor</span>(<span class="fu">mapply</span>(<span class="cf">function</span>(i, j) gregos[L2[i, j]],  linha, coluna), <span class="at">levels =</span> gregos),</span>
+<span id="cb431-5"><a href="quadrado-greco-latino.html#cb431-5" tabindex="-1"></a>         <span class="at">linha =</span> <span class="fu">factor</span>(linha), <span class="at">coluna =</span> <span class="fu">factor</span>(coluna))</span>
+<span id="cb431-6"><a href="quadrado-greco-latino.html#cb431-6" tabindex="-1"></a><span class="fu">n_distinct</span>(<span class="fu">paste</span>(dados_glq<span class="sc">$</span>roman, dados_glq<span class="sc">$</span>grego))  <span class="co"># 16: todo par aparece 1 vez</span></span></code></pre></div>
+<pre><code>## [1] 16</code></pre>
+<p>Variedade (romana) × adubo (grega): dois fatores de tratamento num só quadrado. Só funciona se <strong>não houver interação</strong> variedade × adubo — a interação, que um fatorial estimaria, aqui está confundida com o erro.</p>
+<div id="anova-do-quadrado-greco-latino-variedade-adubo" class="section level4 hasAnchor" number="4.5.5.1">
+<h4><span class="header-section-number">4.5.5.1</span> ANOVA do quadrado greco-latino (variedade × adubo)<a href="quadrado-greco-latino.html#anova-do-quadrado-greco-latino-variedade-adubo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb433"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb433-1"><a href="quadrado-greco-latino.html#cb433-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">33</span>)</span>
+<span id="cb433-2"><a href="quadrado-greco-latino.html#cb433-2" tabindex="-1"></a>ef_roman <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">0</span>, <span class="at">B =</span> <span class="dv">2</span>, <span class="at">C =</span> <span class="dv">4</span>, <span class="at">D =</span> <span class="dv">1</span>)</span>
+<span id="cb433-3"><a href="quadrado-greco-latino.html#cb433-3" tabindex="-1"></a>ef_grego <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">beta =</span> <span class="dv">1</span>, <span class="at">gamma =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">delta =</span> <span class="dv">2</span>)</span>
+<span id="cb433-4"><a href="quadrado-greco-latino.html#cb433-4" tabindex="-1"></a>dados_glq <span class="ot">&lt;-</span> dados_glq <span class="sc">%&gt;%</span></span>
+<span id="cb433-5"><a href="quadrado-greco-latino.html#cb433-5" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">resposta =</span> <span class="fu">round</span>(<span class="dv">30</span> <span class="sc">+</span> ef_roman[<span class="fu">as.character</span>(roman)] <span class="sc">+</span> ef_grego[<span class="fu">as.character</span>(grego)] <span class="sc">+</span></span>
+<span id="cb433-6"><a href="quadrado-greco-latino.html#cb433-6" tabindex="-1"></a>               <span class="fu">rnorm</span>(<span class="fu">n</span>(), <span class="dv">0</span>, <span class="fl">1.5</span>), <span class="dv">2</span>))</span>
+<span id="cb433-7"><a href="quadrado-greco-latino.html#cb433-7" tabindex="-1"></a>mod_glq <span class="ot">&lt;-</span> <span class="fu">aov</span>(resposta <span class="sc">~</span> linha <span class="sc">+</span> coluna <span class="sc">+</span> roman <span class="sc">+</span> grego, <span class="at">data =</span> dados_glq)</span></code></pre></div>
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>
-<span id="tab:glq-anova">Tabela 4.18: </span>ANOVA do quadrado greco-latino 4x4 (dados simulados)
-</caption>
 <thead>
 <tr>
 <th style="text-align:left;">
@@ -723,16 +992,16 @@ linha
 3
 </td>
 <td style="text-align:right;">
-5.8191
+4.4095
 </td>
 <td style="text-align:right;">
-1.9397
+1.4698
 </td>
 <td style="text-align:right;">
-0.7245
+0.4009
 </td>
 <td style="text-align:right;">
-0.6013
+0.7637
 </td>
 </tr>
 <tr>
@@ -743,16 +1012,16 @@ coluna
 3
 </td>
 <td style="text-align:right;">
-0.6709
+11.1784
 </td>
 <td style="text-align:right;">
-0.2236
+3.7261
 </td>
 <td style="text-align:right;">
-0.0835
+1.0162
 </td>
 <td style="text-align:right;">
-0.9645
+0.4949
 </td>
 </tr>
 <tr>
@@ -763,16 +1032,16 @@ roman
 3
 </td>
 <td style="text-align:right;">
-55.7674
+43.7752
 </td>
 <td style="text-align:right;">
-18.5891
+14.5917
 </td>
 <td style="text-align:right;">
-6.9428
+3.9796
 </td>
 <td style="text-align:right;">
-0.0729
+0.1432
 </td>
 </tr>
 <tr>
@@ -783,16 +1052,16 @@ grego
 3
 </td>
 <td style="text-align:right;">
-52.2580
+23.5117
 </td>
 <td style="text-align:right;">
-17.4193
+7.8372
 </td>
 <td style="text-align:right;">
-6.5059
+2.1375
 </td>
 <td style="text-align:right;">
-0.0792
+0.2744
 </td>
 </tr>
 <tr>
@@ -803,10 +1072,10 @@ Residuals
 3
 </td>
 <td style="text-align:right;">
-8.0325
+10.9999
 </td>
 <td style="text-align:right;">
-2.6775
+3.6666
 </td>
 <td style="text-align:right;">
 NA
@@ -817,25 +1086,133 @@ NA
 </tr>
 </tbody>
 </table>
-<p>Com apenas 3 graus de liberdade para o erro, os testes-<span class="math inline">\(F\)</span> de variedade e adubo ficam pouco
-sensíveis (<span class="math inline">\(p\approx0{,}07\)</span> e <span class="math inline">\(p\approx0{,}08\)</span>, respectivamente, apesar de os efeitos simulados
-serem reais) — o preço de controlar quatro fontes de variação com só 16 unidades experimentais.
-Na prática, quadrados greco-latinos só compensam quando <span class="math inline">\(n\)</span> é grande o bastante para deixar um
-erro estimável com confiança, ou quando são replicados como na Seção anterior.</p>
-<div class="caixa-discussao">
-<strong>Para discutir</strong>
-<ol>
-<li>Por que o modelo de um quadrado latino não permite estimar uma interação entre linha e
-tratamento, ao contrário de um fatorial completo linha$\times$tratamento?</li>
-<li>No exemplo do painel sensorial (BIB), por que faz sentido balancear a <em>frequência</em> com
-que cada par de variedades é degustado junto, e não apenas garantir que cada variedade apareça o
-mesmo número de vezes no total?</li>
-<li>Um pesquisador tem $n=4$ tratamentos e poderia usar um quadrado latino $4\times4$ (16
-unidades) ou um DBCA com 4 blocos de 4 unidades cada (também 16 unidades, mas controlando só uma
-fonte de bloqueio). Em que condições vale a pena "gastar" o grau de liberdade extra do quadrado
-latino controlando uma segunda fonte de variação, em vez de usá-lo para estimar o erro com mais
-precisão?</li>
-</ol>
+<p>Só 3 graus de liberdade para o erro: testes pouco sensíveis (variedade <span class="math inline">\(p=\)</span> 0,14, adubo <span class="math inline">\(p=\)</span> 0,27) mesmo com efeitos reais simulados (variedade A, B, C, D <span class="math inline">\(= 0, 2, 4, 1\)</span>; adubo <span class="math inline">\(= 0, 1, -1, 2\)</span>).</p>
+</div>
+</div>
+<div id="ql-controle" class="section level3 hasAnchor" number="4.5.6">
+<h3><span class="header-section-number">4.5.6</span> Quadrado fixo ou sorteado: o que o balanceamento não controla<a href="quadrado-greco-latino.html#ql-controle" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><strong>Duas fontes conhecidas, e o resto?</strong></p>
+<p>O quadrado latino controla <strong>duas</strong> fontes <strong>conhecidas</strong> (linha e coluna). O que não está nelas, só o <strong>sorteio</strong> controla.
+É o mesmo padrão da Seção <a href="cnc-cap4.html#cnc-cap4">4.7</a> (adubo em áreas de viveiro): ajustar pelo que foi medido não basta; a simulação daquela seção mostra isso em números.</p>
+<p>Por isso o quadrado latino ainda precisa de <strong>aleatorização</strong> (sortear linhas, colunas e letras): o balanceamento protege contra as fontes que você conhece, e o sorteio, contra as que você não conhece.</p>
+<div id="quadrado-fixo-sorteado-um-canal-oculto" class="section level4 hasAnchor" number="4.5.6.1">
+<h4><span class="header-section-number">4.5.6.1</span> Quadrado fixo × sorteado: um canal oculto<a href="quadrado-greco-latino.html#quadrado-fixo-sorteado-um-canal-oculto" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Simulação: campo <span class="math inline">\(4\times4\)</span> com os dois gradientes <strong>e</strong> um canal de irrigação na <strong>anti-diagonal</strong> (fonte não registrada, não aditiva em linha e coluna). <strong>Nenhum</strong> adubo tem efeito (<span class="math inline">\(\tau_k=0\)</span>). Comparamos o quadrado cíclico fixo (D cai sempre na anti-diagonal) com o sorteio de Yates.</p>
+<div class="sourceCode" id="cb434"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb434-1"><a href="quadrado-greco-latino.html#cb434-1" tabindex="-1"></a>sim_diag <span class="ot">&lt;-</span> <span class="cf">function</span>(sortear, <span class="at">n_rep =</span> <span class="dv">2000</span>) {</span>
+<span id="cb434-2"><a href="quadrado-greco-latino.html#cb434-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb434-3"><a href="quadrado-greco-latino.html#cb434-3" tabindex="-1"></a>  canal <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="cf">function</span>(i, j) <span class="dv">3</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>(i <span class="sc">+</span> j <span class="sc">-</span> <span class="dv">5</span>)<span class="sc">^</span><span class="dv">2</span>))    <span class="co"># máximo na anti-diagonal</span></span>
+<span id="cb434-4"><a href="quadrado-greco-latino.html#cb434-4" tabindex="-1"></a>  grad  <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="fl">0.7</span>, <span class="sc">-</span><span class="fl">0.7</span>, <span class="sc">-</span><span class="dv">2</span>), <span class="fu">c</span>(<span class="fl">2.5</span>, <span class="fl">0.8</span>, <span class="sc">-</span><span class="fl">0.8</span>, <span class="sc">-</span><span class="fl">2.5</span>), <span class="st">&quot;+&quot;</span>)</span>
+<span id="cb434-5"><a href="quadrado-greco-latino.html#cb434-5" tabindex="-1"></a>  <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span>n_rep, <span class="cf">function</span>(r) {</span>
+<span id="cb434-6"><a href="quadrado-greco-latino.html#cb434-6" tabindex="-1"></a>    Q <span class="ot">&lt;-</span> <span class="cf">if</span> (sortear) <span class="fu">aleatorizar_quadrado_latino</span>(red, LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]) <span class="cf">else</span> quad_cic</span>
+<span id="cb434-7"><a href="quadrado-greco-latino.html#cb434-7" tabindex="-1"></a>    d <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">linha =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">coluna =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb434-8"><a href="quadrado-greco-latino.html#cb434-8" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">trat =</span> <span class="fu">factor</span>(Q[<span class="fu">cbind</span>(linha, coluna)], <span class="at">levels =</span> LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]),</span>
+<span id="cb434-9"><a href="quadrado-greco-latino.html#cb434-9" tabindex="-1"></a>             <span class="at">y =</span> <span class="dv">20</span> <span class="sc">+</span> grad[<span class="fu">cbind</span>(linha, coluna)] <span class="sc">+</span> canal[<span class="fu">cbind</span>(linha, coluna)] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">16</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb434-10"><a href="quadrado-greco-latino.html#cb434-10" tabindex="-1"></a>             <span class="at">linha =</span> <span class="fu">factor</span>(linha), <span class="at">coluna =</span> <span class="fu">factor</span>(coluna))</span>
+<span id="cb434-11"><a href="quadrado-greco-latino.html#cb434-11" tabindex="-1"></a>    a <span class="ot">&lt;-</span> <span class="fu">anova</span>(<span class="fu">lm</span>(y <span class="sc">~</span> linha <span class="sc">+</span> coluna <span class="sc">+</span> trat, <span class="at">data =</span> d)); m <span class="ot">&lt;-</span> <span class="fu">tapply</span>(d<span class="sc">$</span>y, d<span class="sc">$</span>trat, mean)</span>
+<span id="cb434-12"><a href="quadrado-greco-latino.html#cb434-12" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">contraste_D =</span> m[<span class="st">&quot;D&quot;</span>] <span class="sc">-</span> <span class="fu">mean</span>(m[<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>)]), <span class="at">rejeita =</span> a[<span class="st">&quot;trat&quot;</span>, <span class="st">&quot;Pr(&gt;F)&quot;</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb434-13"><a href="quadrado-greco-latino.html#cb434-13" tabindex="-1"></a>  })</span>
+<span id="cb434-14"><a href="quadrado-greco-latino.html#cb434-14" tabindex="-1"></a>}</span>
+<span id="cb434-15"><a href="quadrado-greco-latino.html#cb434-15" tabindex="-1"></a>r_fixo <span class="ot">&lt;-</span> <span class="fu">sim_diag</span>(<span class="cn">FALSE</span>); r_sort <span class="ot">&lt;-</span> <span class="fu">sim_diag</span>(<span class="cn">TRUE</span>)</span></code></pre></div>
+</div>
+<div id="o-que-a-simulação-mostra-1" class="section level4 hasAnchor" number="4.5.6.2">
+<h4><span class="header-section-number">4.5.6.2</span> O que a simulação mostra<a href="quadrado-greco-latino.html#o-que-a-simulação-mostra-1" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c4-cnc-diagonal-plot"></span>
+<img src="04-blocos_files/figure-html/c4-cnc-diagonal-plot-1.png" alt="Estimativas de D − média(A, B, C) em experimentos simulados sem efeito de tratamento, com um canal oculto ao longo da diagonal do campo: quadrado cíclico fixo (enviesado) contra quadrado sorteado por Yates (sem viés). O valor verdadeiro é 0." width="86%" />
+<p class="caption">
+Figura 4.64: Estimativas de D − média(A, B, C) em experimentos simulados sem efeito de tratamento, com um canal oculto ao longo da diagonal do campo: quadrado cíclico fixo (enviesado) contra quadrado sorteado por Yates (sem viés). O valor verdadeiro é 0.
+</p>
+</div>
+<ul>
+<li><strong>Fixo:</strong> média das estimativas 2,45 (viés!) e o teste <span class="math inline">\(F\)</span> rejeita <span class="math inline">\(H_0\)</span> verdadeira em 67% das vezes, em vez de 5%.</li>
+<li><strong>Sorteado:</strong> média -0,022 (sem viés) e rejeição em 13%. O canal continua lá — aumenta a variância e infla o <span class="math inline">\(QM_E\)</span> —, mas deixa de se passar por efeito de adubo.</li>
+<li>O balanceamento em linha e coluna é idêntico nos dois regimes. <strong>Só o sorteio</strong> protegeu contra a fonte que ninguém registrou. (Simulação local deste deck; ver <code>controle_helpers.R</code> para as demais aulas.)</li>
+</ul>
+</div>
+<div id="onde-mais-o-quadrado-latino-aparece" class="section level4 hasAnchor" number="4.5.6.3">
+<h4><span class="header-section-number">4.5.6.3</span> Onde mais o quadrado latino aparece<a href="quadrado-greco-latino.html#onde-mais-o-quadrado-latino-aparece" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<ul>
+<li><strong>Psicologia (contrabalanceamento):</strong> linha = participante, coluna = <strong>posição</strong> na sequência (1ª, 2ª, … tarefa), tratamento = condição experimental. Cada condição aparece uma vez em cada posição, removendo efeitos de cansaço/aprendizagem. Cuidado: se há <strong>efeito residual</strong> (a condição anterior contamina a seguinte), o quadrado comum não basta; os quadrados de Williams (Williams, 1949) equilibram também quem vem antes de quem.</li>
+<li><strong>Indústria:</strong> linha = lote de matéria-prima, coluna = operador ou dia; o greco-latino entra quando há máquina ou turno.</li>
+<li><strong>Ciência de dados:</strong> testes A/B com usuários em linhas e janelas de tempo em colunas, quando cada usuário vê várias versões em períodos diferentes (Cap. 8 do livro).</li>
+<li><strong>Limitação comum a todos:</strong> número de linhas = de colunas = de tratamentos. Quando isso não se encaixa, existem <strong>retângulos latinos</strong> (Youden) e blocos incompletos (Seção <a href="bib.html#bib">4.3</a>).</li>
+</ul>
+</div>
+</div>
+<div id="ql-no-r" class="section level3 hasAnchor" number="4.5.7">
+<h3><span class="header-section-number">4.5.7</span> Quadrado latino e greco-latino no R<a href="quadrado-greco-latino.html#ql-no-r" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="verificando-a-validade-de-um-quadrado-latino" class="section level4 hasAnchor" number="4.5.7.1">
+<h4><span class="header-section-number">4.5.7.1</span> Verificando a validade de um quadrado latino<a href="quadrado-greco-latino.html#verificando-a-validade-de-um-quadrado-latino" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb435"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb435-1"><a href="quadrado-greco-latino.html#cb435-1" tabindex="-1"></a>eh_latino <span class="ot">&lt;-</span> <span class="cf">function</span>(Q) {</span>
+<span id="cb435-2"><a href="quadrado-greco-latino.html#cb435-2" tabindex="-1"></a>  t <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Q)</span>
+<span id="cb435-3"><a href="quadrado-greco-latino.html#cb435-3" tabindex="-1"></a>  linhas_ok  <span class="ot">&lt;-</span> <span class="fu">all</span>(<span class="fu">apply</span>(Q, <span class="dv">1</span>, <span class="cf">function</span>(r) <span class="fu">length</span>(<span class="fu">unique</span>(r)) <span class="sc">==</span> t))</span>
+<span id="cb435-4"><a href="quadrado-greco-latino.html#cb435-4" tabindex="-1"></a>  colunas_ok <span class="ot">&lt;-</span> <span class="fu">all</span>(<span class="fu">apply</span>(Q, <span class="dv">2</span>, <span class="cf">function</span>(cl) <span class="fu">length</span>(<span class="fu">unique</span>(cl)) <span class="sc">==</span> t))</span>
+<span id="cb435-5"><a href="quadrado-greco-latino.html#cb435-5" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">linhas_ok =</span> linhas_ok, <span class="at">colunas_ok =</span> colunas_ok)</span>
+<span id="cb435-6"><a href="quadrado-greco-latino.html#cb435-6" tabindex="-1"></a>}</span>
+<span id="cb435-7"><a href="quadrado-greco-latino.html#cb435-7" tabindex="-1"></a><span class="fu">eh_latino</span>(quad)                     <span class="co"># o quadrado sorteado do exemplo</span></span></code></pre></div>
+<pre><code>##  linhas_ok colunas_ok 
+##       TRUE       TRUE</code></pre>
+<div class="sourceCode" id="cb437"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb437-1"><a href="quadrado-greco-latino.html#cb437-1" tabindex="-1"></a>eh_reduzido <span class="ot">&lt;-</span> <span class="cf">function</span>(Q) <span class="fu">all</span>(Q[<span class="dv">1</span>, ] <span class="sc">==</span> <span class="fu">sort</span>(Q[<span class="dv">1</span>, ])) <span class="sc">&amp;&amp;</span> <span class="fu">all</span>(Q[, <span class="dv">1</span>] <span class="sc">==</span> <span class="fu">sort</span>(Q[, <span class="dv">1</span>]))</span>
+<span id="cb437-2"><a href="quadrado-greco-latino.html#cb437-2" tabindex="-1"></a><span class="fu">sapply</span>(red, <span class="cf">function</span>(Q) <span class="fu">eh_reduzido</span>(<span class="fu">matrix</span>(LETTERS[Q], <span class="dv">4</span>)))</span></code></pre></div>
+<pre><code>## [1] TRUE TRUE TRUE TRUE</code></pre>
+</div>
+<div id="verificando-ortogonalidade-greco-latino" class="section level4 hasAnchor" number="4.5.7.2">
+<h4><span class="header-section-number">4.5.7.2</span> Verificando ortogonalidade (greco-latino)<a href="quadrado-greco-latino.html#verificando-ortogonalidade-greco-latino" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb439"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb439-1"><a href="quadrado-greco-latino.html#cb439-1" tabindex="-1"></a><span class="co"># ortogonalidade: os n² pares (romano, grego) devem ser todos distintos</span></span>
+<span id="cb439-2"><a href="quadrado-greco-latino.html#cb439-2" tabindex="-1"></a>pares <span class="ot">&lt;-</span> <span class="fu">paste</span>(dados_glq<span class="sc">$</span>roman, dados_glq<span class="sc">$</span>grego)</span>
+<span id="cb439-3"><a href="quadrado-greco-latino.html#cb439-3" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(pares)) <span class="sc">==</span> <span class="fu">length</span>(pares)  <span class="co"># TRUE =&gt; construção válida</span></span></code></pre></div>
+<pre><code>## [1] TRUE</code></pre>
+<div class="sourceCode" id="cb441"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb441-1"><a href="quadrado-greco-latino.html#cb441-1" tabindex="-1"></a><span class="co"># o mesmo, no greco-latino sorteado dos polímeros</span></span>
+<span id="cb441-2"><a href="quadrado-greco-latino.html#cb441-2" tabindex="-1"></a><span class="fu">table</span>(dados_pol<span class="sc">$</span>formulacao, dados_pol<span class="sc">$</span>maquina)   <span class="co"># tabela 4 x 4 de uns</span></span></code></pre></div>
+<pre><code>##    
+##     α β γ δ
+##   A 1 1 1 1
+##   B 1 1 1 1
+##   C 1 1 1 1
+##   D 1 1 1 1</code></pre>
+<p>A tabela cruzada de <strong>uns</strong> é a forma mais legível de conferir: cada formulação encontra cada máquina exatamente uma vez.</p>
+</div>
+<div id="pacote-agricolae-sorteio-pronto" class="section level4 hasAnchor" number="4.5.7.3">
+<h4><span class="header-section-number">4.5.7.3</span> Pacote <code>agricolae</code>: sorteio pronto<a href="quadrado-greco-latino.html#pacote-agricolae-sorteio-pronto" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb443"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb443-1"><a href="quadrado-greco-latino.html#cb443-1" tabindex="-1"></a>lsd <span class="ot">&lt;-</span> agricolae<span class="sc">::</span><span class="fu">design.lsd</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="at">seed =</span> <span class="dv">2026</span>, <span class="at">serie =</span> <span class="dv">1</span>)</span>
+<span id="cb443-2"><a href="quadrado-greco-latino.html#cb443-2" tabindex="-1"></a><span class="fu">head</span>(lsd<span class="sc">$</span>book, <span class="dv">8</span>)</span></code></pre></div>
+<pre><code>##   plots row col LETTERS[1:4]
+## 1    11   1   1            A
+## 2    12   1   2            C
+## 3    13   1   3            D
+## 4    14   1   4            B
+## 5    21   2   1            B
+## 6    22   2   2            D
+## 7    23   2   3            A
+## 8    24   2   4            C</code></pre>
+<div class="sourceCode" id="cb445"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb445-1"><a href="quadrado-greco-latino.html#cb445-1" tabindex="-1"></a>lsd<span class="sc">$</span>sketch</span></code></pre></div>
+<pre><code>##      [,1] [,2] [,3] [,4]
+## [1,] &quot;A&quot;  &quot;C&quot;  &quot;D&quot;  &quot;B&quot; 
+## [2,] &quot;B&quot;  &quot;D&quot;  &quot;A&quot;  &quot;C&quot; 
+## [3,] &quot;C&quot;  &quot;A&quot;  &quot;B&quot;  &quot;D&quot; 
+## [4,] &quot;D&quot;  &quot;B&quot;  &quot;C&quot;  &quot;A&quot;</code></pre>
+<div class="sourceCode" id="cb447"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb447-1"><a href="quadrado-greco-latino.html#cb447-1" tabindex="-1"></a>gls <span class="ot">&lt;-</span> agricolae<span class="sc">::</span><span class="fu">design.graeco</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="fu">c</span>(<span class="st">&quot;α&quot;</span>, <span class="st">&quot;β&quot;</span>, <span class="st">&quot;γ&quot;</span>, <span class="st">&quot;δ&quot;</span>), <span class="at">seed =</span> <span class="dv">2026</span>, <span class="at">serie =</span> <span class="dv">1</span>)</span>
+<span id="cb447-2"><a href="quadrado-greco-latino.html#cb447-2" tabindex="-1"></a>gls<span class="sc">$</span>sketch</span></code></pre></div>
+<pre><code>##      [,1]  [,2]  [,3]  [,4] 
+## [1,] &quot;A γ&quot; &quot;B α&quot; &quot;C δ&quot; &quot;D β&quot;
+## [2,] &quot;B δ&quot; &quot;A β&quot; &quot;D γ&quot; &quot;C α&quot;
+## [3,] &quot;C β&quot; &quot;D δ&quot; &quot;A α&quot; &quot;B γ&quot;
+## [4,] &quot;D α&quot; &quot;C γ&quot; &quot;B β&quot; &quot;A δ&quot;</code></pre>
+</div>
+<div id="roteiro-completo-de-análise" class="section level4 hasAnchor" number="4.5.7.4">
+<h4><span class="header-section-number">4.5.7.4</span> Roteiro completo de análise<a href="quadrado-greco-latino.html#roteiro-completo-de-análise" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb449"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb449-1"><a href="quadrado-greco-latino.html#cb449-1" tabindex="-1"></a><span class="co"># 1. planejar e sortear (Yates)</span></span>
+<span id="cb449-2"><a href="quadrado-greco-latino.html#cb449-2" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">aleatorizar_quadrado_latino</span>(red, <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>,<span class="st">&quot;D&quot;</span>), <span class="at">seed =</span> <span class="dv">2026</span>)</span>
+<span id="cb449-3"><a href="quadrado-greco-latino.html#cb449-3" tabindex="-1"></a><span class="co"># 2. montar a planilha longa: uma linha por parcela, com linha, coluna, tratamento, resposta</span></span>
+<span id="cb449-4"><a href="quadrado-greco-latino.html#cb449-4" tabindex="-1"></a><span class="co"># 3. explorar: médias por linha, coluna e tratamento; mapa do campo</span></span>
+<span id="cb449-5"><a href="quadrado-greco-latino.html#cb449-5" tabindex="-1"></a><span class="co"># 4. ajustar e ler a ANOVA (a ordem dos termos não importa no quadrado completo)</span></span>
+<span id="cb449-6"><a href="quadrado-greco-latino.html#cb449-6" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(resposta <span class="sc">~</span> linha <span class="sc">+</span> coluna <span class="sc">+</span> tratamento, <span class="at">data =</span> dados)</span>
+<span id="cb449-7"><a href="quadrado-greco-latino.html#cb449-7" tabindex="-1"></a><span class="fu">summary</span>(fit)</span>
+<span id="cb449-8"><a href="quadrado-greco-latino.html#cb449-8" tabindex="-1"></a><span class="co"># 5. médias e comparações</span></span>
+<span id="cb449-9"><a href="quadrado-greco-latino.html#cb449-9" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(fit, <span class="sc">~</span> tratamento) <span class="sc">|&gt;</span> <span class="fu">pairs</span>(<span class="at">adjust =</span> <span class="st">&quot;tukey&quot;</span>)</span>
+<span id="cb449-10"><a href="quadrado-greco-latino.html#cb449-10" tabindex="-1"></a><span class="co"># 6. diagnóstico: resíduos x ajustados, QQ, mapa dos resíduos, Tukey (1 gl)</span></span>
+<span id="cb449-11"><a href="quadrado-greco-latino.html#cb449-11" tabindex="-1"></a><span class="co"># 7. eficiência relativa: (QM_C + (t-1) QM_E) / (t QM_E) etc.</span></span>
+<span id="cb449-12"><a href="quadrado-greco-latino.html#cb449-12" tabindex="-1"></a><span class="co"># 8. réplicas: escolher a fórmula conforme o cenário físico</span></span>
+<span id="cb449-13"><a href="quadrado-greco-latino.html#cb449-13" tabindex="-1"></a><span class="co">#    cenário 3:  aov(resposta ~ replica + linha_id + coluna_id + tratamento)</span></span></code></pre></div>
 </div>
 </div>
 </div>

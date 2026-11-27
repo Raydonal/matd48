@@ -6,6 +6,8 @@ output:
   xaringan::moon_reader:
     css: ["default", "metropolis", "metropolis-fonts", "assets/custom-styles.css"]
     lib_dir: libs
+    includes:
+      after_body: [assets/widgets-resize.html, assets/zoom-slides.html]
     nature:
       highlightStyle: github
       highlightLines: true
@@ -22,9 +24,17 @@ suppressPackageStartupMessages({
   library(tidyverse)
   library(kableExtra)
   library(broom)
+  library(emmeans)
 })
 source("../Livro/controle_helpers.R")   # fio condutor: controlado x não controlado (Bloco 3)
+source("../Livro/hasse_helpers.R")      # diagramas de Hasse coloridos
 options(cnc.slide = TRUE)                # legenda dos gráficos em cima, numa linha
+
+# formatação de números na prosa (vírgula decimal)
+n2 <- function(x, d = 2) formatC(x, format = "f", digits = d, decimal.mark = ",")
+pv <- function(p, d = 3) ifelse(p < 0.001, "< 0,001", formatC(p, format = "f", digits = d, decimal.mark = ","))
+pal3 <- c("#2a78d6", "#eb6834", "#1baf7a")
+pal4 <- c("#2a78d6", "#eb6834", "#1baf7a", "#8b2e6e")
 ```
 
 class: inverse, center, middle
@@ -32,6 +42,32 @@ class: inverse, center, middle
 # Aula 10 — Teste de Friedman e Blocos Incompletos Balanceados
 
 ### Teoria · Aplicação · Discussão · Uso do R
+
+---
+
+## Roteiro da aula
+
+.pull-left[
+**Parte A — Teste de Friedman**
+
+1. Quando a ANOVA (análise de variância) do DBCA (delineamento em blocos completos aleatorizados) não serve
+2. Postos **dentro** do bloco e a hipótese nula em resultados potenciais
+3. A estatística, passo a passo, com empates
+4. Qui-quadrado × distribuição exata (permutação)
+5. Pós-teste de Nemenyi e a diferença crítica
+6. Friedman × ANOVA nos mesmos dados
+]
+
+.pull-right[
+**Parte B — Blocos incompletos balanceados (BIB)**
+
+1. Por que o bloco às vezes não cabe todos os tratamentos
+2. Parâmetros $(t, b, r, k, \lambda)$, identidades e a desigualdade de Fisher
+3. Matriz de incidência e construção (combinações, plano de Fano)
+4. Análise intrabloco: $Q_i$, $\hat\tau_i$, SQ ajustada
+5. Médias ajustadas × brutas e eficiência
+6. Por que o Hasse "cruzado" não vale aqui
+]
 
 ---
 
@@ -48,15 +84,25 @@ class: inverse, center, middle
 
 Sem esse planejamento, um bloco incompleto é só um conjunto de comparações desiguais: alguns pares se comparam muito, outros nunca.
 
+--
+
+**O que nenhum dos dois controla sozinho:** efeitos de período e de *carryover* (o resíduo de uma técnica sobre a seguinte). Contra eles o remédio é o *washout* e, na Aula 11, o quadrado latino, que bloqueia também a posição na sequência.
+
+---
+
+class: inverse, center, middle
+
+# Parte A — Teste de Friedman
+
 ---
 
 ## Quando o DBCA (blocos completos aleatorizados) não serve
 
 O DBCA assume $\varepsilon_{ij}\sim N(0,\sigma^2)$. Isso fica implausível quando:
 
-- a resposta é ordinal (ranking, escala Likert);
-- há poucos blocos e distribuição muito assimétrica;
-- há valores extremos que dominam a soma de quadrados.
+- a resposta é **ordinal** (ranking, escala Likert): "4" não está a uma distância bem definida de "3";
+- há **poucos blocos** e distribuição muito **assimétrica**: o teorema central do limite ainda não ajudou;
+- há **valores extremos** (um erro de digitação, um paciente atípico) que dominam a soma de quadrados.
 
 --
 
@@ -64,7 +110,111 @@ O **teste de Friedman** (Friedman, 1937) troca a suposição de normalidade por 
 mais fraca: sob $H_0$, qualquer ordenação dos $t$ tratamentos dentro de um bloco é igualmente
 provável.
 
-Especialmente natural quando **bloco = sujeito** em medidas repetidas.
+Especialmente natural quando **bloco = sujeito** em medidas repetidas: cada pessoa é comparada
+**consigo mesma**, e só a ordem das suas respostas importa.
+
+---
+
+## Intuição: um único valor errado derruba a ANOVA
+
+```{r outlier-dados, include=FALSE}
+set.seed(5)
+b_o <- 8
+m_o <- round(outer(rnorm(b_o, 20, 4), c(0, 1, 2), "+") +
+               matrix(rnorm(3 * b_o, 0, 0.4), b_o), 1)
+colnames(m_o) <- c("A", "B", "C")
+m_o2 <- m_o; m_o2[3, "A"] <- m_o2[3, "A"] + 25        # um erro de digitação no bloco 3
+testa <- function(m) {
+  d <- tibble(y = c(m), trat = factor(rep(colnames(m), each = nrow(m))),
+              bloco = factor(rep(seq_len(nrow(m)), ncol(m))))
+  a <- anova(lm(y ~ bloco + trat, data = d)); fr <- friedman.test(m)
+  c(F = a["trat", "F value"], pF = a["trat", "Pr(>F)"],
+    Fr = unname(fr$statistic), pFr = fr$p.value)
+}
+o1 <- testa(m_o); o2 <- testa(m_o2)
+perfis_o <- bind_rows(
+  as_tibble(m_o) %>% mutate(bloco = row_number(), cenario = "Dados corretos"),
+  as_tibble(m_o2) %>% mutate(bloco = row_number(), cenario = "Bloco 3: A digitado +25")) %>%
+  pivot_longer(A:C, names_to = "trat", values_to = "y") %>%
+  mutate(cenario = fct_inorder(cenario))
+```
+
+.pull-left[
+```{r outlier-fig, echo=FALSE, fig.width=5.2, fig.height=4.3}
+ggplot(perfis_o, aes(trat, y, group = bloco)) +
+  geom_line(color = "grey60") +
+  geom_point(aes(color = bloco == 3), size = 2.2) +
+  scale_color_manual(values = c(`FALSE` = "grey30", `TRUE` = "#d62728"), guide = "none") +
+  facet_wrap(~ cenario) +
+  labs(x = "Tratamento", y = "Resposta") +
+  theme_minimal(base_size = 13)
+```
+]
+
+.pull-right[
+8 blocos, 3 tratamentos; em **todos** os blocos a ordem é A < B < C.
+
+| | ANOVA do DBCA | Friedman |
+|---|---|---|
+| correto | $p$ = `r pv(o1["pF"])` | $p$ = `r pv(o1["pFr"])` |
+| com erro | $p$ = `r pv(o2["pF"])` | $p$ = `r pv(o2["pFr"])` |
+
+Um único valor errado (linha vermelha) infla a SQ (soma de quadrados) do erro e a ANOVA perde
+o efeito ($F$ cai de `r n2(o1["F"], 1)` para `r n2(o2["F"], 2)`). No Friedman, o valor errado
+só troca a ordem **dentro do bloco 3**: ele conta como "A é o maior", não como "A é 25 unidades
+maior".
+]
+
+---
+
+## A ideia: substituir valores por postos **dentro** de cada bloco
+
+```{r outlier-postos, echo=FALSE}
+pos_o2 <- t(apply(m_o2, 1, rank))
+tibble(Bloco = 1:b_o) %>%
+  bind_cols(as_tibble(m_o2)) %>%
+  bind_cols(as_tibble(pos_o2, .name_repair = ~ paste("posto", c("A", "B", "C")))) %>%
+  kable(format = "html", align = "c") %>%
+  kable_styling(font_size = 15, full_width = FALSE) %>%
+  row_spec(3, background = "#fde2e2")
+```
+
+- Cada linha vira uma **permutação** de $1, 2, 3$: o nível do bloco (blocos 2 e 5 respondem ~26, os outros ~17–20) desaparece **por construção** — a soma dos postos de toda linha é $t(t+1)/2 = 6$.
+- O valor extremo do bloco 3 vira apenas um "3" no lugar de um "1".
+
+---
+
+## A hipótese nula em resultados potenciais
+
+Para o bloco $j$ (um paciente), sejam $Y_j(1), \dots, Y_j(t)$ as respostas **potenciais** sob cada um dos $t$ tratamentos. O sorteio decide qual tratamento ocupa cada posição (sessão) do bloco.
+
+--
+
+**$H_0$ "afiada" de Fisher:** $Y_j(1) = Y_j(2) = \cdots = Y_j(t)$ para **todo** bloco $j$ — o tratamento não muda nada em ninguém.
+
+Sob ela, o vetor de respostas do bloco é fixo; o sorteio só troca os **rótulos**. Então a atribuição dos postos $1,\dots,t$ aos tratamentos é uma das $t!$ permutações, **todas igualmente prováveis**, e independente entre blocos. A distribuição nula do teste vem do **sorteio**, não de um modelo para os erros.
+
+--
+
+**$H_0$ distribucional (mais fraca):** dentro de cada bloco, $(Y_{1j},\dots,Y_{tj})$ é **permutável** — as $t$ distribuições $F_{1j}=\cdots=F_{tj}$ coincidem. A alternativa de interesse é de **deslocamento**: algum tratamento tende a produzir respostas maiores que outro.
+
+---
+
+## Como os postos se comportam sob $H_0$
+
+Seja $r_{ij}$ o posto do tratamento $i$ no bloco $j$. Sob $H_0$, $r_{ij}$ é uniforme em $\{1,\dots,t\}$:
+
+$$E(r_{ij}) = \frac{t+1}{2}, \qquad \mathrm{Var}(r_{ij}) = \frac{t^2-1}{12}, \qquad \mathrm{Cov}(r_{ij}, r_{i'j}) = -\frac{t+1}{12}\ (i\neq i').$$
+
+A covariância sai de $\mathrm{Var}\big(\sum_i r_{ij}\big) = 0$ (a soma da linha é fixa): $t\,\mathrm{Var} + t(t-1)\,\mathrm{Cov} = 0$.
+
+--
+
+Somando nos $b$ blocos independentes, para $R_i = \sum_j r_{ij}$:
+
+$$E(R_i) = \frac{b(t+1)}{2}, \qquad \mathrm{Var}(R_i) = \frac{b(t^2-1)}{12}, \qquad \mathrm{Var}(R_i - R_{i'}) = \frac{b\,t(t+1)}{6}.$$
+
+A última é a base do pós-teste de Nemenyi; as duas primeiras, da estatística de Friedman.
 
 ---
 
@@ -73,24 +223,141 @@ Especialmente natural quando **bloco = sujeito** em medidas repetidas.
 Dentro de cada bloco $j$, atribua postos $1,\dots,t$ às $t$ respostas. Sejam
 $R_i=\sum_j \text{posto}(Y_{ij})$ as somas de posto por tratamento.
 
-$$F_r = \frac{12}{bt(t+1)}\sum_{i=1}^t R_i^2 - 3b(t+1)$$
+$$F_r = \frac{12}{bt(t+1)}\sum_{i=1}^t \Big(R_i - \frac{b(t+1)}{2}\Big)^2 = \frac{12}{bt(t+1)}\sum_{i=1}^t R_i^2 - 3b(t+1)$$
 
-Sob $H_0$, $F_r \overset{aprox}{\sim} \chi^2_{t-1}$.
+--
+
+**De onde vem o 12/(bt(t+1)).** Padronizando cada $R_i$ pela sua variância, $\sum_i (R_i - E R_i)^2 / \mathrm{Var}(R_i)$ teria esperança $t$; mas os $R_i$ somam uma constante (perde-se 1 grau de liberdade, gl), e o fator $(t-1)/t$ corrige isso: $\frac{12}{b(t^2-1)}\cdot\frac{t-1}{t} = \frac{12}{bt(t+1)}$.
+
+Sob $H_0$, pelo teorema central do limite aplicado aos $b$ blocos independentes, $F_r \overset{aprox}{\sim} \chi^2_{t-1}$.
 
 --
 
 Preço da robustez: quando a normalidade **de fato** vale, o teste de Friedman é menos sensível que
-a ANOVA (análise de variância) do DBCA — ele usa só a ordem das respostas dentro de cada bloco, não seus valores exatos.
+a ANOVA do DBCA — ele usa só a ordem das respostas dentro de cada bloco, não seus valores exatos.
+A eficiência relativa assintótica é $0{,}955\,t/(t+1)$: cerca de 72% com $t=3$, 76% com $t=4$.
+
+---
+
+## Empates: postos médios e a correção $C$
+
+Respostas iguais no mesmo bloco recebem o **posto médio** (dois empatados nos postos 1 e 2 recebem 1,5 cada). Isso **reduz** a variância dos postos, e $F_r$ sem correção fica pequeno demais (conservador).
+
+Se o bloco $j$ tem grupos de empate de tamanhos $\tau_{j1}, \tau_{j2}, \dots$:
+
+$$C = 1 - \frac{\sum_j \sum_g (\tau_{jg}^3 - \tau_{jg})}{b\,t\,(t^2 - 1)}, \qquad F_r^{*} = \frac{F_r}{C}.$$
+
+- Sem empates, $C = 1$.
+- Um par empatado num bloco contribui $2^3 - 2 = 6$ ao numerador.
+- É exatamente o que `friedman.test()` calcula; em escala Likert, com muitos empates, a correção pode mudar bastante o valor.
+
+---
+
+## Qui-quadrado × distribuição exata
+
+Para $b$ pequeno a distribuição de $F_r$ é **discreta** e o qui-quadrado pode errar. Com $t=3$ e $b=4$ há só $6^4 = 1296$ configurações de postos igualmente prováveis: dá para enumerar todas.
+
+```{r friedman-exata, echo=FALSE, fig.width=9, fig.height=3.3}
+perms3 <- rbind(c(1,2,3), c(1,3,2), c(2,1,3), c(2,3,1), c(3,1,2), c(3,2,1))
+idx <- expand.grid(rep(list(1:6), 4))
+Fr_ex <- apply(idx, 1, function(ii) {
+  R <- colSums(perms3[ii, ]); 12 / (4 * 3 * 4) * sum(R^2) - 3 * 4 * 4
+})
+dist_ex <- tibble(Fr = round(Fr_ex, 3)) %>% count(Fr) %>% mutate(prob = n / sum(n))
+p_ex_6.5 <- mean(Fr_ex >= 6.5 - 1e-9); p_chi_6.5 <- pchisq(6.5, 2, lower.tail = FALSE)
+p_ex_8 <- mean(Fr_ex >= 8 - 1e-9);     p_chi_8 <- pchisq(8, 2, lower.tail = FALSE)
+ggplot(dist_ex, aes(Fr, prob)) +
+  geom_col(width = 0.18, fill = "#2a78d6") +
+  stat_function(fun = function(x) dchisq(x, 2) * 0.5, color = "#d62728", linewidth = 1, xlim = c(0.05, 9)) +
+  labs(x = expression(F[r]~"(t = 3, b = 4)"), y = "Probabilidade exata",
+       caption = "Barras: distribuição exata por enumeração.  Curva vermelha: densidade qui-quadrado com 2 gl (escalada pela largura 0,5 entre valores possíveis).") +
+  theme_minimal(base_size = 12)
+```
+
+$P(F_r \ge 6{,}5)$: exata = `r n2(p_ex_6.5, 3)`, qui-quadrado = `r n2(p_chi_6.5, 3)`. $P(F_r \ge 8)$: exata = `r n2(p_ex_8, 3)`, qui-quadrado = `r n2(p_chi_8, 3)`. Com poucos blocos, prefira a distribuição exata ou a de **permutação** (sorteando de novo a ordem dentro de cada bloco), que é a própria distribuição de aleatorização.
+
+---
+
+## E se Friedman rejeitasse $H_0$? O pós-teste de Nemenyi
+
+Friedman diz *que* há diferença, não *onde* — o mesmo problema do teste $F$ da ANOVA (Aula 07). O
+pós-teste padrão para postos em blocos é o de **Nemenyi (1963)**: com $\bar R_i$ o posto **médio** do tratamento $i$ nos $b$ blocos, dois tratamentos diferem se
+
+$$|\bar R_i - \bar R_j| > \underbrace{\frac{q_\alpha}{\sqrt2}}_{\text{amplitude studentizada}} \sqrt{\frac{t(t+1)}{6b}} \;=\; \text{DC}\ (\text{diferença crítica}).$$
+
+--
+
+**De onde vem a DC.** Do slide anterior, $\mathrm{Var}(\bar R_i - \bar R_j) = t(t+1)/(6b)$. Para $b$ moderado, as $t$ médias de postos se comportam como $t$ normais; a maior diferença entre elas, dividida pelo desvio-padrão de **uma** média, segue a amplitude studentizada $q_{\alpha;\,t,\infty}$ (a mesma do Tukey, com gl infinitos porque a variância é conhecida sob $H_0$). O $\sqrt2$ converte o desvio-padrão da diferença no de uma média.
+
+- A DC **não depende dos dados**, só de $t$, $b$ e $\alpha$: dá para calcular antes do experimento.
+- Ela cai com $\sqrt b$: dobrar o número de blocos reduz a DC em cerca de 29%.
+
+---
+
+## Nemenyi: cuidados
+
+**Cuidado, não é automático**: a distância crítica de Nemenyi vem de uma aproximação diferente da
+usada no próprio teste de Friedman — em amostras pequenas, os dois podem **discordar**
+(Nemenyi aponta uma diferença de par que o omnibus não confirmou, ou vice-versa). Por isso, na
+dúvida, prefira reportar o pós-teste só quando o Friedman global já rejeitou $H_0$, e trate
+divergências como sinal de que $b$ é pequeno demais para conclusões firmes por par.
+
+```{r nemenyi-dc-tabela, echo=FALSE}
+expand_grid(t = 3:5, b = c(6, 10, 20, 40)) %>%
+  mutate(DC = qtukey(0.95, t, Inf) / sqrt(2) * sqrt(t * (t + 1) / (6 * b))) %>%
+  pivot_wider(names_from = b, values_from = DC, names_prefix = "b = ") %>%
+  kable(format = "html", digits = 2, caption = "Diferença crítica de Nemenyi (5%) em postos médios") %>%
+  kable_styling(font_size = 15, full_width = FALSE)
+```
+
+Os postos médios variam de 1 a $t$; com $t=4$ e $b=6$ a DC passa de 1,9 — quase metade da escala inteira.
+
+---
+
+## Estrutura do DBCA de medidas repetidas: o diagrama de Hasse
+
+.pull-left[
+```{r hasse-terapia, echo=FALSE, out.width="100%"}
+knitr::include_graphics(
+  hasse_svg(
+    tibble(termo   = c("Média", "Técnica", "Paciente", "Erro"),
+           classes = c(1, 3, 12, 36),
+           papel   = c("media", "tratamento", "bloco", "erro")),
+    tibble(de   = c("Média", "Média", "Técnica", "Paciente"),
+           para = c("Técnica", "Paciente", "Erro", "Erro")),
+    arquivo = "../Livro/figuras/hasse/slide-10-friedman.svg",
+    titulo  = "Terapias: t = 3 técnicas, b = 12 pacientes (N = 36)",
+    legenda = TRUE, tamanho = c(5.2, 3.6))
+)
+```
+]
+
+.pull-right[
+**Classes → gl.** O gl de cada nó é o número de classes menos o gl de tudo que está acima:
+
+- Técnica: $3 - 1 = 2$; Paciente: $12 - 1 = 11$;
+- Erro: $36 - 1 - 2 - 11 = 22$.
+
+Técnica e Paciente estão no **mesmo nível** (cruzados) e **todo** paciente recebe **toda** técnica uma vez: a estrutura é **ortogonal**, e as SQ se separam sem depender da ordem.
+
+O teste de Friedman usa a mesma estrutura: os postos dentro de linha zeram a SQ de Paciente por construção e comparam Técnica contra o que sobra.
+]
+
+---
+
+class: inverse, center, middle
+
+# Parte B — Blocos incompletos balanceados
 
 ---
 
 ## Blocos incompletos: por que existem
 
-Às vezes o bloco não comporta todos os $t$ tratamentos:
+Às vezes o bloco **não comporta** todos os $t$ tratamentos:
 
-- um degustador só avalia poucas amostras antes de saturar o paladar;
-- uma parcela só tem espaço físico para poucas variedades;
-- um paciente só tolera um número limitado de sessões de teste.
+- **degustação:** um degustador só avalia 3 ou 4 amostras antes de saturar o paladar;
+- **pacientes:** um paciente só tolera um número limitado de sessões de teste, ou só tem dois olhos/dois braços;
+- **lotes e máquinas:** um lote de matéria-prima rende só $k$ corridas; uma estufa só tem $k$ bancadas; um dia de laboratório só comporta $k$ ensaios.
 
 --
 
@@ -102,23 +369,328 @@ para $t$ e $k$ pequenos estão catalogadas desde os primeiros manuais de delinea
 
 ---
 
+## Por que balancear **pares**, e não só repetições?
+
+```{r coocorrencia, echo=FALSE, fig.width=9.5, fig.height=3.6}
+coocorr <- function(blocos, t) {
+  N <- sapply(blocos, function(bl) as.integer(seq_len(t) %in% bl))
+  NN <- N %*% t(N)
+  expand_grid(i = seq_len(t), j = seq_len(t)) %>% mutate(n = NN[cbind(i, j)])
+}
+adhoc <- list(c(1,2,3), c(1,2,3), c(1,2,4), c(1,2,4), c(3,4,1), c(2,3,4))   # cada trat. ainda aparece 4 ou 5 vezes
+bib6 <- list(c(1,2,3), c(1,2,4), c(1,3,4), c(2,3,4))
+bind_rows(coocorr(adhoc, 4) %>% mutate(arranjo = "Arranjo improvisado (6 blocos de 3)"),
+          coocorr(rep(bib6, 2), 4) %>% mutate(arranjo = "BIB (8 blocos de 3)")) %>%
+  mutate(tipo = ifelse(i == j, "r (repetições)", "pares"),
+         i = factor(i), j = factor(j, levels = 4:1)) %>%
+  ggplot(aes(i, j, fill = ifelse(i == j, NA, n))) +
+  geom_tile(color = "white", linewidth = 1) +
+  geom_text(aes(label = n, fontface = ifelse(i == j, "italic", "bold")), size = 5) +
+  scale_fill_gradient(low = "#fde2e2", high = "#2a78d6", na.value = "grey90", name = "pares\njuntos") +
+  facet_wrap(~ arranjo) + coord_fixed() +
+  labs(x = "Tratamento", y = "Tratamento") +
+  theme_minimal(base_size = 13) + theme(panel.grid = element_blank())
+```
+
+Cada célula conta em quantos blocos os dois tratamentos aparecem **juntos** (diagonal, em cinza: repetições $r$). No arranjo improvisado o par 1–2 divide 4 blocos e o par 3–4 só 2: a comparação 1×2 é feita "dentro do bloco" com o dobro da informação da comparação 3×4. No BIB todo par divide $\lambda = 4$ blocos — todas as comparações têm a **mesma precisão**.
+
+---
+
 ## Parâmetros de um BIB
 
-$t$ tratamentos, $b$ blocos, $r$ = repetições por tratamento, $k$ = tamanho do bloco,
-$\lambda$ = coocorrências por par:
+| Símbolo | Significado | Café (exemplo da aula) |
+|---|---|---|
+| $t$ | número de tratamentos | 4 cafés |
+| $b$ | número de blocos | 8 degustadores |
+| $k$ | tamanho de cada bloco ($k<t$) | 3 xícaras |
+| $r$ | repetições de cada tratamento | 6 |
+| $\lambda$ | blocos em que cada **par** aparece junto | 4 |
+| $N = bk = tr$ | total de observações | 24 |
 
-$$bk = tr \qquad \lambda(t-1) = r(k-1)$$
+Dois requisitos definem o BIB: (i) cada tratamento aparece **no máximo uma vez** por bloco (o desenho é *binário*); (ii) **todo** par de tratamentos coocorre exatamente $\lambda$ vezes.
+
+---
+
+## As duas identidades, por dupla contagem
+
+**(1) $bk = tr$.** Conte as **parcelas** (pares tratamento–bloco ocupados) de dois jeitos: por bloco, $b$ blocos com $k$ parcelas cada; por tratamento, $t$ tratamentos com $r$ parcelas cada.
+
+--
+
+**(2) $\lambda(t-1) = r(k-1)$.** Fixe um tratamento, digamos o 1, e conte os pares $(\text{outro tratamento}, \text{bloco})$ em que o outro tratamento divide o bloco com o 1:
+
+- pelos **blocos**: o 1 está em $r$ blocos, e em cada um há $k-1$ outros tratamentos → $r(k-1)$;
+- pelos **outros tratamentos**: há $t-1$ deles, e cada um divide $\lambda$ blocos com o 1 → $\lambda(t-1)$.
+
+--
+
+Consequências imediatas: $r = \lambda(t-1)/(k-1)$ e $b = tr/k$ precisam ser **inteiros** — nem todo $(t, k)$ admite um BIB pequeno. E como $k<t$, $r>\lambda$.
 
 Essas identidades servem como **checagem de consistência** de qualquer arranjo proposto — se elas
-falham, o arranjo não é um BIB válido. A análise de variância de um BIB, com a soma de quadrados
-de tratamento ajustada pelo desbalanceamento de blocos, segue o tratamento padrão de
-(Montgomery, 2017).
+falham, o arranjo não é um BIB válido.
+
+---
+
+## A matriz de incidência e $\mathbf N \mathbf N^\top$
+
+A **matriz de incidência** $\mathbf N$ ($t \times b$) tem $n_{ij} = 1$ se o tratamento $i$ está no bloco $j$ e $0$ caso contrário. Num BIB:
+
+$$\mathbf N \mathbf 1_b = r\,\mathbf 1_t, \qquad \mathbf 1_t^\top \mathbf N = k\,\mathbf 1_b^\top, \qquad \mathbf N \mathbf N^\top = (r-\lambda)\,\mathbf I_t + \lambda\,\mathbf J_t,$$
+
+em que $\mathbf J_t$ é a matriz $t\times t$ só de uns: na diagonal de $\mathbf N\mathbf N^\top$ conta-se quantos blocos têm o tratamento $i$ ($r$), fora dela quantos têm $i$ **e** $i'$ ($\lambda$).
+
+--
+
+**Desigualdade de Fisher: $b \ge t$** (Fisher, 1940). Os autovalores de $(r-\lambda)\mathbf I + \lambda \mathbf J$ são $r - \lambda + \lambda t = rk$ (autovetor $\mathbf 1$; use a identidade (2)) e $r-\lambda$ (com multiplicidade $t-1$). Como $r>\lambda$, todos são positivos: $\mathbf N\mathbf N^\top$ tem posto $t$. Mas $\text{posto}(\mathbf N\mathbf N^\top) \le \text{posto}(\mathbf N) \le b$. Logo $t \le b$: **um BIB nunca tem menos blocos que tratamentos.**
+
+---
+
+## Quais $(t, k)$ admitem BIB? As condições necessárias
+
+```{r bib-param, echo=FALSE}
+menor_bib <- function(t, k) {
+  for (lam in 1:60) {
+    r <- lam * (t - 1) / (k - 1); if (r %% 1) next
+    b <- t * r / k;               if (b %% 1) next
+    return(tibble(t = t, k = k, lambda = lam, r = r, b = b,
+                  Fisher = ifelse(b >= t, "ok", "viola b ≥ t"), E = lam * t / (r * k)))
+  }
+}
+bind_rows(menor_bib(4, 2), menor_bib(4, 3), menor_bib(5, 2), menor_bib(5, 3), menor_bib(6, 3),
+          menor_bib(7, 3), menor_bib(8, 4), menor_bib(9, 3), menor_bib(16, 6)) %>%
+  kable(format = "html", digits = 3, col.names = c("t", "k", "λ", "r", "b", "b ≥ t?", "E")) %>%
+  kable_styling(font_size = 14, full_width = FALSE) %>%
+  row_spec(9, background = "#fde2e2")
+```
+
+Para cada $(t,k)$, o menor $\lambda$ que torna $r$ e $b$ inteiros. A última linha satisfaz as identidades mas **viola** Fisher ($b = 8 < 16$): não existe; o próximo candidato é $\lambda = 2$, $b = 16$. E as condições não bastam: $t = 43$, $k = 7$, $\lambda = 1$ ($r = 7$, $b = 43$) passa em todas, mas seria um plano projetivo de ordem 6, que **não existe**. A coluna $E$ é a eficiência, discutida adiante.
+
+---
+
+## Construção 1: todas as combinações (BIB "não reduzido")
+
+O jeito mais simples: tomar **todos** os $\binom{t}{k}$ subconjuntos de tamanho $k$. Cada par aparece em $\binom{t-2}{k-2}$ deles.
+
+```{r construcao-combn}
+blocos_43 <- combn(4, 3, simplify = FALSE)   # t = 4, k = 3
+sapply(blocos_43, paste, collapse = ", ")
+c(b = choose(4, 3), r = choose(3, 2), lambda = choose(2, 1))
+```
+
+--
+
+Funciona sempre, mas $b$ explode: com $t = 7$ e $k = 3$ seriam $\binom 73 = 35$ blocos ($\lambda = 5$). O próximo slide mostra um BIB com os mesmos $t$ e $k$ usando **7** blocos.
+
+---
+
+## Construção 2: desenvolvimento cíclico e o plano de Fano
+
+Tome o **bloco inicial** $\{0, 1, 3\}$ em $\mathbb Z_7$ e some $0, 1, \dots, 6$ (mod 7). As diferenças entre seus elementos, $\pm 1, \pm 2, \pm 3$, cobrem cada resto não nulo **exatamente uma vez** (é um *conjunto de diferenças*), por isso cada par coocorre uma vez só: $\lambda = 1$ (Bose, 1939).
+
+```{r fano-blocos}
+fano <- lapply(0:6, function(i) sort((c(0, 1, 3) + i) %% 7) + 1)   # rótulos 1..7
+N7 <- sapply(fano, function(bl) as.integer(1:7 %in% bl))
+sapply(fano, paste, collapse = "-")
+unique(c(N7 %*% t(N7)))           # diagonal r = 3, fora dela lambda = 1
+```
+
+$t = b = 7$, $k = r = 3$, $\lambda = 1$: $bk = 21 = tr$ e $\lambda(t-1) = 6 = r(k-1)$. Atinge a igualdade em Fisher ($b = t$): é um BIB **simétrico**.
+
+---
+
+## O plano de Fano: 7 pontos, 7 "retas"
+
+```{r fano-fig, echo=FALSE, fig.width=10, fig.height=4.3}
+# posições geométricas: 3 vértices, 3 pontos médios, centro; "retas": 3 lados, 3 medianas, círculo
+pos <- tibble(id = 1:7, x = c(0, 2, 1, 1, 1.5, 0.5, 1), y = c(0, 0, sqrt(3), 0, sqrt(3)/2, sqrt(3)/2, sqrt(3)/3))
+retas_geo <- list(c(1,4,2), c(2,5,3), c(1,6,3), c(1,7,5), c(2,7,6), c(3,7,4), c(4,5,6))
+chave <- function(L) sort(vapply(L, function(x) paste(sort(x), collapse = "-"), ""))
+alvo <- chave(fano)
+permuta <- function(v) if (length(v) <= 1) list(v) else
+  do.call(c, lapply(seq_along(v), function(i) lapply(permuta(v[-i]), function(p) c(v[i], p))))
+rot <- NULL
+for (p in permuta(1:7)) if (identical(chave(lapply(retas_geo, function(l) p[l])), alvo)) { rot <- p; break }
+pos$rotulo <- rot
+segs <- map_dfr(1:6, function(i) { l <- retas_geo[[i]]; ext <- l[c(1, 3)]
+  tibble(x = pos$x[ext[1]], y = pos$y[ext[1]], xend = pos$x[ext[2]], yend = pos$y[ext[2]],
+         bloco = paste(sort(rot[l]), collapse = "-")) })
+circ <- tibble(a = seq(0, 2 * pi, length.out = 200), x = 1 + sqrt(3)/3 * cos(a), y = sqrt(3)/3 + sqrt(3)/3 * sin(a))
+g_fano <- ggplot() +
+  geom_segment(data = segs, aes(x, y, xend = xend, yend = yend), color = "#2a78d6", linewidth = 1.1) +
+  geom_path(data = circ, aes(x, y), color = "#eb6834", linewidth = 1.1) +
+  geom_point(data = pos, aes(x, y), size = 10, shape = 21, fill = "white", stroke = 1.3) +
+  geom_text(data = pos, aes(x, y, label = rotulo), size = 5, fontface = "bold") +
+  coord_fixed() + theme_void() +
+  labs(subtitle = "Cada reta (ou o círculo) é um bloco de k = 3;\ncada par de pontos está em exatamente uma reta (λ = 1)")
+inc7 <- expand_grid(Tratamento = 1:7, Bloco = 1:7) %>%
+  mutate(presente = N7[cbind(Tratamento, Bloco)], Tratamento = factor(Tratamento), Bloco = factor(Bloco, levels = 7:1))
+g_inc7 <- ggplot(inc7, aes(Tratamento, Bloco, fill = factor(presente))) +
+  geom_tile(color = "white", linewidth = 1) +
+  scale_fill_manual(values = c("0" = "grey92", "1" = "#2a78d6"), labels = c("ausente", "presente"), name = NULL) +
+  coord_fixed() + theme_minimal(base_size = 13) + theme(panel.grid = element_blank(), legend.position = "bottom") +
+  labs(subtitle = "Matriz de incidência (bloco × tratamento)")
+cowplot::plot_grid(g_fano, g_inc7, nrow = 1, rel_widths = c(1.15, 1))
+```
+
+Os mesmos 7 blocos de dois jeitos: na geometria, "dois pontos determinam uma reta" **é** a propriedade $\lambda = 1$. Uso típico: 7 formulações de um produto, 7 provadores, cada provador avalia só 3.
+
+---
+
+## Aleatorização de um BIB
+
+O arranjo combinatório é só o **esqueleto**. Para que a análise tenha base no sorteio:
+
+1. **Sortear os rótulos**: qual tratamento real é o "1", o "2", …
+2. **Sortear os blocos**: qual bloco do esqueleto vai para qual degustador (ou paciente, lote).
+3. **Sortear a ordem dentro do bloco**: em que ordem o degustador prova as $k$ amostras.
+
+--
+
+```{r bib-aleatoriza}
+set.seed(10)
+cafes <- c("Arábica", "Robusta", "Blend", "Descafeinado")
+esqueleto <- rep(combn(4, 3, simplify = FALSE), 2)          # 8 blocos
+rotulos <- sample(cafes)                                      # passo 1
+sorteio_blocos <- sample(length(esqueleto))                   # passo 2
+plano <- map_chr(sorteio_blocos, ~ paste(sample(rotulos[esqueleto[[.x]]]), collapse = " → "))  # passo 3
+head(tibble(degustador = 1:8, ordem_de_prova = plano), 4)
+```
+
+---
+
+## Modelo do BIB: notação escalar e matricial
+
+Para cada par $(i, j)$ **observado** ($n_{ij} = 1$):
+
+$$y_{ij} = \mu + \tau_i + \beta_j + \varepsilon_{ij}, \qquad \varepsilon_{ij} \overset{iid}{\sim} N(0, \sigma^2), \qquad \textstyle\sum_i \tau_i = 0.$$
+
+Em forma matricial, com $N = bk$ observações:
+
+$$\mathbf y = \mathbf 1_N \mu + \mathbf X_\tau \boldsymbol\tau + \mathbf X_\beta \boldsymbol\beta + \boldsymbol\varepsilon, \qquad \mathbf X_\tau^\top \mathbf X_\tau = r\,\mathbf I_t, \quad \mathbf X_\beta^\top \mathbf X_\beta = k\,\mathbf I_b, \quad \mathbf X_\tau^\top \mathbf X_\beta = \mathbf N.$$
+
+--
+
+No DBCA, $\mathbf N = \mathbf J$ (todo tratamento em todo bloco), e as colunas de tratamento e de bloco, centradas, são **ortogonais**. No BIB, $\mathbf N$ tem zeros: as colunas **não** são ortogonais, e o efeito de tratamento só pode ser estimado **depois** de tirar o de bloco.
+
+---
+
+## Equações normais reduzidas: de onde vem $\hat\tau = kQ/(\lambda t)$
+
+Eliminando $\mu$ e $\boldsymbol\beta$ das equações normais (projetando fora do espaço de blocos), sobra o **sistema reduzido** para $\boldsymbol\tau$:
+
+$$\mathbf C\,\hat{\boldsymbol\tau} = \mathbf Q, \qquad \mathbf C = r\,\mathbf I_t - \tfrac1k \mathbf N \mathbf N^\top, \qquad \mathbf Q = \mathbf T - \tfrac1k \mathbf N \mathbf B,$$
+
+com $\mathbf T$ os totais de tratamento e $\mathbf B$ os totais de bloco.
+
+--
+
+No BIB, usando $\mathbf N\mathbf N^\top = (r-\lambda)\mathbf I + \lambda \mathbf J$ e $r(k-1) = \lambda(t-1)$:
+
+$$\mathbf C = \frac{r(k-1) + \lambda}{k}\,\mathbf I - \frac{\lambda}{k}\mathbf J = \frac{\lambda t}{k}\Big(\mathbf I - \tfrac1t \mathbf J\Big).$$
+
+Com $\sum_i \hat\tau_i = 0$, $\mathbf J\hat{\boldsymbol\tau} = \mathbf 0$ e o sistema vira **diagonal**:
+
+$$\hat\tau_i = \frac{k\,Q_i}{\lambda t}.$$
+
+É o mesmo papel que $\mathbf X^\top \mathbf X$ diagonal tinha no DCA: o **balanceamento de pares** torna $\mathbf C$ proporcional a uma projeção, e a solução sai sem inverter matriz nenhuma.
+
+---
+
+## Analisando um BIB: totais **ajustados**
+
+Num BIB cada tratamento aparece em blocos **diferentes**, então o total bruto $T_i$ carrega o efeito dos blocos em que ele calhou de estar. A correção é o **total ajustado**:
+
+$$Q_i = T_{i\cdot} - \frac{1}{k}\sum_{j:\,i\,\in\,\text{bloco}\,j} B_{\cdot j}, \qquad \sum_i Q_i = 0$$
+
+isto é, de $T_i$ subtrai-se a **soma** dos totais dos blocos em que $i$ apareceu, dividida pelo tamanho do bloco $k$. Cada $B_{\cdot j}/k$ é a média do bloco: $Q_i$ é a soma, sobre os blocos de $i$, de "nota de $i$ menos a média do bloco" — uma comparação **dentro** do bloco.
+
+Soma de quadrados (SQ) de tratamentos ajustada, com seus graus de liberdade (gl):
+
+$$SQ_{\text{Trat(aj)}}=\sum_i \hat\tau_i Q_i = \frac{k\sum_i Q_i^2}{\lambda t}, \quad t-1 \text{ gl}; \qquad gl_{\text{Erro}}=N-t-b+1$$
+
+---
+
+## A tabela de ANOVA do BIB
+
+| Fonte | gl | SQ | QM |
+|---|---|---|---|
+| Blocos (não ajustados) | $b-1$ | $\sum_j B_{\cdot j}^2/k - G^2/N$ | — |
+| Tratamentos (ajustados por blocos) | $t-1$ | $k\sum_i Q_i^2/(\lambda t)$ | $SQ_{Trat(aj)}/(t-1)$ |
+| Erro | $N - t - b + 1$ | por diferença | $QM_{Res}$ |
+| Total | $N-1$ | $\sum y^2 - G^2/N$ | |
+
+$G$ é o total geral. O teste é $F = QM_{Trat(aj)}/QM_{Res}$ com $(t-1, N-t-b+1)$ gl.
+
+--
+
+- É a ANOVA **sequencial** (tipo I) com **bloco primeiro**: bloco entra "cru", tratamento entra depois de descontar bloco.
+- O $F$ para **bloco** nessa tabela não testa nada útil (bloco não está ajustado por tratamento, e não foi sorteado); se quiser, troque a ordem.
+- A análise de variância de um BIB, com a soma de quadrados de tratamento ajustada, segue o tratamento padrão de (Montgomery, 2017).
+
+---
+
+## O preço do bloco incompleto: variância e eficiência
+
+.pull-left[
+**Variância de um contraste**
+
+$$\mathrm{Var}(\hat\tau_i-\hat\tau_j)=\frac{2k\,\sigma^2}{\lambda t}$$
+
+Quem entra é $\lambda$, não $r$: o que dá precisão à comparação é **quantas vezes os dois tratamentos apareceram juntos**.
+
+No DBCA com as mesmas $r$ repetições: $2\sigma^2/r$.
+]
+.pull-right[
+**Fator de eficiência**
+
+$$E=\frac{2\sigma^2/r}{2k\sigma^2/(\lambda t)}=\frac{\lambda t}{r k} = \frac{t(k-1)}{k(t-1)} < 1$$
+
+(a segunda forma usa a identidade (2)). Para $t=4, k=3$: $E = 8/9 \approx 0{,}889$; para Fano: $E = 7/9 \approx 0{,}778$.
+]
+
+--
+
+**Mas atenção:** $E$ compara com o **mesmo** $\sigma^2$. Se blocos menores são mais homogêneos ($\sigma^2_k < \sigma^2_t$), o BIB **ganha** sempre que $\sigma^2_k/\sigma^2_t < E$. Para o café: se a variância de um degustador provando 3 xícaras for menos de 89% da variância provando 4 (paladar menos saturado), o BIB é **mais** preciso que o bloco completo.
+
+---
+
+## O diagrama de Hasse "cruzado" **não vale** para o BIB
+
+.pull-left[
+```{r hasse-bib, echo=FALSE, out.width="100%"}
+knitr::include_graphics(
+  hasse_svg(
+    tibble(termo   = c("Média", "Café", "Degustador", "Erro"),
+           classes = c(1, 4, 8, 24),
+           papel   = c("media", "tratamento", "bloco", "erro")),
+    tibble(de   = c("Média", "Média", "Café", "Degustador"),
+           para = c("Café", "Degustador", "Erro", "Erro")),
+    arquivo  = "../Livro/figuras/hasse/slide-10-bib.svg",
+    titulo   = "BIB café (t=4, b=8, k=3): gl fecham, SQ não se separam",
+    destacar = c("Café", "Degustador"), tamanho = c(5.2, 3.4))
+)
+```
+]
+
+.pull-right[
+A contagem de gl até "fecha": $1 + 3 + 7 + 13 = 24$.
+
+**Mas o diagrama promete mais do que isso:** que cada termo corresponde a um subespaço **ortogonal** aos outros, e que a SQ total se reparte em SQ de Café + SQ de Degustador + SQ de Erro, **em qualquer ordem**.
+
+Isso exige **frequências proporcionais**: $n_{ij} = n_{i\cdot}\,n_{\cdot j}/N$. No BIB, $n_{i\cdot}n_{\cdot j}/N = 6\cdot 3/24 = 0{,}75$, mas $n_{ij} \in \{0, 1\}$. Os nós destacados **não** são ortogonais — no Bloco 2 vemos a SQ de Café mudar conforme a ordem.
+]
 
 ---
 
 class: inverse, center, middle
 
 # Bloco 2 — Aplicação
+
+---
+
+class: inverse, center, middle
+
+# Friedman, exemplo 1: técnicas terapêuticas
 
 ---
 
@@ -130,6 +702,7 @@ comportamental** — comparadas quanto à redução percentual de sintomas depre
 - 12 pacientes (**bloco**), cada um recebe as 3 técnicas em ordem aleatorizada, com *washout*.
 - Resposta assimétrica à direita: normalidade questionável com só 12 blocos → Friedman.
 
+**Pergunta causal:** para um mesmo paciente, alguma técnica tende a produzir redução maior que outra? Em resultados potenciais, comparamos $Y_j(\text{TCC})$, $Y_j(\text{TI})$ e $Y_j(\text{AC})$ do **mesmo** paciente $j$ — possível aqui porque cada paciente passa por todas.
 
 ---
 
@@ -144,13 +717,13 @@ comportamental** — comparadas quanto à redução percentual de sintomas depre
 
 ---
 
-## Simulando e testando
+## Simulando os dados
 
 ```{r friedman-sim}
 set.seed(2026)
 n_pac <- 12
 tecnicas <- c("TCC", "Terapia_Interpessoal", "Ativacao_Comportamental")
-efeito_pac <- rexp(n_pac, rate = 1 / 8)
+efeito_pac <- rexp(n_pac, rate = 1 / 8)            # heterogeneidade entre pacientes, assimétrica
 efeito_tec <- c(TCC = 2, Terapia_Interpessoal = 0, Ativacao_Comportamental = 4)
 
 dados_terapia <- expand_grid(paciente = 1:n_pac, tecnica = tecnicas) %>%
@@ -162,61 +735,48 @@ dados_terapia <- expand_grid(paciente = 1:n_pac, tecnica = tecnicas) %>%
 
 mat <- dados_terapia %>%
   pivot_wider(names_from = tecnica, values_from = reducao) %>%
-  select(-paciente) %>% as.matrix()
+  dplyr::select(-paciente) %>% as.matrix()
 ```
+
+Na simulação **há** efeito: a ativação comportamental soma 4 pontos e a TCC 2, frente à terapia interpessoal. O erro é exponencial (assimétrico), e o efeito do paciente também.
 
 ---
 
-## Como são os dados: uma linha por paciente (bloco)
+class: compacto
 
+## Como são os dados: uma linha por paciente (bloco), com os postos
+
+.pull-left[
 ```{r friedman-dados, echo=FALSE}
 postos <- t(apply(mat, 1, rank))
-tibble(Paciente = 1:6) %>%
-  bind_cols(as_tibble(mat[1:6, ])) %>%
-  bind_cols(as_tibble(postos[1:6, ], .name_repair = ~ paste("posto", c("TCC", "TI", "AC")))) %>%
+emp_linha <- which(apply(mat, 1, function(x) any(duplicated(x))))
+tibble(Paciente = 1:n_pac) %>%
+  bind_cols(as_tibble(mat)) %>%
+  bind_cols(as_tibble(postos, .name_repair = ~ paste("posto", c("TCC", "TI", "AC")))) %>%
   kable(format = "html", col.names = c("Paciente", "TCC", "Interpessoal", "Ativação",
-                                       "posto TCC", "posto TI", "posto AC")) %>%
-  kable_styling(font_size = 15, full_width = FALSE)
+                                       "posto TCC", "posto TI", "posto AC"), align = "c") %>%
+  kable_styling(font_size = 12, full_width = FALSE) %>%
+  column_spec(5:7, background = "#eef4fb") %>%
+  row_spec(emp_linha, background = "#fff3cd")
 ```
+]
 
-Primeiros 6 dos 12 pacientes. À esquerda, a redução de sintomas (%); à direita, os **postos dentro
-da linha** (1 = menor redução daquele paciente). Friedman só usa os postos: o paciente 1, que
-melhora muito com tudo, pesa o mesmo que um paciente que melhora pouco.
-
----
-
-## O teste de Friedman
-
-```{r friedman-teste}
-friedman.test(mat)
-```
-
----
-
-## Interpretando
-
-```{r friedman-ranks, echo=FALSE}
-ranks <- t(apply(mat, 1, rank)); ft <- friedman.test(mat)
-tibble(Técnica = colnames(mat), `Soma de postos` = colSums(ranks)) %>%
-  kable(format = "html") %>% kable_styling(font_size = 20, full_width = FALSE)
-```
-
-$\chi^2_2=$ `r format(round(ft$statistic, 2), decimal.mark = ",")`, $p=$ `r format(round(ft$p.value, 2), decimal.mark = ",")`: sem evidência de diferença sistemática, apesar de a ativação
-comportamental ter a maior soma de postos (mais frequentemente "melhor" por paciente) — a
-diferença não supera a variabilidade entre pacientes com apenas 12 blocos.
+.pull-right[
+<br>
+Redução de sintomas (%) e **postos dentro da linha** (1 = menor redução daquele paciente). Friedman só usa os postos: o paciente `r which.max(rowMeans(mat))`, que melhora muito com tudo, pesa o mesmo que um que melhora pouco. O paciente `r emp_linha` (amarelo) tem **empate**: TCC e terapia interpessoal valem `r mat[emp_linha, 1]`, e cada uma recebe o posto médio 1,5.
+]
 
 ---
 
 ## Uma linha por paciente
 
 ```{r friedman-perfis, echo=FALSE, fig.width=7, fig.height=4.2}
-pal_blocos <- c("#2a78d6", "#eb6834", "#1baf7a")
 ggplot(dados_terapia, aes(x = tecnica, y = reducao)) +
   geom_line(aes(group = paciente), color = "grey70", alpha = 0.6) +
   geom_boxplot(aes(fill = tecnica), width = 0.35, alpha = 0.7, outlier.shape = NA) +
   geom_point(aes(color = tecnica), size = 1.8) +
-  scale_fill_manual(values = pal_blocos, guide = "none") +
-  scale_color_manual(values = pal_blocos, guide = "none") +
+  scale_fill_manual(values = pal3, guide = "none") +
+  scale_color_manual(values = pal3, guide = "none") +
   labs(x = NULL, y = "Redução de sintomas (%)") +
   theme_minimal(base_size = 12) +
   theme(axis.text.x = element_text(angle = 15, hjust = 1))
@@ -225,170 +785,651 @@ ggplot(dados_terapia, aes(x = tecnica, y = reducao)) +
 --
 
 Assimetria à direita (poucos melhoram muito) e linhas que se cruzam bastante — poucos pacientes
-mantêm a mesma ordenação relativa entre técnicas, coerente com o $p$-valor não significativo.
+mantêm a mesma ordenação relativa entre técnicas. A diferença **entre pacientes** (altura das linhas) é muito maior que a diferença **entre técnicas** (inclinação): é por isso que o bloco é indispensável.
 
 ---
 
-## E se Friedman rejeitasse $H_0$? O pós-teste de Nemenyi
+## O mesmo gráfico, em postos
 
-Friedman diz *que* há diferença, não *onde* — o mesmo problema do teste $F$ da ANOVA (Aula 07). O
-pós-teste padrão para postos em blocos é o de **Nemenyi (1963)**: com $\bar R_i$ o posto **médio** do tratamento $i$ nos $b$ blocos, dois tratamentos diferem se
+```{r friedman-postos-fig, echo=FALSE, fig.width=8.5, fig.height=3.8}
+postos_long <- as_tibble(postos) %>% mutate(paciente = row_number()) %>%
+  pivot_longer(-paciente, names_to = "tecnica", values_to = "posto") %>%
+  mutate(tecnica = factor(tecnica, levels = tecnicas))
+ggplot(postos_long, aes(tecnica, factor(paciente, levels = n_pac:1), fill = factor(posto))) +
+  geom_tile(color = "white", linewidth = 1) +
+  geom_text(aes(label = n2(posto, 1)), size = 4) +
+  scale_fill_manual(values = c("1" = "#fde2e2", "1.5" = "#fff3cd", "2" = "#e9edf2", "3" = "#cfe3f7"),
+                    name = "posto") +
+  labs(x = NULL, y = "Paciente") +
+  theme_minimal(base_size = 12) + theme(panel.grid = element_blank())
+```
 
-$$|\bar R_i - \bar R_j| > \underbrace{\frac{q_\alpha}{\sqrt2}}_{\text{amplitude studentizada}} \sqrt{\frac{t(t+1)}{6b}}.$$
+A coluna da ativação comportamental tem mais "3" (azul) que as outras: em `r sum(postos[, 3] == 3)` dos 12 pacientes ela foi a melhor. Mas TCC e terapia interpessoal estão misturadas. Os postos tiram a altura das linhas e deixam só a ordem.
 
---
+---
 
-**Cuidado, não é automático**: a distância crítica de Nemenyi vem de uma aproximação diferente da
-usada no próprio teste de Friedman — em amostras pequenas, os dois podem **discordar**
-(Nemenyi aponta uma diferença de par que o omnibus não confirmou, ou vice-versa). Por isso, na
-dúvida, prefira reportar o pós-teste só quando o Friedman global já rejeitou $H_0$, e trate
-divergências como sinal de que $b$ é pequeno demais para conclusões firmes por par.
+## A estatística, passo a passo à mão
+
+```{r friedman-passo, echo=FALSE}
+b_ <- nrow(mat); t_ <- ncol(mat)
+R_i <- colSums(postos); E_R <- b_ * (t_ + 1) / 2
+Fr_sem <- 12 / (b_ * t_ * (t_ + 1)) * sum((R_i - E_R)^2)
+tibble(Técnica = c("TCC", "Interpessoal", "Ativação", "Soma"),
+       Ri = c(R_i, sum(R_i)),
+       ER = c(rep(E_R, 3), 3 * E_R),
+       dev = c(R_i - E_R, 0),
+       dev2 = c((R_i - E_R)^2, sum((R_i - E_R)^2))) %>%
+  setNames(c("Técnica", "R_i", "E(R_i) = b(t+1)/2", "R_i − E(R_i)", "(R_i − E(R_i))²")) %>%
+  kable(format = "html", digits = 2, align = "c") %>%
+  kable_styling(font_size = 16, full_width = FALSE) %>% row_spec(4, bold = TRUE)
+```
+
+Com $b = `r b_`$ e $t = `r t_`$:
+
+$$F_r = \frac{12}{12 \cdot 3 \cdot 4}\times `r n2(sum((R_i - E_R)^2), 2)` = `r n2(Fr_sem, 4)`.$$
+
+A soma dos $R_i$ é sempre $bt(t+1)/2 = `r b_ * t_ * (t_ + 1) / 2`$, por isso os desvios somam zero e só $t - 1 = 2$ deles são livres.
+
+---
+
+## Correção de empates e conferência com `friedman.test()`
+
+```{r friedman-empates}
+tam_emp <- unlist(apply(mat, 1, function(x) table(x)))   # tamanhos dos grupos de valores
+C <- 1 - sum(tam_emp^3 - tam_emp) / (b_ * t_ * (t_^2 - 1))
+c(Fr_sem_correcao = Fr_sem, C = C, Fr_corrigido = Fr_sem / C)
+friedman.test(mat)
+```
+
+```{r friedman-num, include=FALSE}
+ft <- friedman.test(mat)
+```
+
+Um único par empatado (paciente `r emp_linha`) dá $C = 1 - 6/288 = `r n2(C, 4)`$, e $F_r^* = `r n2(Fr_sem / C, 4)`$, exatamente o `Friedman chi-squared` do R.
+
+---
+
+## Interpretando
+
+```{r friedman-ranks, echo=FALSE}
+tibble(Técnica = c("TCC", "Interpessoal", "Ativação"), `Soma de postos` = R_i,
+       `Posto médio` = R_i / b_) %>%
+  kable(format = "html", digits = 2) %>% kable_styling(font_size = 20, full_width = FALSE)
+```
+
+$\chi^2_2=$ `r n2(ft$statistic, 2)`, $p=$ `r n2(ft$p.value, 2)`: sem evidência de diferença sistemática, apesar de a ativação
+comportamental ter a maior soma de postos (mais frequentemente "melhor" por paciente) — a
+diferença não supera a variabilidade entre pacientes com apenas 12 blocos.
+
+**Não rejeitar não é provar igualdade**: a simulação **tem** efeito (4 pontos para a ativação). O teste não teve sensibilidade para detectá-lo com 12 pacientes e erro assimétrico — um problema de poder, não uma prova de que as técnicas são equivalentes.
+
+---
+
+## Distribuição exata por permutação
+
+```{r friedman-perm, fig.width=8, fig.height=3.5}
+set.seed(1)
+fr_stat <- function(m) unname(friedman.test(m)$statistic)
+perm <- replicate(5000, fr_stat(t(apply(mat, 1, sample))))   # re-sorteia a ordem em cada paciente
+p_perm <- mean(perm >= fr_stat(mat))
+```
+
+```{r friedman-perm-fig, echo=FALSE, fig.width=9, fig.height=3}
+ggplot(tibble(perm), aes(perm)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.33, fill = "#cfe3f7", color = "white") +
+  stat_function(fun = dchisq, args = list(df = 2), color = "#d62728", linewidth = 1) +
+  geom_vline(xintercept = fr_stat(mat), linetype = "dashed", linewidth = 1) +
+  labs(x = expression(F[r]~"sob permutações dentro de paciente"), y = "Densidade") +
+  theme_minimal(base_size = 12)
+```
+
+$p$ por permutação = `r n2(p_perm, 3)`; $p$ pelo qui-quadrado = `r n2(ft$p.value, 3)`. Com 12 blocos as duas distribuições quase coincidem (histograma × curva vermelha): a aproximação é boa aqui. A permutação reproduz o **próprio sorteio** do experimento — é a $H_0$ de Fisher do Bloco 1 posta em prática.
+
+---
+
+## Os mesmos dados na ANOVA do DBCA
+
+.saida-longa[
+```{r terapia-anova}
+fit_ter <- lm(reducao ~ factor(paciente) + tecnica, data = dados_terapia)
+anova(fit_ter)
+```
+]
+
+```{r terapia-anova-num, include=FALSE}
+a_ter <- anova(fit_ter)
+sh_ter <- shapiro.test(residuals(fit_ter))
+```
+
+- Técnica: $F$ = `r n2(a_ter["tecnica", "F value"])`, $p$ = `r n2(a_ter["tecnica", "Pr(>F)"], 2)`. Friedman deu $p$ = `r n2(ft$p.value, 2)`: as duas análises **concordam** — nenhuma detecta o efeito.
+- Paciente: $F$ = `r n2(a_ter["factor(paciente)", "F value"], 1)`. A SQ de pacientes (`r n2(a_ter["factor(paciente)", "Sum Sq"], 0)`) é `r round(a_ter["factor(paciente)", "Sum Sq"] / a_ter["Residuals", "Sum Sq"])` vezes a SQ residual: sem bloco, esse volume iria para o erro.
+
+---
+
+## Diagnóstico do DBCA nos dados de terapia
+
+```{r terapia-diag, echo=FALSE, fig.width=9.5, fig.height=3.4}
+dg <- tibble(ajustado = fitted(fit_ter), residuo = residuals(fit_ter))
+g1 <- ggplot(dg, aes(ajustado, residuo)) + geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(color = "#2a78d6", size = 2) + labs(x = "Valor ajustado", y = "Resíduo") + theme_minimal(base_size = 12)
+g2 <- ggplot(dg, aes(sample = residuo)) + stat_qq(color = "#2a78d6", size = 2) + stat_qq_line() +
+  labs(x = "Quantil normal", y = "Quantil dos resíduos") + theme_minimal(base_size = 12)
+cowplot::plot_grid(g1, g2, nrow = 1)
+```
+
+Shapiro-Wilk: $W$ = `r n2(sh_ter$statistic, 3)`, $p$ = `r n2(sh_ter$p.value, 2)`. Os resíduos **não** parecem tão anormais: o efeito do paciente (a parte mais assimétrica) foi absorvido pelo bloco, e o erro exponencial com 22 gl não chega a destoar do Q-Q. Lição: a "falta de normalidade" que motiva o Friedman é a **do erro**, e é aqui que se olha — não no histograma bruto da resposta.
+
+---
+
+class: inverse, center, middle
+
+# Friedman, exemplo 2: interfaces em escala Likert
+
+---
+
+## Ciência de dados: usabilidade de quatro protótipos
+
+Uma equipe de produto compara **4 protótipos de interface** (A, B, C, D) de um aplicativo. Cada um de **10 usuários** (o bloco) usa os quatro, em **ordem sorteada**, e dá uma nota de facilidade de uso em escala **Likert de 1 a 7**.
+
+- A resposta é **ordinal**: a distância entre "6" e "7" não precisa ser a mesma que entre "3" e "4".
+- Usuários têm "régua" própria (uns dão notas altas a tudo): o usuário é o bloco natural.
+- Com 7 categorias e 4 protótipos, **empates** dentro do usuário serão frequentes.
+
+**Pergunta causal:** para um mesmo usuário, algum protótipo é percebido como mais fácil que outro?
+
+```{r likert-sim, include=FALSE}
+set.seed(31)
+b_l <- 10; t_l <- 4
+latente <- outer(rnorm(b_l, 0, 1), c(0, 0.5, 1.5, 0.8), "+") + matrix(rnorm(b_l * t_l, 0, 0.8), b_l)
+lik <- round(4 + latente); lik[lik > 7] <- 7; lik[lik < 1] <- 1
+colnames(lik) <- c("A", "B", "C", "D")
+pos_l <- t(apply(lik, 1, rank))
+```
+
+---
+
+## Os dados: notas e postos por usuário
+
+```{r likert-dados, echo=FALSE}
+tibble(Usuário = 1:b_l) %>% bind_cols(as_tibble(lik)) %>%
+  bind_cols(as_tibble(pos_l, .name_repair = ~ paste("posto", c("A", "B", "C", "D")))) %>%
+  kable(format = "html", align = "c") %>%
+  kable_styling(font_size = 14, full_width = FALSE) %>%
+  column_spec(6:9, background = "#eef4fb")
+```
+
+Todos os `r b_l` usuários têm ao menos um empate (veja os postos x,5). O protótipo C tem posto médio `r n2(mean(pos_l[, "C"]), 2)`, o A `r n2(mean(pos_l[, "A"]), 2)`.
+
+---
+
+## Gráfico exploratório: a distribuição das notas
+
+```{r likert-fig, echo=FALSE, fig.width=9.5, fig.height=3.8}
+lik_long <- as_tibble(lik) %>% mutate(usuario = row_number()) %>%
+  pivot_longer(-usuario, names_to = "prototipo", values_to = "nota")
+g_a <- ggplot(lik_long, aes(prototipo, fill = factor(nota, levels = 7:1))) +
+  geom_bar(position = "fill", color = "white") +
+  scale_fill_brewer(palette = "RdYlBu", direction = -1, name = "nota") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Protótipo", y = "Proporção das notas") + theme_minimal(base_size = 12)
+g_b <- ggplot(lik_long, aes(prototipo, nota, group = usuario)) +
+  geom_line(position = position_jitter(width = 0, height = 0.12, seed = 2), color = "grey60") +
+  geom_point(position = position_jitter(width = 0, height = 0.12, seed = 2), color = "#2a78d6") +
+  scale_y_continuous(breaks = 1:7) +
+  labs(x = "Protótipo", y = "Nota (Likert, leve dispersão vertical)") + theme_minimal(base_size = 12)
+cowplot::plot_grid(g_a, g_b, nrow = 1)
+```
+
+À esquerda, a composição das notas: C concentra 5–7, A concentra 2–4. À direita, um usuário por linha: os níveis variam muito entre usuários, mas a subida de A para C se repete na maioria deles.
+
+---
+
+## Friedman com muitos empates
+
+```{r likert-friedman}
+b_l <- nrow(lik); t_l <- ncol(lik)
+R_l  <- colSums(pos_l)
+Fr_l <- 12 / (b_l * t_l * (t_l + 1)) * sum((R_l - b_l * (t_l + 1) / 2)^2)
+emp  <- unlist(apply(lik, 1, table))
+C_l  <- 1 - sum(emp^3 - emp) / (b_l * t_l * (t_l^2 - 1))
+c(R_l, Fr_sem = Fr_l, C = C_l, Fr_corrigido = Fr_l / C_l)
+(ft_l <- friedman.test(lik))
+```
+
+A correção pesa: $C$ = `r n2(C_l, 3)`, e $F_r$ sobe de `r n2(Fr_l, 2)` para `r n2(Fr_l / C_l, 2)`. Com $p$ = `r pv(ft_l$p.value)`, **rejeitamos** $H_0$: a ordem das notas dentro de cada usuário não é a de um sorteio de rótulos.
+
+---
+
+## Onde está a diferença? Nemenyi
+
+```{r likert-nemenyi}
+Rbar <- R_l / b_l
+DC <- qtukey(0.95, nmeans = t_l, df = Inf) / sqrt(2) * sqrt(t_l * (t_l + 1) / (6 * b_l))
+pares <- combn(colnames(lik), 2)
+nem <- tibble(par = paste(pares[1, ], "×", pares[2, ]),
+              dif = abs(Rbar[pares[1, ]] - Rbar[pares[2, ]]),
+              difere = ifelse(dif > DC, "sim", "não"))
+DC
+```
+
+.pull-left[
+```{r likert-nemenyi-tab, echo=FALSE}
+nem %>% kable(format = "html", digits = 2, col.names = c("Par", "|R̄i − R̄j|", "Difere?")) %>%
+  kable_styling(font_size = 14, full_width = FALSE) %>% row_spec(which(nem$difere == "sim"), bold = TRUE, background = "#cfe3f7")
+```
+]
+
+.pull-right[
+$q_{0,05;\,4,\infty}$ = `r n2(qtukey(0.95, 4, Inf), 3)`, então $\text{DC} = \frac{`r n2(qtukey(0.95, 4, Inf), 3)`}{\sqrt2}\sqrt{\frac{4\cdot5}{6\cdot10}}$ = `r n2(DC, 2)`.
+
+Só **`r paste(nem$par[nem$difere == "sim"], collapse = ", ")`** supera a DC. O omnibus rejeitou, mas o Nemenyi só "localiza" um par: com 10 usuários, a DC é `r n2(DC, 2)` numa escala de postos que vai de 1 a 4.
+]
+
+---
+
+## O diagrama de diferença crítica
+
+```{r likert-cd, echo=FALSE, fig.width=9.5, fig.height=3.2}
+cd_df <- tibble(prot = names(Rbar), Rbar = Rbar) %>% arrange(Rbar) %>% mutate(y = c(1, 2, 3, 4))
+ggplot(cd_df, aes(Rbar, y)) +
+  geom_segment(aes(x = Rbar, xend = Rbar, y = 0, yend = y), color = "grey60") +
+  geom_point(size = 4, color = "#2a78d6") +
+  geom_text(aes(label = paste0(prot, " (", n2(Rbar, 2), ")")), hjust = -0.25, size = 4.5) +
+  annotate("segment", x = 1, xend = 1 + DC, y = 5, yend = 5, linewidth = 2, color = "#d62728") +
+  annotate("text", x = 1 + DC / 2, y = 5.45, label = paste("DC =", n2(DC, 2)), color = "#d62728", size = 4.5) +
+  scale_x_continuous(limits = c(1, 4.2), breaks = 1:4) +
+  labs(x = "Posto médio (1 = pior, 4 = melhor)", y = NULL) +
+  theme_minimal(base_size = 13) + theme(axis.text.y = element_blank(), panel.grid.minor = element_blank())
+```
+
+Leitura: dois protótipos cujos postos médios estão a menos de uma barra vermelha de distância **não** podem ser separados. A (`r n2(Rbar["A"], 2)`) e C (`r n2(Rbar["C"], 2)`) estão a mais de uma DC; B e D ficam no meio, indistinguíveis de ambos. Conclusão prática: C é preferido a A; sobre B e D, os 10 usuários não bastam.
+
+---
+
+## A ANOVA do DBCA na escala Likert: concorda?
+
+```{r likert-anova}
+d_lik <- tibble(nota = c(lik), prototipo = factor(rep(colnames(lik), each = b_l)),
+                usuario = factor(rep(1:b_l, t_l)))
+a_lik <- anova(lm(nota ~ usuario + prototipo, data = d_lik)); a_lik
+```
+
+ANOVA: $F$ = `r n2(a_lik["prototipo", "F value"])`, $p$ = `r pv(a_lik["prototipo", "Pr(>F)"])`; Friedman: $p$ = `r pv(ft_l$p.value)`. **Concordam.** Mas a ANOVA trata a nota como intervalar ("7 − 6 = 4 − 3") e responde sobre **médias** de uma escala ordinal; o Friedman responde só sobre a **ordem** dentro do usuário, que é o que a escala realmente mede.
+
+---
+
+## Quando concordam e quando não: simulação de poder
+
+Mesmo experimento ($b=12$ blocos, $t=3$, efeitos $0;\ 0{,}5;\ 1$, blocos com desvio-padrão 2), três distribuições do erro com a mesma escala. Proporção de rejeições a 5% em 2000 réplicas:
+
+```{r poder-sim, echo=FALSE, fig.width=9, fig.height=3.3}
+F_dbca_p <- function(m) { b <- nrow(m); t <- ncol(m); g <- mean(m)
+  sst <- b * sum((colMeans(m) - g)^2); ssb <- t * sum((rowMeans(m) - g)^2)
+  sse <- sum((m - g)^2) - sst - ssb
+  pf((sst / (t - 1)) / (sse / ((t - 1) * (b - 1))), t - 1, (t - 1) * (b - 1), lower.tail = FALSE) }
+poder <- function(dist, n_rep = 2000, b = 12, ef = c(0, 0.5, 1)) {
+  set.seed(1)
+  res <- replicate(n_rep, {
+    e <- switch(dist, normal = rnorm(b * 3), cauda = rt(b * 3, df = 2) / sqrt(2), assim = rexp(b * 3) - 1)
+    m <- matrix(rnorm(b, 0, 2), b, 3) + matrix(ef, b, 3, byrow = TRUE) + matrix(e, b)
+    c(F = F_dbca_p(m) < 0.05, Fr = friedman.test(m)$p.value < 0.05)
+  })
+  rowMeans(res)
+}
+pod <- sapply(c(normal = "normal", cauda = "cauda", assim = "assim"), poder)
+pod_df <- as_tibble(t(pod)) %>%
+  mutate(erro = c("Normal", "t com 2 gl (caudas pesadas)", "Exponencial (assimétrico)")) %>%
+  pivot_longer(c(F, Fr), names_to = "teste", values_to = "poder") %>%
+  mutate(teste = recode(teste, F = "ANOVA do DBCA (F)", Fr = "Friedman"), erro = fct_inorder(erro))
+ggplot(pod_df, aes(erro, poder, fill = teste)) +
+  geom_col(position = position_dodge(0.75), width = 0.7) +
+  geom_text(aes(label = n2(poder, 2)), position = position_dodge(0.75), vjust = -0.3, size = 4) +
+  scale_fill_manual(values = c("#2a78d6", "#eb6834"), name = NULL) +
+  scale_y_continuous(limits = c(0, 0.8), labels = scales::percent) +
+  labs(x = "Distribuição do erro", y = "Poder") +
+  theme_minimal(base_size = 12) + theme(legend.position = "top")
+```
+
+Erro normal: a ANOVA vence (`r n2(pod["F", "normal"], 2)` × `r n2(pod["Fr", "normal"], 2)`), como prevê a eficiência $0{,}955\cdot 3/4 \approx 0{,}72$. Caudas pesadas ou assimetria: o Friedman vence (`r n2(pod["Fr", "cauda"], 2)` × `r n2(pod["F", "cauda"], 2)` e `r n2(pod["Fr", "assim"], 2)` × `r n2(pod["F", "assim"], 2)`).
+
+---
+
+## Friedman × ANOVA: resumo do que vimos
+
+| Situação | ANOVA do DBCA | Friedman |
+|---|---|---|
+| erro normal | mais poder | ~72–76% da eficiência |
+| erro assimétrico / caudas pesadas | perde poder, $p$ instável | mais poder |
+| um valor extremo (erro de digitação) | pode perder todo o efeito | quase imune |
+| escala ordinal (Likert) | supõe escala intervalar | usa só a ordem |
+| quer estimar **quanto** um é melhor | estima diferença de médias com intervalo | só diz **qual** tende a ser maior |
+| interação bloco × tratamento | não testável (1 obs. por célula) | idem |
+
+Na terapia e no Likert as duas **concordaram**; no exemplo com o valor digitado errado, **discordaram** (ANOVA $p$ = `r pv(o2["pF"])`, Friedman $p$ = `r pv(o2["pFr"])`). Discordância é sinal para olhar os dados, não para escolher o $p$ mais conveniente.
+
+---
+
+class: inverse, center, middle
+
+# BIB: painel sensorial de cafés
 
 ---
 
 ## Agricultura: painel sensorial (BIB)
 
-Quatro variedades de café ($t=4$), mas cada degustador avalia só 3 xícaras por sessão ($k=3$):
+Quatro variedades de café ($t=4$), mas cada degustador avalia só 3 xícaras por sessão ($k=3$): na quarta, o paladar já saturou.
 
+- **8 degustadores** (bloco): o arranjo $\binom43$ repetido duas vezes, sorteado entre os degustadores.
+- Resposta: nota sensorial de 0 a 10. Degustadores têm "réguas" muito diferentes (uns generosos, outros severos).
+
+.pull-left[
 ```{r bibd-tabela, echo=FALSE}
-tribble(
-  ~Bloco, ~Tratamentos,
-  1, "1, 2, 3",
-  2, "1, 2, 4",
-  3, "1, 3, 4",
-  4, "2, 3, 4"
-) %>%
-  kable(format = "html") %>% kable_styling(font_size = 20, full_width = FALSE)
+blocos <- rep(list(c(1,2,3), c(1,2,4), c(1,3,4), c(2,3,4)), 2)
+tibble(Degustador = 1:8, `Cafés provados` = map_chr(blocos, paste, collapse = ", "),
+       `Café ausente` = map_int(blocos, ~ setdiff(1:4, .x))) %>%
+  kable(format = "html", align = "c") %>% kable_styling(font_size = 13, full_width = FALSE)
 ```
+]
 
-$t=4,\ b=4,\ k=3,\ r=3,\ \lambda=2$: $bk=12=tr$; $\lambda(t-1)=6=r(k-1)$. Válido.
+.pull-right[
+<br>
+$t=4,\ b=8,\ k=3,\ r=6,\ \lambda=4$:
+
+- $bk=24=tr$;
+- $\lambda(t-1)=12=r(k-1)$.
+
+Válido. Cada café fica de fora de exatamente 2 degustadores.
+]
 
 ---
 
 ## A matriz de incidência
 
-```{r bibd-incidencia, echo=FALSE, fig.width=5, fig.height=3.6}
-incidencia <- tribble(
-  ~Bloco, ~Tratamento, ~presente,
-  1,1,1, 1,2,1, 1,3,1, 1,4,0,
-  2,1,1, 2,2,1, 2,3,0, 2,4,1,
-  3,1,1, 3,2,0, 3,3,1, 3,4,1,
-  4,1,0, 4,2,1, 4,3,1, 4,4,1
-) %>% mutate(Bloco = factor(Bloco), Tratamento = factor(Tratamento))
-
+.pull-left[
+```{r bibd-incidencia, echo=FALSE, fig.width=4.4, fig.height=4.6}
+N_inc <- sapply(blocos, function(bl) as.integer(1:4 %in% bl))
+dimnames(N_inc) <- list(Café = 1:4, Degustador = 1:8)
+incidencia <- expand_grid(Tratamento = 1:4, Bloco = 1:8) %>%
+  mutate(presente = N_inc[cbind(Tratamento, Bloco)],
+         Bloco = factor(Bloco, levels = 8:1), Tratamento = factor(Tratamento))
 ggplot(incidencia, aes(x = Tratamento, y = Bloco, fill = factor(presente))) +
   geom_tile(color = "white", linewidth = 1) +
   scale_fill_manual(values = c("0"="grey92","1"="#2a78d6"), labels=c("ausente","presente"), name=NULL) +
-  coord_fixed() + theme_minimal(base_size = 13) + theme(panel.grid = element_blank())
+  labs(x = "Café (tratamento)", y = "Degustador (bloco)") +
+  coord_fixed() + theme_minimal(base_size = 13) +
+  theme(panel.grid = element_blank(), legend.position = "bottom")
+```
+]
+
+.pull-right[
+```{r bibd-NN}
+N_inc        # t x b
+N_inc %*% t(N_inc)   # (r - λ) I + λ J
 ```
 
---
-
-Cada linha tem $k=3$ células azuis, cada coluna $r=3$, e todo par de colunas compartilha azul em
-$\lambda=2$ linhas — o balanceamento é visível de imediato.
+Cada linha do mapa tem $k=3$ células azuis, cada coluna $r=6$, e todo par de colunas compartilha azul em $\lambda=4$ linhas — exatamente $\mathbf N\mathbf N^\top = 2\mathbf I + 4\mathbf J$.
+]
 
 ---
 
-## Analisando um BIB: totais **ajustados**
+## Simulando as notas
 
-Num BIB cada tratamento aparece em blocos **diferentes**, então o total bruto $T_i$ carrega o efeito dos blocos em que ele calhou de estar. A correção é o **total ajustado**:
+```{r bib-sim}
+set.seed(10)
+ef_cafe <- c(0, 0.4, 0.9, 1.3)                             # tau verdadeiro (café 4 é o melhor)
+ef_deg  <- c(-0.3, 0.2, 0.4, 1.4, -0.6, 0.1, -0.2, 1.1)    # "régua" de cada degustador
+cafe <- map_dfr(seq_along(blocos), ~ tibble(degustador = factor(.x),
+                                            trat = factor(blocos[[.x]], levels = 1:4))) %>%
+  mutate(nota = round(6 + ef_cafe[as.integer(trat)] + ef_deg[as.integer(degustador)] +
+                        rnorm(n(), 0, 0.5), 1))
+t_ <- 4; b_ <- 8; k <- 3; r <- 6; lambda <- 4; N_obs <- nrow(cafe)
+```
 
-$$Q_i = T_{i\cdot} - \frac{1}{k}\sum_{j:\,i\,\in\,\text{bloco}\,j} B_{\cdot j}, \qquad \sum_i Q_i = 0$$
-
-isto é, de $T_i$ subtrai-se a **soma** dos totais dos blocos em que $i$ apareceu, dividida pelo tamanho do bloco $k$. Daí
-
-Soma de quadrados (SQ) de tratamentos ajustada, com seus graus de liberdade (gl):
-
-$$SQ_{\text{Trat(aj)}}=\frac{k\sum_i Q_i^2}{\lambda t}, \quad t-1 \text{ gl}; \qquad gl_{\text{Erro}}=N-t-b+1$$
+Os degustadores **4 e 8** são os mais generosos (+1,4 e +1,1) e, pelo sorteio, foram justamente os que **não** provaram o café 1. Não há nada de errado com isso — o sorteio pode cair assim —, mas é o caso que mostra por que a média bruta engana.
 
 ---
 
 ## Como são os dados do painel
 
 ```{r bib-dados, echo=FALSE}
-set.seed(10)                       # notas sensoriais simuladas para o painel
-blocos <- list(c(1,2,3), c(1,2,4), c(1,3,4), c(2,3,4))
-cafe <- map_dfr(seq_along(blocos), ~ tibble(bloco = factor(.x),
-                                            trat  = factor(blocos[[.x]]))) %>%
-  mutate(nota = round(6 + as.numeric(as.character(trat)) * 0.4 +
-                        as.numeric(bloco) * 0.25 + rnorm(n(), 0, 0.4), 2))
-t_ <- 4; b_ <- 4; k <- 3; r <- 3; lambda <- 2
-cafe %>% mutate(trat = paste("Café", trat)) %>%
+tab_cafe <- cafe %>% mutate(trat = paste("Café", trat)) %>%
   pivot_wider(names_from = trat, values_from = nota) %>%
-  select(bloco, `Café 1`, `Café 2`, `Café 3`, `Café 4`) %>%
+  dplyr::select(degustador, `Café 1`, `Café 2`, `Café 3`, `Café 4`) %>%
+  mutate(`Total do bloco` = rowSums(across(starts_with("Café")), na.rm = TRUE))
+tab_cafe %>%
   mutate(across(everything(), ~ ifelse(is.na(.x), "—", as.character(.x)))) %>%
-  kable(format = "html", col.names = c("Degustador (bloco)", "Café 1", "Café 2", "Café 3", "Café 4"),
-        align = "ccccc") %>%
-  kable_styling(font_size = 16, full_width = FALSE)
+  kable(format = "html", col.names = c("Degustador (bloco)", "Café 1", "Café 2", "Café 3", "Café 4", "Total B_j"),
+        align = "cccccc") %>%
+  kable_styling(font_size = 15, full_width = FALSE) %>%
+  row_spec(c(4, 8), background = "#fff3cd")
 ```
 
-Notas sensoriais simuladas (0 a 10). Cada degustador provou 3 dos 4 cafés: o "—" é a xícara que
-ele não provou. Como cada café ficou de fora de um degustador diferente, a média simples de cada
-coluna mistura o café com **quais** degustadores o provaram.
+Notas sensoriais simuladas (0 a 10). O "—" é a xícara que o degustador não provou. Os totais dos degustadores 4 e 8 (amarelo) são os maiores: eles dão notas altas a **tudo**. A média simples da coluna "Café 1" não inclui nenhum deles.
 
 ---
 
-## O total ajustado, calculado
+## Gráfico exploratório: cada linha é um degustador
 
-```{r bib-analise}
-Ti <- tapply(cafe$nota, cafe$trat, sum); Bj <- tapply(cafe$nota, cafe$bloco, sum)
-Q  <- sapply(levels(cafe$trat), function(i) {
-  bls <- cafe$bloco[cafe$trat == i]
-  Ti[i] - sum(Bj[as.character(bls)]) / k
-})
-SQ_aj <- k * sum(Q^2) / (lambda * t_)
-c(soma_Q = sum(Q), SQ_ajustada = SQ_aj,
-  SQ_do_aov = anova(aov(nota ~ bloco + trat, data = cafe))["trat", "Sum Sq"])
+```{r bib-explor, echo=FALSE, fig.width=8.5, fig.height=4}
+medias_brutas <- cafe %>% group_by(trat) %>% summarise(media = mean(nota))
+ggplot(cafe, aes(trat, nota, group = degustador)) +
+  geom_line(aes(color = degustador %in% c(4, 8)), alpha = 0.7) +
+  geom_point(aes(color = degustador %in% c(4, 8)), size = 2) +
+  geom_point(data = medias_brutas, aes(trat, media), inherit.aes = FALSE, shape = 23, size = 5,
+             fill = "black") +
+  scale_color_manual(values = c(`FALSE` = "grey55", `TRUE` = "#eb6834"),
+                     labels = c("demais", "degustadores 4 e 8"), name = NULL) +
+  labs(x = "Café", y = "Nota", caption = "Losangos pretos: média bruta de cada café") +
+  theme_minimal(base_size = 13) + theme(legend.position = "top")
 ```
 
-A fórmula de papel e lápis e a soma de quadrados **sequencial** do `aov()` (bloco primeiro, tratamento depois) dão o mesmo número — não por acaso: é exatamente a mesma projeção.
+As linhas laranja (generosos) estão bem acima e **não passam pelo café 1**. A média bruta do café 1 (`r n2(medias_brutas$media[1], 2)`) é feita só com degustadores comuns ou severos; a do café 4 (`r n2(medias_brutas$media[4], 2)`) inclui os dois generosos. A diferença bruta 4 − 1 mistura café com degustador.
+
+---
+
+## A matriz do modelo
+
+.saida-longa[
+```{r bib-X}
+X <- model.matrix(~ degustador + trat, data = cafe)
+dim(X)                    # N = 24 linhas; 1 + 7 + 3 = 11 colunas
+X[1:6, ]                  # primeiras linhas: degustadores 1 e 2
+Xt <- model.matrix(~ trat - 1, cafe); Xb <- model.matrix(~ degustador - 1, cafe)
+t(Xt) %*% Xb              # = N: a matriz de incidência reaparece
+```
+]
+
+$\mathbf X_\tau^\top\mathbf X_\beta = \mathbf N$: é por essa matriz, com zeros, que tratamento e bloco deixam de ser ortogonais. Erro: $N - t - b + 1 = 24 - 4 - 8 + 1 = `r N_obs - t_ - b_ + 1`$ gl.
+
+---
+
+## O total ajustado, calculado passo a passo
+
+```{r bib-analise}
+Ti <- tapply(cafe$nota, cafe$trat, sum)          # totais de tratamento
+Bj <- tapply(cafe$nota, cafe$degustador, sum)    # totais de bloco
+soma_B <- drop(N_inc %*% Bj)                     # soma dos B_j dos blocos de cada café
+Q   <- Ti - soma_B / k                           # totais ajustados
+tau <- k * Q / (lambda * t_)                     # efeitos estimados
+```
+
+```{r bib-analise-tab, echo=FALSE}
+tibble(Café = 1:4, `T_i` = Ti, `Σ B_j (blocos de i)` = soma_B, `Σ B_j / k` = soma_B / k,
+       `Q_i` = Q, `τ̂_i = kQ_i/(λt)` = tau) %>%
+  kable(format = "html", digits = 3, align = "c") %>% kable_styling(font_size = 15, full_width = FALSE)
+```
+
+$\sum_i Q_i$ = `r n2(sum(Q), 6)` (zero, como deve). O café 1 tem $Q_1$ = `r n2(Q[1], 2)`: somadas nos `r r` blocos em que apareceu, suas notas ficaram `r n2(abs(Q[1]), 2)` pontos **abaixo** das médias desses blocos.
+
+---
+
+## SQ ajustada: fórmula × `aov()`
+
+```{r bib-sq}
+SQ_aj <- k * sum(Q^2) / (lambda * t_)
+c(soma_Q = sum(Q), SQ_formula = SQ_aj, SQ_tauQ = sum(tau * Q),
+  SQ_do_aov = anova(aov(nota ~ degustador + trat, data = cafe))["trat", "Sum Sq"])
+```
+
+A fórmula de papel e lápis, a forma $\sum_i \hat\tau_i Q_i$ e a soma de quadrados **sequencial** do `aov()` (bloco primeiro, tratamento depois) dão o mesmo número — não por acaso: é exatamente a mesma projeção.
 
 ---
 
 ## A ANOVA do BIB: bloco primeiro, tratamento ajustado depois
 
 ```{r bib-anova}
-anova(aov(nota ~ bloco + trat, data = cafe))
+fit_bib <- lm(nota ~ degustador + trat, data = cafe)
+anova(fit_bib)
 ```
 
 ```{r bib-anova-num, include=FALSE}
-tab_bib <- anova(aov(nota ~ bloco + trat, data = cafe))
+tab_bib <- anova(fit_bib)
 f_trat <- tab_bib["trat", "F value"]; p_trat <- tab_bib["trat", "Pr(>F)"]
+QME <- tab_bib["Residuals", "Mean Sq"]
 ```
 
-- A linha `trat` é o teste **ajustado por bloco**: $F=$ `r format(round(f_trat, 2), decimal.mark = ",")`, $p=$ `r format(signif(p_trat, 2), decimal.mark = ",")`, com $t-1=3$ e $N-t-b+1=$ `r tab_bib["Residuals", "Df"]` gl.
-- **A ordem importa**: `nota ~ trat + bloco` daria outra SQ para tratamento, porque num bloco incompleto as colunas de bloco e de tratamento de $\mathbf X$ **não são ortogonais**. A pergunta certa é "há diferença entre cafés **depois** de descontar os degustadores?", e é por isso que o bloco entra primeiro.
-- Com só `r tab_bib["Residuals", "Df"]` gl de erro, o teste é pouco sensível: é o custo de 12 xícaras.
+- A linha `trat` é o teste **ajustado por bloco**: $F=$ `r n2(f_trat)`, $p$ = `r pv(p_trat)`, com $t-1=3$ e $N-t-b+1=$ `r tab_bib["Residuals", "Df"]` gl. Há diferença entre cafés depois de descontar os degustadores.
+- $QM_{Res}$ = `r n2(QME, 4)`: o desvio-padrão residual estimado é `r n2(sqrt(QME), 2)` (o verdadeiro da simulação é 0,5).
+- A linha `degustador` mede a variação entre blocos **sem** ajustar por café — serve para ver o tamanho do efeito de bloco, não como teste.
 
 ---
 
-## O preço do bloco incompleto
+## A ordem importa: tratamento primeiro
 
-Duas quantidades fecham a análise e não costumam aparecer em tutorial nenhum:
+```{r bib-anova-ordem}
+anova(lm(nota ~ trat + degustador, data = cafe))
+```
 
-.pull-left[
-**Variância de um contraste**
+```{r bib-ordem-num, include=FALSE}
+tab_inv <- anova(lm(nota ~ trat + degustador, data = cafe))
+SQ_tot <- sum((cafe$nota - mean(cafe$nota))^2)
+```
 
-$$\mathrm{Var}(\hat\tau_i-\hat\tau_j)=\frac{2k\,QM_{Res}}{\lambda t}$$
+| | SQ de café | SQ de degustador | SQ residual |
+|---|---|---|---|
+| bloco primeiro | `r n2(tab_bib["trat", "Sum Sq"], 3)` (**ajustada**) | `r n2(tab_bib["degustador", "Sum Sq"], 3)` (bruta) | `r n2(tab_bib["Residuals", "Sum Sq"], 3)` |
+| café primeiro | `r n2(tab_inv["trat", "Sum Sq"], 3)` (bruta) | `r n2(tab_inv["degustador", "Sum Sq"], 3)` (ajustada) | `r n2(tab_inv["Residuals", "Sum Sq"], 3)` |
 
-Note que quem entra é $\lambda$, não $r$: o que dá precisão à comparação é **quantas vezes os dois tratamentos apareceram juntos**.
-]
-.pull-right[
-**Eficiência frente ao bloco completo**
+A SQ **bruta** de café mede diferenças entre médias brutas — que, aqui, incluem o efeito dos degustadores generosos. A pergunta certa é "há diferença entre cafés **depois** de descontar os degustadores?", e é por isso que o bloco entra primeiro. O resíduo é o mesmo nas duas ordens.
 
-$$E=\frac{\lambda t}{r k}$$
+---
 
-```{r bib-eficiencia}
-QME <- anova(aov(nota ~ bloco + trat,
-                 data = cafe))["Residuals", "Mean Sq"]
-c(var_contraste = 2 * k * QME / (lambda * t_),
-  eficiencia    = lambda * t_ / (r * k))
+## A falta de ortogonalidade, em números
+
+Se tratamento e bloco fossem ortogonais (como no DBCA), as SQ **brutas** somariam o total:
+
+```{r bib-ortog}
+c(SQ_cafe_bruta = tab_inv["trat", "Sum Sq"],
+  SQ_degust_bruta = tab_bib["degustador", "Sum Sq"],
+  SQ_residual = tab_bib["Residuals", "Sum Sq"],
+  soma = tab_inv["trat", "Sum Sq"] + tab_bib["degustador", "Sum Sq"] + tab_bib["Residuals", "Sum Sq"],
+  SQ_total = SQ_tot)
+```
+
+A soma passa do total por `r n2(tab_inv["trat", "Sum Sq"] + tab_bib["degustador", "Sum Sq"] + tab_bib["Residuals", "Sum Sq"] - SQ_tot, 3)`: parte da variação é "contada duas vezes", porque café e degustador **compartilham** informação. É a tradução numérica do slide de Hasse: no BIB, os gl fecham ($3 + 7 + 13 = 23$), mas as SQ só fecham numa ordem fixada — e o diagrama não diz qual.
+
+---
+
+## Médias brutas × médias ajustadas
+
+```{r bib-emmeans-tab, echo=FALSE}
+em_bib <- emmeans(fit_bib, ~ trat)
+em_df <- as_tibble(summary(em_bib))
+comp <- tibble(Café = 1:4, `Média bruta` = medias_brutas$media,
+               `μ̂ + τ̂_i (à mão)` = mean(cafe$nota) + tau,
+               `emmeans` = em_df$emmean, `Diferença (aj − bruta)` = em_df$emmean - medias_brutas$media,
+               `Verdade (6 + τ_i + média dos β)` = 6 + ef_cafe + mean(ef_deg))
+comp %>% kable(format = "html", digits = 3, align = "c") %>%
+  kable_styling(font_size = 15, full_width = FALSE) %>% row_spec(c(1, 4), bold = TRUE)
+```
+
+- A média ajustada de cada café é $\hat\mu + \hat\tau_i$, com $\hat\mu$ a média geral — idêntica à do `emmeans` (coluna a coluna).
+- O café 1 **sobe** `r n2(comp[[5]][1], 2)` ponto: sua média bruta foi puxada para baixo por não ter sido provado pelos generosos. O café 4 **desce** `r n2(abs(comp[[5]][4]), 2)`, porque contou com os dois.
+- A diferença 4 − 1 cai de `r n2(diff(medias_brutas$media[c(1, 4)]), 2)` (bruta) para `r n2(diff(em_df$emmean[c(1, 4)]), 2)` (ajustada); a verdadeira é 1,30.
+
+---
+
+## Saída completa do `emmeans` e comparações de Tukey
+
+.saida-longa[
+```{r bib-emmeans}
+em_bib
+pares_bib <- pairs(em_bib)          # ajuste de Tukey para 6 comparações
+pares_bib
 ```
 ]
 
---
+```{r bib-pares-num, include=FALSE}
+pr <- as_tibble(summary(pares_bib))
+se_contr <- unique(round(pr$SE, 6))
+```
 
-$E=`r round(2 * 4 / (3 * 3), 3)`$: o BIB entrega cerca de **89%** da informação que um DBCA completo daria. É o preço explícito de não conseguir pôr os 4 cafés na mesma sessão — e saber o número transforma "não deu para completar o bloco" em decisão de projeto.
+Todos os pares têm o **mesmo** erro-padrão, `r n2(se_contr, 4)`: é a promessa do balanceamento ($\lambda$ igual para todo par). Diferem a 5% (Tukey): `r paste(pr$contrast[pr$p.value < 0.05], collapse = "; ")`.
+
+---
+
+## Conferindo o erro-padrão e a eficiência
+
+```{r bib-eficiencia}
+c(var_contraste = 2 * k * QME / (lambda * t_),
+  ep_contraste = sqrt(2 * k * QME / (lambda * t_)),
+  ep_se_fosse_DBCA = sqrt(2 * QME / r),
+  eficiencia = lambda * t_ / (r * k))
+```
+
+- O erro-padrão à mão, $\sqrt{2k\,QM_{Res}/(\lambda t)}$ = `r n2(sqrt(2 * k * QME / (lambda * t_)), 4)`, é o do `emmeans`.
+- Um DBCA com as mesmas 6 repetições e o mesmo $\sigma^2$ teria erro-padrão `r n2(sqrt(2 * QME / r), 4)`.
+- $E$ = `r n2(lambda * t_ / (r * k), 3)`: o BIB entrega cerca de **`r round(100 * lambda * t_ / (r * k))`%** da informação que um DBCA completo daria. É o preço explícito de não conseguir pôr os 4 cafés na mesma sessão — e saber o número transforma "não deu para completar o bloco" em decisão de projeto.
+
+---
+
+## Diagnóstico dos resíduos do BIB
+
+```{r bib-diag, echo=FALSE, fig.width=9.5, fig.height=3.3}
+dgb <- tibble(ajustado = fitted(fit_bib), residuo = rstandard(fit_bib), cafe = cafe$trat,
+              alav = hatvalues(fit_bib))
+g1 <- ggplot(dgb, aes(ajustado, residuo, color = cafe)) + geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(size = 2.3) + scale_color_manual(values = pal4, name = "Café") +
+  labs(x = "Valor ajustado", y = "Resíduo padronizado") + theme_minimal(base_size = 12) + theme(legend.position = "top")
+g2 <- ggplot(dgb, aes(sample = residuo)) + stat_qq(color = "#2a78d6", size = 2) + stat_qq_line() +
+  labs(x = "Quantil normal", y = "Quantil dos resíduos") + theme_minimal(base_size = 12)
+cowplot::plot_grid(g1, g2, nrow = 1)
+sh_bib <- shapiro.test(residuals(fit_bib))
+```
+
+Sem funil nem curvatura; Q-Q alinhado (Shapiro-Wilk $p$ = `r n2(sh_bib$p.value, 2)`). Detalhe próprio do BIB: todas as observações têm a **mesma alavancagem**, $h_{ii}$ = `r n2(unique(round(dgb$alav, 6)), 4)` $= 11/24$ (posto de $\mathbf X$ sobre $N$) — outra face do balanceamento: nenhuma xícara pesa mais que outra.
+
+---
+
+## Recuperando informação entre blocos (degustador aleatório)
+
+A análise intrabloco usa só comparações **dentro** do degustador. Se os degustadores são uma amostra de uma população (efeito aleatório $\beta_j \sim N(0, \sigma^2_\beta)$), os **totais de bloco** também carregam informação sobre os cafés (Yates, 1940).
+
+```{r bib-lmer}
+fit_mix <- lme4::lmer(nota ~ trat + (1 | degustador), data = cafe)
+cbind(intrabloco = coef(fit_bib)[c("trat2", "trat3", "trat4")],
+      combinado = lme4::fixef(fit_mix)[c("trat2", "trat3", "trat4")])
+```
+
+Aqui os dois quase coincidem: a variância entre degustadores é grande frente ao erro, e o peso da informação interblocos fica pequeno. A recuperação vale mais quando $\sigma^2_\beta$ é pequena — e exige tratar o bloco como aleatório (Aula 14).
+
+---
+
+## Um teste de postos para o BIB: Durbin
+
+Friedman exige blocos **completos**. Para um BIB, o análogo é o teste de **Durbin (1951)**: postos $1..k$ dentro de cada bloco, $R_i$ = soma dos postos do tratamento $i$ nos seus $r$ blocos, e (sem empates)
+
+$$D = \frac{12(t-1)}{r\,t\,(k-1)(k+1)}\sum_{i=1}^t \Big(R_i - \frac{r(k+1)}{2}\Big)^2 \overset{aprox}{\sim} \chi^2_{t-1}.$$
+
+```{r durbin}
+cafe_r <- cafe %>% group_by(degustador) %>% mutate(posto = rank(nota)) %>% ungroup()
+R_d <- tapply(cafe_r$posto, cafe_r$trat, sum)
+A <- sum(cafe_r$posto^2); Cc <- b_ * k * (k + 1)^2 / 4          # versão com empates
+D <- (t_ - 1) * sum((R_d - r * (k + 1) / 2)^2) / (A - Cc)
+c(R_d, D = D, p = pchisq(D, t_ - 1, lower.tail = FALSE))
+```
+
+Com $k = t$ o teste de Durbin é o próprio Friedman. Aqui $D$ = `r n2(D, 2)`, $p$ = `r pv(pchisq(D, t_ - 1, lower.tail = FALSE))`: a mesma conclusão da ANOVA intrabloco.
 
 ---
 
@@ -414,6 +1455,111 @@ O teste de Friedman também depende disso: sob $H_0$, toda ordenação dentro do
 
 ---
 
+## Simulação: o BIB sorteado × o degustador que escolhe
+
+```{r cnc-bib, include=FALSE}
+# Mesma verdade nos dois regimes: nota = 6 + tau_café + beta_degustador + u_(café, degustador) + erro.
+# u = gosto pessoal do degustador por aquele café (não medido). Controlado: os 8 blocos do BIB
+# sorteados entre os degustadores. Não controlado: cada degustador deixa de fora o café que espera
+# gostar menos (tau + u), e os severos tendem a deixar de fora o café 1.
+cnc_bib <- function(n_rep = 2000, b = 8, tau = c(0, 0.4, 0.9, 1.3), sd_deg = 0.8,
+                    sd_pref = 0.6, sd_e = 0.4, gama = 1) {
+  set.seed(2026)
+  sets <- list(c(1,2,3), c(1,2,4), c(1,3,4), c(2,3,4))
+  um <- function(controlado) {
+    beta <- rnorm(b, 0, sd_deg); u <- matrix(rnorm(4 * b, 0, sd_pref), 4)
+    prov <- if (controlado) sets[sample(rep(1:4, b / 4))] else
+      lapply(1:b, function(j) {
+        s <- tau + u[, j] + c(gama * beta[j], 0, 0, 0) + rnorm(4, 0, 0.3)
+        setdiff(1:4, which.min(s)) })
+    deg <- rep(1:b, each = 3); caf <- unlist(prov)
+    if (!any(caf == 1)) return(c(NA, NA))
+    y <- 6 + tau[caf] + beta[deg] + u[cbind(caf, deg)] + rnorm(3 * b, 0, sd_e)
+    X <- cbind(model.matrix(~ factor(deg) - 1), caf == 2, caf == 3, caf == 4)
+    c(mean(y[caf == 4]) - mean(y[caf == 1]), qr.coef(qr(X), y)[b + 3])
+  }
+  ctrl <- replicate(n_rep, um(TRUE)); obs <- replicate(n_rep, um(FALSE))
+  list(tau = tau[4] - tau[1],
+       est = tibble(regime = rep(c("BIB sorteado, ajustado por degustador",
+                                   "Degustador escolhe, médias brutas",
+                                   "Degustador escolhe, ajustado por degustador"), each = n_rep),
+                    estimativa = c(ctrl[2, ], obs[1, ], obs[2, ])) %>%
+         filter(!is.na(estimativa)) %>% mutate(regime = fct_inorder(regime)))
+}
+cnc10 <- cnc_bib()
+res10 <- cnc10$est %>% group_by(regime) %>%
+  summarise(media = mean(estimativa), dp = sd(estimativa), n = n())
+```
+
+```{r cnc-bib-fig, echo=FALSE, fig.width=9.5, fig.height=3.6}
+ggplot(cnc10$est, aes(regime, estimativa, fill = regime)) +
+  geom_hline(yintercept = cnc10$tau, linetype = "dashed", linewidth = 0.9) +
+  geom_violin(alpha = 0.45, color = NA) +
+  geom_boxplot(width = 0.14, outlier.shape = NA, alpha = 0.9) +
+  scale_fill_manual(values = c("#3b5bdb", "#d98324", "#8b2e6e"), guide = "none") +
+  scale_x_discrete(labels = function(x) str_wrap(x, 24)) +
+  labs(x = NULL, y = "Estimativa de τ4 − τ1 (verdade = 1,3)") +
+  theme_minimal(base_size = 12)
+```
+
+`r format(nrow(cnc10$est) / 3, big.mark = ".", decimal.mark = ",")` painéis simulados por regime, mesma verdade ($\tau_4 - \tau_1 = 1{,}3$, linha tracejada). Detalhes do modelo de seleção no próximo slide.
+
+---
+
+## O que a simulação mostra
+
+```{r cnc-bib-tab, echo=FALSE}
+res10 %>% mutate(vies = media - cnc10$tau) %>%
+  dplyr::select(regime, media, vies, dp) %>%
+  kable(format = "html", digits = 2, col.names = c("Regime", "Média da estimativa", "Viés", "Desvio-padrão")) %>%
+  kable_styling(font_size = 15, full_width = FALSE)
+```
+
+- **BIB sorteado:** viés `r n2(res10$media[1] - cnc10$tau, 2)` — o sorteio de quais cafés cada degustador prova torna a seleção independente da "régua" e do gosto pessoal.
+- **Escolha + média bruta:** viés `r n2(res10$media[2] - cnc10$tau, 2)`. Dois mecanismos: os severos deixam de fora o café 1 (seleção pelo **bloco**) e cada um deixa de fora o café de que gosta menos (seleção pelo **gosto**, $u_{ij}$).
+- **Escolha + ajuste por degustador:** o viés cai para `r n2(res10$media[3] - cnc10$tau, 2)`, mas **não some**. O ajuste remove o que é constante no degustador; o gosto específico por cada café ($u_{ij}$) continua confundido com o que foi provado. Só o sorteio controla isso.
+
+---
+
+## E na terapia? Ordem, período e *carryover*
+
+No Friedman da terapia, o sorteio da **ordem** protege contra confusão entre técnica e posição. Mas ele **não elimina** efeitos de período, só os espalha no erro:
+
+- se a terceira sessão sempre rende mais (o paciente já melhorou com o tempo), essa variação entra no resíduo e reduz o poder;
+- se a técnica A deixa efeito residual sobre B (*carryover*), o *washout* é a única proteção — e o desenho não tem como testá-la.
+
+--
+
+A saída natural é **bloquear também a posição**: cada técnica aparece uma vez em cada sessão (1ª, 2ª, 3ª) ao longo de grupos de pacientes. Duas fontes de bloqueio cruzadas — paciente e período — são o **quadrado latino** da próxima aula.
+
+---
+
+## O que as conclusões permitem afirmar
+
+**Terapia (Friedman, $p$ = `r n2(ft$p.value, 2)`):**
+- permite: "com 12 pacientes, não há evidência de que a ordem das respostas dentro do paciente difira de um sorteio";
+- **não** permite: "as técnicas são equivalentes" (falta de poder; a simulação tinha efeito), nem generalizar para pacientes muito diferentes dos 12.
+
+**Interfaces (Friedman + Nemenyi):** permite afirmar causalmente que, para usuários como estes, C é percebido como mais fácil que A — a ordem foi sorteada; **não** permite dizer "quanto" mais fácil na escala.
+
+**Café (BIB):** a diferença ajustada 4 − 1 é um efeito **causal** médio sobre o painel, porque quem prova o quê foi sorteado. A diferença das médias brutas **não** é — nem no próprio BIB, quando o sorteio cai desbalanceado entre degustadores generosos e severos.
+
+---
+
+## Quando usar o quê
+
+| Situação | Delineamento / análise |
+|---|---|
+| todo bloco comporta todos os tratamentos, erro ~ normal | DBCA + ANOVA (Aula 09) |
+| idem, mas resposta ordinal, assimétrica ou com extremos | DBCA + **Friedman** (+ Nemenyi) |
+| bloco menor que o número de tratamentos | **BIB** + ANOVA intrabloco (bloco primeiro) |
+| BIB com resposta ordinal | BIB + **Durbin** |
+| blocos são amostra de uma população e $\sigma^2_\beta$ pequena | BIB + modelo misto (informação interblocos) |
+| duas fontes de bloqueio cruzadas (paciente e período) | quadrado latino (Aula 11) |
+| BIB impossível para o $(t,k)$ desejado | blocos parcialmente balanceados, *alpha designs* (fora do escopo) |
+
+---
+
 ## Perguntas para a turma
 
 1. No exemplo terapêutico, o que mudaria na conclusão se, em vez de ranks, tivéssemos assumido
@@ -428,6 +1574,17 @@ O teste de Friedman também depende disso: sob $H_0$, toda ordenação dentro do
 4. Seria possível montar um BIB com $t=4$ tratamentos e blocos de tamanho $k=2$? Quais valores de
    $b$, $r$ e $\lambda$ satisfariam as identidades de contagem?
 
+---
+
+## Mais perguntas
+
+5. Por que $\mathrm{Var}(\hat\tau_i - \hat\tau_j)$ no BIB depende de $\lambda$ e não de $r$? O que aconteceria com essa variância num arranjo em que um par nunca aparece junto?
+
+6. Mostre que, num BIB **simétrico** ($b = t$), dois blocos quaisquer têm exatamente $\lambda$ tratamentos em comum. (Dica: $\mathbf N$ é quadrada e $\mathbf N^\top\mathbf N$ comuta com $\mathbf J$.)
+
+7. No exemplo com o valor digitado errado, a ANOVA e o Friedman discordaram. Qual dos dois você reportaria? E se não houvesse como saber que o valor estava errado?
+
+8. A eficiência $E = t(k-1)/(k(t-1))$ cresce ou decresce com $k$? Interprete os extremos $k = 2$ e $k = t - 1$.
 
 ---
 
@@ -435,6 +1592,7 @@ O teste de Friedman também depende disso: sob $H_0$, toda ordenação dentro do
 
 1. Num painel sensorial em que cada degustador escolhe quais 3 dos 4 cafés vai provar, o desenho ainda é um BIB? O que se perde?
 2. Por que a validade do teste de Friedman depende do sorteio da ordem dentro do bloco, e não só da independência entre pacientes?
+3. Na simulação, o ajuste por degustador reduziu o viés da escolha, mas não o eliminou. Que parte da seleção ele removeu, e que parte nenhuma regressão sobre os dados observados consegue remover?
 
 ---
 
@@ -450,19 +1608,58 @@ class: inverse, center, middle
 # friedman.test() espera uma matriz: linhas = blocos, colunas = tratamentos
 class(mat)
 dim(mat)  # 12 pacientes x 3 técnicas
-
-ft <- friedman.test(mat)
-broom::tidy(ft)
+broom::tidy(friedman.test(mat))
 ```
 
 --
 
 ```{r uso-r-friedman-2}
 # checagem manual da estatística, a partir das somas de postos
-b <- nrow(mat); t <- ncol(mat)
+b <- nrow(mat); tt <- ncol(mat)
 R <- colSums(t(apply(mat, 1, rank)))
-Fr <- (12 / (b * t * (t + 1))) * sum(R^2) - 3 * b * (t + 1)
-round(Fr, 3)  # deve bater com o valor de friedman.test()
+Fr <- (12 / (b * tt * (tt + 1))) * sum(R^2) - 3 * b * (tt + 1)
+emp <- unlist(apply(mat, 1, table))                       # grupos de empate
+C <- 1 - sum(emp^3 - emp) / (b * tt * (tt^2 - 1))
+round(c(sem_correcao = Fr, corrigido = Fr / C), 4)        # o corrigido bate com friedman.test()
+```
+
+---
+
+## A interface de fórmula e os dados em formato longo
+
+Com os dados em formato longo (uma linha por observação), a fórmula é `resposta ~ tratamento | bloco`:
+
+```{r uso-r-formula}
+friedman.test(reducao ~ tecnica | paciente, data = dados_terapia)
+```
+
+--
+
+Cuidados práticos:
+
+- Cada bloco precisa ter **exatamente uma** observação por tratamento; com dados faltantes, `friedman.test()` descarta o bloco inteiro (ou dá erro), e o caminho é Durbin ou um modelo.
+- Para a ANOVA do DBCA, o mesmo `data`: `lm(reducao ~ factor(paciente) + tecnica)` — `paciente` numérico precisa virar fator.
+
+---
+
+## Nemenyi e o teste de permutação, à mão
+
+```{r uso-r-nemenyi}
+nemenyi <- function(m, alfa = 0.05) {
+  b <- nrow(m); tt <- ncol(m)
+  Rbar <- colMeans(t(apply(m, 1, rank)))
+  DC <- qtukey(1 - alfa, tt, Inf) / sqrt(2) * sqrt(tt * (tt + 1) / (6 * b))
+  pr <- combn(colnames(m), 2)
+  tibble(par = paste(pr[1, ], "-", pr[2, ]), dif = abs(Rbar[pr[1, ]] - Rbar[pr[2, ]]),
+         DC = DC, difere = dif > DC)
+}
+nemenyi(lik)
+```
+
+```{r uso-r-perm, eval=FALSE}
+# permutação dentro do bloco: re-sorteia a ordem em cada linha
+perm <- replicate(5000, friedman.test(t(apply(mat, 1, sample)))$statistic)
+mean(perm >= friedman.test(mat)$statistic)
 ```
 
 ---
@@ -470,28 +1667,67 @@ round(Fr, 3)  # deve bater com o valor de friedman.test()
 ## Verificando as identidades de um BIB
 
 ```{r uso-r-bib}
-t <- 4; b <- 4; k <- 3; r <- 3; lambda <- 2
-c(bk = b * k, tr = t * r)                    # devem ser iguais
-c(lambda_t1 = lambda * (t - 1), r_k1 = r * (k - 1))  # devem ser iguais
+eh_bib <- function(N) {                       # N: t x b, com 0/1
+  r <- unique(rowSums(N)); k <- unique(colSums(N))
+  NN <- N %*% t(N); lam <- unique(NN[upper.tri(NN)])
+  c(t = nrow(N), b = ncol(N), r = if (length(r) == 1) r else NA,
+    k = if (length(k) == 1) k else NA, lambda = if (length(lam) == 1) lam else NA)
+}
+eh_bib(N_inc)        # café: t = 4, b = 8, r = 6, k = 3, lambda = 4
+eh_bib(N7)           # Fano: 7, 7, 3, 3, 1
+```
+
+Um `NA` denuncia o problema: $r$ diferente entre tratamentos, $k$ diferente entre blocos, ou pares com coocorrência desigual.
+
+---
+
+## Analisando um BIB no R: o roteiro completo
+
+```{r uso-r-roteiro, eval=FALSE}
+# 1. dados em formato longo: uma linha por (bloco, tratamento) observado
+fit <- lm(nota ~ degustador + trat, data = cafe)   # BLOCO PRIMEIRO
+anova(fit)                                         # linha trat = SQ ajustada (tipo I)
+drop1(fit, test = "F")                             # cada termo ajustado pelo outro (tipo II)
+
+# 2. médias ajustadas e comparações
+library(emmeans)
+em <- emmeans(fit, ~ trat)
+pairs(em)                                          # Tukey; EP igual para todos os pares
+plot(em, comparisons = TRUE)
+
+# 3. diagnóstico
+plot(fit, which = 1:2)
+
+# 4. alternativa por postos (Durbin) e modelo misto
+agricolae::durbin.test(cafe$degustador, cafe$trat, cafe$nota, console = TRUE)
+lme4::lmer(nota ~ trat + (1 | degustador), data = cafe)
 ```
 
 ---
 
 ## Resumo da aula
 
-- Teste de Friedman: alternativa não paramétrica ao DBCA, baseada em postos dentro de bloco.
-- Robustez tem custo: menor sensibilidade quando a normalidade de fato vale.
-- BIB: quando $k<t$, é preciso balancear a coocorrência de pares de tratamentos, não só sua
-  frequência total.
-- Próxima aula: duas e três fontes de bloqueio cruzadas — quadrado latino e greco-latino.
+- **Friedman:** postos dentro do bloco; $H_0$ = toda ordenação igualmente provável, justificada pelo **sorteio**. Estatística $F_r$ com correção de empates; qui-quadrado para $b$ moderado, permutação/exata para $b$ pequeno.
+- **Nemenyi:** diferença crítica em postos médios, $\frac{q_\alpha}{\sqrt2}\sqrt{t(t+1)/(6b)}$; use depois de o global rejeitar.
+- Robustez tem custo: menor sensibilidade quando a normalidade de fato vale; ganho com assimetria, caudas pesadas e valores extremos.
+- **BIB:** quando $k<t$, é preciso balancear a coocorrência de pares de tratamentos, não só sua
+  frequência total. $bk = tr$, $\lambda(t-1) = r(k-1)$, $b \ge t$.
+- Análise intrabloco: $Q_i$, $\hat\tau_i = kQ_i/(\lambda t)$, SQ ajustada = ANOVA tipo I com bloco primeiro; médias ajustadas ≠ brutas; eficiência $E = \lambda t/(rk)$.
+- Tratamento e bloco **não são ortogonais** no BIB: o Hasse cruzado conta os gl, mas não reparte as SQ.
 - **Controlado × não controlado:** num bloco incompleto, o balanceamento é **imposto** pelo pesquisador; sem ele (degustador ou terapeuta escolhendo), os totais ajustados deixam de ser justos.
+- Próxima aula: duas e três fontes de bloqueio cruzadas — quadrado latino e greco-latino.
 
 ---
 
 ## Referências
 
+- Bose, R. C. (1939). On the construction of balanced incomplete block designs. *Annals of Eugenics*, 9(4), 353–399.
+- Cochran, W. G. & Cox, G. M. (1957). *Experimental Designs* (2ª ed.). John Wiley & Sons.
+- Durbin, J. (1951). Incomplete blocks in ranking experiments. *British Journal of Statistical Psychology*, 4(2), 85–90.
+- Fisher, R. A. (1940). An examination of the different possible solutions of a problem in incomplete blocks. *Annals of Eugenics*, 10(1), 52–75.
 - Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. *Journal of the American Statistical Association*, 32(200), 675–701.
+- Hollander, M., Wolfe, D. A. & Chicken, E. (2014). *Nonparametric Statistical Methods* (3ª ed.). John Wiley & Sons.
+- Montgomery, D. C. (2017). *Design and Analysis of Experiments* (9ª ed.). John Wiley & Sons.
 - Nemenyi, P. B. (1963). *Distribution-Free Multiple Comparisons* (Tese de doutorado). Princeton University.
 - Yates, F. (1936). Incomplete randomized blocks. *Annals of Eugenics*, 7(2), 121–140.
-- Cochran, W. G. & Cox, G. M. (1957). *Experimental Designs* (2ª ed.). John Wiley & Sons.
-- Montgomery, D. C. (2017). *Design and Analysis of Experiments* (9ª ed.). John Wiley & Sons.
+- Yates, F. (1940). The recovery of inter-block information in balanced incomplete block designs. *Annals of Eugenics*, 10(1), 317–325.

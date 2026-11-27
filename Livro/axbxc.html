@@ -53,6 +53,13 @@
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
 <script src="libs/kePrint-0.0.1/kePrint.js"></script>
 <link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 <!-- Liga $...$ no MathJax. O pandoc ja converte a matematica da prosa, mas nao
      toca no que esta dentro de blocos ```{=html} (caixas caixa-aplicacao/discussao/r):
      sem isto, toda formula nessas caixas aparece como LaTeX cru no site e no PDF. -->
@@ -343,38 +350,61 @@ div.csl-indent {
 <li class="chapter" data-level="4.1" data-path="dbca.html"><a href="dbca.html"><i class="fa fa-check"></i><b>4.1</b> O delineamento em blocos completos aleatorizados (DBCA)</a>
 <ul>
 <li class="chapter" data-level="4.1.1" data-path="dbca.html"><a href="dbca.html#motivação-o-que-dá-errado-sem-controle-local-fatores-confundidos"><i class="fa fa-check"></i><b>4.1.1</b> Motivação: o que dá errado sem controle local — fatores confundidos</a></li>
-<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#o-modelo-1"><i class="fa fa-check"></i><b>4.1.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#notação-matricial-yxbetavarepsilon"><i class="fa fa-check"></i><b>4.1.3</b> Notação matricial: <span class="math inline">\(Y=X\beta+\varepsilon\)</span></a></li>
-<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#blocagem-como-aleatorização-restrita-a-camada-causal"><i class="fa fa-check"></i><b>4.1.4</b> Blocagem como aleatorização restrita: a camada causal</a></li>
-<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#tabela-de-anova"><i class="fa fa-check"></i><b>4.1.5</b> Tabela de ANOVA</a></li>
-<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#esperança-dos-quadrados-médios"><i class="fa fa-check"></i><b>4.1.6</b> Esperança dos quadrados médios</a></li>
-<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#visualizando-aditividade-o-gráfico-de-perfis"><i class="fa fa-check"></i><b>4.1.7</b> Visualizando aditividade: o gráfico de perfis</a></li>
+<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#dbca-campo"><i class="fa fa-check"></i><b>4.1.2</b> Um campo com gradiente: o que o bloco faz</a></li>
+<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#dbca-definicao"><i class="fa fa-check"></i><b>4.1.3</b> Definição e sorteio</a></li>
+<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#dbca-populacao"><i class="fa fa-check"></i><b>4.1.4</b> Da população conceitual ao modelo: o sorteio cria o erro</a></li>
+<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#dbca-matricial"><i class="fa fa-check"></i><b>4.1.5</b> O modelo em notação matricial: posto, estimadores e ortogonalidade</a></li>
+<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#dbca-anova"><i class="fa fa-check"></i><b>4.1.6</b> Partição das somas de quadrados e tabela de ANOVA</a></li>
+<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#dbca-bloco-aleatorio"><i class="fa fa-check"></i><b>4.1.7</b> Bloco aleatório</a></li>
 <li class="chapter" data-level="4.1.8" data-path="dbca.html"><a href="dbca.html#tukey-nao-aditividade"><i class="fa fa-check"></i><b>4.1.8</b> O teste de não aditividade de Tukey</a></li>
-<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#diagrama-de-hasse-do-dbca-por-que-não-há-nó-de-interação"><i class="fa fa-check"></i><b>4.1.9</b> Diagrama de Hasse do DBCA: por que não há nó de interação</a></li>
-<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dados-faltantes-estimação-do-valor-perdido"><i class="fa fa-check"></i><b>4.1.10</b> Dados faltantes: estimação do valor perdido</a></li>
-<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#eficiência-relativa-do-dbca-frente-ao-dca"><i class="fa fa-check"></i><b>4.1.11</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#dbca-faltante"><i class="fa fa-check"></i><b>4.1.9</b> Dados faltantes: a fórmula de Yates</a></li>
+<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dbca-eficiencia"><i class="fa fa-check"></i><b>4.1.10</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#dbca-pepino"><i class="fa fa-check"></i><b>4.1.11</b> Exemplo completo: irrigação, silício e altura de pepineiros</a></li>
+<li class="chapter" data-level="4.1.12" data-path="dbca.html"><a href="dbca.html#dbca-algodao"><i class="fa fa-check"></i><b>4.1.12</b> Segundo exemplo: potássio e resistência da fibra de algodão</a></li>
+<li class="chapter" data-level="4.1.13" data-path="dbca.html"><a href="dbca.html#dbca-simulacao"><i class="fa fa-check"></i><b>4.1.13</b> Quanto o bloco rende: simulação, teste de aleatorização e não aditividade</a></li>
+<li class="chapter" data-level="4.1.14" data-path="dbca.html"><a href="dbca.html#dbca-no-r"><i class="fa fa-check"></i><b>4.1.14</b> O DBCA no R: funções e roteiro</a></li>
 </ul></li>
 <li class="chapter" data-level="4.2" data-path="friedman.html"><a href="friedman.html"><i class="fa fa-check"></i><b>4.2</b> Teste de Friedman</a>
 <ul>
-<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.1</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#friedman-postos"><i class="fa fa-check"></i><b>4.2.1</b> Postos dentro do bloco e a hipótese nula</a></li>
+<li class="chapter" data-level="4.2.2" data-path="friedman.html"><a href="friedman.html#friedman-estatistica"><i class="fa fa-check"></i><b>4.2.2</b> A estatística de Friedman e sua distribuição</a></li>
+<li class="chapter" data-level="4.2.3" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.3</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.4" data-path="friedman.html"><a href="friedman.html#friedman-hasse"><i class="fa fa-check"></i><b>4.2.4</b> Estrutura do DBCA de medidas repetidas</a></li>
+<li class="chapter" data-level="4.2.5" data-path="friedman.html"><a href="friedman.html#friedman-terapia"><i class="fa fa-check"></i><b>4.2.5</b> Exemplo: técnicas terapêuticas, bloco = paciente</a></li>
+<li class="chapter" data-level="4.2.6" data-path="friedman.html"><a href="friedman.html#friedman-likert"><i class="fa fa-check"></i><b>4.2.6</b> Exemplo: usabilidade de interfaces em escala Likert</a></li>
 </ul></li>
-<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a></li>
+<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="bib.html"><a href="bib.html#bib-parametros"><i class="fa fa-check"></i><b>4.3.1</b> Por que balancear pares: parâmetros e identidades</a></li>
+<li class="chapter" data-level="4.3.2" data-path="bib.html"><a href="bib.html#bib-construcao"><i class="fa fa-check"></i><b>4.3.2</b> Construção e aleatorização de um BIB</a></li>
+<li class="chapter" data-level="4.3.3" data-path="bib.html"><a href="bib.html#bib-modelo"><i class="fa fa-check"></i><b>4.3.3</b> Modelo, equações normais reduzidas e ANOVA</a></li>
+<li class="chapter" data-level="4.3.4" data-path="bib.html"><a href="bib.html#bib-cafe"><i class="fa fa-check"></i><b>4.3.4</b> Exemplo: painel sensorial de cafés</a></li>
+<li class="chapter" data-level="4.3.5" data-path="bib.html"><a href="bib.html#bib-controle"><i class="fa fa-check"></i><b>4.3.5</b> Quem monta o bloco incompleto: controle e limites das conclusões</a></li>
+<li class="chapter" data-level="4.3.6" data-path="bib.html"><a href="bib.html#friedman-bib-no-r"><i class="fa fa-check"></i><b>4.3.6</b> Friedman e BIB no R</a></li>
+</ul></li>
 <li class="chapter" data-level="4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html"><i class="fa fa-check"></i><b>4.4</b> Delineamento em quadrado latino</a>
 <ul>
-<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#motivação-dois-gradientes-ortogonais-e-por-que-um-bloqueio-simples-não-basta"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes ortogonais, e por que um bloqueio simples não basta</a></li>
-<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#o-modelo-2"><i class="fa fa-check"></i><b>4.4.2</b> O modelo</a></li>
-<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#diagrama-de-hasse-do-quadrado-latino-três-fatores-cruzados-dois-a-dois"><i class="fa fa-check"></i><b>4.4.3</b> Diagrama de Hasse do quadrado latino: três fatores cruzados dois a dois</a></li>
-<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#aleatorização-de-um-quadrado-latino-yates1933latin"><i class="fa fa-check"></i><b>4.4.4</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
-<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quadrados-latinos-replicados"><i class="fa fa-check"></i><b>4.4.5</b> Quadrados latinos replicados</a></li>
-<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#quantas-réplicas-uma-análise-de-poder"><i class="fa fa-check"></i><b>4.4.6</b> Quantas réplicas? Uma análise de poder</a></li>
-<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.7</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
-<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.8</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
-<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.9</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
+<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-motivacao"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes, e por que um bloqueio simples não basta</a></li>
+<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-definicao"><i class="fa fa-check"></i><b>4.4.2</b> Definição e geometria: o quadrado como fração do cubo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-aleatorizacao"><i class="fa fa-check"></i><b>4.4.3</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
+<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-modelo"><i class="fa fa-check"></i><b>4.4.4</b> O modelo, a forma matricial e a ANOVA</a></li>
+<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-hasse"><i class="fa fa-check"></i><b>4.4.5</b> Diagrama de Hasse do quadrado latino</a></li>
+<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.6</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
+<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-replicado"><i class="fa fa-check"></i><b>4.4.7</b> Quadrados latinos replicados</a></li>
+<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-adubos"><i class="fa fa-check"></i><b>4.4.8</b> Exemplo completo: quatro adubos com dois gradientes</a></li>
+<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-replicas"><i class="fa fa-check"></i><b>4.4.9</b> Exemplo: réplicas de quadrados</a></li>
+<li class="chapter" data-level="4.4.10" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.10</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
+<li class="chapter" data-level="4.4.11" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.11</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
 </ul></li>
 <li class="chapter" data-level="4.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html"><i class="fa fa-check"></i><b>4.5</b> Delineamento em quadrado greco-latino</a>
 <ul>
 <li class="chapter" data-level="4.5.1" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#mols"><i class="fa fa-check"></i><b>4.5.1</b> Quadrados latinos mutuamente ortogonais (MOLS): existência e o problema de Euler</a></li>
-<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#o-modelo-3"><i class="fa fa-check"></i><b>4.5.2</b> O modelo</a></li>
+<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-construcao-gf"><i class="fa fa-check"></i><b>4.5.2</b> Ortogonalidade e construção por corpos finitos</a></li>
+<li class="chapter" data-level="4.5.3" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-modelo"><i class="fa fa-check"></i><b>4.5.3</b> O modelo do greco-latino</a></li>
+<li class="chapter" data-level="4.5.4" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-polimeros"><i class="fa fa-check"></i><b>4.5.4</b> Exemplo: polímeros com três fontes de ruído</a></li>
+<li class="chapter" data-level="4.5.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-dois-fatores"><i class="fa fa-check"></i><b>4.5.5</b> A letra grega como segundo fator de tratamento</a></li>
+<li class="chapter" data-level="4.5.6" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-controle"><i class="fa fa-check"></i><b>4.5.6</b> Quadrado fixo ou sorteado: o que o balanceamento não controla</a></li>
+<li class="chapter" data-level="4.5.7" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-no-r"><i class="fa fa-check"></i><b>4.5.7</b> Quadrado latino e greco-latino no R</a></li>
 </ul></li>
 <li class="chapter" data-level="4.6" data-path="split-plot.html"><a href="split-plot.html"><i class="fa fa-check"></i><b>4.6</b> Parcelas subdivididas (<em>split-plot</em>)</a>
 <ul>
@@ -386,36 +416,67 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="5" data-path="fatoriais.html"><a href="fatoriais.html"><i class="fa fa-check"></i><b>5</b> Delineamentos com arranjos fatoriais</a>
 <ul>
-<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a></li>
-<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a></li>
+<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#fatorial-vocabulario"><i class="fa fa-check"></i><b>5.1.1</b> Estruturas fatoriais e vocabulário</a></li>
+<li class="chapter" data-level="5.1.2" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#ofat-simulacao"><i class="fa fa-check"></i><b>5.1.2</b> O OFAT na prática: uma simulação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="modelo-axb.html"><a href="modelo-axb.html#intuicao-2x2"><i class="fa fa-check"></i><b>5.2.1</b> Construindo a intuição num 2×2</a></li>
+<li class="chapter" data-level="5.2.2" data-path="modelo-axb.html"><a href="modelo-axb.html#efeitos-desvios"><i class="fa fa-check"></i><b>5.2.2</b> Do 2×2 ao <span class="math inline">\(a\times b\)</span>: médias, efeitos e interação como desvios</a></li>
+<li class="chapter" data-level="5.2.3" data-path="modelo-axb.html"><a href="modelo-axb.html#graficos-perfil"><i class="fa fa-check"></i><b>5.2.3</b> Gráficos de perfil e o que eles dizem sobre a interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.3" data-path="anova-axb.html"><a href="anova-axb.html"><i class="fa fa-check"></i><b>5.3</b> Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado</a>
 <ul>
 <li class="chapter" data-level="5.3.1" data-path="anova-axb.html"><a href="anova-axb.html#medias-admissiveis"><i class="fa fa-check"></i><b>5.3.1</b> Médias parciais admissíveis: da estrutura à tabela</a></li>
 <li class="chapter" data-level="5.3.2" data-path="anova-axb.html"><a href="anova-axb.html#a-decomposição-em-geral"><i class="fa fa-check"></i><b>5.3.2</b> A decomposição em geral</a></li>
-<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.3</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#hasse-axb"><i class="fa fa-check"></i><b>5.3.3</b> A identidade nos dados e o diagrama de Hasse do A×B</a></li>
+<li class="chapter" data-level="5.3.4" data-path="anova-axb.html"><a href="anova-axb.html#axb-misto"><i class="fa fa-check"></i><b>5.3.4</b> Um fator aleatório: E[QM] no modelo misto</a></li>
+<li class="chapter" data-level="5.3.5" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.5</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.6" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq-ab"><i class="fa fa-check"></i><b>5.3.6</b> Exemplo: teste A/B com tráfego desigual</a></li>
 </ul></li>
-<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a></li>
+<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="matriz-axb.html"><a href="matriz-axb.html#matriz-axb-passos"><i class="fa fa-check"></i><b>5.4.1</b> A matriz passo a passo: posto, contrastes soma-zero e o teste de interação</a></li>
+</ul></li>
 <li class="chapter" data-level="5.5" data-path="axbxc.html"><a href="axbxc.html"><i class="fa fa-check"></i><b>5.5</b> Fatoriais A×B×C: interações duplas e tripla</a>
 <ul>
-<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.1</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
-<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.2</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
+<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-quimico"><i class="fa fa-check"></i><b>5.5.1</b> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo</a></li>
+<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.2</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
+<li class="chapter" data-level="5.5.3" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.3</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
 </ul></li>
 <li class="chapter" data-level="5.6" data-path="fatoriais-blocos.html"><a href="fatoriais-blocos.html"><i class="fa fa-check"></i><b>5.6</b> Fatoriais de dois fatores em blocos completos</a></li>
-<li class="chapter" data-level="5.7" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.7</b> Controlado × não controlado: fatores que andam juntos</a></li>
-<li class="chapter" data-level="5.8" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="5.7" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html"><i class="fa fa-check"></i><b>5.7</b> Exemplos completos</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-pepino"><i class="fa fa-check"></i><b>5.7.1</b> Irrigação × silício no pepino: fatorial 2×4 em blocos</a></li>
+<li class="chapter" data-level="5.7.2" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-quimico"><i class="fa fa-check"></i><b>5.7.2</b> O engenheiro químico: um <span class="math inline">\(2^3\)</span> com réplicas</a></li>
+<li class="chapter" data-level="5.7.3" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-extracao"><i class="fa fa-check"></i><b>5.7.3</b> Extração de composto volátil: um <span class="math inline">\(3^3\)</span> com duas injeções</a></li>
+<li class="chapter" data-level="5.7.4" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-biodiesel"><i class="fa fa-check"></i><b>5.7.4</b> Quando a interação tripla é grande: biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.8</b> Controlado × não controlado: fatores que andam juntos</a>
+<ul>
+<li class="chapter" data-level="5.8.1" data-path="cnc-cap5.html"><a href="cnc-cap5.html#cnc-cap5-exemplos"><i class="fa fa-check"></i><b>5.8.1</b> Outros exemplos de fatores que andam juntos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="fatorial-no-r.html"><a href="fatorial-no-r.html"><i class="fa fa-check"></i><b>5.9</b> O fatorial no R</a></li>
+<li class="chapter" data-level="5.10" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="6" data-path="fatoriais-avancado.html"><a href="fatoriais-avancado.html"><i class="fa fa-check"></i><b>6</b> Fatoriais avançados: confusão, fracionamento e superfície de resposta</a>
 <ul>
 <li class="chapter" data-level="6.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html"><i class="fa fa-check"></i><b>6.1</b> Fatoriais <span class="math inline">\(2^k\)</span>: notação e análise de variância (ANOVA)</a>
 <ul>
-<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.1</b> Ortogonalidade da matriz de desenho</a></li>
-<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.2</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#cubo-2k"><i class="fa fa-check"></i><b>6.1.1</b> O <span class="math inline">\(2^3\)</span> como cubo: efeitos e interações em três dimensões</a></li>
+<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.2</b> Ortogonalidade da matriz de desenho</a></li>
+<li class="chapter" data-level="6.1.3" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.3</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.4" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#planta-piloto"><i class="fa fa-check"></i><b>6.1.4</b> Um exemplo feito à mão: a planta piloto</a></li>
+<li class="chapter" data-level="6.1.5" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#hasse-2k"><i class="fa fa-check"></i><b>6.1.5</b> O <span class="math inline">\(2^k\)</span> replicado: diagrama de Hasse e ANOVA</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="nao-replicado.html"><a href="nao-replicado.html"><i class="fa fa-check"></i><b>6.2</b> Análise de um fatorial <span class="math inline">\(2^k\)</span> não replicado</a>
 <ul>
 <li class="chapter" data-level="6.2.1" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-probabilidade-normal-half-normal-plot"><i class="fa fa-check"></i><b>6.2.1</b> Gráfico de probabilidade normal (half-normal plot)</a></li>
 <li class="chapter" data-level="6.2.2" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-pareto-dos-efeitos"><i class="fa fa-check"></i><b>6.2.2</b> Gráfico de Pareto dos efeitos</a></li>
 <li class="chapter" data-level="6.2.3" data-path="nao-replicado.html"><a href="nao-replicado.html#margem-de-erro-pelo-método-de-lenth"><i class="fa fa-check"></i><b>6.2.3</b> Margem de erro pelo método de Lenth</a></li>
+<li class="chapter" data-level="6.2.4" data-path="nao-replicado.html"><a href="nao-replicado.html#esparsidade"><i class="fa fa-check"></i><b>6.2.4</b> Sem repetição: esparsidade, Daniel e Lenth</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="confusao-2k.html"><a href="confusao-2k.html"><i class="fa fa-check"></i><b>6.3</b> Confusão em <span class="math inline">\(2^k\)</span>: designação de tratamentos a blocos</a>
 <ul>
@@ -423,15 +484,39 @@ div.csl-indent {
 <li class="chapter" data-level="6.3.2" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-projecao"><i class="fa fa-check"></i><b>6.3.2</b> Confusão como colinearidade em <span class="math inline">\(\mathbf{X}\)</span></a></li>
 <li class="chapter" data-level="6.3.3" data-path="confusao-2k.html"><a href="confusao-2k.html#confusão-total-vs.-confusão-parcial"><i class="fa fa-check"></i><b>6.3.3</b> Confusão total vs. confusão parcial</a></li>
 <li class="chapter" data-level="6.3.4" data-path="confusao-2k.html"><a href="confusao-2k.html#hasse-confusao"><i class="fa fa-check"></i><b>6.3.4</b> Visualizando a confusão com um diagrama de Hasse</a></li>
+<li class="chapter" data-level="6.3.5" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-piloto"><i class="fa fa-check"></i><b>6.3.5</b> A confusão no cubo do piloto</a></li>
+<li class="chapter" data-level="6.3.6" data-path="confusao-2k.html"><a href="confusao-2k.html#pontos-centrais-2k"><i class="fa fa-check"></i><b>6.3.6</b> Pontos centrais: curvatura e erro puro baratos</a></li>
 </ul></li>
-<li class="chapter" data-level="6.4" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.4</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a></li>
-<li class="chapter" data-level="6.5" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<li class="chapter" data-level="6.4" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html"><i class="fa fa-check"></i><b>6.4</b> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span></a>
 <ul>
-<li class="chapter" data-level="6.5.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.5.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.4.1" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-dados"><i class="fa fa-check"></i><b>6.4.1</b> Os dados e o modelo</a></li>
+<li class="chapter" data-level="6.4.2" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-sem-repeticao"><i class="fa fa-check"></i><b>6.4.2</b> O mesmo <span class="math inline">\(2^4\)</span> sem repetição</a></li>
+<li class="chapter" data-level="6.4.3" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-confusao"><i class="fa fa-check"></i><b>6.4.3</b> Confusão no biodiesel</a></li>
 </ul></li>
-<li class="chapter" data-level="6.6" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.6</b> Rumo à otimização: superfície de resposta</a></li>
-<li class="chapter" data-level="6.7" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.7</b> Controlado × não controlado: confusão planejada e confusão acidental</a></li>
-<li class="chapter" data-level="6.8" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.8</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="6.5" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#energia-corte-3k"><i class="fa fa-check"></i><b>6.5.1</b> Por que três níveis, polinômios ortogonais e a energia de corte</a></li>
+<li class="chapter" data-level="6.5.2" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#blocos-3k"><i class="fa fa-check"></i><b>6.5.2</b> Confusão do <span class="math inline">\(3^k\)</span> em 3 blocos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.6</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<ul>
+<li class="chapter" data-level="6.6.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.6.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.6.2" data-path="fracionados.html"><a href="fracionados.html#fracionados-palavras"><i class="fa fa-check"></i><b>6.6.2</b> A menor fração, a projeção e a álgebra das palavras</a></li>
+<li class="chapter" data-level="6.6.3" data-path="fracionados.html"><a href="fracionados.html#resolucao"><i class="fa fa-check"></i><b>6.6.3</b> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra</a></li>
+<li class="chapter" data-level="6.6.4" data-path="fracionados.html"><a href="fracionados.html#biodiesel-meia-fracao"><i class="fa fa-check"></i><b>6.6.4</b> Exemplo: e se o biodiesel tivesse sido uma meia fração?</a></li>
+</ul></li>
+<li class="chapter" data-level="6.7" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.7</b> Rumo à otimização: superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.7.1" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#msr-introducao"><i class="fa fa-check"></i><b>6.7.1</b> Da pergunta “o que importa” à pergunta “qual é o ótimo”</a></li>
+<li class="chapter" data-level="6.7.2" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#secagem"><i class="fa fa-check"></i><b>6.7.2</b> Exemplo simulado: secagem de fruta, do primeiro fatorial ao ótimo</a></li>
+<li class="chapter" data-level="6.7.3" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#energia-corte-msr"><i class="fa fa-check"></i><b>6.7.3</b> Exemplo: energia de corte, um ponto de sela</a></li>
+</ul></li>
+<li class="chapter" data-level="6.8" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.8</b> Controlado × não controlado: confusão planejada e confusão acidental</a>
+<ul>
+<li class="chapter" data-level="6.8.1" data-path="cnc-cap6.html"><a href="cnc-cap6.html#cnc-cap6-biodiesel"><i class="fa fa-check"></i><b>6.8.1</b> A matriz de aliases e o biodiesel sem controle</a></li>
+</ul></li>
+<li class="chapter" data-level="6.9" data-path="fatoriais-avancado-no-r.html"><a href="fatoriais-avancado-no-r.html"><i class="fa fa-check"></i><b>6.9</b> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R</a></li>
+<li class="chapter" data-level="6.10" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.10</b> Resumo do capítulo</a></li>
 </ul></li>
 <li class="chapter" data-level="7" data-path="superficie-resposta-cap.html"><a href="superficie-resposta-cap.html"><i class="fa fa-check"></i><b>7</b> Metodologia de superfície de resposta</a>
 <ul>
@@ -449,7 +534,10 @@ div.csl-indent {
 <li class="chapter" data-level="7.5.1" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-proposta-original-de-taguchi-e-por-que-ela-foi-revista"><i class="fa fa-check"></i><b>7.5.1</b> A proposta original de Taguchi, e por que ela foi revista</a></li>
 <li class="chapter" data-level="7.5.2" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-alternativa-duas-superfícies-de-resposta-uma-única-maquinaria"><i class="fa fa-check"></i><b>7.5.2</b> A alternativa: duas superfícies de resposta, uma única maquinaria</a></li>
 </ul></li>
-<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a></li>
+<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a>
+<ul>
+<li class="chapter" data-level="7.6.1" data-path="cnc-cap7.html"><a href="cnc-cap7.html#cnc-cap7-detalhe"><i class="fa fa-check"></i><b>7.6.1</b> Dados de acaso: o argumento em detalhe</a></li>
+</ul></li>
 <li class="chapter" data-level="7.7" data-path="resumo-do-capítulo-6.html"><a href="resumo-do-capítulo-6.html"><i class="fa fa-check"></i><b>7.7</b> Resumo do capítulo</a></li>
 <li class="chapter" data-level="7.8" data-path="fim-do-programa-do-semestre.html"><a href="fim-do-programa-do-semestre.html"><i class="fa fa-check"></i><b>7.8</b> Fim do programa do semestre</a></li>
 </ul></li>
@@ -510,8 +598,429 @@ muda conforme o nível do terceiro</strong>. Por exemplo, se a interação visco
 quando o tempo de exposição é curto, mas quase nula quando o tempo é longo, há interação tripla.
 Interações triplas costumam ser mais difíceis de interpretar e, na prática, mais raras de serem
 grandes o suficiente para serem detectadas — mas ignorá-las sem testar é um erro de análise.</p>
-<div id="cubo-2x2x2" class="section level3 hasAnchor" number="5.5.1">
-<h3><span class="header-section-number">5.5.1</span> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo<a href="axbxc.html#cubo-2x2x2" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="cubo-quimico" class="section level3 hasAnchor" number="5.5.1">
+<h3><span class="header-section-number">5.5.1</span> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo<a href="axbxc.html#cubo-quimico" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><span class="math display">\[y_{ijkl} = \mu + \alpha_i + \beta_j + \gamma_k + (\alpha\beta)_{ij} + (\alpha\gamma)_{ik} + (\beta\gamma)_{jk} + (\alpha\beta\gamma)_{ijk} + \varepsilon_{ijkl}\]</span></p>
+<p>Em forma matricial: <span class="math inline">\(\mathbf X = [\mathbf 1\,|\,\mathbf X_A\,|\,\mathbf X_B\,|\,\mathbf X_C\,|\,\mathbf X_{AB}\,|\,\mathbf X_{AC}\,|\,\mathbf X_{BC}\,|\,\mathbf X_{ABC}]\)</span>, cada bloco de interação feito de produtos de Hadamard; no balanceado, os 8 blocos são mutuamente ortogonais (com <code>contr.sum</code>).</p>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Termo</th>
+<th align="center">gl</th>
+<th align="left">Termo</th>
+<th align="center">gl</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span></td>
+<td align="center"><span class="math inline">\(a-1\)</span>, <span class="math inline">\(b-1\)</span>, <span class="math inline">\(c-1\)</span></td>
+<td align="left"><span class="math inline">\(AB\)</span>, <span class="math inline">\(AC\)</span>, <span class="math inline">\(BC\)</span></td>
+<td align="center"><span class="math inline">\((a-1)(b-1)\)</span>, …</td>
+</tr>
+<tr class="even">
+<td align="left"><span class="math inline">\(ABC\)</span></td>
+<td align="center"><span class="math inline">\((a-1)(b-1)(c-1)\)</span></td>
+<td align="left">Erro</td>
+<td align="center"><span class="math inline">\(abc(r-1)\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interação tripla:</strong> mede se a interação <span class="math inline">\(A{\times}B\)</span> <strong>muda</strong> com o nível de <span class="math inline">\(C\)</span>. No <span class="math inline">\(2^3\)</span>:
+<span class="math display">\[ABC = \tfrac12\left[\,AB \text{ calculada em } C{+} \;-\; AB \text{ calculada em } C{-}\right].\]</span>
+Difícil de interpretar, rara de ser grande — mas nunca deve ser ignorada sem ser testada. <strong>Graficamente:</strong> desenhe o perfil <span class="math inline">\(A\times B\)</span> <strong>em cada nível de <span class="math inline">\(C\)</span></strong>; se os painéis têm o mesmo “padrão de não paralelismo”, não há tripla.</p>
+<div id="o-23-e-a-ordem-de-yates" class="section level4 hasAnchor" number="5.5.1.1">
+<h4><span class="header-section-number">5.5.1.1</span> O <span class="math inline">\(2^3\)</span> e a ordem de Yates<a href="axbxc.html#o-23-e-a-ordem-de-yates" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Com três fatores de 2 níveis há <span class="math inline">\(2^3 = 8\)</span> tratamentos. Notação: a letra minúscula do fator aparece quando ele está no nível <strong>alto</strong>; <span class="math inline">\((1)\)</span> = todos baixos. Exemplo químico: <span class="math inline">\(T\)</span> (temperatura), <span class="math inline">\(C\)</span> (concentração), <span class="math inline">\(K\)</span> (catalisador).</p>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Tratamento
+</th>
+<th style="text-align:center;">
+T
+</th>
+<th style="text-align:center;">
+C
+</th>
+<th style="text-align:center;">
+K
+</th>
+<th style="text-align:center;">
+TC
+</th>
+<th style="text-align:center;">
+TK
+</th>
+<th style="text-align:center;">
+CK
+</th>
+<th style="text-align:center;">
+TCK
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+<ol style="list-style-type: decimal">
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+t
+</td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+</tr>
+<tr>
+<td style="text-align:center;">
+c
+</td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+</tr>
+<tr>
+<td style="text-align:center;">
+tc
+</td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+k
+</td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+</tr>
+<tr>
+<td style="text-align:center;">
+tk
+</td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+ck
+</td>
+<td style="text-align:center;font-weight: bold;">
+−
+</td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+−
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+tck
+</td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;font-weight: bold;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+<td style="text-align:center;color: rgba(106, 63, 160, 1) !important;">
+<ul>
+<li></td>
+</tr>
+</tbody>
+</table></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ol>
+<p><strong>Ordem de Yates:</strong> <span class="math inline">\(T\)</span> alterna a cada linha, <span class="math inline">\(C\)</span> a cada duas, <span class="math inline">\(K\)</span> a cada quatro. Colunas de interação = <strong>produtos</strong> das principais; as 7 colunas são mutuamente ortogonais.</p>
+</div>
+<div id="cada-efeito-é-um-contraste" class="section level4 hasAnchor" number="5.5.1.2">
+<h4><span class="header-section-number">5.5.1.2</span> Cada efeito é um contraste<a href="axbxc.html#cada-efeito-é-um-contraste" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Com <span class="math inline">\(N\)</span> corridas, <span class="math inline">\(N/2\)</span> com sinal <span class="math inline">\(+\)</span> e <span class="math inline">\(N/2\)</span> com sinal <span class="math inline">\(-\)</span> em cada coluna, o <strong>efeito</strong> de qualquer coluna é</p>
+<p><span class="math display">\[\text{Efeito} = \bar y_{+} - \bar y_{-} = \frac{2}{N}\sum_{u=1}^N s_u\, y_u, \qquad s_u = \pm 1,\]</span></p>
+<p>e, como cada efeito é diferença de duas médias de <span class="math inline">\(N/2\)</span> observações independentes,</p>
+<p><span class="math display">\[\text{Var}(\text{Efeito}) = \frac{\sigma^2}{N/2} + \frac{\sigma^2}{N/2} = \frac{4\sigma^2}{N}\quad\text{— a mesma para todos os 7 efeitos.}\]</span></p>
+<ul>
+<li><strong>Efeito principal de <span class="math inline">\(T\)</span>:</strong> média das 4 células com <span class="math inline">\(T{+}\)</span> menos média das 4 com <span class="math inline">\(T{-}\)</span>.</li>
+<li><strong>Interação <span class="math inline">\(TK\)</span>:</strong> média das células em que <span class="math inline">\(T\)</span> e <span class="math inline">\(K\)</span> <strong>concordam</strong> (coluna <span class="math inline">\(TK = +\)</span>) menos a média das que <strong>discordam</strong> — é a mesma <span class="math inline">\(\tfrac12\)</span>[efeito de <span class="math inline">\(T\)</span> em <span class="math inline">\(K{+}\)</span> − efeito de <span class="math inline">\(T\)</span> em <span class="math inline">\(K{-}\)</span>] do 2×2.</li>
+<li><strong>Relação com a regressão:</strong> com fatores codificados <span class="math inline">\(\pm1\)</span>, o coeficiente de <code>lm()</code> é <strong>metade</strong> do efeito (<span class="math inline">\(\hat\beta = \text{Efeito}/2\)</span>), porque <span class="math inline">\(x\)</span> varia 2 unidades de <span class="math inline">\(-1\)</span> a <span class="math inline">\(+1\)</span>.</li>
+</ul>
+</div>
+<div id="o-cubo-do-2³-gire-com-o-mouse-na-versão-html" class="section level4 hasAnchor" number="5.5.1.3">
+<h4><span class="header-section-number">5.5.1.3</span> O cubo do 2³ (gire com o mouse na versão HTML)<a href="axbxc.html#o-cubo-do-2³-gire-com-o-mouse-na-versão-html" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c5-cubo3d-quimico"></span>
+<div id="htmlwidget-19e1a0ba6a05e56840c2" style="width:80%;height:410px;" class="plotly html-widget"></div>
+<script type="application/json" data-for="htmlwidget-19e1a0ba6a05e56840c2">{"x":{"visdat":{"101c157f0a993":["function () ","plotlyVisDat"]},"cur_data":"101c157f0a993","attrs":{"101c157f0a993":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,null,-1,-1,null,-1,-1,null,1,1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1,null],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":4},"hoverinfo":"skip","showlegend":false,"inherit":true},"101c157f0a993.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":[-1,1,-1,1,-1,1,-1,1],"y":[-1,-1,1,1,-1,-1,1,1],"z":[-1,-1,-1,-1,1,1,1,1],"type":"scatter3d","mode":"markers+text","text":["(1): 60.0","t: 72.0","c: 54.0","tc: 68.0","k: 52.0","tk: 83.0","ck: 45.0","tck: 80.0"],"textposition":"top center","textfont":{"size":13},"hovertext":["<b>(1)<\/b><br>Temperatura = -1, Concentração = -1, Catalisador = -1<br>média = 60 (n = 2)","<b>t<\/b><br>Temperatura = +1, Concentração = -1, Catalisador = -1<br>média = 72 (n = 2)","<b>c<\/b><br>Temperatura = -1, Concentração = +1, Catalisador = -1<br>média = 54 (n = 2)","<b>tc<\/b><br>Temperatura = +1, Concentração = +1, Catalisador = -1<br>média = 68 (n = 2)","<b>k<\/b><br>Temperatura = -1, Concentração = -1, Catalisador = +1<br>média = 52 (n = 2)","<b>tk<\/b><br>Temperatura = +1, Concentração = -1, Catalisador = +1<br>média = 83 (n = 2)","<b>ck<\/b><br>Temperatura = -1, Concentração = +1, Catalisador = +1<br>média = 45 (n = 2)","<b>tck<\/b><br>Temperatura = +1, Concentração = +1, Catalisador = +1<br>média = 80 (n = 2)"],"hoverinfo":"text","showlegend":false,"marker":{"size":11,"color":[60,72,54,68,52,83,45,80],"colorscale":"Viridis","showscale":true,"colorbar":{"title":"y","len":0.59999999999999998},"line":{"color":"white","width":1}},"inherit":true}},"layout":{"height":410,"margin":{"b":0,"l":0,"t":0,"r":0},"scene":{"xaxis":{"title":"Temperatura","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"yaxis":{"title":"Concentração","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"zaxis":{"title":"Catalisador","range":[-1.1499999999999999,1.1499999999999999],"zeroline":false,"tickvals":[-1,0,1],"backgroundcolor":"#fafbfc","showbackground":true,"gridcolor":"#e3e6ea"},"aspectmode":"cube","camera":{"eye":{"x":1.75,"y":-1.2,"z":0.84999999999999998}}},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"data":[{"x":[-1,1,null,-1,-1,null,-1,-1,null,1,1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1,null,-1,-1,null,1,1,null,-1,1],"y":[-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,1,1,null,1,1,null,1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1],"z":[-1,-1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,-1,null,-1,1,null,-1,1,null,1,1,null,1,1,null,1,1,null,1,1],"type":"scatter3d","mode":"lines","line":{"color":"#9aa3ad","width":4},"hoverinfo":["skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip",null,"skip","skip"],"showlegend":false,"marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"frame":null},{"x":[-1,1,-1,1,-1,1,-1,1],"y":[-1,-1,1,1,-1,-1,1,1],"z":[-1,-1,-1,-1,1,1,1,1],"type":"scatter3d","mode":"markers+text","text":["(1): 60.0","t: 72.0","c: 54.0","tc: 68.0","k: 52.0","tk: 83.0","ck: 45.0","tck: 80.0"],"textposition":["top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"size":13},"hovertext":["<b>(1)<\/b><br>Temperatura = -1, Concentração = -1, Catalisador = -1<br>média = 60 (n = 2)","<b>t<\/b><br>Temperatura = +1, Concentração = -1, Catalisador = -1<br>média = 72 (n = 2)","<b>c<\/b><br>Temperatura = -1, Concentração = +1, Catalisador = -1<br>média = 54 (n = 2)","<b>tc<\/b><br>Temperatura = +1, Concentração = +1, Catalisador = -1<br>média = 68 (n = 2)","<b>k<\/b><br>Temperatura = -1, Concentração = -1, Catalisador = +1<br>média = 52 (n = 2)","<b>tk<\/b><br>Temperatura = +1, Concentração = -1, Catalisador = +1<br>média = 83 (n = 2)","<b>ck<\/b><br>Temperatura = -1, Concentração = +1, Catalisador = +1<br>média = 45 (n = 2)","<b>tck<\/b><br>Temperatura = +1, Concentração = +1, Catalisador = +1<br>média = 80 (n = 2)"],"hoverinfo":["text","text","text","text","text","text","text","text"],"showlegend":false,"marker":{"color":[60,72,54,68,52,83,45,80],"size":11,"colorscale":"Viridis","showscale":true,"colorbar":{"title":"y","len":0.59999999999999998},"line":{"color":"white","width":1}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"line":{"color":"rgba(255,127,14,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p class="caption">
+Figura 5.7: O fatorial 2³ do engenheiro químico como cubo interativo: cada vértice é uma combinação de temperatura, concentração e catalisador, rotulada na notação de Yates e com a produção média.
+</p>
+</div>
+<p><strong>Arraste</strong> para girar e ponha a face “Temperatura = +1” de frente: os 4 vértices dela (cores claras, 68 a 83) contra os 4 da face oposta (45 a 60). <strong>Passe o mouse</strong> num vértice para ver a média e o <span class="math inline">\(n\)</span>.</p>
+</div>
+<div id="efeitos-principais-faces-opostas-do-cubo" class="section level4 hasAnchor" number="5.5.1.4">
+<h4><span class="header-section-number">5.5.1.4</span> Efeitos principais: faces opostas do cubo<a href="axbxc.html#efeitos-principais-faces-opostas-do-cubo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c5-cubo-principais"></span>
+<img src="05-fatoriais_files/figure-html/c5-cubo-principais-1.png" alt="Efeitos principais do 2³ do engenheiro químico como faces opostas do cubo: cada efeito é a média da face +1 menos a média da face −1." width="80%" />
+<p class="caption">
+Figura 5.8: Efeitos principais do 2³ do engenheiro químico como faces opostas do cubo: cada efeito é a média da face +1 menos a média da face −1.
+</p>
+</div>
+<p>Face vermelha (nível alto) menos face azul (nível baixo) — literalmente <span class="math inline">\(\bar y(x_j{=}{+}1) - \bar y(x_j{=}{-}1)\)</span>. A temperatura domina (23,0); a concentração <strong>reduz</strong> a produção em 5,0; o catalisador, em média, quase nada (1,5).</p>
+</div>
+<div id="o-efeito-de-t-aresta-por-aresta" class="section level4 hasAnchor" number="5.5.1.5">
+<h4><span class="header-section-number">5.5.1.5</span> O efeito de <span class="math inline">\(T\)</span> aresta por aresta<a href="axbxc.html#o-efeito-de-t-aresta-por-aresta" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>O cubo tem 4 arestas na direção de <span class="math inline">\(T\)</span>, uma para cada combinação de <span class="math inline">\((C, K)\)</span>. Em cada uma, o efeito de <span class="math inline">\(T\)</span> <strong>com os outros fatores fixos</strong>:</p>
+<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<thead>
+<tr>
+<th style="text-align:center;">
+Aresta (C, K)
+</th>
+<th style="text-align:center;">
+Efeito de T nessa aresta
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+C−, K−
+</td>
+<td style="text-align:center;">
+12,0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+C−, K+
+</td>
+<td style="text-align:center;">
+31,0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+C+, K−
+</td>
+<td style="text-align:center;">
+14,0
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+C+, K+
+</td>
+<td style="text-align:center;">
+35,0
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>O efeito principal <span class="math inline">\(T\)</span> = 23,0 é a <strong>média</strong> dessas 4 diferenças.</li>
+<li>As arestas com <span class="math inline">\(K{+}\)</span> (31 e 35) são muito maiores que as com <span class="math inline">\(K{-}\)</span> (12 e 14): o efeito de <span class="math inline">\(T\)</span> <strong>depende</strong> de <span class="math inline">\(K\)</span>. Já variar <span class="math inline">\(C\)</span> quase não muda o efeito de <span class="math inline">\(T\)</span>.</li>
+<li>É a geometria da interação: <span class="math inline">\(TK\)</span> grande, <span class="math inline">\(TC\)</span> pequena. Cada observação entra em <strong>uma</strong> dessas arestas, e todas as 16 corridas informam sobre <span class="math inline">\(T\)</span> — a “réplica escondida” de Fisher.</li>
+</ul>
+</div>
+<div id="interações-duplas-planos-diagonais-que-se-cruzam" class="section level4 hasAnchor" number="5.5.1.6">
+<h4><span class="header-section-number">5.5.1.6</span> Interações duplas: planos diagonais que se cruzam<a href="axbxc.html#interações-duplas-planos-diagonais-que-se-cruzam" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c5-cubo-duplas"></span>
+<img src="05-fatoriais_files/figure-html/c5-cubo-duplas-1.png" alt="Interações duplas do 2³ do engenheiro químico como dois planos diagonais do cubo: cada interação é a média de um plano menos a média do outro." width="80%" />
+<p class="caption">
+Figura 5.9: Interações duplas do 2³ do engenheiro químico como dois planos diagonais do cubo: cada interação é a média de um plano menos a média do outro.
+</p>
+</div>
+<p>Plano vermelho = vértices onde os dois fatores <strong>concordam</strong> (sinal do produto <span class="math inline">\(+\)</span>), azul = onde <strong>discordam</strong>. Quando os dois planos coloridos se cruzam no meio do cubo (em vez de serem faces paralelas), não dá para separar o efeito de um fator sem saber o nível do outro. Aqui só <span class="math inline">\(TK\)</span> = 10,0 é grande.</p>
+</div>
+<div id="interação-tripla-dois-tetraedros-entrelaçados" class="section level4 hasAnchor" number="5.5.1.7">
+<h4><span class="header-section-number">5.5.1.7</span> Interação tripla: dois tetraedros entrelaçados<a href="axbxc.html#interação-tripla-dois-tetraedros-entrelaçados" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:c5-cubo-tripla"></span>
+<img src="05-fatoriais_files/figure-html/c5-cubo-tripla-1.png" alt="A interação tripla TCK do 2³ do engenheiro químico: os oito vértices divididos em dois tetraedros alternados, e o efeito é a diferença entre as médias dos dois." width="80%" />
+<p class="caption">
+Figura 5.10: A interação tripla TCK do 2³ do engenheiro químico: os oito vértices divididos em dois tetraedros alternados, e o efeito é a diferença entre as médias dos dois.
+</p>
+</div>
+<p>Sem um plano único para representar a tripla: os 8 vértices se dividem em dois <strong>tetraedros</strong> alternados (vizinhos sempre em tetraedros diferentes). Aqui ela é pequena (0,5): a interação <span class="math inline">\(TK\)</span> é a mesma nas duas concentrações. No biodiesel (Seção <a href="fatoriais-exemplos.html#fatorial-biodiesel">5.7.4</a>) veremos uma tripla <strong>grande</strong>.</p>
+<p>A seguir, a mesma geometria com outro conjunto de dados: o biodiesel, em que a interação tripla é grande.</p>
+</div>
+</div>
+<div id="cubo-2x2x2" class="section level3 hasAnchor" number="5.5.2">
+<h3><span class="header-section-number">5.5.2</span> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo<a href="axbxc.html#cubo-2x2x2" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>Antes de tratar o fatorial <span class="math inline">\(3\times3\times3\)</span> completo da próxima aplicação, vale construir
 intuição geométrica com o caso mais simples possível de três fatores cruzados: um <span class="math inline">\(2\times2\times2\)</span>
 (<span class="math inline">\(2^3\)</span>), em que cada fator tem só dois níveis. Cada um dos <span class="math inline">\(2^3=8\)</span> tratamentos corresponde a um
@@ -530,7 +1039,7 @@ cada, totalizando 16 corridas.</p>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:cubo-base"></span>
 <img src="05-fatoriais_files/figure-html/cubo-base-1.png" alt="O fatorial 2³ desenhado como um cubo: cada vértice é uma combinação de níveis (notação de Yates) com o rendimento médio das duas repetições. Os vértices não seguem um padrão aditivo simples; por exemplo, b é bem mais alto que seus vizinhos (1) e ab." width="80%" />
 <p class="caption">
-Figura 5.2: O fatorial 2³ desenhado como um cubo: cada vértice é uma combinação de níveis (notação de Yates) com o rendimento médio das duas repetições. Os vértices não seguem um padrão aditivo simples; por exemplo, b é bem mais alto que seus vizinhos (1) e ab.
+Figura 5.11: O fatorial 2³ desenhado como um cubo: cada vértice é uma combinação de níveis (notação de Yates) com o rendimento médio das duas repetições. Os vértices não seguem um padrão aditivo simples; por exemplo, b é bem mais alto que seus vizinhos (1) e ab.
 </p>
 </div>
 <p>Cada vértice mostra o tratamento (notação de Yates <span class="citation">(<a href="#ref-yates1937design">Yates, 1937</a>)</span>) e o rendimento médio
@@ -543,7 +1052,7 @@ opostas do cubo:</p>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:cubo-principais"></span>
 <img src="05-fatoriais_files/figure-html/cubo-principais-1.png" alt="Efeitos principais do 2³ como faces opostas do cubo: em cada painel, a face do nível alto do fator e a do nível baixo, com o efeito estimado (diferença entre as médias das duas faces) no título." width="80%" />
 <p class="caption">
-Figura 5.3: Efeitos principais do 2³ como faces opostas do cubo: em cada painel, a face do nível alto do fator e a do nível baixo, com o efeito estimado (diferença entre as médias das duas faces) no título.
+Figura 5.12: Efeitos principais do 2³ como faces opostas do cubo: em cada painel, a face do nível alto do fator e a do nível baixo, com o efeito estimado (diferença entre as médias das duas faces) no título.
 </p>
 </div>
 <p><strong>Interações duplas como planos diagonais.</strong> A interação <span class="math inline">\(AB\)</span> compara a diferença <span class="math inline">\(B_+-B_-\)</span>
@@ -552,7 +1061,7 @@ diagonais que cruzam o cubo (cada um ligando quatro vértices alternados):</p>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:cubo-duplas"></span>
 <img src="05-fatoriais_files/figure-html/cubo-duplas-1.png" alt="Interações duplas do 2³ como dois planos diagonais que cruzam o cubo, cada um ligando quatro vértices alternados; o efeito de interação estimado (diferença entre as médias dos dois planos) está no título de cada painel." width="80%" />
 <p class="caption">
-Figura 5.4: Interações duplas do 2³ como dois planos diagonais que cruzam o cubo, cada um ligando quatro vértices alternados; o efeito de interação estimado (diferença entre as médias dos dois planos) está no título de cada painel.
+Figura 5.13: Interações duplas do 2³ como dois planos diagonais que cruzam o cubo, cada um ligando quatro vértices alternados; o efeito de interação estimado (diferença entre as médias dos dois planos) está no título de cada painel.
 </p>
 </div>
 <p>Os dois planos de cada painel se cruzam no centro do cubo — visualmente, é exatamente essa
@@ -565,7 +1074,7 @@ tetraedros entrelaçados dentro do cubo:</p>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:cubo-tripla"></span>
 <img src="05-fatoriais_files/figure-html/cubo-tripla-1.png" alt="A interação tripla ABC: os oito vértices se dividem em dois tetraedros entrelaçados, de quatro vértices cada, e o efeito é a diferença entre as médias dos dois grupos." width="80%" />
 <p class="caption">
-Figura 5.5: A interação tripla ABC: os oito vértices se dividem em dois tetraedros entrelaçados, de quatro vértices cada, e o efeito é a diferença entre as médias dos dois grupos.
+Figura 5.14: A interação tripla ABC: os oito vértices se dividem em dois tetraedros entrelaçados, de quatro vértices cada, e o efeito é a diferença entre as médias dos dois grupos.
 </p>
 </div>
 <p>Neste sub-desenho real, a interação tripla (<span class="math inline">\(8.91\)</span>) já é <strong>maior em
@@ -593,17 +1102,17 @@ histórico de produção, os operadores ajustam o tempo conforme a viscosidade d
 variáveis viriam correlacionadas; as conclusões sobre aditividade (nenhuma interação
 significativa) só são possíveis porque o desenho cruzou os fatores.</p>
 <div class="caixa-r"><strong>Uso do R</strong> — ANOVA do fatorial 3×3×3 com repetição</div>
-<div class="sourceCode" id="cb308"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb308-1"><a href="axbxc.html#cb308-1" tabindex="-1"></a>acuosas <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/acuosas.csv&quot;</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb308-2"><a href="axbxc.html#cb308-2" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
-<span id="cb308-3"><a href="axbxc.html#cb308-3" tabindex="-1"></a>    <span class="at">viscosidade =</span> <span class="fu">factor</span>(Viscosidad, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;baixa&quot;</span>, <span class="st">&quot;média&quot;</span>, <span class="st">&quot;alta&quot;</span>)),</span>
-<span id="cb308-4"><a href="axbxc.html#cb308-4" tabindex="-1"></a>    <span class="at">salinidade  =</span> <span class="fu">factor</span>(Salinidad,  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;baixa&quot;</span>, <span class="st">&quot;média&quot;</span>, <span class="st">&quot;alta&quot;</span>)),</span>
-<span id="cb308-5"><a href="axbxc.html#cb308-5" tabindex="-1"></a>    <span class="at">tempo       =</span> <span class="fu">factor</span>(Tiempo,     <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;curto&quot;</span>, <span class="st">&quot;médio&quot;</span>, <span class="st">&quot;longo&quot;</span>)),</span>
-<span id="cb308-6"><a href="axbxc.html#cb308-6" tabindex="-1"></a>    <span class="at">injecao     =</span> <span class="fu">factor</span>(inyeccion),</span>
-<span id="cb308-7"><a href="axbxc.html#cb308-7" tabindex="-1"></a>    <span class="at">recuperacao =</span> recupera</span>
-<span id="cb308-8"><a href="axbxc.html#cb308-8" tabindex="-1"></a>  )</span>
-<span id="cb308-9"><a href="axbxc.html#cb308-9" tabindex="-1"></a></span>
-<span id="cb308-10"><a href="axbxc.html#cb308-10" tabindex="-1"></a>modelo_axbxc <span class="ot">&lt;-</span> <span class="fu">aov</span>(recuperacao <span class="sc">~</span> viscosidade <span class="sc">*</span> salinidade <span class="sc">*</span> tempo, <span class="at">data =</span> acuosas)</span>
-<span id="cb308-11"><a href="axbxc.html#cb308-11" tabindex="-1"></a><span class="fu">summary</span>(modelo_axbxc)</span></code></pre></div>
+<div class="sourceCode" id="cb500"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb500-1"><a href="axbxc.html#cb500-1" tabindex="-1"></a>acuosas <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/acuosas.csv&quot;</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb500-2"><a href="axbxc.html#cb500-2" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb500-3"><a href="axbxc.html#cb500-3" tabindex="-1"></a>    <span class="at">viscosidade =</span> <span class="fu">factor</span>(Viscosidad, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;baixa&quot;</span>, <span class="st">&quot;média&quot;</span>, <span class="st">&quot;alta&quot;</span>)),</span>
+<span id="cb500-4"><a href="axbxc.html#cb500-4" tabindex="-1"></a>    <span class="at">salinidade  =</span> <span class="fu">factor</span>(Salinidad,  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;baixa&quot;</span>, <span class="st">&quot;média&quot;</span>, <span class="st">&quot;alta&quot;</span>)),</span>
+<span id="cb500-5"><a href="axbxc.html#cb500-5" tabindex="-1"></a>    <span class="at">tempo       =</span> <span class="fu">factor</span>(Tiempo,     <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;curto&quot;</span>, <span class="st">&quot;médio&quot;</span>, <span class="st">&quot;longo&quot;</span>)),</span>
+<span id="cb500-6"><a href="axbxc.html#cb500-6" tabindex="-1"></a>    <span class="at">injecao     =</span> <span class="fu">factor</span>(inyeccion),</span>
+<span id="cb500-7"><a href="axbxc.html#cb500-7" tabindex="-1"></a>    <span class="at">recuperacao =</span> recupera</span>
+<span id="cb500-8"><a href="axbxc.html#cb500-8" tabindex="-1"></a>  )</span>
+<span id="cb500-9"><a href="axbxc.html#cb500-9" tabindex="-1"></a></span>
+<span id="cb500-10"><a href="axbxc.html#cb500-10" tabindex="-1"></a>modelo_axbxc <span class="ot">&lt;-</span> <span class="fu">aov</span>(recuperacao <span class="sc">~</span> viscosidade <span class="sc">*</span> salinidade <span class="sc">*</span> tempo, <span class="at">data =</span> acuosas)</span>
+<span id="cb500-11"><a href="axbxc.html#cb500-11" tabindex="-1"></a><span class="fu">summary</span>(modelo_axbxc)</span></code></pre></div>
 <pre><code>##                              Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 ## viscosidade                   2 0.4981 0.24906  34.680 3.47e-08 ***
 ## salinidade                    2 0.0986 0.04930   6.865  0.00389 ** 
@@ -730,7 +1239,7 @@ o comportamento do processo.</p>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:plot-acuosas-marginais"></span>
 <img src="05-fatoriais_files/figure-html/plot-acuosas-marginais-1.png" alt="Recuperação média marginal de cada fator do fatorial 3x3x3, com barra de erro-padrão. Como nenhuma interação é significativa, estas três tendências isoladas já descrevem quase todo o comportamento do processo." width="80%" />
 <p class="caption">
-Figura 5.6: Recuperação média marginal de cada fator do fatorial 3x3x3, com barra de erro-padrão. Como nenhuma interação é significativa, estas três tendências isoladas já descrevem quase todo o comportamento do processo.
+Figura 5.15: Recuperação média marginal de cada fator do fatorial 3x3x3, com barra de erro-padrão. Como nenhuma interação é significativa, estas três tendências isoladas já descrevem quase todo o comportamento do processo.
 </p>
 </div>
 <p>O painel deixa visível, lado a lado, o que a tabela de médias descreveu em prosa: a reta de
@@ -740,48 +1249,48 @@ com os três efeitos principais significativos da ANOVA — e a ausência de qua
 dentro de cada painel é o retrato visual da aditividade: cada fator parece empurrar a recuperação
 na mesma direção, ao longo de toda a faixa observada, independentemente do nível dos outros dois.</p>
 </div>
-<div id="hasse-axbxc" class="section level3 hasAnchor" number="5.5.2">
-<h3><span class="header-section-number">5.5.2</span> O diagrama de Hasse do fatorial 3×3×3<a href="axbxc.html#hasse-axbxc" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="hasse-axbxc" class="section level3 hasAnchor" number="5.5.3">
+<h3><span class="header-section-number">5.5.3</span> O diagrama de Hasse do fatorial 3×3×3<a href="axbxc.html#hasse-axbxc" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>A Seção <a href="hasse.html#hasse">2.2</a> (Capítulo 2) introduziu o diagrama de Hasse para um DCA de um fator e para um
 fatorial <span class="math inline">\(A{\times}B\)</span> de dois fatores; o desenho de extração acima — três fatores cruzados, cada um
 com <span class="math inline">\(3\)</span> níveis, <span class="math inline">\(r=2\)</span> injeções por combinação, <span class="math inline">\(N = 3\times3\times3\times2 = 54\)</span> — é o primeiro
 exemplo deste livro com <strong>três</strong> fatores cruzados, e vale formalizar sua estrutura antes de seguir
 para os fatoriais <span class="math inline">\(2^k\)</span> do Capítulo 6, em que diagramas com quatro e mais fatores serão a norma.</p>
 <div class="caixa-r"><strong>Uso do R</strong> — diagrama de Hasse do fatorial 3×3×3 de extração</div>
-<div class="sourceCode" id="cb310"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb310-1"><a href="axbxc.html#cb310-1" tabindex="-1"></a>nos_axbxc <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb310-2"><a href="axbxc.html#cb310-2" tabindex="-1"></a>  <span class="at">termo   =</span> <span class="fu">c</span>(<span class="st">&quot;Média&quot;</span>, <span class="st">&quot;Viscosidade&quot;</span>, <span class="st">&quot;Salinidade&quot;</span>, <span class="st">&quot;Tempo&quot;</span>,</span>
-<span id="cb310-3"><a href="axbxc.html#cb310-3" tabindex="-1"></a>              <span class="st">&quot;Visc.×Sal.&quot;</span>, <span class="st">&quot;Visc.×Tempo&quot;</span>, <span class="st">&quot;Sal.×Tempo&quot;</span>,</span>
-<span id="cb310-4"><a href="axbxc.html#cb310-4" tabindex="-1"></a>              <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>, <span class="st">&quot;Erro&quot;</span>),</span>
-<span id="cb310-5"><a href="axbxc.html#cb310-5" tabindex="-1"></a>  <span class="co"># classes = numero de combinacoes distintas que o termo distingue</span></span>
-<span id="cb310-6"><a href="axbxc.html#cb310-6" tabindex="-1"></a>  <span class="at">classes =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>,</span>
-<span id="cb310-7"><a href="axbxc.html#cb310-7" tabindex="-1"></a>              <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span>, <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span>, <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span>,</span>
-<span id="cb310-8"><a href="axbxc.html#cb310-8" tabindex="-1"></a>              <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span>, <span class="dv">54</span>)</span>
-<span id="cb310-9"><a href="axbxc.html#cb310-9" tabindex="-1"></a>)</span>
-<span id="cb310-10"><a href="axbxc.html#cb310-10" tabindex="-1"></a></span>
-<span id="cb310-11"><a href="axbxc.html#cb310-11" tabindex="-1"></a>arestas_axbxc <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb310-12"><a href="axbxc.html#cb310-12" tabindex="-1"></a>  <span class="at">de   =</span> <span class="fu">c</span>(<span class="st">&quot;Média&quot;</span>, <span class="st">&quot;Média&quot;</span>, <span class="st">&quot;Média&quot;</span>,</span>
-<span id="cb310-13"><a href="axbxc.html#cb310-13" tabindex="-1"></a>           <span class="st">&quot;Viscosidade&quot;</span>, <span class="st">&quot;Salinidade&quot;</span>,</span>
-<span id="cb310-14"><a href="axbxc.html#cb310-14" tabindex="-1"></a>           <span class="st">&quot;Viscosidade&quot;</span>, <span class="st">&quot;Tempo&quot;</span>,</span>
-<span id="cb310-15"><a href="axbxc.html#cb310-15" tabindex="-1"></a>           <span class="st">&quot;Salinidade&quot;</span>, <span class="st">&quot;Tempo&quot;</span>,</span>
-<span id="cb310-16"><a href="axbxc.html#cb310-16" tabindex="-1"></a>           <span class="st">&quot;Visc.×Sal.&quot;</span>, <span class="st">&quot;Visc.×Tempo&quot;</span>, <span class="st">&quot;Sal.×Tempo&quot;</span>,</span>
-<span id="cb310-17"><a href="axbxc.html#cb310-17" tabindex="-1"></a>           <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>),</span>
-<span id="cb310-18"><a href="axbxc.html#cb310-18" tabindex="-1"></a>  <span class="at">para =</span> <span class="fu">c</span>(<span class="st">&quot;Viscosidade&quot;</span>, <span class="st">&quot;Salinidade&quot;</span>, <span class="st">&quot;Tempo&quot;</span>,</span>
-<span id="cb310-19"><a href="axbxc.html#cb310-19" tabindex="-1"></a>           <span class="st">&quot;Visc.×Sal.&quot;</span>, <span class="st">&quot;Visc.×Sal.&quot;</span>,</span>
-<span id="cb310-20"><a href="axbxc.html#cb310-20" tabindex="-1"></a>           <span class="st">&quot;Visc.×Tempo&quot;</span>, <span class="st">&quot;Visc.×Tempo&quot;</span>,</span>
-<span id="cb310-21"><a href="axbxc.html#cb310-21" tabindex="-1"></a>           <span class="st">&quot;Sal.×Tempo&quot;</span>, <span class="st">&quot;Sal.×Tempo&quot;</span>,</span>
-<span id="cb310-22"><a href="axbxc.html#cb310-22" tabindex="-1"></a>           <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>, <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>, <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>,</span>
-<span id="cb310-23"><a href="axbxc.html#cb310-23" tabindex="-1"></a>           <span class="st">&quot;Erro&quot;</span>)</span>
-<span id="cb310-24"><a href="axbxc.html#cb310-24" tabindex="-1"></a>)</span>
-<span id="cb310-25"><a href="axbxc.html#cb310-25" tabindex="-1"></a></span>
-<span id="cb310-26"><a href="axbxc.html#cb310-26" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(</span>
-<span id="cb310-27"><a href="axbxc.html#cb310-27" tabindex="-1"></a>  <span class="fu">hasse_svg</span>(nos_axbxc, arestas_axbxc,</span>
-<span id="cb310-28"><a href="axbxc.html#cb310-28" tabindex="-1"></a>            <span class="at">arquivo =</span> <span class="st">&quot;figuras/hasse/axbxc.svg&quot;</span>,</span>
-<span id="cb310-29"><a href="axbxc.html#cb310-29" tabindex="-1"></a>            <span class="at">titulo  =</span> <span class="st">&quot;Fatorial 3&amp;#215;3&amp;#215;3: viscosidade, salinidade, tempo, r=2 (N=54)&quot;</span>)</span>
-<span id="cb310-30"><a href="axbxc.html#cb310-30" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb502"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb502-1"><a href="axbxc.html#cb502-1" tabindex="-1"></a>nos_axbxc <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb502-2"><a href="axbxc.html#cb502-2" tabindex="-1"></a>  <span class="at">termo   =</span> <span class="fu">c</span>(<span class="st">&quot;Média&quot;</span>, <span class="st">&quot;Viscosidade&quot;</span>, <span class="st">&quot;Salinidade&quot;</span>, <span class="st">&quot;Tempo&quot;</span>,</span>
+<span id="cb502-3"><a href="axbxc.html#cb502-3" tabindex="-1"></a>              <span class="st">&quot;Visc.×Sal.&quot;</span>, <span class="st">&quot;Visc.×Tempo&quot;</span>, <span class="st">&quot;Sal.×Tempo&quot;</span>,</span>
+<span id="cb502-4"><a href="axbxc.html#cb502-4" tabindex="-1"></a>              <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>, <span class="st">&quot;Erro&quot;</span>),</span>
+<span id="cb502-5"><a href="axbxc.html#cb502-5" tabindex="-1"></a>  <span class="co"># classes = numero de combinacoes distintas que o termo distingue</span></span>
+<span id="cb502-6"><a href="axbxc.html#cb502-6" tabindex="-1"></a>  <span class="at">classes =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>,</span>
+<span id="cb502-7"><a href="axbxc.html#cb502-7" tabindex="-1"></a>              <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span>, <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span>, <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span>,</span>
+<span id="cb502-8"><a href="axbxc.html#cb502-8" tabindex="-1"></a>              <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span> <span class="sc">*</span> <span class="dv">3</span>, <span class="dv">54</span>)</span>
+<span id="cb502-9"><a href="axbxc.html#cb502-9" tabindex="-1"></a>)</span>
+<span id="cb502-10"><a href="axbxc.html#cb502-10" tabindex="-1"></a></span>
+<span id="cb502-11"><a href="axbxc.html#cb502-11" tabindex="-1"></a>arestas_axbxc <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb502-12"><a href="axbxc.html#cb502-12" tabindex="-1"></a>  <span class="at">de   =</span> <span class="fu">c</span>(<span class="st">&quot;Média&quot;</span>, <span class="st">&quot;Média&quot;</span>, <span class="st">&quot;Média&quot;</span>,</span>
+<span id="cb502-13"><a href="axbxc.html#cb502-13" tabindex="-1"></a>           <span class="st">&quot;Viscosidade&quot;</span>, <span class="st">&quot;Salinidade&quot;</span>,</span>
+<span id="cb502-14"><a href="axbxc.html#cb502-14" tabindex="-1"></a>           <span class="st">&quot;Viscosidade&quot;</span>, <span class="st">&quot;Tempo&quot;</span>,</span>
+<span id="cb502-15"><a href="axbxc.html#cb502-15" tabindex="-1"></a>           <span class="st">&quot;Salinidade&quot;</span>, <span class="st">&quot;Tempo&quot;</span>,</span>
+<span id="cb502-16"><a href="axbxc.html#cb502-16" tabindex="-1"></a>           <span class="st">&quot;Visc.×Sal.&quot;</span>, <span class="st">&quot;Visc.×Tempo&quot;</span>, <span class="st">&quot;Sal.×Tempo&quot;</span>,</span>
+<span id="cb502-17"><a href="axbxc.html#cb502-17" tabindex="-1"></a>           <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>),</span>
+<span id="cb502-18"><a href="axbxc.html#cb502-18" tabindex="-1"></a>  <span class="at">para =</span> <span class="fu">c</span>(<span class="st">&quot;Viscosidade&quot;</span>, <span class="st">&quot;Salinidade&quot;</span>, <span class="st">&quot;Tempo&quot;</span>,</span>
+<span id="cb502-19"><a href="axbxc.html#cb502-19" tabindex="-1"></a>           <span class="st">&quot;Visc.×Sal.&quot;</span>, <span class="st">&quot;Visc.×Sal.&quot;</span>,</span>
+<span id="cb502-20"><a href="axbxc.html#cb502-20" tabindex="-1"></a>           <span class="st">&quot;Visc.×Tempo&quot;</span>, <span class="st">&quot;Visc.×Tempo&quot;</span>,</span>
+<span id="cb502-21"><a href="axbxc.html#cb502-21" tabindex="-1"></a>           <span class="st">&quot;Sal.×Tempo&quot;</span>, <span class="st">&quot;Sal.×Tempo&quot;</span>,</span>
+<span id="cb502-22"><a href="axbxc.html#cb502-22" tabindex="-1"></a>           <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>, <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>, <span class="st">&quot;Visc.×Sal.×Tempo&quot;</span>,</span>
+<span id="cb502-23"><a href="axbxc.html#cb502-23" tabindex="-1"></a>           <span class="st">&quot;Erro&quot;</span>)</span>
+<span id="cb502-24"><a href="axbxc.html#cb502-24" tabindex="-1"></a>)</span>
+<span id="cb502-25"><a href="axbxc.html#cb502-25" tabindex="-1"></a></span>
+<span id="cb502-26"><a href="axbxc.html#cb502-26" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(</span>
+<span id="cb502-27"><a href="axbxc.html#cb502-27" tabindex="-1"></a>  <span class="fu">hasse_svg</span>(nos_axbxc, arestas_axbxc,</span>
+<span id="cb502-28"><a href="axbxc.html#cb502-28" tabindex="-1"></a>            <span class="at">arquivo =</span> <span class="st">&quot;figuras/hasse/axbxc.svg&quot;</span>,</span>
+<span id="cb502-29"><a href="axbxc.html#cb502-29" tabindex="-1"></a>            <span class="at">titulo  =</span> <span class="st">&quot;Fatorial 3&amp;#215;3&amp;#215;3: viscosidade, salinidade, tempo, r=2 (N=54)&quot;</span>)</span>
+<span id="cb502-30"><a href="axbxc.html#cb502-30" tabindex="-1"></a>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:hasse-axbxc"></span>
 <img src="figuras/hasse/axbxc.svg" alt="Diagrama de Hasse do fatorial 3x3x3 de extração (viscosidade, salinidade, tempo, r=2 injeções, N=54). Os três fatores ocupam o mesmo nível (cruzados entre si); as três interações duplas refinam exatamente o par de fatores que as compõe; a interação tripla refina as três duplas simultaneamente; o Erro, na base, recebe o que sobra depois de toda a estrutura de tratamento." width="92%" />
 <p class="caption">
-Figura 5.7: Diagrama de Hasse do fatorial 3x3x3 de extração (viscosidade, salinidade, tempo, r=2 injeções, N=54). Os três fatores ocupam o mesmo nível (cruzados entre si); as três interações duplas refinam exatamente o par de fatores que as compõe; a interação tripla refina as três duplas simultaneamente; o Erro, na base, recebe o que sobra depois de toda a estrutura de tratamento.
+Figura 5.16: Diagrama de Hasse do fatorial 3x3x3 de extração (viscosidade, salinidade, tempo, r=2 injeções, N=54). Os três fatores ocupam o mesmo nível (cruzados entre si); as três interações duplas refinam exatamente o par de fatores que as compõe; a interação tripla refina as três duplas simultaneamente; o Erro, na base, recebe o que sobra depois de toda a estrutura de tratamento.
 </p>
 </div>
 <p>Os três fatores (Viscosidade, Salinidade, Tempo) aparecem lado a lado no mesmo nível do diagrama,
@@ -790,7 +1299,7 @@ para dois fatores e agora estendida a três. Cada interação dupla refina exata
 que a compõem (Visc.×Sal. desce de Viscosidade <em>e</em> de Salinidade, nunca de Tempo), e a interação
 tripla é o único nó que desce simultaneamente das três duplas — geometricamente, o único ponto do
 diagrama “abaixo” de toda a estrutura de tratamento, exatamente como o cubo do <span class="math inline">\(2^3\)</span>
-(Seção <a href="axbxc.html#cubo-2x2x2">5.5.1</a>) tampouco tem uma única face ou plano que represente <span class="math inline">\(ABC\)</span> sozinho.
+(Seção <a href="axbxc.html#cubo-2x2x2">5.5.2</a>) tampouco tem uma única face ou plano que represente <span class="math inline">\(ABC\)</span> sozinho.
 Aplicando a regra de subtração da Seção <a href="hasse.html#hasse">2.2</a> ao nó da tripla: ela distingue <span class="math inline">\(3\times3\times3=27\)</span>
 caselas, das quais <span class="math inline">\(1+2+2+2+4+4+4=19\)</span> graus de liberdade já foram “gastos” pelos termos acima dela
 no diagrama, sobrando <span class="math inline">\(27-19=8=(3-1)^3\)</span> — a mesma fórmula da interação tripla escrita algebricamente

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>6.9 Fatoriais \(2^k\), \(3^k\) e fracionados no R | Planejamento e Análise de Experimentos</title>
+  <meta name="description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
+  <meta name="generator" content="bookdown 0.48 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="6.9 Fatoriais \(2^k\), \(3^k\) e fracionados no R | Planejamento e Análise de Experimentos" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="6.9 Fatoriais \(2^k\), \(3^k\) e fracionados no R | Planejamento e Análise de Experimentos" />
+  
+  <meta name="twitter:description" content="Livro-texto de apoio à disciplina MATD48 (Planejamento de Experimentos A), Departamento de Estatística, UFBA." />
+  
+
+<meta name="author" content="Raydonal Ospina Martínez" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="cnc-cap6.html"/>
+<link rel="next" href="resumo-do-capítulo-5.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<script src="libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+<!-- Liga $...$ no MathJax. O pandoc ja converte a matematica da prosa, mas nao
+     toca no que esta dentro de blocos ```{=html} (caixas caixa-aplicacao/discussao/r):
+     sem isto, toda formula nessas caixas aparece como LaTeX cru no site e no PDF. -->
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({ tex2jax: { inlineMath: [['$','$'], ['\\(','\\)']], processEscapes: true } });
+</script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+<style type="text/css">
+/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./"><strong>Planejamento e Análise de Experimentos</strong></a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>Prefácio</a>
+<ul>
+<li class="chapter" data-level="" data-path="para-quem-é-este-livro.html"><a href="para-quem-é-este-livro.html"><i class="fa fa-check"></i>Para quem é este livro</a></li>
+<li class="chapter" data-level="" data-path="como-o-material-está-organizado.html"><a href="como-o-material-está-organizado.html"><i class="fa fa-check"></i>Como o material está organizado</a></li>
+<li class="chapter" data-level="" data-path="convenções-tipográficas.html"><a href="convenções-tipográficas.html"><i class="fa fa-check"></i>Convenções tipográficas</a></li>
+<li class="chapter" data-level="" data-path="siglas-usadas-no-livro.html"><a href="siglas-usadas-no-livro.html"><i class="fa fa-check"></i>Siglas usadas no livro</a></li>
+</ul></li>
+<li class="chapter" data-level="1" data-path="principios.html"><a href="principios.html"><i class="fa fa-check"></i><b>1</b> Princípios do delineamento de experimentos</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html"><i class="fa fa-check"></i><b>1.1</b> O método científico e o papel do delineamento experimental</a>
+<ul>
+<li class="chapter" data-level="1.1.1" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html#o-ciclo-empírico-de-observação-a-hipótese-testável"><i class="fa fa-check"></i><b>1.1.1</b> O ciclo empírico: de observação a hipótese testável</a></li>
+<li class="chapter" data-level="1.1.2" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html#observação-vs.-experimentação-por-que-controlado-importa"><i class="fa fa-check"></i><b>1.1.2</b> Observação vs. experimentação: por que “controlado” importa</a></li>
+<li class="chapter" data-level="1.1.3" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html#uma-nota-histórica-quantificar-controlar-e-só-depois-formalizar"><i class="fa fa-check"></i><b>1.1.3</b> Uma nota histórica: quantificar, controlar, e só depois formalizar</a></li>
+<li class="chapter" data-level="1.1.4" data-path="metodo-cientifico.html"><a href="metodo-cientifico.html#confusão-confounding-o-problema-que-a-aleatorização-resolve"><i class="fa fa-check"></i><b>1.1.4</b> Confusão (<em>confounding</em>): o problema que a aleatorização resolve</a></li>
+</ul></li>
+<li class="chapter" data-level="1.2" data-path="unidades.html"><a href="unidades.html"><i class="fa fa-check"></i><b>1.2</b> Unidades experimentais e unidades amostrais</a></li>
+<li class="chapter" data-level="1.3" data-path="fontes-variacao.html"><a href="fontes-variacao.html"><i class="fa fa-check"></i><b>1.3</b> Fontes de variação</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="fontes-variacao.html"><a href="fontes-variacao.html#aditividade-aleatorizacao"><i class="fa fa-check"></i><b>1.3.1</b> Por que essa decomposição força a forma aditiva do modelo</a></li>
+<li class="chapter" data-level="1.3.2" data-path="fontes-variacao.html"><a href="fontes-variacao.html#fatores-niveis"><i class="fa fa-check"></i><b>1.3.2</b> Fatores e níveis</a></li>
+</ul></li>
+<li class="chapter" data-level="1.4" data-path="tres-aspectos.html"><a href="tres-aspectos.html"><i class="fa fa-check"></i><b>1.4</b> Os três aspectos do delineamento experimental</a>
+<ul>
+<li class="chapter" data-level="1.4.1" data-path="tres-aspectos.html"><a href="tres-aspectos.html#repetição-replicação"><i class="fa fa-check"></i><b>1.4.1</b> Repetição (replicação)</a></li>
+<li class="chapter" data-level="1.4.2" data-path="tres-aspectos.html"><a href="tres-aspectos.html#aleatorização"><i class="fa fa-check"></i><b>1.4.2</b> Aleatorização</a></li>
+<li class="chapter" data-level="1.4.3" data-path="tres-aspectos.html"><a href="tres-aspectos.html#neyman-rubin"><i class="fa fa-check"></i><b>1.4.3</b> Por que a aleatorização funciona: o modelo de resultados potenciais</a></li>
+<li class="chapter" data-level="1.4.4" data-path="tres-aspectos.html"><a href="tres-aspectos.html#ate-binario"><i class="fa fa-check"></i><b>1.4.4</b> Um terceiro domínio: resultados potenciais binários em um teste A/B</a></li>
+<li class="chapter" data-level="1.4.5" data-path="tres-aspectos.html"><a href="tres-aspectos.html#validade-externa"><i class="fa fa-check"></i><b>1.4.5</b> Validade interna e validade externa</a></li>
+<li class="chapter" data-level="1.4.6" data-path="tres-aspectos.html"><a href="tres-aspectos.html#amostragem-e-desenho"><i class="fa fa-check"></i><b>1.4.6</b> O elo entre amostragem e planejamento de experimentos</a></li>
+<li class="chapter" data-level="1.4.7" data-path="tres-aspectos.html"><a href="tres-aspectos.html#controle-local-blocagem"><i class="fa fa-check"></i><b>1.4.7</b> Controle local (blocagem)</a></li>
+<li class="chapter" data-level="1.4.8" data-path="tres-aspectos.html"><a href="tres-aspectos.html#senhora-cha"><i class="fa fa-check"></i><b>1.4.8</b> Os três pilares num só experimento: a senhora que toma chá</a></li>
+</ul></li>
+<li class="chapter" data-level="1.5" data-path="qpdac.html"><a href="qpdac.html"><i class="fa fa-check"></i><b>1.5</b> Do princípio ao processo: o ciclo QPDAC</a></li>
+<li class="chapter" data-level="1.6" data-path="resumo-do-capítulo.html"><a href="resumo-do-capítulo.html"><i class="fa fa-check"></i><b>1.6</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="modelos-lineares.html"><a href="modelos-lineares.html"><i class="fa fa-check"></i><b>2</b> Introdução aos modelos lineares</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="populacao-conceitual.html"><a href="populacao-conceitual.html"><i class="fa fa-check"></i><b>2.1</b> Da população conceitual de respostas ao modelo linear</a></li>
+<li class="chapter" data-level="2.2" data-path="hasse.html"><a href="hasse.html"><i class="fa fa-check"></i><b>2.2</b> Diagramas de Hasse: a estrutura do delineamento antes da álgebra</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="hasse.html"><a href="hasse.html#o-diagrama-como-um-retrato-da-estrutura-do-dado"><i class="fa fa-check"></i><b>2.2.1</b> O diagrama como um retrato da estrutura do dado</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="modelo-geral.html"><a href="modelo-geral.html"><i class="fa fa-check"></i><b>2.3</b> O modelo linear geral</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="modelo-geral.html"><a href="modelo-geral.html#porque-xbeta-mais-erro"><i class="fa fa-check"></i><b>2.3.1</b> Por que esta é a forma natural, não arbitrária, do modelo</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="minimos-quadrados.html"><a href="minimos-quadrados.html"><i class="fa fa-check"></i><b>2.4</b> Estimação por mínimos quadrados</a></li>
+<li class="chapter" data-level="2.5" data-path="estimabilidade.html"><a href="estimabilidade.html"><i class="fa fa-check"></i><b>2.5</b> Estimabilidade de funções lineares dos parâmetros</a>
+<ul>
+<li class="chapter" data-level="2.5.1" data-path="estimabilidade.html"><a href="estimabilidade.html#svd-moore-penrose"><i class="fa fa-check"></i><b>2.5.1</b> A pseudoinversa de Moore-Penrose via decomposição em valores singulares</a></li>
+</ul></li>
+<li class="chapter" data-level="2.6" data-path="gauss-markov.html"><a href="gauss-markov.html"><i class="fa fa-check"></i><b>2.6</b> O teorema de Gauss-Markov e o BLUE (melhor estimador linear não viesado)</a></li>
+<li class="chapter" data-level="2.7" data-path="matriz-projecao.html"><a href="matriz-projecao.html"><i class="fa fa-check"></i><b>2.7</b> A matriz de projeção</a>
+<ul>
+<li class="chapter" data-level="2.7.1" data-path="matriz-projecao.html"><a href="matriz-projecao.html#soma-quadrados-total"><i class="fa fa-check"></i><b>2.7.1</b> A soma de quadrados total como forma quadrática</a></li>
+</ul></li>
+<li class="chapter" data-level="2.8" data-path="modelo-particionado.html"><a href="modelo-particionado.html"><i class="fa fa-check"></i><b>2.8</b> O modelo linear particionado</a></li>
+<li class="chapter" data-level="2.9" data-path="fwl.html"><a href="fwl.html"><i class="fa fa-check"></i><b>2.9</b> O teorema de Frisch-Waugh-Lovell</a>
+<ul>
+<li class="chapter" data-level="2.9.1" data-path="fwl.html"><a href="fwl.html#fwl-experimentos"><i class="fa fa-check"></i><b>2.9.1</b> Conexão com planejamento de experimentos: por que a ANCOVA funciona</a></li>
+</ul></li>
+<li class="chapter" data-level="2.10" data-path="formas-quadraticas.html"><a href="formas-quadraticas.html"><i class="fa fa-check"></i><b>2.10</b> Distribuição de formas lineares e quadráticas</a></li>
+<li class="chapter" data-level="2.11" data-path="cnc-cap2.html"><a href="cnc-cap2.html"><i class="fa fa-check"></i><b>2.11</b> Controlado × não controlado: a variável omitida e a matriz <span class="math inline">\(\mathbf X\)</span></a></li>
+<li class="chapter" data-level="2.12" data-path="resumo-do-capítulo-1.html"><a href="resumo-do-capítulo-1.html"><i class="fa fa-check"></i><b>2.12</b> Resumo do capítulo</a>
+<ul>
+<li class="chapter" data-level="" data-path="resumo-do-capítulo-1.html"><a href="resumo-do-capítulo-1.html#uma-nota-sobre-notação-de-beta-genérico-a-tau-e-depois-a-alphabetagammadots"><i class="fa fa-check"></i>Uma nota sobre notação: de <span class="math inline">\(\beta\)</span> genérico a <span class="math inline">\(\tau\)</span>, e depois a <span class="math inline">\(\alpha,\beta,\gamma,\dots\)</span></a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="dca.html"><a href="dca.html"><i class="fa fa-check"></i><b>3</b> Delineamento completamente aleatorizado</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="principios-aleatorizacao.html"><a href="principios-aleatorizacao.html"><i class="fa fa-check"></i><b>3.1</b> Princípios de aleatorização: a ideia de um teste de aleatorização</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="principios-aleatorizacao.html"><a href="principios-aleatorizacao.html#randomizacao-df-f"><i class="fa fa-check"></i><b>3.1.1</b> De onde vêm os graus de liberdade <span class="math inline">\((2,33)\)</span>: a ponte entre aleatorização, variância decomposta e <span class="math inline">\(F\)</span></a></li>
+<li class="chapter" data-level="3.1.2" data-path="principios-aleatorizacao.html"><a href="principios-aleatorizacao.html#modelo-deduzido"><i class="fa fa-check"></i><b>3.1.2</b> O modelo linear deduzido da aleatorização</a></li>
+</ul></li>
+<li class="chapter" data-level="3.2" data-path="dca-uma-via.html"><a href="dca-uma-via.html"><i class="fa fa-check"></i><b>3.2</b> O delineamento completamente aleatorizado a uma via de classificação</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="dca-uma-via.html"><a href="dca-uma-via.html#modelo-dca"><i class="fa fa-check"></i><b>3.2.1</b> O modelo estatístico</a></li>
+<li class="chapter" data-level="3.2.2" data-path="dca-uma-via.html"><a href="dca-uma-via.html#matricial-dca"><i class="fa fa-check"></i><b>3.2.2</b> Notação matricial: o DCA como caso particular do modelo linear geral</a></li>
+<li class="chapter" data-level="3.2.3" data-path="dca-uma-via.html"><a href="dca-uma-via.html#potencial-causal"><i class="fa fa-check"></i><b>3.2.3</b> Resultados potenciais e o estimando causal</a></li>
+<li class="chapter" data-level="3.2.4" data-path="dca-uma-via.html"><a href="dca-uma-via.html#ic-dca"><i class="fa fa-check"></i><b>3.2.4</b> Estimação e intervalos de confiança</a></li>
+<li class="chapter" data-level="3.2.5" data-path="dca-uma-via.html"><a href="dca-uma-via.html#anova-dca"><i class="fa fa-check"></i><b>3.2.5</b> A tabela de análise de variância</a></li>
+<li class="chapter" data-level="3.2.6" data-path="dca-uma-via.html"><a href="dca-uma-via.html#numero-replicas-dca"><i class="fa fa-check"></i><b>3.2.6</b> Número de réplicas necessário</a></li>
+<li class="chapter" data-level="3.2.7" data-path="dca-uma-via.html"><a href="dca-uma-via.html#dca-feijao"><i class="fa fa-check"></i><b>3.2.7</b> Um segundo exemplo, com dado real: fertilizante em feijão</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html"><i class="fa fa-check"></i><b>3.3</b> Subamostragem em um DCA</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#dados-submuestreo"><i class="fa fa-check"></i><b>3.3.1</b> Como são os dados: uma linha por subamostra</a></li>
+<li class="chapter" data-level="3.3.2" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#modelo-submuestreo"><i class="fa fa-check"></i><b>3.3.2</b> O modelo com dois níveis de erro</a></li>
+<li class="chapter" data-level="3.3.3" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#o-diagrama-de-hasse-da-subamostragem-aninhamento-em-duas-camadas"><i class="fa fa-check"></i><b>3.3.3</b> O diagrama de Hasse da subamostragem: aninhamento em duas camadas</a></li>
+<li class="chapter" data-level="3.3.4" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#anova-submuestreo"><i class="fa fa-check"></i><b>3.3.4</b> ANOVA com subamostragem</a></li>
+<li class="chapter" data-level="3.3.5" data-path="dca-submuestreo.html"><a href="dca-submuestreo.html#amostra-submuestreo"><i class="fa fa-check"></i><b>3.3.5</b> Tamanho de amostra com subamostragem</a></li>
+</ul></li>
+<li class="chapter" data-level="3.4" data-path="dca-efeitos-aleatorios.html"><a href="dca-efeitos-aleatorios.html"><i class="fa fa-check"></i><b>3.4</b> O modelo de efeitos aleatórios</a>
+<ul>
+<li class="chapter" data-level="3.4.1" data-path="dca-efeitos-aleatorios.html"><a href="dca-efeitos-aleatorios.html#modelo-aleatorio"><i class="fa fa-check"></i><b>3.4.1</b> Quando os tratamentos são uma amostra aleatória</a></li>
+<li class="chapter" data-level="3.4.2" data-path="dca-efeitos-aleatorios.html"><a href="dca-efeitos-aleatorios.html#anova-aleatorio"><i class="fa fa-check"></i><b>3.4.2</b> ANOVA e componentes de variância</a></li>
+<li class="chapter" data-level="3.4.3" data-path="dca-efeitos-aleatorios.html"><a href="dca-efeitos-aleatorios.html#amostra-aleatorio"><i class="fa fa-check"></i><b>3.4.3</b> Tamanho de amostra no modelo de efeitos aleatórios</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html"><i class="fa fa-check"></i><b>3.5</b> Verificação de pressupostos</a>
+<ul>
+<li class="chapter" data-level="3.5.1" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#normalidade-dca"><i class="fa fa-check"></i><b>3.5.1</b> Normalidade: gráfico Q-Q e testes formais</a></li>
+<li class="chapter" data-level="3.5.2" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#homocedasticidade-dca"><i class="fa fa-check"></i><b>3.5.2</b> Homogeneidade de variância</a></li>
+<li class="chapter" data-level="3.5.3" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#independencia-dca"><i class="fa fa-check"></i><b>3.5.3</b> Independência: resíduos contra a ordem de execução</a></li>
+<li class="chapter" data-level="3.5.4" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#transformacoes-dca"><i class="fa fa-check"></i><b>3.5.4</b> Transformações usuais</a></li>
+<li class="chapter" data-level="3.5.5" data-path="dca-pressupostos.html"><a href="dca-pressupostos.html#feijao-limitrofe"><i class="fa fa-check"></i><b>3.5.5</b> Um resultado limítrofe: o feijão revisitado</a></li>
+</ul></li>
+<li class="chapter" data-level="3.6" data-path="contrastes.html"><a href="contrastes.html"><i class="fa fa-check"></i><b>3.6</b> Contrastes e comparações múltiplas</a>
+<ul>
+<li class="chapter" data-level="3.6.1" data-path="contrastes.html"><a href="contrastes.html#dados-scripts"><i class="fa fa-check"></i><b>3.6.1</b> Os dados e a ANOVA global</a></li>
+<li class="chapter" data-level="3.6.2" data-path="contrastes.html"><a href="contrastes.html#definição-esperança-e-variância-de-um-contraste"><i class="fa fa-check"></i><b>3.6.2</b> Definição, esperança e variância de um contraste</a></li>
+<li class="chapter" data-level="3.6.3" data-path="contrastes.html"><a href="contrastes.html#contraste-normalizado"><i class="fa fa-check"></i><b>3.6.3</b> Normalização e intervalo de confiança</a></li>
+<li class="chapter" data-level="3.6.4" data-path="contrastes.html"><a href="contrastes.html#soma-de-quadrados-de-um-contraste-e-sua-distribuição"><i class="fa fa-check"></i><b>3.6.4</b> Soma de quadrados de um contraste e sua distribuição</a></li>
+<li class="chapter" data-level="3.6.5" data-path="contrastes.html"><a href="contrastes.html#notação-matricial-contraste-como-forma-linear-e-quadrática"><i class="fa fa-check"></i><b>3.6.5</b> Notação matricial: contraste como forma linear e quadrática</a></li>
+<li class="chapter" data-level="3.6.6" data-path="contrastes.html"><a href="contrastes.html#contrastes-ortogonais"><i class="fa fa-check"></i><b>3.6.6</b> Contrastes ortogonais</a></li>
+<li class="chapter" data-level="3.6.7" data-path="contrastes.html"><a href="contrastes.html#contraste-a-mao"><i class="fa fa-check"></i><b>3.6.7</b> Um contraste calculado à mão</a></li>
+<li class="chapter" data-level="3.6.8" data-path="contrastes.html"><a href="contrastes.html#contrastes-nao-ortogonais"><i class="fa fa-check"></i><b>3.6.8</b> Contrastes não ortogonais</a></li>
+<li class="chapter" data-level="3.6.9" data-path="contrastes.html"><a href="contrastes.html#contrastes-respostas"><i class="fa fa-check"></i><b>3.6.9</b> O que os contrastes respondem nestes dados</a></li>
+</ul></li>
+<li class="chapter" data-level="3.7" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html"><i class="fa fa-check"></i><b>3.7</b> Procedimentos de comparação múltipla</a>
+<ul>
+<li class="chapter" data-level="3.7.1" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#fwer"><i class="fa fa-check"></i><b>3.7.1</b> O que significa controlar a taxa de erro por família</a></li>
+<li class="chapter" data-level="3.7.2" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#data-snooping"><i class="fa fa-check"></i><b>3.7.2</b> O perigo do “data snooping”</a></li>
+<li class="chapter" data-level="3.7.3" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#dms"><i class="fa fa-check"></i><b>3.7.3</b> A estrutura comum: a diferença mínima significativa</a></li>
+<li class="chapter" data-level="3.7.4" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#lsd-de-fisher"><i class="fa fa-check"></i><b>3.7.4</b> LSD de Fisher</a></li>
+<li class="chapter" data-level="3.7.5" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#método-de-scheffé"><i class="fa fa-check"></i><b>3.7.5</b> Método de Scheffé</a></li>
+<li class="chapter" data-level="3.7.6" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#método-de-bonferroni"><i class="fa fa-check"></i><b>3.7.6</b> Método de Bonferroni</a></li>
+<li class="chapter" data-level="3.7.7" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#tukey-hsd-honestly-significant-difference"><i class="fa fa-check"></i><b>3.7.7</b> Tukey HSD (<em>honestly significant difference</em>)</a></li>
+<li class="chapter" data-level="3.7.8" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#comparação-com-um-grupo-controle-dunnett"><i class="fa fa-check"></i><b>3.7.8</b> Comparação com um grupo controle: Dunnett</a></li>
+<li class="chapter" data-level="3.7.9" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#teste-de-amplitude-múltipla-de-duncan"><i class="fa fa-check"></i><b>3.7.9</b> Teste de amplitude múltipla de Duncan</a></li>
+<li class="chapter" data-level="3.7.10" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#student-newman-keuls-snk"><i class="fa fa-check"></i><b>3.7.10</b> Student-Newman-Keuls (SNK)</a></li>
+<li class="chapter" data-level="3.7.11" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#duncan-passo-a-passo"><i class="fa fa-check"></i><b>3.7.11</b> O teste de Duncan passo a passo, com dados reais</a></li>
+<li class="chapter" data-level="3.7.12" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#ordenamento"><i class="fa fa-check"></i><b>3.7.12</b> A questão do ordenamento: procedimentos em etapas</a></li>
+<li class="chapter" data-level="3.7.13" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#reguas-dados"><i class="fa fa-check"></i><b>3.7.13</b> Todos os procedimentos nos mesmos dados</a></li>
+<li class="chapter" data-level="3.7.14" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#agrupamento-de-tratamentos-compact-letter-display"><i class="fa fa-check"></i><b>3.7.14</b> Agrupamento de tratamentos (<em>compact letter display</em>)</a></li>
+<li class="chapter" data-level="3.7.15" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#scott-knott"><i class="fa fa-check"></i><b>3.7.15</b> Scott-Knott: grupos que não se sobrepõem</a></li>
+<li class="chapter" data-level="3.7.16" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#ranking-scripts"><i class="fa fa-check"></i><b>3.7.16</b> Ordenamento como pergunta: quem é o mais lento?</a></li>
+<li class="chapter" data-level="3.7.17" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#fwer-simulada"><i class="fa fa-check"></i><b>3.7.17</b> Quanto custa ser liberal: o FWER simulado</a></li>
+<li class="chapter" data-level="3.7.18" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#snooping-pratica"><i class="fa fa-check"></i><b>3.7.18</b> <em>Data snooping</em> na prática</a></li>
+<li class="chapter" data-level="3.7.19" data-path="comparacoes-multiplas.html"><a href="comparacoes-multiplas.html#comparacoes-respostas"><i class="fa fa-check"></i><b>3.7.19</b> O que as comparações múltiplas respondem nestes dados</a></li>
+</ul></li>
+<li class="chapter" data-level="3.8" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html"><i class="fa fa-check"></i><b>3.8</b> Polinômios ortogonais</a>
+<ul>
+<li class="chapter" data-level="3.8.1" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#dados-cafeina"><i class="fa fa-check"></i><b>3.8.1</b> Os dados</a></li>
+<li class="chapter" data-level="3.8.2" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#esperança-variância-e-soma-de-quadrados"><i class="fa fa-check"></i><b>3.8.2</b> Esperança, variância e soma de quadrados</a></li>
+<li class="chapter" data-level="3.8.3" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#de-onde-vêm-os-coeficientes"><i class="fa fa-check"></i><b>3.8.3</b> De onde vêm os coeficientes</a></li>
+<li class="chapter" data-level="3.8.4" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#a-matriz-de-polinômios-ortogonais-como-parte-de-mathbf-x"><i class="fa fa-check"></i><b>3.8.4</b> A matriz de polinômios ortogonais como parte de <span class="math inline">\(\mathbf X\)</span></a></li>
+<li class="chapter" data-level="3.8.5" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#poly-a-mao"><i class="fa fa-check"></i><b>3.8.5</b> Os componentes calculados à mão</a></li>
+<li class="chapter" data-level="3.8.6" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#falta-ajuste-poly"><i class="fa fa-check"></i><b>3.8.6</b> Falta de ajuste: a parábola basta?</a></li>
+<li class="chapter" data-level="3.8.7" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#quartico-acaso"><i class="fa fa-check"></i><b>3.8.7</b> O quártico significativo: efeito real ou acaso?</a></li>
+<li class="chapter" data-level="3.8.8" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#dose-otima"><i class="fa fa-check"></i><b>3.8.8</b> De volta à escala da dose: a equação e a dose ótima</a></li>
+<li class="chapter" data-level="3.8.9" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#poly-armadilhas"><i class="fa fa-check"></i><b>3.8.9</b> Doses não igualmente espaçadas e a ordem dos níveis</a></li>
+<li class="chapter" data-level="3.8.10" data-path="polinomios-ortogonais.html"><a href="polinomios-ortogonais.html#cafeina-respostas"><i class="fa fa-check"></i><b>3.8.10</b> O que os dados de cafeína respondem</a></li>
+</ul></li>
+<li class="chapter" data-level="3.9" data-path="ancova.html"><a href="ancova.html"><i class="fa fa-check"></i><b>3.9</b> Análise de covariância (ANCOVA)</a>
+<ul>
+<li class="chapter" data-level="3.9.1" data-path="ancova.html"><a href="ancova.html#o-modelo"><i class="fa fa-check"></i><b>3.9.1</b> O modelo</a></li>
+<li class="chapter" data-level="3.9.2" data-path="ancova.html"><a href="ancova.html#ancova-em-notação-matricial-mais-uma-coluna-em-mathbf-x"><i class="fa fa-check"></i><b>3.9.2</b> ANCOVA em notação matricial: mais uma coluna em <span class="math inline">\(\mathbf X\)</span></a></li>
+<li class="chapter" data-level="3.9.3" data-path="ancova.html"><a href="ancova.html#a-tabela-de-anova-ajustada-pela-covariável"><i class="fa fa-check"></i><b>3.9.3</b> A tabela de ANOVA ajustada pela covariável</a></li>
+<li class="chapter" data-level="3.9.4" data-path="ancova.html"><a href="ancova.html#ancova-pos-tratamento"><i class="fa fa-check"></i><b>3.9.4</b> Covariável pós-tratamento: o erro que a primeira pergunta antecipa</a></li>
+</ul></li>
+<li class="chapter" data-level="3.10" data-path="kruskal-wallis.html"><a href="kruskal-wallis.html"><i class="fa fa-check"></i><b>3.10</b> Teste de Kruskal-Wallis</a>
+<ul>
+<li class="chapter" data-level="3.10.1" data-path="kruskal-wallis.html"><a href="kruskal-wallis.html#o-que-muda-em-relação-à-anova"><i class="fa fa-check"></i><b>3.10.1</b> O que muda em relação à ANOVA</a></li>
+</ul></li>
+<li class="chapter" data-level="3.11" data-path="cnc-cap3.html"><a href="cnc-cap3.html"><i class="fa fa-check"></i><b>3.11</b> Controlado × não controlado: o teste <span class="math inline">\(F\)</span> quando ninguém sorteou</a></li>
+<li class="chapter" data-level="3.12" data-path="resumo-do-capítulo-2.html"><a href="resumo-do-capítulo-2.html"><i class="fa fa-check"></i><b>3.12</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="blocos.html"><a href="blocos.html"><i class="fa fa-check"></i><b>4</b> Delineamentos com fontes de bloqueio</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="dbca.html"><a href="dbca.html"><i class="fa fa-check"></i><b>4.1</b> O delineamento em blocos completos aleatorizados (DBCA)</a>
+<ul>
+<li class="chapter" data-level="4.1.1" data-path="dbca.html"><a href="dbca.html#motivação-o-que-dá-errado-sem-controle-local-fatores-confundidos"><i class="fa fa-check"></i><b>4.1.1</b> Motivação: o que dá errado sem controle local — fatores confundidos</a></li>
+<li class="chapter" data-level="4.1.2" data-path="dbca.html"><a href="dbca.html#dbca-campo"><i class="fa fa-check"></i><b>4.1.2</b> Um campo com gradiente: o que o bloco faz</a></li>
+<li class="chapter" data-level="4.1.3" data-path="dbca.html"><a href="dbca.html#dbca-definicao"><i class="fa fa-check"></i><b>4.1.3</b> Definição e sorteio</a></li>
+<li class="chapter" data-level="4.1.4" data-path="dbca.html"><a href="dbca.html#dbca-populacao"><i class="fa fa-check"></i><b>4.1.4</b> Da população conceitual ao modelo: o sorteio cria o erro</a></li>
+<li class="chapter" data-level="4.1.5" data-path="dbca.html"><a href="dbca.html#dbca-matricial"><i class="fa fa-check"></i><b>4.1.5</b> O modelo em notação matricial: posto, estimadores e ortogonalidade</a></li>
+<li class="chapter" data-level="4.1.6" data-path="dbca.html"><a href="dbca.html#dbca-anova"><i class="fa fa-check"></i><b>4.1.6</b> Partição das somas de quadrados e tabela de ANOVA</a></li>
+<li class="chapter" data-level="4.1.7" data-path="dbca.html"><a href="dbca.html#dbca-bloco-aleatorio"><i class="fa fa-check"></i><b>4.1.7</b> Bloco aleatório</a></li>
+<li class="chapter" data-level="4.1.8" data-path="dbca.html"><a href="dbca.html#tukey-nao-aditividade"><i class="fa fa-check"></i><b>4.1.8</b> O teste de não aditividade de Tukey</a></li>
+<li class="chapter" data-level="4.1.9" data-path="dbca.html"><a href="dbca.html#dbca-faltante"><i class="fa fa-check"></i><b>4.1.9</b> Dados faltantes: a fórmula de Yates</a></li>
+<li class="chapter" data-level="4.1.10" data-path="dbca.html"><a href="dbca.html#dbca-eficiencia"><i class="fa fa-check"></i><b>4.1.10</b> Eficiência relativa do DBCA frente ao DCA</a></li>
+<li class="chapter" data-level="4.1.11" data-path="dbca.html"><a href="dbca.html#dbca-pepino"><i class="fa fa-check"></i><b>4.1.11</b> Exemplo completo: irrigação, silício e altura de pepineiros</a></li>
+<li class="chapter" data-level="4.1.12" data-path="dbca.html"><a href="dbca.html#dbca-algodao"><i class="fa fa-check"></i><b>4.1.12</b> Segundo exemplo: potássio e resistência da fibra de algodão</a></li>
+<li class="chapter" data-level="4.1.13" data-path="dbca.html"><a href="dbca.html#dbca-simulacao"><i class="fa fa-check"></i><b>4.1.13</b> Quanto o bloco rende: simulação, teste de aleatorização e não aditividade</a></li>
+<li class="chapter" data-level="4.1.14" data-path="dbca.html"><a href="dbca.html#dbca-no-r"><i class="fa fa-check"></i><b>4.1.14</b> O DBCA no R: funções e roteiro</a></li>
+</ul></li>
+<li class="chapter" data-level="4.2" data-path="friedman.html"><a href="friedman.html"><i class="fa fa-check"></i><b>4.2</b> Teste de Friedman</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="friedman.html"><a href="friedman.html#friedman-postos"><i class="fa fa-check"></i><b>4.2.1</b> Postos dentro do bloco e a hipótese nula</a></li>
+<li class="chapter" data-level="4.2.2" data-path="friedman.html"><a href="friedman.html#friedman-estatistica"><i class="fa fa-check"></i><b>4.2.2</b> A estatística de Friedman e sua distribuição</a></li>
+<li class="chapter" data-level="4.2.3" data-path="friedman.html"><a href="friedman.html#nemenyi"><i class="fa fa-check"></i><b>4.2.3</b> E se o Friedman rejeitasse <span class="math inline">\(H_0\)</span>? O pós-teste de Nemenyi</a></li>
+<li class="chapter" data-level="4.2.4" data-path="friedman.html"><a href="friedman.html#friedman-hasse"><i class="fa fa-check"></i><b>4.2.4</b> Estrutura do DBCA de medidas repetidas</a></li>
+<li class="chapter" data-level="4.2.5" data-path="friedman.html"><a href="friedman.html#friedman-terapia"><i class="fa fa-check"></i><b>4.2.5</b> Exemplo: técnicas terapêuticas, bloco = paciente</a></li>
+<li class="chapter" data-level="4.2.6" data-path="friedman.html"><a href="friedman.html#friedman-likert"><i class="fa fa-check"></i><b>4.2.6</b> Exemplo: usabilidade de interfaces em escala Likert</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="bib.html"><a href="bib.html"><i class="fa fa-check"></i><b>4.3</b> Blocos incompletos balanceados</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="bib.html"><a href="bib.html#bib-parametros"><i class="fa fa-check"></i><b>4.3.1</b> Por que balancear pares: parâmetros e identidades</a></li>
+<li class="chapter" data-level="4.3.2" data-path="bib.html"><a href="bib.html#bib-construcao"><i class="fa fa-check"></i><b>4.3.2</b> Construção e aleatorização de um BIB</a></li>
+<li class="chapter" data-level="4.3.3" data-path="bib.html"><a href="bib.html#bib-modelo"><i class="fa fa-check"></i><b>4.3.3</b> Modelo, equações normais reduzidas e ANOVA</a></li>
+<li class="chapter" data-level="4.3.4" data-path="bib.html"><a href="bib.html#bib-cafe"><i class="fa fa-check"></i><b>4.3.4</b> Exemplo: painel sensorial de cafés</a></li>
+<li class="chapter" data-level="4.3.5" data-path="bib.html"><a href="bib.html#bib-controle"><i class="fa fa-check"></i><b>4.3.5</b> Quem monta o bloco incompleto: controle e limites das conclusões</a></li>
+<li class="chapter" data-level="4.3.6" data-path="bib.html"><a href="bib.html#friedman-bib-no-r"><i class="fa fa-check"></i><b>4.3.6</b> Friedman e BIB no R</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html"><i class="fa fa-check"></i><b>4.4</b> Delineamento em quadrado latino</a>
+<ul>
+<li class="chapter" data-level="4.4.1" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-motivacao"><i class="fa fa-check"></i><b>4.4.1</b> Motivação: dois gradientes, e por que um bloqueio simples não basta</a></li>
+<li class="chapter" data-level="4.4.2" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-definicao"><i class="fa fa-check"></i><b>4.4.2</b> Definição e geometria: o quadrado como fração do cubo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-aleatorizacao"><i class="fa fa-check"></i><b>4.4.3</b> Aleatorização de um quadrado latino <span class="citation">(Yates, 1933)</span></a></li>
+<li class="chapter" data-level="4.4.4" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-modelo"><i class="fa fa-check"></i><b>4.4.4</b> O modelo, a forma matricial e a ANOVA</a></li>
+<li class="chapter" data-level="4.4.5" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-hasse"><i class="fa fa-check"></i><b>4.4.5</b> Diagrama de Hasse do quadrado latino</a></li>
+<li class="chapter" data-level="4.4.6" data-path="quadrado-latino.html"><a href="quadrado-latino.html#eficiencia-ql"><i class="fa fa-check"></i><b>4.4.6</b> Eficiência relativa do quadrado latino frente ao DBCA e ao DCA</a></li>
+<li class="chapter" data-level="4.4.7" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-replicado"><i class="fa fa-check"></i><b>4.4.7</b> Quadrados latinos replicados</a></li>
+<li class="chapter" data-level="4.4.8" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-adubos"><i class="fa fa-check"></i><b>4.4.8</b> Exemplo completo: quatro adubos com dois gradientes</a></li>
+<li class="chapter" data-level="4.4.9" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-replicas"><i class="fa fa-check"></i><b>4.4.9</b> Exemplo: réplicas de quadrados</a></li>
+<li class="chapter" data-level="4.4.10" data-path="quadrado-latino.html"><a href="quadrado-latino.html#ql-exemplo-ecommerce"><i class="fa fa-check"></i><b>4.4.10</b> Um segundo exemplo completo: cinco variantes de checkout em e-commerce</a></li>
+<li class="chapter" data-level="4.4.11" data-path="quadrado-latino.html"><a href="quadrado-latino.html#youden"><i class="fa fa-check"></i><b>4.4.11</b> Quadrados de Youden: quando o quadrado latino não pode ser completo</a></li>
+</ul></li>
+<li class="chapter" data-level="4.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html"><i class="fa fa-check"></i><b>4.5</b> Delineamento em quadrado greco-latino</a>
+<ul>
+<li class="chapter" data-level="4.5.1" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#mols"><i class="fa fa-check"></i><b>4.5.1</b> Quadrados latinos mutuamente ortogonais (MOLS): existência e o problema de Euler</a></li>
+<li class="chapter" data-level="4.5.2" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-construcao-gf"><i class="fa fa-check"></i><b>4.5.2</b> Ortogonalidade e construção por corpos finitos</a></li>
+<li class="chapter" data-level="4.5.3" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-modelo"><i class="fa fa-check"></i><b>4.5.3</b> O modelo do greco-latino</a></li>
+<li class="chapter" data-level="4.5.4" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-polimeros"><i class="fa fa-check"></i><b>4.5.4</b> Exemplo: polímeros com três fontes de ruído</a></li>
+<li class="chapter" data-level="4.5.5" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#glq-dois-fatores"><i class="fa fa-check"></i><b>4.5.5</b> A letra grega como segundo fator de tratamento</a></li>
+<li class="chapter" data-level="4.5.6" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-controle"><i class="fa fa-check"></i><b>4.5.6</b> Quadrado fixo ou sorteado: o que o balanceamento não controla</a></li>
+<li class="chapter" data-level="4.5.7" data-path="quadrado-greco-latino.html"><a href="quadrado-greco-latino.html#ql-no-r"><i class="fa fa-check"></i><b>4.5.7</b> Quadrado latino e greco-latino no R</a></li>
+</ul></li>
+<li class="chapter" data-level="4.6" data-path="split-plot.html"><a href="split-plot.html"><i class="fa fa-check"></i><b>4.6</b> Parcelas subdivididas (<em>split-plot</em>)</a>
+<ul>
+<li class="chapter" data-level="4.6.1" data-path="split-plot.html"><a href="split-plot.html#dois-erros-experimentais-não-um"><i class="fa fa-check"></i><b>4.6.1</b> Dois erros experimentais, não um</a></li>
+<li class="chapter" data-level="4.6.2" data-path="split-plot.html"><a href="split-plot.html#por-que-o-teste-de-irrigação-usa-um-erro-diferente-do-teste-de-variedade"><i class="fa fa-check"></i><b>4.6.2</b> Por que o teste de irrigação usa um erro diferente do teste de variedade</a></li>
+</ul></li>
+<li class="chapter" data-level="4.7" data-path="cnc-cap4.html"><a href="cnc-cap4.html"><i class="fa fa-check"></i><b>4.7</b> Controlado × não controlado: o que o bloco controla e o que só o sorteio controla</a></li>
+<li class="chapter" data-level="4.8" data-path="resumo-do-capítulo-3.html"><a href="resumo-do-capítulo-3.html"><i class="fa fa-check"></i><b>4.8</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="fatoriais.html"><a href="fatoriais.html"><i class="fa fa-check"></i><b>5</b> Delineamentos com arranjos fatoriais</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html"><i class="fa fa-check"></i><b>5.1</b> Por que cruzar fatores?</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#fatorial-vocabulario"><i class="fa fa-check"></i><b>5.1.1</b> Estruturas fatoriais e vocabulário</a></li>
+<li class="chapter" data-level="5.1.2" data-path="por-que-fatorial.html"><a href="por-que-fatorial.html#ofat-simulacao"><i class="fa fa-check"></i><b>5.1.2</b> O OFAT na prática: uma simulação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="modelo-axb.html"><a href="modelo-axb.html"><i class="fa fa-check"></i><b>5.2</b> O fatorial A×B: efeitos principais e interação</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="modelo-axb.html"><a href="modelo-axb.html#intuicao-2x2"><i class="fa fa-check"></i><b>5.2.1</b> Construindo a intuição num 2×2</a></li>
+<li class="chapter" data-level="5.2.2" data-path="modelo-axb.html"><a href="modelo-axb.html#efeitos-desvios"><i class="fa fa-check"></i><b>5.2.2</b> Do 2×2 ao <span class="math inline">\(a\times b\)</span>: médias, efeitos e interação como desvios</a></li>
+<li class="chapter" data-level="5.2.3" data-path="modelo-axb.html"><a href="modelo-axb.html#graficos-perfil"><i class="fa fa-check"></i><b>5.2.3</b> Gráficos de perfil e o que eles dizem sobre a interação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.3" data-path="anova-axb.html"><a href="anova-axb.html"><i class="fa fa-check"></i><b>5.3</b> Tabela de análise de variância (ANOVA) para o fatorial A×B balanceado</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="anova-axb.html"><a href="anova-axb.html#medias-admissiveis"><i class="fa fa-check"></i><b>5.3.1</b> Médias parciais admissíveis: da estrutura à tabela</a></li>
+<li class="chapter" data-level="5.3.2" data-path="anova-axb.html"><a href="anova-axb.html#a-decomposição-em-geral"><i class="fa fa-check"></i><b>5.3.2</b> A decomposição em geral</a></li>
+<li class="chapter" data-level="5.3.3" data-path="anova-axb.html"><a href="anova-axb.html#hasse-axb"><i class="fa fa-check"></i><b>5.3.3</b> A identidade nos dados e o diagrama de Hasse do A×B</a></li>
+<li class="chapter" data-level="5.3.4" data-path="anova-axb.html"><a href="anova-axb.html#axb-misto"><i class="fa fa-check"></i><b>5.3.4</b> Um fator aleatório: E[QM] no modelo misto</a></li>
+<li class="chapter" data-level="5.3.5" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq"><i class="fa fa-check"></i><b>5.3.5</b> Quando as células não têm o mesmo tamanho: somas de quadrados Tipo I, II e III</a></li>
+<li class="chapter" data-level="5.3.6" data-path="anova-axb.html"><a href="anova-axb.html#tipos-sq-ab"><i class="fa fa-check"></i><b>5.3.6</b> Exemplo: teste A/B com tráfego desigual</a></li>
+</ul></li>
+<li class="chapter" data-level="5.4" data-path="matriz-axb.html"><a href="matriz-axb.html"><i class="fa fa-check"></i><b>5.4</b> Notação matricial do fatorial A×B</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="matriz-axb.html"><a href="matriz-axb.html#matriz-axb-passos"><i class="fa fa-check"></i><b>5.4.1</b> A matriz passo a passo: posto, contrastes soma-zero e o teste de interação</a></li>
+</ul></li>
+<li class="chapter" data-level="5.5" data-path="axbxc.html"><a href="axbxc.html"><i class="fa fa-check"></i><b>5.5</b> Fatoriais A×B×C: interações duplas e tripla</a>
+<ul>
+<li class="chapter" data-level="5.5.1" data-path="axbxc.html"><a href="axbxc.html#cubo-quimico"><i class="fa fa-check"></i><b>5.5.1</b> O <span class="math inline">\(2^3\)</span> do engenheiro químico: ordem de Yates, contrastes e o cubo</a></li>
+<li class="chapter" data-level="5.5.2" data-path="axbxc.html"><a href="axbxc.html#cubo-2x2x2"><i class="fa fa-check"></i><b>5.5.2</b> O cubo do <span class="math inline">\(2^3\)</span>: visualizando efeitos principais, duplos e triplo</a></li>
+<li class="chapter" data-level="5.5.3" data-path="axbxc.html"><a href="axbxc.html#hasse-axbxc"><i class="fa fa-check"></i><b>5.5.3</b> O diagrama de Hasse do fatorial 3×3×3</a></li>
+</ul></li>
+<li class="chapter" data-level="5.6" data-path="fatoriais-blocos.html"><a href="fatoriais-blocos.html"><i class="fa fa-check"></i><b>5.6</b> Fatoriais de dois fatores em blocos completos</a></li>
+<li class="chapter" data-level="5.7" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html"><i class="fa fa-check"></i><b>5.7</b> Exemplos completos</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-pepino"><i class="fa fa-check"></i><b>5.7.1</b> Irrigação × silício no pepino: fatorial 2×4 em blocos</a></li>
+<li class="chapter" data-level="5.7.2" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-quimico"><i class="fa fa-check"></i><b>5.7.2</b> O engenheiro químico: um <span class="math inline">\(2^3\)</span> com réplicas</a></li>
+<li class="chapter" data-level="5.7.3" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-extracao"><i class="fa fa-check"></i><b>5.7.3</b> Extração de composto volátil: um <span class="math inline">\(3^3\)</span> com duas injeções</a></li>
+<li class="chapter" data-level="5.7.4" data-path="fatoriais-exemplos.html"><a href="fatoriais-exemplos.html#fatorial-biodiesel"><i class="fa fa-check"></i><b>5.7.4</b> Quando a interação tripla é grande: biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="cnc-cap5.html"><a href="cnc-cap5.html"><i class="fa fa-check"></i><b>5.8</b> Controlado × não controlado: fatores que andam juntos</a>
+<ul>
+<li class="chapter" data-level="5.8.1" data-path="cnc-cap5.html"><a href="cnc-cap5.html#cnc-cap5-exemplos"><i class="fa fa-check"></i><b>5.8.1</b> Outros exemplos de fatores que andam juntos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="fatorial-no-r.html"><a href="fatorial-no-r.html"><i class="fa fa-check"></i><b>5.9</b> O fatorial no R</a></li>
+<li class="chapter" data-level="5.10" data-path="resumo-do-capítulo-4.html"><a href="resumo-do-capítulo-4.html"><i class="fa fa-check"></i><b>5.10</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="fatoriais-avancado.html"><a href="fatoriais-avancado.html"><i class="fa fa-check"></i><b>6</b> Fatoriais avançados: confusão, fracionamento e superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html"><i class="fa fa-check"></i><b>6.1</b> Fatoriais <span class="math inline">\(2^k\)</span>: notação e análise de variância (ANOVA)</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#cubo-2k"><i class="fa fa-check"></i><b>6.1.1</b> O <span class="math inline">\(2^3\)</span> como cubo: efeitos e interações em três dimensões</a></li>
+<li class="chapter" data-level="6.1.2" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#ortogonalidade-2k"><i class="fa fa-check"></i><b>6.1.2</b> Ortogonalidade da matriz de desenho</a></li>
+<li class="chapter" data-level="6.1.3" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#algoritmo-yates"><i class="fa fa-check"></i><b>6.1.3</b> O algoritmo tabular de Yates</a></li>
+<li class="chapter" data-level="6.1.4" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#planta-piloto"><i class="fa fa-check"></i><b>6.1.4</b> Um exemplo feito à mão: a planta piloto</a></li>
+<li class="chapter" data-level="6.1.5" data-path="fatoriais-2k.html"><a href="fatoriais-2k.html#hasse-2k"><i class="fa fa-check"></i><b>6.1.5</b> O <span class="math inline">\(2^k\)</span> replicado: diagrama de Hasse e ANOVA</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="nao-replicado.html"><a href="nao-replicado.html"><i class="fa fa-check"></i><b>6.2</b> Análise de um fatorial <span class="math inline">\(2^k\)</span> não replicado</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-probabilidade-normal-half-normal-plot"><i class="fa fa-check"></i><b>6.2.1</b> Gráfico de probabilidade normal (half-normal plot)</a></li>
+<li class="chapter" data-level="6.2.2" data-path="nao-replicado.html"><a href="nao-replicado.html#gráfico-de-pareto-dos-efeitos"><i class="fa fa-check"></i><b>6.2.2</b> Gráfico de Pareto dos efeitos</a></li>
+<li class="chapter" data-level="6.2.3" data-path="nao-replicado.html"><a href="nao-replicado.html#margem-de-erro-pelo-método-de-lenth"><i class="fa fa-check"></i><b>6.2.3</b> Margem de erro pelo método de Lenth</a></li>
+<li class="chapter" data-level="6.2.4" data-path="nao-replicado.html"><a href="nao-replicado.html#esparsidade"><i class="fa fa-check"></i><b>6.2.4</b> Sem repetição: esparsidade, Daniel e Lenth</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="confusao-2k.html"><a href="confusao-2k.html"><i class="fa fa-check"></i><b>6.3</b> Confusão em <span class="math inline">\(2^k\)</span>: designação de tratamentos a blocos</a>
+<ul>
+<li class="chapter" data-level="6.3.1" data-path="confusao-2k.html"><a href="confusao-2k.html#esquema-de-designação-o-contraste-definidor"><i class="fa fa-check"></i><b>6.3.1</b> Esquema de designação: o contraste definidor</a></li>
+<li class="chapter" data-level="6.3.2" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-projecao"><i class="fa fa-check"></i><b>6.3.2</b> Confusão como colinearidade em <span class="math inline">\(\mathbf{X}\)</span></a></li>
+<li class="chapter" data-level="6.3.3" data-path="confusao-2k.html"><a href="confusao-2k.html#confusão-total-vs.-confusão-parcial"><i class="fa fa-check"></i><b>6.3.3</b> Confusão total vs. confusão parcial</a></li>
+<li class="chapter" data-level="6.3.4" data-path="confusao-2k.html"><a href="confusao-2k.html#hasse-confusao"><i class="fa fa-check"></i><b>6.3.4</b> Visualizando a confusão com um diagrama de Hasse</a></li>
+<li class="chapter" data-level="6.3.5" data-path="confusao-2k.html"><a href="confusao-2k.html#confusao-piloto"><i class="fa fa-check"></i><b>6.3.5</b> A confusão no cubo do piloto</a></li>
+<li class="chapter" data-level="6.3.6" data-path="confusao-2k.html"><a href="confusao-2k.html#pontos-centrais-2k"><i class="fa fa-check"></i><b>6.3.6</b> Pontos centrais: curvatura e erro puro baratos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.4" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html"><i class="fa fa-check"></i><b>6.4</b> Exemplo completo: rendimento de biodiesel em um <span class="math inline">\(2^4\)</span></a>
+<ul>
+<li class="chapter" data-level="6.4.1" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-dados"><i class="fa fa-check"></i><b>6.4.1</b> Os dados e o modelo</a></li>
+<li class="chapter" data-level="6.4.2" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-sem-repeticao"><i class="fa fa-check"></i><b>6.4.2</b> O mesmo <span class="math inline">\(2^4\)</span> sem repetição</a></li>
+<li class="chapter" data-level="6.4.3" data-path="biodiesel-2k.html"><a href="biodiesel-2k.html#biodiesel-confusao"><i class="fa fa-check"></i><b>6.4.3</b> Confusão no biodiesel</a></li>
+</ul></li>
+<li class="chapter" data-level="6.5" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html"><i class="fa fa-check"></i><b>6.5</b> Fatoriais <span class="math inline">\(3^k\)</span>: ideia geral e confusão com <span class="math inline">\(AB^2\)</span></a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#energia-corte-3k"><i class="fa fa-check"></i><b>6.5.1</b> Por que três níveis, polinômios ortogonais e a energia de corte</a></li>
+<li class="chapter" data-level="6.5.2" data-path="fatoriais-3k.html"><a href="fatoriais-3k.html#blocos-3k"><i class="fa fa-check"></i><b>6.5.2</b> Confusão do <span class="math inline">\(3^k\)</span> em 3 blocos</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="fracionados.html"><a href="fracionados.html"><i class="fa fa-check"></i><b>6.6</b> Fatoriais fracionados de dois níveis: a ideia geral</a>
+<ul>
+<li class="chapter" data-level="6.6.1" data-path="fracionados.html"><a href="fracionados.html#interacao-generalizada"><i class="fa fa-check"></i><b>6.6.1</b> Mais de um gerador: a interação generalizada</a></li>
+<li class="chapter" data-level="6.6.2" data-path="fracionados.html"><a href="fracionados.html#fracionados-palavras"><i class="fa fa-check"></i><b>6.6.2</b> A menor fração, a projeção e a álgebra das palavras</a></li>
+<li class="chapter" data-level="6.6.3" data-path="fracionados.html"><a href="fracionados.html#resolucao"><i class="fa fa-check"></i><b>6.6.3</b> Fracionados <span class="math inline">\(2^{k-p}\)</span>: aliases, resolução e a dobra</a></li>
+<li class="chapter" data-level="6.6.4" data-path="fracionados.html"><a href="fracionados.html#biodiesel-meia-fracao"><i class="fa fa-check"></i><b>6.6.4</b> Exemplo: e se o biodiesel tivesse sido uma meia fração?</a></li>
+</ul></li>
+<li class="chapter" data-level="6.7" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html"><i class="fa fa-check"></i><b>6.7</b> Rumo à otimização: superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="6.7.1" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#msr-introducao"><i class="fa fa-check"></i><b>6.7.1</b> Da pergunta “o que importa” à pergunta “qual é o ótimo”</a></li>
+<li class="chapter" data-level="6.7.2" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#secagem"><i class="fa fa-check"></i><b>6.7.2</b> Exemplo simulado: secagem de fruta, do primeiro fatorial ao ótimo</a></li>
+<li class="chapter" data-level="6.7.3" data-path="rumo-superficie-resposta.html"><a href="rumo-superficie-resposta.html#energia-corte-msr"><i class="fa fa-check"></i><b>6.7.3</b> Exemplo: energia de corte, um ponto de sela</a></li>
+</ul></li>
+<li class="chapter" data-level="6.8" data-path="cnc-cap6.html"><a href="cnc-cap6.html"><i class="fa fa-check"></i><b>6.8</b> Controlado × não controlado: confusão planejada e confusão acidental</a>
+<ul>
+<li class="chapter" data-level="6.8.1" data-path="cnc-cap6.html"><a href="cnc-cap6.html#cnc-cap6-biodiesel"><i class="fa fa-check"></i><b>6.8.1</b> A matriz de aliases e o biodiesel sem controle</a></li>
+</ul></li>
+<li class="chapter" data-level="6.9" data-path="fatoriais-avancado-no-r.html"><a href="fatoriais-avancado-no-r.html"><i class="fa fa-check"></i><b>6.9</b> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R</a></li>
+<li class="chapter" data-level="6.10" data-path="resumo-do-capítulo-5.html"><a href="resumo-do-capítulo-5.html"><i class="fa fa-check"></i><b>6.10</b> Resumo do capítulo</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="superficie-resposta-cap.html"><a href="superficie-resposta-cap.html"><i class="fa fa-check"></i><b>7</b> Metodologia de superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="superficie-resposta.html"><a href="superficie-resposta.html"><i class="fa fa-check"></i><b>7.1</b> Introdução à superfície de resposta</a>
+<ul>
+<li class="chapter" data-level="7.1.1" data-path="superficie-resposta.html"><a href="superficie-resposta.html#ponto-estacionario"><i class="fa fa-check"></i><b>7.1.1</b> Classificando o ponto estacionário: gradiente e Hessiana</a></li>
+<li class="chapter" data-level="7.1.2" data-path="superficie-resposta.html"><a href="superficie-resposta.html#analise-canonica"><i class="fa fa-check"></i><b>7.1.2</b> Análise canônica: além de classificar, descrever a forma da superfície</a></li>
+<li class="chapter" data-level="7.1.3" data-path="superficie-resposta.html"><a href="superficie-resposta.html#ridge-analysis"><i class="fa fa-check"></i><b>7.1.3</b> Análise de ridge: otimizando dentro de um raio fixo da região experimental</a></li>
+</ul></li>
+<li class="chapter" data-level="7.2" data-path="steepest-ascent.html"><a href="steepest-ascent.html"><i class="fa fa-check"></i><b>7.2</b> O caminho de máxima inclinação: de um fatorial inicial até a região do ótimo</a></li>
+<li class="chapter" data-level="7.3" data-path="ccd.html"><a href="ccd.html"><i class="fa fa-check"></i><b>7.3</b> Delineamento composto central (CCD)</a></li>
+<li class="chapter" data-level="7.4" data-path="desejabilidade.html"><a href="desejabilidade.html"><i class="fa fa-check"></i><b>7.4</b> Otimização de múltiplas respostas: funções de desejabilidade</a></li>
+<li class="chapter" data-level="7.5" data-path="desenho-robusto.html"><a href="desenho-robusto.html"><i class="fa fa-check"></i><b>7.5</b> Desenho robusto: otimizando a média e a variância ao mesmo tempo</a>
+<ul>
+<li class="chapter" data-level="7.5.1" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-proposta-original-de-taguchi-e-por-que-ela-foi-revista"><i class="fa fa-check"></i><b>7.5.1</b> A proposta original de Taguchi, e por que ela foi revista</a></li>
+<li class="chapter" data-level="7.5.2" data-path="desenho-robusto.html"><a href="desenho-robusto.html#a-alternativa-duas-superfícies-de-resposta-uma-única-maquinaria"><i class="fa fa-check"></i><b>7.5.2</b> A alternativa: duas superfícies de resposta, uma única maquinaria</a></li>
+</ul></li>
+<li class="chapter" data-level="7.6" data-path="cnc-cap7.html"><a href="cnc-cap7.html"><i class="fa fa-check"></i><b>7.6</b> Controlado × não controlado: dados de acaso e a direção de subida</a>
+<ul>
+<li class="chapter" data-level="7.6.1" data-path="cnc-cap7.html"><a href="cnc-cap7.html#cnc-cap7-detalhe"><i class="fa fa-check"></i><b>7.6.1</b> Dados de acaso: o argumento em detalhe</a></li>
+</ul></li>
+<li class="chapter" data-level="7.7" data-path="resumo-do-capítulo-6.html"><a href="resumo-do-capítulo-6.html"><i class="fa fa-check"></i><b>7.7</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="7.8" data-path="fim-do-programa-do-semestre.html"><a href="fim-do-programa-do-semestre.html"><i class="fa fa-check"></i><b>7.8</b> Fim do programa do semestre</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="ab-bandits.html"><a href="ab-bandits.html"><i class="fa fa-check"></i><b>8</b> Experimentação em produtos digitais: testes A/B e bandits</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><i class="fa fa-check"></i><b>8.1</b> Parte I — Testes A/B como delineamento completamente aleatorizado</a>
+<ul>
+<li class="chapter" data-level="8.1.1" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html#ab-e-dca"><i class="fa fa-check"></i><b>8.1.1</b> Um teste A/B é um delineamento completamente aleatorizado</a></li>
+<li class="chapter" data-level="8.1.2" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html#ab-dificuldades"><i class="fa fa-check"></i><b>8.1.2</b> Por que testes A/B em produtos digitais são estatisticamente difíceis</a></li>
+<li class="chapter" data-level="8.1.3" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html#ab-peeking"><i class="fa fa-check"></i><b>8.1.3</b> O problema do “peeking”</a></li>
+<li class="chapter" data-level="8.1.4" data-path="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html"><a href="parte-i-testes-ab-como-delineamento-completamente-aleatorizado.html#ab-winners-curse"><i class="fa fa-check"></i><b>8.1.4</b> Vício do vencedor (<em>winner’s curse</em>)</a></li>
+</ul></li>
+<li class="chapter" data-level="8.2" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><i class="fa fa-check"></i><b>8.2</b> Parte II — Bandits: quando explorar e quando explotar</a>
+<ul>
+<li class="chapter" data-level="8.2.1" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#bandits-motivacao"><i class="fa fa-check"></i><b>8.2.1</b> Exploração, explotação e a definição de arrependimento (<em>regret</em>)</a></li>
+<li class="chapter" data-level="8.2.2" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#bandits-ucb1"><i class="fa fa-check"></i><b>8.2.2</b> Upper Confidence Bound (UCB1): otimismo perante a incerteza</a></li>
+<li class="chapter" data-level="8.2.3" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#bandits-thompson"><i class="fa fa-check"></i><b>8.2.3</b> Thompson sampling: uma solução bayesiana</a></li>
+<li class="chapter" data-level="8.2.4" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#bandits-vs-ab"><i class="fa fa-check"></i><b>8.2.4</b> Horizonte fixo ou bandit?</a></li>
+<li class="chapter" data-level="8.2.5" data-path="parte-ii-bandits-quando-explorar-e-quando-explotar.html"><a href="parte-ii-bandits-quando-explorar-e-quando-explotar.html#outros-topicos"><i class="fa fa-check"></i><b>8.2.5</b> Outros tópicos modernos</a></li>
+</ul></li>
+<li class="chapter" data-level="8.3" data-path="cnc-cap8.html"><a href="cnc-cap8.html"><i class="fa fa-check"></i><b>8.3</b> Controlado × não controlado: teste A/B, bandit e adesão voluntária</a></li>
+<li class="chapter" data-level="8.4" data-path="resumo-do-capítulo-7.html"><a href="resumo-do-capítulo-7.html"><i class="fa fa-check"></i><b>8.4</b> Resumo do capítulo</a></li>
+<li class="chapter" data-level="8.5" data-path="encerrando-o-livro.html"><a href="encerrando-o-livro.html"><i class="fa fa-check"></i><b>8.5</b> Encerrando o livro</a></li>
+</ul></li>
+<li class="divider"></li>
+<li><a href="https://raydonal.github.io/matd48/" target="_blank">MATD48 — Página do curso</a></li>
+<li style="padding: 0.5em 15px; font-size: 0.8em; color: #888;">© 2026 R. Ospina Martínez — UFBA.<br>Versão preliminar. Uso restrito aos alunos de MATD48.</li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Planejamento e Análise de Experimentos</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="fatoriais-avancado-no-r" class="section level2 hasAnchor" number="6.9">
+<h2><span class="header-section-number">6.9</span> Fatoriais <span class="math inline">\(2^k\)</span>, <span class="math inline">\(3^k\)</span> e fracionados no R<a href="fatoriais-avancado-no-r.html#fatoriais-avancado-no-r" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="tabela-de-sinais-e-mathbf-x-para-qualquer-k" class="section level4 hasAnchor" number="6.9.0.1">
+<h4><span class="header-section-number">6.9.0.1</span> Tabela de sinais e <span class="math inline">\(\mathbf X\)</span> para qualquer <span class="math inline">\(k\)</span><a href="fatoriais-avancado-no-r.html#tabela-de-sinais-e-mathbf-x-para-qualquer-k" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb671"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb671-1"><a href="fatoriais-avancado-no-r.html#cb671-1" tabindex="-1"></a>sinais_2k <span class="ot">&lt;-</span> <span class="cf">function</span>(k, <span class="at">letras =</span> LETTERS[<span class="dv">1</span><span class="sc">:</span>k]) {</span>
+<span id="cb671-2"><a href="fatoriais-avancado-no-r.html#cb671-2" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)), k)); <span class="fu">names</span>(g) <span class="ot">&lt;-</span> letras     <span class="co"># ordem padrão</span></span>
+<span id="cb671-3"><a href="fatoriais-avancado-no-r.html#cb671-3" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="fu">as.formula</span>(<span class="fu">paste</span>(<span class="st">&quot;~&quot;</span>, <span class="fu">paste</span>(letras, <span class="at">collapse =</span> <span class="st">&quot;*&quot;</span>))), <span class="at">data =</span> g)</span>
+<span id="cb671-4"><a href="fatoriais-avancado-no-r.html#cb671-4" tabindex="-1"></a>  <span class="fu">colnames</span>(X) <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">&quot;:&quot;</span>, <span class="st">&quot;&quot;</span>, <span class="fu">colnames</span>(X)); <span class="fu">colnames</span>(X)[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="st">&quot;I&quot;</span></span>
+<span id="cb671-5"><a href="fatoriais-avancado-no-r.html#cb671-5" tabindex="-1"></a>  <span class="fu">rownames</span>(X) <span class="ot">&lt;-</span> <span class="fu">apply</span>(g, <span class="dv">1</span>, <span class="cf">function</span>(z) { s <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="fu">tolower</span>(letras)[z <span class="sc">&gt;</span> <span class="dv">0</span>], <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb671-6"><a href="fatoriais-avancado-no-r.html#cb671-6" tabindex="-1"></a>                                             <span class="cf">if</span> (s <span class="sc">==</span> <span class="st">&quot;&quot;</span>) <span class="st">&quot;(1)&quot;</span> <span class="cf">else</span> s })</span>
+<span id="cb671-7"><a href="fatoriais-avancado-no-r.html#cb671-7" tabindex="-1"></a>  X[, <span class="fu">c</span>(<span class="st">&quot;I&quot;</span>, <span class="fu">toupper</span>(<span class="fu">rownames</span>(X))[<span class="sc">-</span><span class="dv">1</span>])]    <span class="co"># colunas na ordem padrão dos efeitos</span></span>
+<span id="cb671-8"><a href="fatoriais-avancado-no-r.html#cb671-8" tabindex="-1"></a>}</span>
+<span id="cb671-9"><a href="fatoriais-avancado-no-r.html#cb671-9" tabindex="-1"></a>X4 <span class="ot">&lt;-</span> <span class="fu">sinais_2k</span>(<span class="dv">4</span>)</span>
+<span id="cb671-10"><a href="fatoriais-avancado-no-r.html#cb671-10" tabindex="-1"></a><span class="fu">dim</span>(X4); X4[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>]</span></code></pre></div>
+<pre><code>## [1] 16 16</code></pre>
+<pre><code>##     I  A  B AB  C AC BC ABC
+## (1) 1 -1 -1  1 -1  1  1  -1
+## a   1  1 -1 -1 -1 -1  1   1
+## b   1 -1  1 -1 -1  1 -1   1
+## ab  1  1  1  1 -1 -1 -1  -1
+## c   1 -1 -1  1  1 -1 -1   1</code></pre>
+<div class="sourceCode" id="cb674"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb674-1"><a href="fatoriais-avancado-no-r.html#cb674-1" tabindex="-1"></a><span class="fu">all</span>(<span class="fu">crossprod</span>(X4) <span class="sc">==</span> <span class="dv">16</span> <span class="sc">*</span> <span class="fu">diag</span>(<span class="dv">16</span>))</span></code></pre></div>
+<pre><code>## [1] TRUE</code></pre>
+</div>
+<div id="o-algoritmo-de-yates-como-função" class="section level4 hasAnchor" number="6.9.0.2">
+<h4><span class="header-section-number">6.9.0.2</span> O algoritmo de Yates como função<a href="fatoriais-avancado-no-r.html#o-algoritmo-de-yates-como-função" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb676"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb676-1"><a href="fatoriais-avancado-no-r.html#cb676-1" tabindex="-1"></a>yates_efeitos <span class="ot">&lt;-</span> <span class="cf">function</span>(y) {          <span class="co"># y: médias (ou totais) na ordem padrão</span></span>
+<span id="cb676-2"><a href="fatoriais-avancado-no-r.html#cb676-2" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); k <span class="ot">&lt;-</span> <span class="fu">log2</span>(n)</span>
+<span id="cb676-3"><a href="fatoriais-avancado-no-r.html#cb676-3" tabindex="-1"></a>  <span class="cf">for</span> (p <span class="cf">in</span> <span class="fu">seq_len</span>(k)) y <span class="ot">&lt;-</span> <span class="fu">c</span>(y[<span class="fu">seq</span>(<span class="dv">1</span>, n, <span class="dv">2</span>)] <span class="sc">+</span> y[<span class="fu">seq</span>(<span class="dv">2</span>, n, <span class="dv">2</span>)], y[<span class="fu">seq</span>(<span class="dv">2</span>, n, <span class="dv">2</span>)] <span class="sc">-</span> y[<span class="fu">seq</span>(<span class="dv">1</span>, n, <span class="dv">2</span>)])</span>
+<span id="cb676-4"><a href="fatoriais-avancado-no-r.html#cb676-4" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">media =</span> y[<span class="dv">1</span>] <span class="sc">/</span> n, y[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">/</span> (n <span class="sc">/</span> <span class="dv">2</span>))  <span class="co"># contraste / 2^(k-1) = efeito</span></span>
+<span id="cb676-5"><a href="fatoriais-avancado-no-r.html#cb676-5" tabindex="-1"></a>}</span>
+<span id="cb676-6"><a href="fatoriais-avancado-no-r.html#cb676-6" tabindex="-1"></a>ey <span class="ot">&lt;-</span> <span class="fu">yates_efeitos</span>(bio_cel<span class="sc">$</span>media)</span>
+<span id="cb676-7"><a href="fatoriais-avancado-no-r.html#cb676-7" tabindex="-1"></a><span class="fu">names</span>(ey) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;média&quot;</span>, <span class="fu">colnames</span>(X4)[<span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb676-8"><a href="fatoriais-avancado-no-r.html#cb676-8" tabindex="-1"></a><span class="fu">round</span>(ey, <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##  média      A      B     AB      C     AC     BC    ABC      D     AD     BD 
+## 79.909 -1.994 -0.031 -2.819  5.206  5.294  1.056  6.469  0.281  4.144 -3.444 
+##    ABD     CD    ACD    BCD   ABCD 
+##  2.994  0.594  1.206  1.069 -2.444</code></pre>
+<p>Conferência: <code>ey</code> coincide com <code>2 * coef(lm(...))</code> (seção “Da ortogonalidade ao contraste, nos dados”, no exemplo do biodiesel) e com <code>t(X4) %*% bio_cel$media / 8</code>.</p>
+</div>
+<div id="lenth-e-o-meio-normal-como-funções" class="section level4 hasAnchor" number="6.9.0.3">
+<h4><span class="header-section-number">6.9.0.3</span> Lenth e o meio-normal como funções<a href="fatoriais-avancado-no-r.html#lenth-e-o-meio-normal-como-funções" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb678"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb678-1"><a href="fatoriais-avancado-no-r.html#cb678-1" tabindex="-1"></a>lenth <span class="ot">&lt;-</span> <span class="cf">function</span>(ef, <span class="at">alfa =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb678-2"><a href="fatoriais-avancado-no-r.html#cb678-2" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">length</span>(ef); s0 <span class="ot">&lt;-</span> <span class="fl">1.5</span> <span class="sc">*</span> <span class="fu">median</span>(<span class="fu">abs</span>(ef))</span>
+<span id="cb678-3"><a href="fatoriais-avancado-no-r.html#cb678-3" tabindex="-1"></a>  pse <span class="ot">&lt;-</span> <span class="fl">1.5</span> <span class="sc">*</span> <span class="fu">median</span>(<span class="fu">abs</span>(ef)[<span class="fu">abs</span>(ef) <span class="sc">&lt;</span> <span class="fl">2.5</span> <span class="sc">*</span> s0]); d <span class="ot">&lt;-</span> m <span class="sc">/</span> <span class="dv">3</span></span>
+<span id="cb678-4"><a href="fatoriais-avancado-no-r.html#cb678-4" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">s0 =</span> s0, <span class="at">PSE =</span> pse, <span class="at">ME =</span> <span class="fu">qt</span>(<span class="dv">1</span> <span class="sc">-</span> alfa <span class="sc">/</span> <span class="dv">2</span>, d) <span class="sc">*</span> pse,</span>
+<span id="cb678-5"><a href="fatoriais-avancado-no-r.html#cb678-5" tabindex="-1"></a>    <span class="at">SME =</span> <span class="fu">qt</span>((<span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> alfa)<span class="sc">^</span>(<span class="dv">1</span> <span class="sc">/</span> m)) <span class="sc">/</span> <span class="dv">2</span>, d) <span class="sc">*</span> pse)</span>
+<span id="cb678-6"><a href="fatoriais-avancado-no-r.html#cb678-6" tabindex="-1"></a>}</span>
+<span id="cb678-7"><a href="fatoriais-avancado-no-r.html#cb678-7" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">lenth</span>(ef), <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##     s0    PSE     ME    SME 
+##  2.644  2.588  6.651 13.503</code></pre>
+<div class="sourceCode" id="cb680"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb680-1"><a href="fatoriais-avancado-no-r.html#cb680-1" tabindex="-1"></a>meio_normal <span class="ot">&lt;-</span> <span class="cf">function</span>(ef) {</span>
+<span id="cb680-2"><a href="fatoriais-avancado-no-r.html#cb680-2" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">termo =</span> <span class="fu">names</span>(ef), <span class="at">a =</span> <span class="fu">abs</span>(ef)) <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(a) <span class="sc">%&gt;%</span></span>
+<span id="cb680-3"><a href="fatoriais-avancado-no-r.html#cb680-3" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">q =</span> <span class="fu">qnorm</span>(<span class="fl">0.5</span> <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> (<span class="fu">row_number</span>() <span class="sc">-</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="fu">n</span>())) <span class="sc">%&gt;%</span></span>
+<span id="cb680-4"><a href="fatoriais-avancado-no-r.html#cb680-4" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(q, a, <span class="at">label =</span> termo)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span> ggrepel<span class="sc">::</span><span class="fu">geom_text_repel</span>() <span class="sc">+</span></span>
+<span id="cb680-5"><a href="fatoriais-avancado-no-r.html#cb680-5" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">slope =</span> <span class="fu">lenth</span>(ef)[[<span class="st">&quot;PSE&quot;</span>]], <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>)</span>
+<span id="cb680-6"><a href="fatoriais-avancado-no-r.html#cb680-6" tabindex="-1"></a>}</span>
+<span id="cb680-7"><a href="fatoriais-avancado-no-r.html#cb680-7" tabindex="-1"></a><span class="fu">meio_normal</span>(ef)</span></code></pre></div>
+</div>
+<div id="blocos-pelo-contraste-definidor" class="section level4 hasAnchor" number="6.9.0.4">
+<h4><span class="header-section-number">6.9.0.4</span> Blocos pelo contraste definidor<a href="fatoriais-avancado-no-r.html#blocos-pelo-contraste-definidor" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb681"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb681-1"><a href="fatoriais-avancado-no-r.html#cb681-1" tabindex="-1"></a>blocos_2k <span class="ot">&lt;-</span> <span class="cf">function</span>(X, geradores) {     <span class="co"># geradores: nomes de colunas de X, p.ex. c(&quot;ABC&quot;, &quot;AD&quot;)</span></span>
+<span id="cb681-2"><a href="fatoriais-avancado-no-r.html#cb681-2" tabindex="-1"></a>  s <span class="ot">&lt;-</span> X[, geradores, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb681-3"><a href="fatoriais-avancado-no-r.html#cb681-3" tabindex="-1"></a>  <span class="fu">apply</span>(s <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="dv">1</span>, <span class="cf">function</span>(z) <span class="fu">paste0</span>(<span class="fu">as.integer</span>(z), <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>))   <span class="co"># um rótulo por bloco</span></span>
+<span id="cb681-4"><a href="fatoriais-avancado-no-r.html#cb681-4" tabindex="-1"></a>}</span>
+<span id="cb681-5"><a href="fatoriais-avancado-no-r.html#cb681-5" tabindex="-1"></a>b4 <span class="ot">&lt;-</span> <span class="fu">blocos_2k</span>(X4, <span class="fu">c</span>(<span class="st">&quot;ABD&quot;</span>, <span class="st">&quot;BCD&quot;</span>))     <span class="co"># 2^4 em 4 blocos de 4</span></span>
+<span id="cb681-6"><a href="fatoriais-avancado-no-r.html#cb681-6" tabindex="-1"></a><span class="fu">split</span>(<span class="fu">names</span>(b4), b4)</span></code></pre></div>
+<pre><code>## $`00`
+## [1] &quot;(1)&quot; &quot;abc&quot; &quot;bd&quot;  &quot;acd&quot;
+## 
+## $`01`
+## [1] &quot;ab&quot;  &quot;c&quot;   &quot;ad&quot;  &quot;bcd&quot;
+## 
+## $`10`
+## [1] &quot;a&quot;   &quot;bc&quot;  &quot;abd&quot; &quot;cd&quot; 
+## 
+## $`11`
+## [1] &quot;b&quot;    &quot;ac&quot;   &quot;d&quot;    &quot;abcd&quot;</code></pre>
+<div class="sourceCode" id="cb683"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb683-1"><a href="fatoriais-avancado-no-r.html#cb683-1" tabindex="-1"></a><span class="co"># interação generalizada também confundida: ABD x BCD = A B^2 C D^2 = AC</span></span>
+<span id="cb683-2"><a href="fatoriais-avancado-no-r.html#cb683-2" tabindex="-1"></a><span class="fu">all</span>(X4[, <span class="st">&quot;ABD&quot;</span>] <span class="sc">*</span> X4[, <span class="st">&quot;BCD&quot;</span>] <span class="sc">==</span> X4[, <span class="st">&quot;AC&quot;</span>])</span></code></pre></div>
+<pre><code>## [1] TRUE</code></pre>
+<p>Com <span class="math inline">\(ABD\)</span> e <span class="math inline">\(BCD\)</span>, perde-se também <span class="math inline">\(AC\)</span> — uma interação dupla. Escolha melhor para 4 blocos de 4 num <span class="math inline">\(2^4\)</span>: <span class="math inline">\(ABC\)</span> e <span class="math inline">\(BCD\)</span> (interação generalizada <span class="math inline">\(AD\)</span>, ainda dupla — inevitável com 4 blocos de 4, ver Montgomery, 2017, tabela de esquemas de confusão).</p>
+</div>
+<div id="os-gráficos-3d-deste-capítulo" class="section level4 hasAnchor" number="6.9.0.5">
+<h4><span class="header-section-number">6.9.0.5</span> Os gráficos 3D deste capítulo<a href="fatoriais-avancado-no-r.html#os-gráficos-3d-deste-capítulo" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb685"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb685-1"><a href="fatoriais-avancado-no-r.html#cb685-1" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;planos3d_helpers.R&quot;</span>)</span>
+<span id="cb685-2"><a href="fatoriais-avancado-no-r.html#cb685-2" tabindex="-1"></a></span>
+<span id="cb685-3"><a href="fatoriais-avancado-no-r.html#cb685-3" tabindex="-1"></a><span class="co"># (1) cubo com a média em cada vértice (fatores -1/+1 ou de 2 níveis)</span></span>
+<span id="cb685-4"><a href="fatoriais-avancado-no-r.html#cb685-4" tabindex="-1"></a><span class="fu">cubo_fatorial</span>(bio24, <span class="at">fatores =</span> <span class="fu">c</span>(<span class="st">&quot;Relacion&quot;</span>, <span class="st">&quot;Catalizador&quot;</span>, <span class="st">&quot;Temperatura&quot;</span>),</span>
+<span id="cb685-5"><a href="fatoriais-avancado-no-r.html#cb685-5" tabindex="-1"></a>              <span class="at">resposta =</span> <span class="st">&quot;Rendimiento&quot;</span>, <span class="at">letras =</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;c&quot;</span>))</span>
+<span id="cb685-6"><a href="fatoriais-avancado-no-r.html#cb685-6" tabindex="-1"></a></span>
+<span id="cb685-7"><a href="fatoriais-avancado-no-r.html#cb685-7" tabindex="-1"></a><span class="co"># (2) vértices coloridos pelo sinal de um contraste (aqui, a interação AB)</span></span>
+<span id="cb685-8"><a href="fatoriais-avancado-no-r.html#cb685-8" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">grade_fatorial</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb685-9"><a href="fatoriais-avancado-no-r.html#cb685-9" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rotulo =</span> <span class="fu">yates_rotulo</span>(x1, x2, x3), <span class="at">grupo =</span> <span class="fu">ifelse</span>(x1 <span class="sc">*</span> x2 <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">&quot;AB = +&quot;</span>, <span class="st">&quot;AB = −&quot;</span>))</span>
+<span id="cb685-10"><a href="fatoriais-avancado-no-r.html#cb685-10" tabindex="-1"></a><span class="fu">plano3d</span>(pts, <span class="at">nomes =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>))</span>
+<span id="cb685-11"><a href="fatoriais-avancado-no-r.html#cb685-11" tabindex="-1"></a></span>
+<span id="cb685-12"><a href="fatoriais-avancado-no-r.html#cb685-12" tabindex="-1"></a><span class="co"># (3) blocos confundidos com ABC: os dois tetraedros</span></span>
+<span id="cb685-13"><a href="fatoriais-avancado-no-r.html#cb685-13" tabindex="-1"></a><span class="fu">plano3d</span>(<span class="fu">grade_fatorial</span>(<span class="at">grupo =</span> <span class="cf">function</span>(a, b, c)</span>
+<span id="cb685-14"><a href="fatoriais-avancado-no-r.html#cb685-14" tabindex="-1"></a>          <span class="fu">ifelse</span>(a <span class="sc">*</span> b <span class="sc">*</span> c <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">&quot;Bloco 2 (ABC = +)&quot;</span>, <span class="st">&quot;Bloco 1 (ABC = −)&quot;</span>)))</span></code></pre></div>
+<p>No R/RStudio, o gráfico abre no painel <em>Viewer</em> e gira com o mouse; num documento R Markdown HTML, vai junto, interativo.</p>
+</div>
+<div id="álgebra-das-palavras-relação-definidora-resolução-aliases" class="section level4 hasAnchor" number="6.9.0.6">
+<h4><span class="header-section-number">6.9.0.6</span> Álgebra das palavras: relação definidora, resolução, aliases<a href="fatoriais-avancado-no-r.html#álgebra-das-palavras-relação-definidora-resolução-aliases" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb686"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb686-1"><a href="fatoriais-avancado-no-r.html#cb686-1" tabindex="-1"></a><span class="co"># Álgebra das palavras de um fracionado 2^(k-p): cada letra satisfaz A^2 = I, então o</span></span>
+<span id="cb686-2"><a href="fatoriais-avancado-no-r.html#cb686-2" tabindex="-1"></a><span class="co"># produto de duas palavras é a DIFERENÇA SIMÉTRICA dos conjuntos de letras.</span></span>
+<span id="cb686-3"><a href="fatoriais-avancado-no-r.html#cb686-3" tabindex="-1"></a>letras_de <span class="ot">&lt;-</span> <span class="cf">function</span>(p) <span class="fu">setdiff</span>(<span class="fu">strsplit</span>(p, <span class="st">&quot;&quot;</span>)[[<span class="dv">1</span>]], <span class="st">&quot;I&quot;</span>)</span>
+<span id="cb686-4"><a href="fatoriais-avancado-no-r.html#cb686-4" tabindex="-1"></a>mult_palavra <span class="ot">&lt;-</span> <span class="cf">function</span>(p, q) {</span>
+<span id="cb686-5"><a href="fatoriais-avancado-no-r.html#cb686-5" tabindex="-1"></a>  a <span class="ot">&lt;-</span> <span class="fu">letras_de</span>(p); b <span class="ot">&lt;-</span> <span class="fu">letras_de</span>(q)</span>
+<span id="cb686-6"><a href="fatoriais-avancado-no-r.html#cb686-6" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">c</span>(<span class="fu">setdiff</span>(a, b), <span class="fu">setdiff</span>(b, a)))</span>
+<span id="cb686-7"><a href="fatoriais-avancado-no-r.html#cb686-7" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(r) <span class="sc">==</span> <span class="dv">0</span>) <span class="st">&quot;I&quot;</span> <span class="cf">else</span> <span class="fu">paste</span>(r, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb686-8"><a href="fatoriais-avancado-no-r.html#cb686-8" tabindex="-1"></a>}</span>
+<span id="cb686-9"><a href="fatoriais-avancado-no-r.html#cb686-9" tabindex="-1"></a><span class="co"># Relação definidora: os p geradores e TODOS os seus produtos (2^p - 1 palavras)</span></span>
+<span id="cb686-10"><a href="fatoriais-avancado-no-r.html#cb686-10" tabindex="-1"></a>relacao_definidora <span class="ot">&lt;-</span> <span class="cf">function</span>(geradores) {</span>
+<span id="cb686-11"><a href="fatoriais-avancado-no-r.html#cb686-11" tabindex="-1"></a>  pal <span class="ot">&lt;-</span> <span class="fu">character</span>(<span class="dv">0</span>)</span>
+<span id="cb686-12"><a href="fatoriais-avancado-no-r.html#cb686-12" tabindex="-1"></a>  <span class="cf">for</span> (m <span class="cf">in</span> <span class="fu">seq_along</span>(geradores))</span>
+<span id="cb686-13"><a href="fatoriais-avancado-no-r.html#cb686-13" tabindex="-1"></a>    <span class="cf">for</span> (cb <span class="cf">in</span> <span class="fu">combn</span>(geradores, m, <span class="at">simplify =</span> <span class="cn">FALSE</span>)) pal <span class="ot">&lt;-</span> <span class="fu">c</span>(pal, <span class="fu">Reduce</span>(mult_palavra, cb))</span>
+<span id="cb686-14"><a href="fatoriais-avancado-no-r.html#cb686-14" tabindex="-1"></a>  <span class="fu">unique</span>(pal)</span>
+<span id="cb686-15"><a href="fatoriais-avancado-no-r.html#cb686-15" tabindex="-1"></a>}</span>
+<span id="cb686-16"><a href="fatoriais-avancado-no-r.html#cb686-16" tabindex="-1"></a>resolucao <span class="ot">&lt;-</span> <span class="cf">function</span>(geradores) <span class="fu">min</span>(<span class="fu">nchar</span>(<span class="fu">relacao_definidora</span>(geradores)))</span>
+<span id="cb686-17"><a href="fatoriais-avancado-no-r.html#cb686-17" tabindex="-1"></a><span class="co"># Aliases de um efeito: o efeito multiplicado por cada palavra da relação definidora</span></span>
+<span id="cb686-18"><a href="fatoriais-avancado-no-r.html#cb686-18" tabindex="-1"></a>aliases_de <span class="ot">&lt;-</span> <span class="cf">function</span>(efeito, geradores)</span>
+<span id="cb686-19"><a href="fatoriais-avancado-no-r.html#cb686-19" tabindex="-1"></a>  <span class="fu">vapply</span>(<span class="fu">relacao_definidora</span>(geradores), mult_palavra, <span class="fu">character</span>(<span class="dv">1</span>), <span class="at">p =</span> efeito)</span>
+<span id="cb686-20"><a href="fatoriais-avancado-no-r.html#cb686-20" tabindex="-1"></a></span>
+<span id="cb686-21"><a href="fatoriais-avancado-no-r.html#cb686-21" tabindex="-1"></a><span class="co"># Grupos de alias a partir da MATRIZ do desenho (colunas +-1): dois efeitos são aliases</span></span>
+<span id="cb686-22"><a href="fatoriais-avancado-no-r.html#cb686-22" tabindex="-1"></a><span class="co"># quando têm a mesma coluna de sinais (a menos do sinal global)</span></span>
+<span id="cb686-23"><a href="fatoriais-avancado-no-r.html#cb686-23" tabindex="-1"></a>grupos_alias <span class="ot">&lt;-</span> <span class="cf">function</span>(base, <span class="at">letras =</span> <span class="fu">names</span>(base)) {</span>
+<span id="cb686-24"><a href="fatoriais-avancado-no-r.html#cb686-24" tabindex="-1"></a>  todos <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">I =</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">nrow</span>(base)))</span>
+<span id="cb686-25"><a href="fatoriais-avancado-no-r.html#cb686-25" tabindex="-1"></a>  <span class="cf">for</span> (m <span class="cf">in</span> <span class="fu">seq_along</span>(letras)) <span class="cf">for</span> (cb <span class="cf">in</span> <span class="fu">combn</span>(letras, m, <span class="at">simplify =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb686-26"><a href="fatoriais-avancado-no-r.html#cb686-26" tabindex="-1"></a>    todos[[<span class="fu">paste</span>(cb, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>)]] <span class="ot">&lt;-</span> <span class="fu">Reduce</span>(<span class="st">`</span><span class="at">*</span><span class="st">`</span>, base[cb])</span>
+<span id="cb686-27"><a href="fatoriais-avancado-no-r.html#cb686-27" tabindex="-1"></a>  chave <span class="ot">&lt;-</span> <span class="fu">map_chr</span>(todos, <span class="sc">~</span> <span class="fu">paste</span>(.x[<span class="dv">1</span>] <span class="sc">*</span> .x, <span class="at">collapse =</span> <span class="st">&quot;&quot;</span>))</span>
+<span id="cb686-28"><a href="fatoriais-avancado-no-r.html#cb686-28" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="fu">names</span>(todos), chave)</span>
+<span id="cb686-29"><a href="fatoriais-avancado-no-r.html#cb686-29" tabindex="-1"></a>  g[<span class="fu">order</span>(<span class="fu">map_int</span>(g, <span class="sc">~</span> <span class="fu">min</span>(<span class="fu">nchar</span>(.x))))]</span>
+<span id="cb686-30"><a href="fatoriais-avancado-no-r.html#cb686-30" tabindex="-1"></a>}</span>
+<span id="cb686-31"><a href="fatoriais-avancado-no-r.html#cb686-31" tabindex="-1"></a><span class="co"># Tabela &quot;transposta&quot; (variáveis nas linhas), útil para caminhos e desenhos com muitas corridas</span></span>
+<span id="cb686-32"><a href="fatoriais-avancado-no-r.html#cb686-32" tabindex="-1"></a>transpor <span class="ot">&lt;-</span> <span class="cf">function</span>(d, <span class="at">prefixo =</span> <span class="st">&quot;&quot;</span>) {</span>
+<span id="cb686-33"><a href="fatoriais-avancado-no-r.html#cb686-33" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">as.matrix</span>(d)); <span class="fu">colnames</span>(m) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(prefixo, <span class="fu">seq_len</span>(<span class="fu">ncol</span>(m)))</span>
+<span id="cb686-34"><a href="fatoriais-avancado-no-r.html#cb686-34" tabindex="-1"></a>  <span class="fu">as_tibble</span>(m) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="st">`</span><span class="at"> </span><span class="st">`</span> <span class="ot">=</span> <span class="fu">rownames</span>(m), <span class="at">.before =</span> <span class="dv">1</span>)</span>
+<span id="cb686-35"><a href="fatoriais-avancado-no-r.html#cb686-35" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="usando-as-funções" class="section level4 hasAnchor" number="6.9.0.7">
+<h4><span class="header-section-number">6.9.0.7</span> Usando as funções<a href="fatoriais-avancado-no-r.html#usando-as-funções" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb687"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb687-1"><a href="fatoriais-avancado-no-r.html#cb687-1" tabindex="-1"></a><span class="fu">mult_palavra</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;ABCD&quot;</span>)                  <span class="co"># A · ABCD = BCD</span></span></code></pre></div>
+<pre><code>## [1] &quot;BCD&quot;</code></pre>
+<div class="sourceCode" id="cb689"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb689-1"><a href="fatoriais-avancado-no-r.html#cb689-1" tabindex="-1"></a><span class="fu">relacao_definidora</span>(<span class="fu">c</span>(<span class="st">&quot;ABD&quot;</span>, <span class="st">&quot;ACE&quot;</span>))        <span class="co"># inclui a interação generalizada BCDE</span></span></code></pre></div>
+<pre><code>## [1] &quot;ABD&quot;  &quot;ACE&quot;  &quot;BCDE&quot;</code></pre>
+<div class="sourceCode" id="cb691"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb691-1"><a href="fatoriais-avancado-no-r.html#cb691-1" tabindex="-1"></a><span class="fu">resolucao</span>(<span class="fu">c</span>(<span class="st">&quot;ABCE&quot;</span>, <span class="st">&quot;BCDF&quot;</span>))               <span class="co"># 2^(6-2): resolução IV</span></span></code></pre></div>
+<pre><code>## [1] 4</code></pre>
+<div class="sourceCode" id="cb693"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb693-1"><a href="fatoriais-avancado-no-r.html#cb693-1" tabindex="-1"></a><span class="fu">aliases_de</span>(<span class="st">&quot;AB&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;ABD&quot;</span>, <span class="st">&quot;ACE&quot;</span>))          <span class="co"># AB · I = D, BCE, ACDE</span></span></code></pre></div>
+<pre><code>##    ABD    ACE   BCDE 
+##    &quot;D&quot;  &quot;BCE&quot; &quot;ACDE&quot;</code></pre>
+<ul>
+<li><code>mult_palavra()</code> é a <strong>diferença simétrica</strong> dos conjuntos de letras — a tradução direta de <span class="math inline">\(A^2 = I\)</span>.</li>
+<li><code>grupos_alias()</code> faz o mesmo a partir da <strong>matriz do desenho</strong> (colunas <span class="math inline">\(\pm1\)</span>): agrupa efeitos com a mesma coluna de sinais. Serve para qualquer conjunto de corridas, inclusive a dobra ou um histórico irregular — onde não há relação definidora.</li>
+</ul>
+</div>
+<div id="construir-uma-fração-sua-alternativa-e-a-dobra" class="section level4 hasAnchor" number="6.9.0.8">
+<h4><span class="header-section-number">6.9.0.8</span> Construir uma fração, sua alternativa e a dobra<a href="fatoriais-avancado-no-r.html#construir-uma-fração-sua-alternativa-e-a-dobra" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb695"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb695-1"><a href="fatoriais-avancado-no-r.html#cb695-1" tabindex="-1"></a><span class="co"># 2^(4-1) com gerador D = ABC: escreve-se o 2^3 completo em A, B, C e define-se D</span></span>
+<span id="cb695-2"><a href="fatoriais-avancado-no-r.html#cb695-2" tabindex="-1"></a>fr <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">D =</span> A <span class="sc">*</span> B <span class="sc">*</span> C)</span>
+<span id="cb695-3"><a href="fatoriais-avancado-no-r.html#cb695-3" tabindex="-1"></a>fr_alt   <span class="ot">&lt;-</span> fr <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">D =</span> <span class="sc">-</span>D)             <span class="co"># fração alternativa (I = -ABCD)</span></span>
+<span id="cb695-4"><a href="fatoriais-avancado-no-r.html#cb695-4" tabindex="-1"></a>fr_dobra <span class="ot">&lt;-</span> <span class="sc">-</span>fr                               <span class="co"># dobra completa (todos os sinais)</span></span>
+<span id="cb695-5"><a href="fatoriais-avancado-no-r.html#cb695-5" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">14</span>); fr[<span class="fu">sample</span>(<span class="fu">nrow</span>(fr)), ]          <span class="co"># ordem de execução SORTEADA</span></span></code></pre></div>
+<pre><code>## # A tibble: 8 × 4
+##       A     B     C     D
+##   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1    -1    -1    -1    -1
+## 2     1     1     1     1
+## 3    -1     1    -1     1
+## 4    -1     1     1    -1
+## 5     1    -1     1    -1
+## 6    -1    -1     1     1
+## 7     1    -1    -1     1
+## 8     1     1    -1    -1</code></pre>
+<p>O sorteio da ordem é o que garante que deriva do equipamento não se confunda com nenhuma coluna. Para escolher <strong>outra</strong> fração do biodiesel: <code>bio %&gt;% filter(A * B * C * D == -1)</code>.</p>
+</div>
+<div id="blocos-de-um-3k-e-os-gráficos-3d" class="section level4 hasAnchor" number="6.9.0.9">
+<h4><span class="header-section-number">6.9.0.9</span> Blocos de um <span class="math inline">\(3^k\)</span> e os gráficos 3D<a href="fatoriais-avancado-no-r.html#blocos-de-um-3k-e-os-gráficos-3d" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb697"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb697-1"><a href="fatoriais-avancado-no-r.html#cb697-1" tabindex="-1"></a><span class="co"># 3^3 em 3 blocos confundindo ABC: L = (i + j + k) mod 3, níveis i, j, k em {0, 1, 2}</span></span>
+<span id="cb697-2"><a href="fatoriais-avancado-no-r.html#cb697-2" tabindex="-1"></a>t33 <span class="ot">&lt;-</span> <span class="fu">crossing</span>(<span class="at">i =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">j =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">k =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">bloco =</span> (i <span class="sc">+</span> j <span class="sc">+</span> k) <span class="sc">%%</span> <span class="dv">3</span>)</span>
+<span id="cb697-3"><a href="fatoriais-avancado-no-r.html#cb697-3" tabindex="-1"></a><span class="co"># confundindo AB^2C em vez disso:            mutate(bloco = (i + 2*j + k) %% 3)</span></span>
+<span id="cb697-4"><a href="fatoriais-avancado-no-r.html#cb697-4" tabindex="-1"></a></span>
+<span id="cb697-5"><a href="fatoriais-avancado-no-r.html#cb697-5" tabindex="-1"></a><span class="co"># Gráficos 3D interativos (Livro/planos3d_helpers.R), em unidades codificadas -1, 0, +1</span></span>
+<span id="cb697-6"><a href="fatoriais-avancado-no-r.html#cb697-6" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;planos3d_helpers.R&quot;</span>)</span>
+<span id="cb697-7"><a href="fatoriais-avancado-no-r.html#cb697-7" tabindex="-1"></a><span class="fu">plano3d</span>(<span class="fu">grade_fatorial</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb697-8"><a href="fatoriais-avancado-no-r.html#cb697-8" tabindex="-1"></a>                       <span class="at">grupo =</span> <span class="cf">function</span>(a, b, c) <span class="fu">paste</span>(<span class="st">&quot;Bloco&quot;</span>, ((a<span class="sc">+</span><span class="dv">1</span>) <span class="sc">+</span> (b<span class="sc">+</span><span class="dv">1</span>) <span class="sc">+</span> (c<span class="sc">+</span><span class="dv">1</span>)) <span class="sc">%%</span> <span class="dv">3</span>)))</span>
+<span id="cb697-9"><a href="fatoriais-avancado-no-r.html#cb697-9" tabindex="-1"></a><span class="fu">plano3d</span>(<span class="fu">grade_fatorial</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">grupo =</span> <span class="cf">function</span>(a, b, c) <span class="fu">ifelse</span>(a<span class="sc">*</span>b<span class="sc">*</span>c <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">&quot;I = +ABC&quot;</span>, <span class="st">&quot;I = -ABC&quot;</span>)))</span></code></pre></div>
+<ul>
+<li><code>grade_fatorial()</code> gera todas as combinações de 3 fatores; <code>grupo</code> pinta blocos ou frações.</li>
+<li><code>plano3d()</code> aceita <code>conectar = list(c(i, j))</code> para ligar pontos (os braços do CCD) e colunas <code>rotulo</code> e <code>info</code> (texto no mouse).</li>
+<li><code>superficie3d(f, pontos = ...)</code> desenha uma superfície ajustada <code>f(x1, x2)</code> com os pontos observados.</li>
+</ul>
+</div>
+<div id="um-ccd-e-a-análise-canônica-sem-pacote" class="section level4 hasAnchor" number="6.9.0.10">
+<h4><span class="header-section-number">6.9.0.10</span> Um CCD e a análise canônica, sem pacote<a href="fatoriais-avancado-no-r.html#um-ccd-e-a-análise-canônica-sem-pacote" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb698"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb698-1"><a href="fatoriais-avancado-no-r.html#cb698-1" tabindex="-1"></a>ccd_codificado <span class="ot">&lt;-</span> <span class="cf">function</span>(k, <span class="at">nc =</span> <span class="dv">5</span>, <span class="at">alfa =</span> (<span class="dv">2</span><span class="sc">^</span>k)<span class="sc">^</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">4</span>)) {</span>
+<span id="cb698-2"><a href="fatoriais-avancado-no-r.html#cb698-2" tabindex="-1"></a>  fat <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(<span class="fu">expand.grid</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)), k))) <span class="sc">%&gt;%</span> <span class="fu">setNames</span>(<span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span>k))</span>
+<span id="cb698-3"><a href="fatoriais-avancado-no-r.html#cb698-3" tabindex="-1"></a>  ax  <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span>k, <span class="cf">function</span>(j) { m <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">2</span>, k); m[, j] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span>alfa, alfa)</span>
+<span id="cb698-4"><a href="fatoriais-avancado-no-r.html#cb698-4" tabindex="-1"></a>                                      <span class="fu">as_tibble</span>(m, <span class="at">.name_repair =</span> <span class="sc">~</span> <span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span>k)) })</span>
+<span id="cb698-5"><a href="fatoriais-avancado-no-r.html#cb698-5" tabindex="-1"></a>  cen <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(<span class="fu">matrix</span>(<span class="dv">0</span>, nc, k, <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="cn">NULL</span>, <span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span>k))))</span>
+<span id="cb698-6"><a href="fatoriais-avancado-no-r.html#cb698-6" tabindex="-1"></a>  <span class="fu">bind_rows</span>(fat <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">tipo =</span> <span class="st">&quot;fatorial&quot;</span>), ax <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">tipo =</span> <span class="st">&quot;axial&quot;</span>), cen <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">tipo =</span> <span class="st">&quot;central&quot;</span>))</span>
+<span id="cb698-7"><a href="fatoriais-avancado-no-r.html#cb698-7" tabindex="-1"></a>}</span>
+<span id="cb698-8"><a href="fatoriais-avancado-no-r.html#cb698-8" tabindex="-1"></a>canonica <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, vars) {                 <span class="co"># fit: lm com I(x^2) e x1:x2</span></span>
+<span id="cb698-9"><a href="fatoriais-avancado-no-r.html#cb698-9" tabindex="-1"></a>  cf <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit); k <span class="ot">&lt;-</span> <span class="fu">length</span>(vars); b <span class="ot">&lt;-</span> cf[vars]; B <span class="ot">&lt;-</span> <span class="fu">diag</span>(cf[<span class="fu">paste0</span>(<span class="st">&quot;I(&quot;</span>, vars, <span class="st">&quot;^2)&quot;</span>)], k)</span>
+<span id="cb698-10"><a href="fatoriais-avancado-no-r.html#cb698-10" tabindex="-1"></a>  <span class="cf">for</span> (i1 <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>(k <span class="sc">-</span> <span class="dv">1</span>)) <span class="cf">for</span> (i2 <span class="cf">in</span> (i1 <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span>k)</span>
+<span id="cb698-11"><a href="fatoriais-avancado-no-r.html#cb698-11" tabindex="-1"></a>    B[i1, i2] <span class="ot">&lt;-</span> B[i2, i1] <span class="ot">&lt;-</span> cf[<span class="fu">paste0</span>(vars[i1], <span class="st">&quot;:&quot;</span>, vars[i2])] <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb698-12"><a href="fatoriais-avancado-no-r.html#cb698-12" tabindex="-1"></a>  xs <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">solve</span>(B, b); e <span class="ot">&lt;-</span> <span class="fu">eigen</span>(B)</span>
+<span id="cb698-13"><a href="fatoriais-avancado-no-r.html#cb698-13" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">x_s =</span> xs, <span class="at">y_s =</span> <span class="fu">unname</span>(cf[<span class="dv">1</span>] <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">sum</span>(xs <span class="sc">*</span> b)), <span class="at">lambda =</span> e<span class="sc">$</span>values,</span>
+<span id="cb698-14"><a href="fatoriais-avancado-no-r.html#cb698-14" tabindex="-1"></a>       <span class="at">natureza =</span> <span class="cf">if</span> (<span class="fu">all</span>(e<span class="sc">$</span>values <span class="sc">&lt;</span> <span class="dv">0</span>)) <span class="st">&quot;máximo&quot;</span> <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">all</span>(e<span class="sc">$</span>values <span class="sc">&gt;</span> <span class="dv">0</span>)) <span class="st">&quot;mínimo&quot;</span> <span class="cf">else</span> <span class="st">&quot;sela&quot;</span>)</span>
+<span id="cb698-15"><a href="fatoriais-avancado-no-r.html#cb698-15" tabindex="-1"></a>}</span>
+<span id="cb698-16"><a href="fatoriais-avancado-no-r.html#cb698-16" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">ccd_codificado</span>(<span class="dv">3</span>, <span class="at">nc =</span> <span class="dv">6</span>)); <span class="fu">canonica</span>(m2, <span class="fu">c</span>(<span class="st">&quot;u1&quot;</span>, <span class="st">&quot;u2&quot;</span>))<span class="sc">$</span>natureza</span></code></pre></div>
+<pre><code>## [1] 20</code></pre>
+<pre><code>## [1] &quot;máximo&quot;</code></pre>
+</div>
+<div id="do-gradiente-ao-ponto-estacionário-na-mão-unidades-naturais" class="section level4 hasAnchor" number="6.9.0.11">
+<h4><span class="header-section-number">6.9.0.11</span> Do gradiente ao ponto estacionário, na mão (unidades naturais)<a href="fatoriais-avancado-no-r.html#do-gradiente-ao-ponto-estacionário-na-mão-unidades-naturais" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb701"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb701-1"><a href="fatoriais-avancado-no-r.html#cb701-1" tabindex="-1"></a>modelo_rsm <span class="ot">&lt;-</span> <span class="fu">lm</span>(energia <span class="sc">~</span> Velocidad <span class="sc">+</span> angulo <span class="sc">+</span> <span class="fu">I</span>(Velocidad<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">I</span>(angulo<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb701-2"><a href="fatoriais-avancado-no-r.html#cb701-2" tabindex="-1"></a>                    Velocidad<span class="sc">:</span>angulo, <span class="at">data =</span> energia)</span>
+<span id="cb701-3"><a href="fatoriais-avancado-no-r.html#cb701-3" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(modelo_rsm)</span>
+<span id="cb701-4"><a href="fatoriais-avancado-no-r.html#cb701-4" tabindex="-1"></a>A_hess <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">2</span><span class="sc">*</span>b[<span class="st">&quot;I(Velocidad^2)&quot;</span>], b[<span class="st">&quot;Velocidad:angulo&quot;</span>],</span>
+<span id="cb701-5"><a href="fatoriais-avancado-no-r.html#cb701-5" tabindex="-1"></a>                    b[<span class="st">&quot;Velocidad:angulo&quot;</span>], <span class="dv">2</span><span class="sc">*</span>b[<span class="st">&quot;I(angulo^2)&quot;</span>]), <span class="dv">2</span>, <span class="dv">2</span>)   <span class="co"># Hessiana = 2B</span></span>
+<span id="cb701-6"><a href="fatoriais-avancado-no-r.html#cb701-6" tabindex="-1"></a>rhs     <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span>b[<span class="st">&quot;Velocidad&quot;</span>], <span class="sc">-</span>b[<span class="st">&quot;angulo&quot;</span>])</span>
+<span id="cb701-7"><a href="fatoriais-avancado-no-r.html#cb701-7" tabindex="-1"></a><span class="fu">solve</span>(A_hess, rhs)          <span class="co"># ponto estacionário (V, ângulo): o mesmo das unidades codificadas</span></span></code></pre></div>
+<pre><code>## [1]  3.282264 56.358108</code></pre>
+<div class="sourceCode" id="cb703"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb703-1"><a href="fatoriais-avancado-no-r.html#cb703-1" tabindex="-1"></a><span class="fu">canonica</span>(modelo_rsm_cod, <span class="fu">c</span>(<span class="st">&quot;z1&quot;</span>, <span class="st">&quot;z2&quot;</span>))<span class="sc">$</span>natureza</span></code></pre></div>
+<pre><code>## [1] &quot;sela&quot;</code></pre>
+<p>O ponto estacionário <strong>não depende</strong> da codificação (a mesma sela em unidades naturais); os coeficientes sim. A codificação importa para o <strong>caminho de máxima subida</strong> e para o raio: em unidades naturais, “um passo” em m/s e em graus não são comparáveis.</p>
+</div>
+<div id="varrendo-a-grade-para-achar-o-mínimo-prático" class="section level4 hasAnchor" number="6.9.0.12">
+<h4><span class="header-section-number">6.9.0.12</span> Varrendo a grade para achar o mínimo prático<a href="fatoriais-avancado-no-r.html#varrendo-a-grade-para-achar-o-mínimo-prático" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<div class="sourceCode" id="cb705"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb705-1"><a href="fatoriais-avancado-no-r.html#cb705-1" tabindex="-1"></a>grade_fina <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
+<span id="cb705-2"><a href="fatoriais-avancado-no-r.html#cb705-2" tabindex="-1"></a>  <span class="at">Velocidad =</span> <span class="fu">seq</span>(<span class="fl">2.3</span>, <span class="fl">4.5</span>, <span class="at">length.out =</span> <span class="dv">100</span>),</span>
+<span id="cb705-3"><a href="fatoriais-avancado-no-r.html#cb705-3" tabindex="-1"></a>  <span class="at">angulo    =</span> <span class="fu">seq</span>(<span class="dv">20</span>, <span class="dv">60</span>, <span class="at">length.out =</span> <span class="dv">100</span>)</span>
+<span id="cb705-4"><a href="fatoriais-avancado-no-r.html#cb705-4" tabindex="-1"></a>)</span>
+<span id="cb705-5"><a href="fatoriais-avancado-no-r.html#cb705-5" tabindex="-1"></a>grade_fina<span class="sc">$</span>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(modelo_rsm, <span class="at">newdata =</span> grade_fina)</span>
+<span id="cb705-6"><a href="fatoriais-avancado-no-r.html#cb705-6" tabindex="-1"></a>grade_fina <span class="sc">%&gt;%</span> <span class="fu">slice_min</span>(pred, <span class="at">n =</span> <span class="dv">1</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 1 × 3
+##   Velocidad angulo   pred
+##       &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;
+## 1       4.5   58.8 0.0274</code></pre>
+<p>Varrer uma grade fina <strong>dentro</strong> da região e tomar o mínimo é a forma mais honesta de otimizar quando o ponto estacionário é sela ou cai fora da região. A análise de <em>ridge</em> (Cap. 7 do livro) refina isso: o melhor ponto em cada raio a partir do centro.</p>
+</div>
+</div>
+<!-- Rodape de direitos autorais em toda pagina do gitbook. O gitbook troca o conteudo
+     da pagina sem recarregar ao navegar, por isso o rodape e reinserido a cada troca. -->
+<script>
+(function () {
+  var TEXTO = '© 2026 Raydonal Ospina Martínez — Departamento de Estatística, UFBA. ' +
+    '<strong>Versão preliminar, em construção.</strong> Uso exclusivo dos estudantes de MATD48; ' +
+    'reprodução, distribuição ou uso sem citação proibidos sem autorização do autor (Lei nº 9.610/1998).';
+  function poe() {
+    var alvo = document.querySelector('.page-inner section.normal');
+    if (!alvo || alvo.querySelector('.aviso-rodape')) return;
+    var d = document.createElement('div');
+    d.className = 'aviso-rodape'; d.innerHTML = TEXTO; alvo.appendChild(d);
+  }
+  // o gitbook rotula a bibliografia de cada pagina como "References"; em portugues.
+  // (reference-section-title no YAML quebra o split_chapters do bookdown.)
+  function traduz() {
+    document.querySelectorAll('.page-inner h1, .page-inner h2, .page-inner h3').forEach(function (h) {
+      if (h.textContent.trim() === 'References') h.textContent = 'Referências';
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () { poe(); traduz(); });
+  if (window.gitbook && gitbook.events) gitbook.events.bind('page.change', function () { poe(); traduz(); });
+})();
+</script>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="cnc-cap6.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="resumo-do-capítulo-5.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": {
+    "github": false,
+    "facebook": false,
+    "twitter": false,
+    "linkedin": false,
+    "weibo": false,
+    "instapaper": false,
+    "vk": false,
+    "whatsapp": false,
+    "all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+  },
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": null,
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": ["livro-doe.pdf"],
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section",
+    "scroll_highlight": true
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

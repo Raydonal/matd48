@@ -1,11 +1,13 @@
 ---
 title: "Fatoriais 3ᵏ, fracionamento e superfície de resposta"
-subtitle: "Ideia geral de 3ᵏ, resolução em fracionados e otimização de processos"
+subtitle: "Curvatura, aliases calculados e otimização sequencial de processos"
 author: "Raydonal Ospina"
 output:
   xaringan::moon_reader:
     css: ["default", "metropolis", "metropolis-fonts", "assets/custom-styles.css"]
     lib_dir: libs
+    includes:
+      after_body: [assets/widgets-resize.html, assets/zoom-slides.html]
     nature:
       highlightStyle: github
       highlightLines: true
@@ -22,9 +24,57 @@ suppressPackageStartupMessages({
   library(tidyverse)
   library(kableExtra)
   library(broom)
+  library(cowplot)
 })
 source("../Livro/controle_helpers.R")   # fio condutor: controlado x não controlado (Bloco 3)
+source("../Livro/hasse_helpers.R")      # diagramas de Hasse coloridos
+source("../Livro/planos3d_helpers.R")   # planos fatoriais em 3D interativo (plotly)
 options(cnc.slide = TRUE)                # legenda dos gráficos em cima, numa linha
+
+# Números na prosa: vírgula decimal, sempre calculados (nunca digitados)
+fmt  <- function(x, d = 2) formatC(as.numeric(x), format = "f", digits = d, decimal.mark = ",")
+fmtp <- function(p) ifelse(p < 0.001, "< 0,001", paste0("= ", fmt(p, 3)))
+tab  <- function(d, fs = 13, ...) kable(d, format = "html", ...) %>%
+  kable_styling(font_size = fs, full_width = FALSE, bootstrap_options = "condensed")
+tema <- theme_minimal(base_size = 13)
+```
+
+```{r funcoes-palavras, include=FALSE}
+# Álgebra das palavras de um fracionado 2^(k-p): cada letra satisfaz A^2 = I, então o
+# produto de duas palavras é a DIFERENÇA SIMÉTRICA dos conjuntos de letras.
+letras_de <- function(p) setdiff(strsplit(p, "")[[1]], "I")
+mult_palavra <- function(p, q) {
+  a <- letras_de(p); b <- letras_de(q)
+  r <- sort(c(setdiff(a, b), setdiff(b, a)))
+  if (length(r) == 0) "I" else paste(r, collapse = "")
+}
+# Relação definidora: os p geradores e TODOS os seus produtos (2^p - 1 palavras)
+relacao_definidora <- function(geradores) {
+  pal <- character(0)
+  for (m in seq_along(geradores))
+    for (cb in combn(geradores, m, simplify = FALSE)) pal <- c(pal, Reduce(mult_palavra, cb))
+  unique(pal)
+}
+resolucao <- function(geradores) min(nchar(relacao_definidora(geradores)))
+# Aliases de um efeito: o efeito multiplicado por cada palavra da relação definidora
+aliases_de <- function(efeito, geradores)
+  vapply(relacao_definidora(geradores), mult_palavra, character(1), p = efeito)
+
+# Grupos de alias a partir da MATRIZ do desenho (colunas +-1): dois efeitos são aliases
+# quando têm a mesma coluna de sinais (a menos do sinal global)
+grupos_alias <- function(base, letras = names(base)) {
+  todos <- list(I = rep(1, nrow(base)))
+  for (m in seq_along(letras)) for (cb in combn(letras, m, simplify = FALSE))
+    todos[[paste(cb, collapse = "")]] <- Reduce(`*`, base[cb])
+  chave <- map_chr(todos, ~ paste(.x[1] * .x, collapse = ""))
+  g <- split(names(todos), chave)
+  g[order(map_int(g, ~ min(nchar(.x))))]
+}
+# Tabela "transposta" (variáveis nas linhas), útil para caminhos e desenhos com muitas corridas
+transpor <- function(d, prefixo = "") {
+  m <- t(as.matrix(d)); colnames(m) <- paste0(prefixo, seq_len(ncol(m)))
+  as_tibble(m) %>% mutate(` ` = rownames(m), .before = 1)
+}
 ```
 
 class: inverse, center, middle
@@ -37,45 +87,489 @@ class: inverse, center, middle
 
 ---
 
-class: inverse, center, middle
+## Roteiro da aula
 
-# Bloco 1 — Teoria
+.pull-left[
+**Bloco 1 — Teoria**
+
+1. Fatoriais $3^k$: por que três níveis, componentes linear e quadrático, a interação $A{\times}B$ dividida em $AB$ e $AB^2$ (aritmética módulo 3), confusão em 3 blocos.
+2. Fracionados $2^{k-p}$: gerador, relação definidora, multiplicação de palavras, resolução, fração principal × alternativa, dobra (*foldover*).
+3. Superfície de resposta: primeira ordem e caminho de máxima subida, teste de curvatura, segunda ordem, delineamento composto central, análise canônica.
+]
+.pull-right[
+**Bloco 2 — Aplicação**
+
+- Meia fração do biodiesel (dados reais): o que a fração "vê" e o que ela esconde.
+- Secagem de fruta (simulado): do primeiro fatorial ao ótimo.
+- Energia de corte (dados reais): superfície de segunda ordem completa.
+
+**Bloco 3 — Discussão:** controlado × não controlado.
+
+**Bloco 4 — Uso do R:** tudo implementado à mão, sem pacotes de superfície de resposta.
+]
+
+Exemplo condutor dos $3^k$ e da superfície: a **energia de corte** (`Livro/data/energia.csv`), acompanhada do começo ao fim.
 
 ---
 
 ## O que esta aula controla (e o que não controla)
 
+- **$3^k$:** o pesquisador fixa **três** níveis igualmente espaçados de cada fator, para que a curvatura seja estimável.
 - **Fracionados:** o pesquisador escolhe **quais** corridas fazer (os geradores) e, com isso, **qual** estrutura de alias aceitar. A resolução resume esse controle.
 - **Superfície de resposta:** o pesquisador **move as variáveis de propósito**, em combinações que o processo nunca visitaria sozinho (pontos fatoriais, axiais e centrais), para estimar a curvatura e achar o ótimo.
 - **Não controla:** o que acontece fora da região experimental. Extrapolar a superfície é sair do controle.
 
-Os registros de uma fábrica cobrem só a faixa em que o processo já opera, e os operadores compensam uma variável com a outra. São **dados de acaso** (Box): abundantes, mas pouco informativos.
+Os registros de uma fábrica cobrem só a faixa em que o processo já opera, e os operadores compensam uma variável com a outra. São **dados de acaso** (Box, 1966): abundantes, mas pouco informativos.
 
 ---
 
-## Fatoriais $3^k$: a ideia geral
+class: inverse, center, middle
 
-Fatores com **três** níveis igualmente espaçados (permite estimar curvatura). Cada fator tem
-$3-1=2$ graus de liberdade; uma interação $A{\times}B$ em um $3^2$ tem $2\times2=4$ graus de
-liberdade (Montgomery, 2017).
+# Bloco 1 — Teoria
+
+### Parte I: fatoriais $3^k$
 
 ---
 
-## Confusão em $3^k$: os componentes $AB$ e $AB^2$
+## Por que três níveis? Dois pontos não veem curvatura
 
-Os $4$ graus de liberdade de $A{\times}B$ num $3^2$ se repartem em **dois componentes ortogonais
-de 2 gl cada**, $AB$ e $AB^2$ — e não em contrastes de 1 gl, como no $2^k$.
+```{r tres-niveis-intuicao, echo=FALSE, fig.width=10, fig.height=3.3, out.width="100%"}
+curvas <- expand_grid(x = seq(-1, 1, length.out = 101),
+                      forma = c("Linear", "Côncava (máximo no meio)", "Convexa (mínimo no meio)")) %>%
+  mutate(y = 10 + 2 * x + case_when(forma == "Linear" ~ 0,
+                                    str_detect(forma, "Côncava") ~ 2.5 * (1 - x^2),
+                                    TRUE ~ -2.5 * (1 - x^2)))
+pts2 <- curvas %>% filter(x %in% c(-1, 1))
+pts3 <- curvas %>% filter(abs(x) < 1e-9)
+ggplot(curvas, aes(x, y, color = forma)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(data = pts2, size = 4, color = "black") +
+  geom_point(data = pts3, size = 3.5, shape = 21, fill = "white", stroke = 1.4) +
+  facet_wrap(~ forma) +
+  scale_x_continuous(breaks = c(-1, 0, 1), labels = c("baixo (-1)", "médio (0)", "alto (+1)")) +
+  labs(x = "Nível do fator (codificado)", y = "Resposta média") +
+  tema + theme(legend.position = "none")
+```
 
-Confunde-se **um** deles com o bloco. O componente $AB^2$ corresponde ao contraste
-$L = i + 2j \pmod 3$; os valores $L=0,1,2$ definem três blocos de tamanho $3^{k-1}$, gastando os
-$3-1=2$ graus de liberdade do bloco.
+Três respostas verdadeiras **completamente diferentes** passam pelos **mesmos** dois pontos pretos. Um desenho de dois níveis só observa os pontos pretos: não distingue as três formas, nem com mil repetições. O ponto branco no nível **médio** é o que separa as três. Com $m$ níveis estima-se um polinômio de grau $m-1$; com 3 níveis, até a **parábola** — o mínimo para falar de máximo ou mínimo interior.
 
+---
+
+## O fatorial $3^k$: notação e graus de liberdade
+
+Cada fator em três níveis igualmente espaçados, codificados $0, 1, 2$ (baixo, médio, alto) ou $-1, 0, +1$. Um tratamento é uma sequência de dígitos: no $3^3$, `021` = $A$ baixo, $B$ alto, $C$ médio.
+
+```{r tres-k-gl, echo=FALSE}
+tibble(k = 2:4) %>%
+  mutate(`Tratamentos (3^k)` = 3^k,
+         `gl de cada efeito principal` = 2,
+         `gl de cada interação dupla` = 4,
+         `gl de cada interação tripla` = ifelse(k >= 3, "8", "—"),
+         `Componentes de 2 gl, (3^k - 1)/2` = (3^k - 1) / 2,
+         `Corridas de um 2^k` = 2^k) %>%
+  tab(fs = 14, align = "c")
+```
+
+- Um efeito principal tem $3-1=2$ graus de liberdade (gl); uma interação de $r$ fatores, $2^r$ gl.
+- Os $3^k - 1$ gl de tratamento se repartem em $(3^k-1)/2$ **componentes de 2 gl cada** — é essa a unidade de trabalho do $3^k$ (no $2^k$, era o contraste de 1 gl).
+- O custo cresce depressa: um $3^4$ tem `r 3^4` tratamentos contra `r 2^4` do $2^4$. Daí o interesse em blocos e frações.
+
+---
+
+## O $3^3$ completo no espaço: gire o cubo
+
+```{r tres3-3d, echo=FALSE}
+tipo_ponto <- function(a, b, c) {
+  nz <- (a == 0) + (b == 0) + (c == 0)
+  c("Vértices (o 2³)", "Meio das arestas", "Centro das faces", "Centro")[nz + 1]
+}
+g33 <- grade_fatorial(c(-1, 0, 1), grupo = tipo_ponto)
+g33$grupo <- factor(g33$grupo, levels = c("Vértices (o 2³)", "Meio das arestas", "Centro das faces", "Centro"))
+g33 <- g33[order(g33$grupo), ]
+g33$info <- paste0("tratamento ", g33$x1 + 1, g33$x2 + 1, g33$x3 + 1)
+plano3d(g33, nomes = c("A", "B", "C"), altura = 370)
+```
+
+Gire e passe o mouse: os `r sum(g33$grupo == "Vértices (o 2³)")` vértices são o $2^3$; os outros `r sum(g33$grupo != "Vértices (o 2³)")` pontos (arestas, faces, centro) são o que o terceiro nível acrescenta — e o que permite estimar curvatura.
+
+---
+class: compacto
+
+## Componentes linear e quadrático: polinômios ortogonais
+
+Com três níveis igualmente espaçados, os 2 gl de um efeito principal se dividem em dois contrastes ortogonais de 1 gl:
+
+$$\text{Linear: } \mathbf{c}_L = (-1,\ 0,\ +1) \qquad\qquad \text{Quadrático: } \mathbf{c}_Q = (+1,\ -2,\ +1)$$
+
+- $\mathbf{c}_L$ compara os extremos (tendência); $\mathbf{c}_Q$ compara o meio com a média dos extremos (curvatura). $\mathbf{c}_L'\mathbf{c}_Q = -1+0+1 = 0$ e $\mathbf{1}'\mathbf{c}_L=\mathbf{1}'\mathbf{c}_Q=0$: contrastes ortogonais.
+- Com totais de nível $T_0, T_1, T_2$, cada um somando $n$ observações: $$\text{SQ}_L = \frac{(T_2 - T_0)^2}{2n}, \qquad \text{SQ}_Q = \frac{(T_0 - 2T_1 + T_2)^2}{6n}, \qquad \text{SQ}_L + \text{SQ}_Q = \text{SQ}_A .$$
+- Em notação matricial, a coluna de $A$ no modelo é substituída por duas colunas, $\mathbf{x}_{A_L}$ e $\mathbf{x}_{A_Q}$, ortogonais entre si e ao intercepto; num desenho balanceado, $\mathbf{X}'\mathbf{X}$ fica diagonal e cada componente tem sua própria linha na ANOVA (análise de variância).
+- Interações também se decompõem: $A{\times}B$ (4 gl) $= A_LB_L + A_LB_Q + A_QB_L + A_QB_Q$, com colunas formadas pelo **produto** das colunas de contraste.
+
+`contr.poly(3)` do R devolve os mesmos vetores, normalizados.
+
+---
+class: compacto
+
+## Exemplo condutor: energia de corte, um $3^2$ com 4 repetições
+
+**Pergunta causal:** quanto mudaria a energia de corte se a mesma peça fosse usinada com outra **velocidade** (m/s) ou outro **ângulo de saída** (°)? 9 combinações × 4 repetições = 36 corridas.
+
+```{r energia-load}
+energia <- read_csv("../Livro/data/energia.csv", show_col_types = FALSE) %>%
+  mutate(i = match(Velocidad, sort(unique(Velocidad))) - 1,   # nível da velocidade: 0, 1, 2
+         j = match(angulo,    sort(unique(angulo)))    - 1,   # nível do ângulo:     0, 1, 2
+         rep = rep(1:4, each = 9))
+```
+
+```{r energia-planilha, echo=FALSE}
+energia %>%
+  dplyr::select(Velocidad, angulo, i, j, rep, energia) %>%
+  pivot_wider(names_from = rep, values_from = energia, names_prefix = "rep ") %>%
+  arrange(i, j) %>%
+  mutate(`Média` = rowMeans(across(starts_with("rep"))),
+         `Ttrat.` = paste0(i, j)) %>%
+  dplyr::select(`Ttrat.`, Velocidad, angulo, starts_with("rep"), `Média`) %>%
+  mutate(across(c(starts_with("rep"), `Média`), ~ fmt(.x, 3)), Velocidad = fmt(Velocidad, 1)) %>%
+  tab(fs = 11, align = "c", col.names = c("Trat. (ij)", "Velocidade (m/s)", "Ângulo (°)",
+                                         "Rep. 1", "Rep. 2", "Rep. 3", "Rep. 4", "Média"))
+```
+
+---
+
+## Olhando os dados antes de qualquer modelo
+
+```{r energia-explo, echo=FALSE, fig.width=10, fig.height=3.7, out.width="100%"}
+med <- energia %>% group_by(Velocidad, angulo) %>% summarise(m = mean(energia), .groups = "drop")
+p1 <- ggplot(energia, aes(angulo, energia, color = factor(Velocidad))) +
+  geom_jitter(width = 1.2, height = 0, alpha = 0.55, size = 1.8) +
+  geom_line(data = med, aes(y = m), linewidth = 1.1) + geom_point(data = med, aes(y = m), size = 3) +
+  scale_x_continuous(breaks = c(20, 40, 60)) +
+  labs(x = "Ângulo de saída (°)", y = "Energia de corte", color = "Velocidade (m/s)") +
+  tema + theme(legend.position = "top")
+p2 <- ggplot(energia, aes(Velocidad, energia, color = factor(angulo))) +
+  geom_jitter(width = 0.05, height = 0, alpha = 0.55, size = 1.8) +
+  geom_line(data = med, aes(y = m), linewidth = 1.1) + geom_point(data = med, aes(y = m), size = 3) +
+  scale_x_continuous(breaks = c(2.3, 3.4, 4.5)) + scale_color_brewer(palette = "Dark2") +
+  labs(x = "Velocidade (m/s)", y = "Energia de corte", color = "Ângulo (°)") +
+  tema + theme(legend.position = "top")
+plot_grid(p1, p2)
+```
+
+- **Esquerda:** a energia **cai** com o ângulo, e cai mais de 20° para 40° do que de 40° para 60° — a queda desacelera: curvatura no ângulo.
+- **Direita:** as três velocidades quase se sobrepõem em cada ângulo; o efeito da velocidade, se existe, é pequeno perto da dispersão das repetições.
+- As linhas são quase paralelas: pouca interação. A próxima ANOVA confirma (ou não) cada uma dessas leituras.
+
+---
+class: compacto
+
+## ANOVA do $3^2$ decomposta em 8 contrastes de 1 gl
+
+```{r energia-LQ}
+cL <- c(-1, 0, 1); cQ <- c(1, -2, 1)              # polinômios ortogonais para 3 níveis
+energia <- energia %>% mutate(VL = cL[i + 1], VQ = cQ[i + 1], AL = cL[j + 1], AQ = cQ[j + 1])
+modelo_LQ <- lm(energia ~ VL + VQ + AL + AQ + VL:AL + VL:AQ + VQ:AL + VQ:AQ, data = energia)
+anova(modelo_LQ)
+```
+
+```{r energia-LQ-num, include=FALSE}
+aLQ <- anova(modelo_LQ); sq <- setNames(aLQ$`Sum Sq`, rownames(aLQ)); pv <- setNames(aLQ$`Pr(>F)`, rownames(aLQ))
+anova_cel <- anova(lm(energia ~ factor(i) * factor(j), data = energia))
+sq_int <- anova_cel$`Sum Sq`[3]
+```
+
+Como o desenho é balanceado e as colunas são ortogonais, a ordem dos termos não muda nada: cada linha é a SQ (soma de quadrados) de um contraste. Os 8 gl de tratamento estão todos aqui; o resíduo (27 gl) é o erro puro das repetições.
+
+---
+
+## Lendo a decomposição, número por número
+
+- **Ângulo linear** ($A_L$): SQ $=$ `r fmt(sq["AL"]*1e4, 2)` $\times 10^{-4}$, $p$ `r fmtp(pv["AL"])`, sozinho `r fmt(100*sq["AL"]/sum(sq[1:8]), 0)`% da SQ de tratamentos. A tendência de queda é o efeito dominante.
+- **Ângulo quadrático** ($A_Q$): $p$ `r fmtp(pv["AQ"])`. A queda **desacelera** — exatamente o que um $2^2$ com 20° e 60° jamais veria.
+- **Velocidade** ($V_L$, $V_Q$): $p$ `r fmtp(pv["VL"])` e $p$ `r fmtp(pv["VQ"])`. Nada detectável.
+- **Os quatro componentes da interação** somam `r fmt(sum(sq[5:8])*1e4, 2)` $\times 10^{-4}$ = SQ da interação $V{\times}A$ da ANOVA usual (`r fmt(sq_int*1e4, 2)` $\times 10^{-4}$, 4 gl), e nenhum tem $p<0{,}05$.
+
+Guarde dois fatos para o Bloco 2: (1) o modelo de **segunda ordem** da superfície de resposta usa exatamente $V_L, V_Q, A_L, A_Q$ e $V_LA_L$; (2) os outros três componentes ($V_LA_Q$, $V_QA_L$, $V_QA_Q$, 3 gl) serão a **falta de ajuste** daquele modelo.
+
+---
+
+## A interação $A{\times}B$ do $3^2$ de outro jeito: aritmética módulo 3
+
+Com os níveis $i$ (de $A$) e $j$ (de $B$) em $\{0,1,2\}$, defina duas "somas que dão a volta":
+
+$$L_{AB} = (i + j) \bmod 3 \qquad\qquad L_{AB^2} = (i + 2j) \bmod 3$$
+
+```{r quadrados-latinos, echo=FALSE, fig.width=10, fig.height=3.1, out.width="85%"}
+cel <- crossing(i = 0:2, j = 0:2) %>%
+  mutate(`AB:  L = (i + j) mod 3` = (i + j) %% 3, `AB²:  L = (i + 2j) mod 3` = (i + 2 * j) %% 3) %>%
+  pivot_longer(-c(i, j), names_to = "comp", values_to = "L")
+ggplot(cel, aes(factor(j), factor(i), fill = factor(L))) +
+  geom_tile(color = "white", linewidth = 1.5) +
+  geom_text(aes(label = paste0("L = ", L)), size = 5) +
+  facet_wrap(~ comp) + scale_y_discrete(limits = rev) +
+  scale_fill_manual(values = c("#d6e8fa", "#fde6c8", "#dff1e2"), name = "Grupo") +
+  labs(x = "Nível j de B", y = "Nível i de A") + tema
+```
+
+Cada partição divide as 9 células em 3 grupos de 3 — **um quadrado latino** (cada grupo aparece uma vez em cada linha e coluna). Por isso cada componente tem $3-1 = 2$ gl e é ortogonal a $A$ e a $B$. E os dois quadrados são **ortogonais entre si** (cada par de cores aparece uma única vez): $AB$ e $AB^2$ repartem os $2\times2 = 4$ gl de $A{\times}B$ em $2+2$.
+
+---
+
+## Por que $AB^2$ e não $A^2B$? E por que não há $AB^3$?
+
+- **Expoentes vivem módulo 3:** $B^3 = I$, como $B^2 = I$ no $2^k$. Logo só existem expoentes 1 e 2.
+- **$A^2B$ é o mesmo componente que $AB^2$:** multiplicar a soma por 2 só **renomeia** os grupos, $2(2i + j) = 4i + 2j \equiv i + 2j \pmod 3$. A convenção é deixar o **primeiro expoente igual a 1** (dividir mentalmente por ele).
+- **Contagem:** no $3^2$ há $(3^2-1)/2 = 4$ componentes de 2 gl: $A$, $B$, $AB$, $AB^2$. No $3^3$, $(27-1)/2 = 13$: $A, B, C$; $AB, AB^2, AC, AC^2, BC, BC^2$; e a interação tripla (8 gl) em **quatro** componentes, $ABC$, $ABC^2$, $AB^2C$, $AB^2C^2$.
+- **Leitura:** $AB$ e $AB^2$ não têm interpretação física separada (diferente de $V_LA_L$, que é "a inclinação do ângulo muda com a velocidade"). Servem para **construir** blocos e frações, como as palavras do $2^k$. Duas decomposições ortogonais dos mesmos 4 gl, com usos diferentes:
+
+```{r duas-decomp, echo=FALSE}
+ss_grupo <- function(g) sum(tapply(energia$energia, g, sum)^2) / 12 - sum(energia$energia)^2 / 36
+sq_AB  <- ss_grupo((energia$i + energia$j) %% 3)
+sq_AB2 <- ss_grupo((energia$i + 2 * energia$j) %% 3)
+tibble(`Decomposição` = c("Polinomial (V_L A_L + V_L A_Q + V_Q A_L + V_Q A_Q)", "Módulo 3 (AB + AB²)", "Interação V×A da ANOVA usual"),
+       `gl` = c("1+1+1+1", "2+2", "4"),
+       `SQ (×10⁻⁴)` = fmt(c(sum(sq[5:8]), sq_AB + sq_AB2, sq_int) * 1e4, 3)) %>% tab(fs = 13)
+```
+
+---
+
+## As SQ de $AB$ e $AB^2$ na energia de corte, à mão
+
+Cada grupo $L = 0, 1, 2$ reúne 3 células × 4 repetições = 12 observações. Com $T_L$ o total do grupo e $T$ o total geral ($N = 36$):
+
+$$\text{SQ}_{AB} = \sum_{L=0}^{2}\frac{T_L^2}{12} - \frac{T^2}{36}, \qquad \text{idem para } AB^2 \text{ com } L = (i+2j) \bmod 3 .$$
+
+```{r ab-ab2-totais}
+energia %>%
+  mutate(L_AB = (i + j) %% 3, L_AB2 = (i + 2 * j) %% 3) %>%
+  pivot_longer(c(L_AB, L_AB2), names_to = "componente", values_to = "L") %>%
+  group_by(componente, L) %>% summarise(T_L = sum(energia), n = n(), .groups = "drop") %>%
+  pivot_wider(names_from = L, values_from = T_L, names_prefix = "T_")
+c(SQ_AB = sq_AB, SQ_AB2 = sq_AB2, soma = sq_AB + sq_AB2, SQ_interacao = sq_int)
+```
+
+$\text{SQ}_{AB} + \text{SQ}_{AB^2}$ = `r fmt((sq_AB + sq_AB2)*1e4, 3)` $\times10^{-4}$, idêntica à SQ da interação. Nenhum componente é grande (QM de `r fmt(sq_AB/2*1e4, 3)` e `r fmt(sq_AB2/2*1e4, 3)` $\times10^{-4}$ contra QM do erro de `r fmt(anova_cel$"Mean Sq"[4]*1e4, 3)` $\times10^{-4}$): sacrificar um deles num bloco custaria pouco aqui.
+
+---
+
+## Diagrama de Hasse do $3^2$ com $AB$ e $AB^2$ como nós próprios
+
+.pull-left[
+```{r hasse-3-2, echo=FALSE, out.width="100%"}
+knitr::include_graphics(
+  hasse_svg(
+    tibble(termo   = c("Média", "A (velocidade)", "B (ângulo)", "AB\n(i+j mod 3)", "AB²\n(i+2j mod 3)", "Erro\n(corrida)"),
+           classes = c(1, 3, 3, 3, 3, 36),
+           papel   = c("media", "tratamento", "tratamento", "interacao", "interacao", "erro")),
+    tibble(de   = c(rep("Média", 4), "A (velocidade)", "B (ângulo)", "AB\n(i+j mod 3)", "AB²\n(i+2j mod 3)"),
+           para = c("A (velocidade)", "B (ângulo)", "AB\n(i+j mod 3)", "AB²\n(i+2j mod 3)", rep("Erro\n(corrida)", 4))),
+    arquivo = "../Livro/figuras/hasse/slide-14-tres2-ab-ab2.svg",
+    titulo = "3² com 4 repetições (N = 36)", tamanho = c(5.2, 4.2), legenda = TRUE)
+)
+```
+]
+.pull-right[
+**Classes → gl.** Cada nó intermediário é uma **partição** das 9 células em 3 classes; abaixo da Média, cada um fica com $3 - 1 = 2$ gl.
+
+O Erro tem 36 classes (as corridas) e herda tudo o que está acima: $36 - (1 + 2+2+2+2) = 27$ gl, os mesmos 27 do resíduo da ANOVA.
+
+Os quatro nós do meio são **irmãos** (nenhum está contido no outro): é a ortogonalidade dos quatro componentes desenhada. A interação $A{\times}B$ de 4 gl aparece aqui partida em dois nós roxos de 2 gl.
+]
+
+---
+
+class: inverse, center, middle
+
+### Bloco 1 — Parte I (cont.): confusão do $3^k$ em 3 blocos
+
+---
+
+## $3^2$ em 3 blocos de 3: confundindo $AB^2$
+
+Se só cabem 3 corridas por dia (lote de material, turno), o bloco gasta $3-1 = 2$ gl. Escolhe-se **um componente de 2 gl** para dividir com ele. Com $AB^2$: bloco $= L = (i + 2j) \bmod 3$.
+
+.pull-left[
 ```{r ab2-demo, echo=FALSE}
 crossing(A = 0:2, B = 0:2) %>%
-  mutate(L = (A + 2*B) %% 3, Bloco = paste("Bloco", L+1)) %>%
-  arrange(Bloco) %>%
-  kable(format = "html") %>% kable_styling(font_size = 11, full_width = FALSE)
+  mutate(L = (A + 2 * B) %% 3, Bloco = paste("Bloco", L + 1), `Trat.` = paste0(A, B)) %>%
+  arrange(Bloco) %>% dplyr::select(Bloco, `Trat.`, A, B, L) %>%
+  tab(fs = 13, align = "c") %>% collapse_rows(columns = 1, valign = "middle")
 ```
+]
+.pull-right[
+- Cada bloco tem **um** tratamento com cada nível de $A$ e **um** com cada nível de $B$ (quadrado latino): $A$ e $B$ ficam **ortogonais** ao bloco.
+- $AB$ também fica livre (o quadrado de $AB$ é ortogonal ao de $AB^2$).
+- **Perde-se** só $AB^2$: o contraste "bloco" e o contraste "$AB^2$" são a mesma coluna.
+- Com repetições, use $AB$ numa repetição e $AB^2$ na outra: **confusão parcial**, cada componente recuperado onde não foi sacrificado.
+]
+
+---
+
+## $3^3$ em 3 blocos de 9: confundindo o componente $ABC$
+
+Com $i, j, k \in \{0,1,2\}$ os níveis de $A$, $B$, $C$: bloco $= L = (i + j + k) \bmod 3$.
+
+```{r tres3-blocos-tab, echo=FALSE}
+crossing(i = 0:2, j = 0:2, k = 0:2) %>%
+  mutate(L = (i + j + k) %% 3, trat = paste0(i, j, k)) %>%
+  group_by(L) %>% summarise(Tratamentos = paste(trat, collapse = "  "), .groups = "drop") %>%
+  mutate(Bloco = paste0("L = ", L)) %>% dplyr::select(Bloco, Tratamentos) %>% tab(fs = 15)
+```
+
+- **Construção:** o bloco principal ($L = 0$) contém `000`; os demais saem somando, módulo 3, um tratamento fora dele a todos os do principal (ex.: `000`+`001` → bloco $L=1$).
+- **Leitura geométrica** (próximo slide): $i + j + k = $ constante define **planos paralelos** do cubo; "módulo 3" junta planos que diferem por 3 — por isso cada bloco é uma união de cortes diagonais do cubo.
+- Qualquer componente de **3 letras** serve ($ABC$, $ABC^2$, $AB^2C$ ou $AB^2C^2$); escolher um de 2 letras (ex.: $AB$) sacrificaria parte de uma interação dupla — pior pela hierarquia dos efeitos.
+
+---
+
+## Os 3 blocos do $3^3$ confundido: gire o cubo
+
+```{r tres3-blocos-3d, echo=FALSE}
+bloco_abc <- function(a, b, c) paste0("Bloco L = ", ((a + 1) + (b + 1) + (c + 1)) %% 3)
+gb <- grade_fatorial(c(-1, 0, 1), grupo = bloco_abc)
+gb <- gb[order(gb$grupo), ]
+gb$info <- paste0("tratamento ", gb$x1 + 1, gb$x2 + 1, gb$x3 + 1, " (i+j+k = ", gb$x1 + gb$x2 + gb$x3 + 3, ")")
+plano3d(gb, nomes = c("A", "B", "C"), altura = 400)
+```
+
+Gire até olhar **ao longo da diagonal** (de `000` para `222`): cada cor forma cortes **paralelos** ao plano $A+B+C=$ constante. Clique na legenda para esconder blocos e confira que cada um toca as 3 faces de cada fator igualmente.
+
+---
+
+## Por que os efeitos principais e as duplas sobrevivem
+
+```{r tres3-blocos-check}
+t33 <- crossing(i = 0:2, j = 0:2, k = 0:2) %>% mutate(bloco = (i + j + k) %% 3)
+# quantas vezes cada nível de A aparece em cada bloco, e cada par (i, j) de A e B
+table(bloco = t33$bloco, nivel_A = t33$i)
+t33 %>% count(bloco, i, j) %>% pull(n) %>% table()   # todo par (i, j) aparece exatamente 1 vez por bloco
+```
+
+- Cada bloco tem **3** tratamentos com cada nível de cada fator: efeitos principais ortogonais ao bloco.
+- Cada **par** de níveis de dois fatores aparece **uma** vez por bloco: as interações duplas (4 gl cada) também ficam ortogonais ao bloco.
+- Só o componente $ABC$ (2 dos 8 gl da tripla) é sacrificado; $ABC^2$, $AB^2C$, $AB^2C^2$ (6 gl) continuam estimáveis.
+
+---
+
+## Hasse esquemático do $3^3$ em 3 blocos (réplica única, $N = 27$)
+
+.pull-left[
+```{r hasse-3-3-blocos, echo=FALSE, out.width="100%"}
+knitr::include_graphics(
+  hasse_svg(
+    tibble(termo = c("Média", "Principais\nA, B, C", "Duplas\nA×B, A×C, B×C", "Bloco ≡ ABC", "ABC², AB²C, AB²C²"),
+           gl    = c(1, 6, 12, 2, 6),
+           papel = c("media", "tratamento", "interacao", "bloco", "interacao")),
+    tibble(de   = c("Média", "Principais\nA, B, C", "Duplas\nA×B, A×C, B×C", "Duplas\nA×B, A×C, B×C"),
+           para = c("Principais\nA, B, C", "Duplas\nA×B, A×C, B×C", "Bloco ≡ ABC", "ABC², AB²C, AB²C²")),
+    arquivo = "../Livro/figuras/hasse/slide-14-tres3-blocos.svg",
+    titulo = "3³ em 3 blocos de 9", tamanho = c(4.6, 4.0), compacto = TRUE)
+)
+```
+]
+.pull-right[
+Diagrama **esquemático**: cada nó agrega vários termos, e o gl é informado por nó.
+
+- $1 + 6 + 12 + 2 + 6 = 27 = N$: o desenho é saturado.
+- O bloco **não ganha gl novo**: ocupa o **mesmo nó** que $ABC$ (dois rótulos, um lugar). É a convenção do curso para fatores confundidos.
+- Sem repetição, os 6 gl de $ABC^2, AB^2C, AB^2C^2$ (supostos desprezíveis) fazem o papel de erro — a mesma aposta da esparsidade de efeitos no $2^k$ não replicado.
+]
+
+---
+
+class: inverse, center, middle
+
+### Bloco 1 — Parte II: fatoriais fracionados $2^{k-p}$
+
+---
+
+## Por que fracionar: o número de corridas explode
+
+```{r explosao, echo=FALSE}
+tibble(k = c(3, 5, 7, 10)) %>%
+  mutate(`Corridas do 2^k` = 2^k,
+         `Efeitos principais + duplas` = k + choose(k, 2),
+         `Interações de ordem ≥ 3` = 2^k - 1 - k - choose(k, 2),
+         `% das corridas "gastas" em ordem ≥ 3` = fmt(100 * (2^k - 1 - k - choose(k, 2)) / (2^k - 1), 0)) %>%
+  tab(fs = 14, align = "c")
+```
+
+Três princípios empíricos justificam rodar só uma fração:
+
+- **Esparsidade dos efeitos:** poucos efeitos são grandes.
+- **Hierarquia:** efeitos principais tendem a ser maiores que duplas, e duplas maiores que triplas.
+- **Projeção:** se só alguns fatores importam, a fração "colapsa" num fatorial completo nesses fatores (veremos em 3D).
+
+Ideia de Finney (1945), para ensaios agrícolas com muitos fatores; os arranjos ortogonais de Taguchi são, essencialmente, frações deste tipo.
+
+---
+
+## A menor fração: $2^{3-1}$, construída a partir do $2^3$
+
+```{r meia-23, echo=FALSE}
+expand_grid(C = c(-1, 1), B = c(-1, 1), A = c(-1, 1)) %>%
+  dplyr::select(A, B, C) %>%
+  mutate(Trat. = yates_rotulo(A, B, C), AB = A * B, AC = A * C, BC = B * C, ABC = A * B * C,
+         `Fração` = ifelse(ABC > 0, "principal (I = +ABC)", "alternativa (I = −ABC)")) %>%
+  arrange(desc(ABC)) %>% dplyr::select(`Fração`, Trat., A, B, C, AB, AC, BC, ABC) %>%
+  mutate(across(A:ABC, ~ ifelse(.x > 0, "+", "−"))) %>%
+  tab(fs = 14, align = "c") %>% column_spec(9, bold = TRUE, background = "#fff3c4") %>%
+  collapse_rows(1, valign = "middle")
+```
+
+- **Gerador:** $C = AB$ (a coluna de $C$ é o produto das de $A$ e $B$). Multiplicando por $C$: $C^2 = ABC$, isto é, $I = ABC$ — a **relação definidora**.
+- Nas 4 corridas da fração principal, a coluna $A$ é **igual** à coluna $BC$, $B = AC$ e $C = AB$: com 4 corridas há só 3 contrastes, e cada um carrega dois rótulos.
+
+---
+
+## Fração principal × alternativa: gire o cubo
+
+```{r meia-23-3d, echo=FALSE}
+fr <- grade_fatorial(c(-1, 1), grupo = function(a, b, c)
+  ifelse(a * b * c > 0, "Fração principal (I = +ABC)", "Fração alternativa (I = −ABC)"))
+fr <- fr[order(fr$grupo, decreasing = TRUE), ]
+fr$rotulo <- yates_rotulo(fr$x1, fr$x2, fr$x3)
+plano3d(fr, nomes = c("A", "B", "C"), altura = 420, tamanho_ponto = 11,
+        conectar = list(c(1, 2), c(1, 3), c(1, 4), c(2, 3), c(2, 4), c(3, 4)))
+```
+
+Cada fração ocupa **vértices não adjacentes** do cubo — um **tetraedro** (tracejado: a principal). Gire até olhar de frente para uma face: os 4 pontos de cada fração **projetam** nos 4 cantos do quadrado.
+
+---
+
+## A projeção: toda face recebe um $2^2$ completo
+
+```{r projecoes, echo=FALSE, fig.width=10, fig.height=3.2, out.width="100%"}
+princ <- expand_grid(A = c(-1, 1), B = c(-1, 1), C = c(-1, 1)) %>% filter(A * B * C > 0) %>%
+  mutate(rot = yates_rotulo(A, B, C))
+proj <- bind_rows(princ %>% transmute(u = A, v = B, rot, par = "Fatores A e B (ignora C)"),
+                  princ %>% transmute(u = A, v = C, rot, par = "Fatores A e C (ignora B)"),
+                  princ %>% transmute(u = B, v = C, rot, par = "Fatores B e C (ignora A)"))
+ggplot(proj, aes(u, v)) +
+  annotate("rect", xmin = -1, xmax = 1, ymin = -1, ymax = 1, fill = NA, color = "grey60") +
+  geom_point(size = 5, color = "#1f6fb2") + geom_text(aes(label = rot), nudge_y = 0.32, size = 4.5) +
+  facet_wrap(~ par) + coord_equal(xlim = c(-1.5, 1.5), ylim = c(-1.5, 1.6)) +
+  scale_x_continuous(breaks = c(-1, 1)) + scale_y_continuous(breaks = c(-1, 1)) +
+  labs(x = NULL, y = NULL) + tema
+```
+
+Se um dos três fatores **não tem efeito**, as 4 corridas da fração formam um fatorial $2^2$ **completo** nos outros dois — nenhuma informação perdida sobre eles. Regra geral: uma fração de resolução $R$ projeta num fatorial completo em quaisquer $R - 1$ fatores. Aqui, $R = 3$ → completo em quaisquer 2.
+
+---
+
+## A álgebra das palavras: multiplicar é cancelar letras repetidas
+
+Regras: $A^2 = B^2 = \dots = I$ (coluna $\pm1$ vezes ela mesma é a coluna de uns) e $I \cdot X = X$. O alias de um efeito é ele **multiplicado pela relação definidora**:
+
+```{r alias-23, echo=FALSE}
+tibble(Efeito = c("A", "B", "C")) %>%
+  mutate(`Conta (I = ABC)` = paste0(Efeito, " · ABC = ", c("A²BC", "AB²C", "ABC²"), " = ", map_chr(Efeito, mult_palavra, q = "ABC")),
+         `O contraste da fração principal estima` = paste0(Efeito, " + ", map_chr(Efeito, mult_palavra, q = "ABC")),
+         `O da fração alternativa (I = −ABC) estima` = paste0(Efeito, " − ", map_chr(Efeito, mult_palavra, q = "ABC"))) %>%
+  tab(fs = 14, align = "c")
+```
+
+Por quê? Na fração principal, $x_A x_{BC} = x_{ABC} = +1$ em toda corrida, logo $x_A = x_{BC}$: o contraste $\ell_A = \frac{1}{2}\sum x_A y$ tem esperança $A + BC$. Na alternativa, $x_{ABC} = -1$, logo $x_A = -x_{BC}$ e $\mathrm{E}(\ell_A') = A - BC$. **Juntando as duas** (que é rodar o $2^3$ inteiro), $\frac{1}{2}(\ell_A + \ell_A')$ estima $A$ e $\frac{1}{2}(\ell_A - \ell_A')$ estima $BC$: é a ideia da **dobra**.
 
 ---
 
@@ -94,13 +588,66 @@ Exemplo: gerador $D=ABC$ ($I=ABCD$) em um $2^{4-1}$ de 8 corridas. Multiplicando
 **Definição (resolução).** A resolução de um fracionado é o **comprimento da menor palavra** da relação definidora. Não é uma convenção: é o que determina quem fica confundido com quem.
 
 .pull-left[
-- **III** — principais aliasados com duplas (2fi).
-- **IV** — principais limpos de 2fi; 2fi aliasadas entre si.
-- **V** — principais e 2fi todos limpos.
+- **III** — principais aliasados com duplas.
+- **IV** — principais limpos de duplas; duplas aliasadas entre si.
+- **V** — principais e duplas todos limpos.
 ]
 .pull-right[
 No exemplo, $I=ABCD$ tem uma palavra de comprimento **4** — logo o $2^{4-1}$ com $D=ABC$ é de **resolução IV**, e é por isso que $A$ apareceu aliasado com uma **tripla** ($BCD$), não com uma dupla.
 ]
+
+---
+
+## O $2^{4-1}$ com $I = ABCD$: todos os aliases, multiplicados
+
+```{r alias-2-4-1, echo=FALSE}
+efs <- c("A", "B", "C", "D", "AB", "AC", "AD")
+tibble(Efeito = efs) %>%
+  mutate(`Multiplicação por I = ABCD` = map_chr(Efeito, function(e) {
+           bruto <- paste0(e, "ABCD"); l <- strsplit(bruto, "")[[1]]
+           pot <- table(l); paste0(e, " · ABCD = ",
+             paste0(names(pot), ifelse(pot == 2, "²", ""), collapse = ""), " = ", mult_palavra(e, "ABCD"))
+         }),
+         Alias = map_chr(Efeito, mult_palavra, q = "ABCD"),
+         `Grupo (o que o contraste estima)` = paste0(Efeito, " + ", Alias)) %>%
+  tab(fs = 14, align = "c")
+```
+
+$2^4 = 16$ efeitos (contando $I$) em $2^{4-1} = 8$ grupos de 2: $I = ABCD$, 4 grupos "principal + tripla" e 3 grupos "dupla + dupla". **Resolução IV**: os efeitos principais saem limpos de duplas (desde que as triplas sejam desprezíveis), mas $AB$ não se separa de $CD$, nem $AC$ de $BD$, nem $AD$ de $BC$.
+
+---
+
+## Resolução: o que cada uma permite (e o que não permite)
+
+| Resolução | Menor palavra | Efeito principal aliasado com | Dupla aliasada com | Permite estimar, supondo desprezíveis as interações de ordem mais alta |
+|:--:|:--:|:--:|:--:|:--|
+| **III** | 3 letras | dupla | principal | só efeitos principais, **se** as duplas forem nulas (triagem) |
+| **IV** | 4 letras | tripla | outra dupla | efeitos principais limpos; duplas só em grupos |
+| **V** | 5 letras | quádrupla | tripla | todos os principais e todas as duplas |
+
+- **Projeção:** resolução $R$ → fatorial completo em quaisquer $R-1$ fatores (III: 2 fatores; IV: 3; V: 4).
+- **Custo:** para o mesmo $k$, resolução maior exige fração maior. Com $k = 5$: o $2^{5-2}$ (8 corridas) é III; o $2^{5-1}$ (16 corridas, $I = ABCDE$) é V.
+- **Uso típico:** III para **triagem** de muitos fatores no início; IV quando se quer os principais limpos; V quando as duplas importam (antes de uma superfície de resposta, por exemplo).
+
+---
+class: mini
+
+## Desenhos usuais: a resolução calculada, não decorada
+
+```{r tabela-desenhos}
+desenhos <- list("2^(4-1)" = "ABCD",            "2^(5-1)" = "ABCDE",
+                 "2^(5-2)" = c("ABD", "ACE"),   "2^(6-2)" = c("ABCE", "BCDF"),
+                 "2^(6-3)" = c("ABD", "ACE", "BCF"),
+                 "2^(7-4)" = c("ABD", "ACE", "BCF", "ABCG"),
+                 "2^(7-3)" = c("ABCE", "BCDF", "ACDG"))
+tibble(Desenho = names(desenhos),
+       Geradores = map_chr(desenhos, ~ paste(.x, collapse = ", ")),
+       `Relação definidora (I = ...)` = map_chr(desenhos, ~ paste(relacao_definidora(.x), collapse = " = ")),
+       Resolucao = as.character(as.roman(map_int(desenhos, resolucao)))) %>%
+  tab(fs = 12)
+```
+
+As funções `relacao_definidora()` e `resolucao()` (Bloco 4) multiplicam todos os subconjuntos de geradores. O $2^{7-4}$ estuda **7 fatores em 8 corridas** — saturado, resolução III: ótimo para triagem, inútil para interações.
 
 ---
 
@@ -115,6 +662,10 @@ Exemplo: $2^{5-2}$ em 8 corridas, geradores $D=AB$ e $E=AC$, isto é $I=ABD$ e $
 $$(ABD)(ACE)=A^2BCDE=BCDE \qquad\Longrightarrow\qquad I=ABD=ACE=BCDE$$
 
 Menor palavra: comprimento **3** → **resolução III**. Esquecer a interação generalizada faz o experimentador acreditar que tem resolução IV quando tem III.
+
+--
+
+Conferindo com a função: `relacao_definidora(c("ABD", "ACE"))` devolve `r paste(relacao_definidora(c("ABD", "ACE")), collapse = ", ")`, e a resolução é `r as.character(as.roman(resolucao(c("ABD", "ACE"))))`.
 
 ---
 
@@ -167,19 +718,185 @@ avisava antes de qualquer dado existir.
 
 ---
 
+## A dobra (*foldover*): rodar a fração espelhada
+
+Se a primeira fração deixou uma ambiguidade importante, roda-se uma **segunda fração** escolhida para desfazê-la.
+
+- **Dobra completa:** trocar o sinal de **todos** os fatores. Palavras de comprimento **ímpar** mudam de sinal, as de comprimento **par** não. Juntando as duas frações, só sobrevivem as palavras pares na relação definidora: uma resolução III vira **IV** — os efeitos principais ficam livres de todas as duplas.
+- **Dobra de um fator:** trocar o sinal só de um fator (ex.: $D$). Libera $D$ e todas as duplas que contêm $D$.
+- Em termos de contrastes: com $\ell$ da fração original e $\ell'$ da dobrada, $\frac{1}{2}(\ell + \ell')$ e $\frac{1}{2}(\ell - \ell')$ separam o que estava somado.
+- É também a resposta prática a "e agora?" depois de uma triagem: a dobra custa outras $2^{k-p}$ corridas, mas só é rodada **se** a ambiguidade importar — experimentação sequencial.
+
+Convém rodar a segunda fração como um **bloco** separado (outro dia, outro lote): a diferença entre as duas metades fica confundida com uma palavra da relação definidora, não com um efeito de interesse.
+
+---
+class: compacto
+
+## A dobra calculada: o $2^{5-2}$ e seu espelho
+
+```{r foldover-calc}
+fr_orig  <- expand_grid(A = c(-1, 1), B = c(-1, 1), C = c(-1, 1)) %>% mutate(D = A * B, E = A * C)
+fr_dobra <- -fr_orig                              # dobra completa: troca o sinal de tudo
+combinado <- bind_rows(fr_orig, fr_dobra)         # 16 corridas
+g <- map_chr(grupos_alias(combinado), ~ paste(.x, collapse = " = "))
+tibble(`Grupos 1–8` = g[1:8], `Grupos 9–16` = g[9:16]) %>% tab(fs = 12)
+```
+
+Antes da dobra, $A = BD = CE$ (resolução III). Depois, a relação definidora do desenho combinado é só a palavra **par** $I = BCDE$ (as ímpares $ABD$ e $ACE$ trocaram de sinal entre as metades e se cancelaram): $A$ fica aliasado só com $ABCDE$, e $B, C, D, E$ com triplas ($B = CDE$, …). Nenhum efeito principal divide coluna com uma dupla: 16 corridas, resolução IV.
+
+---
+
+class: inverse, center, middle
+
+### Bloco 1 — Parte III: metodologia de superfície de resposta (MSR)
+
+---
+
 ## Superfície de resposta: da pergunta "o que importa" para "qual é o ótimo"
 
 $$y = \beta_0 + \sum_i \beta_i x_i + \sum_i \beta_{ii} x_i^2 + \sum_{i<j}\beta_{ij}x_ix_j + \varepsilon$$
 
 Os termos $\beta_{ii}$ (quadráticos) são o que um $2^k$ nunca estima — um desenho de 2 níveis é
-algebricamente **cego a curvatura**.
+algebricamente **cego a curvatura** (o primeiro slide do bloco).
 
 --
 
-**Ponto estacionário:** resolvendo $\partial y/\partial x_i = 0$ para todo $i$. Sua natureza
-(máximo, mínimo, sela) vem dos autovalores da matriz Hessiana das segundas derivadas — a
-metodologia de superfície de resposta como ferramenta de otimização sequencial de processos
-(Box, Hunter & Hunter, 2005).
+A metodologia de superfície de resposta (MSR; Box & Wilson, 1951) é **sequencial**:
+
+1. **Longe do ótimo**, a superfície é quase um plano: um $2^k$ (ou fração) com pontos centrais ajusta um modelo de **primeira ordem**, cujo gradiente aponta para onde subir.
+2. Sobe-se pelo **caminho de máxima subida** com corridas novas, até a resposta parar de melhorar.
+3. **Perto do ótimo**, a curvatura domina: um desenho de **segunda ordem** (o delineamento composto central) ajusta o modelo acima, e a **análise canônica** localiza e classifica o ótimo.
+
+Cada fase decide a próxima com base nos dados — e o **teste de curvatura** com pontos centrais diz quando trocar de fase (Box, Hunter & Hunter, 2005).
+
+---
+
+## Variáveis codificadas: por que trabalhar em $-1, 0, +1$
+
+Cada fator natural $\xi_i$ (temperatura em °C, tempo em h) vira $$x_i = \frac{\xi_i - c_i}{s_i}, \qquad c_i = \text{centro da região}, \quad s_i = \text{meia-amplitude}.$$
+
+- **Escala comum:** "um passo de 1" significa a mesma fração da região em todos os fatores. Sem isso, "direção de máxima subida" e "raio" dependem das unidades (°C contra horas) e não têm sentido.
+- **Ortogonalidade:** com $x_i = \pm1$ no fatorial, as colunas de $\mathbf{X}$ são ortogonais e $\mathbf{X}'\mathbf{X}$ é diagonal (primeira ordem).
+- **Leitura direta:** o intercepto é a resposta prevista **no centro**; $\beta_i$ é a mudança por meia-amplitude de $\xi_i$.
+- Volta-se às unidades naturais no fim: $\xi_i = c_i + s_i x_i$.
+
+---
+
+## Modelo de primeira ordem e o caminho de máxima subida
+
+**Modelo:** $y = \beta_0 + \sum_{i=1}^k \beta_i x_i + \varepsilon$, ou $\mathbf{y} = \mathbf{X}\boldsymbol\beta + \boldsymbol\varepsilon$ com $\mathbf{X} = [\mathbf{1}\ \ \mathbf{x}_1 \cdots \mathbf{x}_k]$; $\hat{\boldsymbol\beta} = (\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}$ e o gradiente estimado é $\mathbf{b} = (\hat\beta_1, \dots, \hat\beta_k)'$.
+
+**Por que a direção é $\mathbf{b}$ (prova curta).** Entre todos os pontos a distância $r$ do centro, qual maximiza $\hat y = \hat\beta_0 + \mathbf{b}'\mathbf{x}$? Com multiplicador de Lagrange, $\nabla_{\mathbf{x}}\left[\mathbf{b}'\mathbf{x} - \mu(\mathbf{x}'\mathbf{x} - r^2)\right] = \mathbf{b} - 2\mu\mathbf{x} = \mathbf{0}$, logo $\mathbf{x} = \mathbf{b}/(2\mu)$: **proporcional a** $\mathbf{b}$, para todo $r$. O caminho é a semirreta $\mathbf{x}(t) = t\,\mathbf{b}/\lVert\mathbf{b}\rVert$, $t \geq 0$ (para minimizar, $-\mathbf{b}$).
+
+**Passo a passo, na prática:**
+1. Escolha o fator de referência (em geral o de maior $|\hat\beta_j|$) e o passo dele, $\Delta x_j$ (ex.: 1 unidade codificada).
+2. Os demais andam $\Delta x_i = (\hat\beta_i / \hat\beta_j)\,\Delta x_j$.
+3. Converta para unidades naturais: $\Delta\xi_i = s_i\,\Delta x_i$.
+4. Rode **uma corrida nova** em cada passo, até a resposta parar de subir; centre ali o próximo desenho.
+
+---
+
+## Teste de curvatura com pontos centrais
+
+Num $2^k$ com $n_F$ pontos fatoriais e $n_C$ repetições no centro, se o verdadeiro modelo tem termos quadráticos:
+
+$$\mathrm{E}(\bar y_F) = \beta_0 + \sum_i \beta_{ii} \quad(\text{pois } x_i^2 = 1 \text{ em todo ponto fatorial}), \qquad \mathrm{E}(\bar y_C) = \beta_0 .$$
+
+Logo $\bar y_F - \bar y_C$ estima a **curvatura pura** $\sum_i \beta_{ii}$, com
+
+$$\text{SQ}_{\text{curv}} = \frac{n_F\, n_C\,(\bar y_F - \bar y_C)^2}{n_F + n_C} \ \ (1 \text{ gl}), \qquad t = \frac{\bar y_F - \bar y_C}{s_C\sqrt{1/n_F + 1/n_C}}, \ \ n_C - 1 \text{ gl},$$
+
+onde $s_C$ é o desvio-padrão das repetições do centro (**erro puro**, que não depende do modelo).
+
+- Pontos centrais **não mudam** as estimativas de $\beta_i$ (têm $x_i = 0$) e dão gl de erro sem repetir o fatorial inteiro.
+- Limitação: estima a **soma** $\sum \beta_{ii}$; curvaturas de sinais opostos podem se cancelar. Não diz **qual** fator curva — para isso, pontos axiais.
+- Curvatura não significativa → o plano basta, siga subindo. Significativa → hora da segunda ordem.
+
+---
+
+## Modelo de segunda ordem: escalar e matricial
+
+**Escalar:** $y = \beta_0 + \sum_i \beta_i x_i + \sum_i \beta_{ii}x_i^2 + \sum_{i<j}\beta_{ij}x_ix_j + \varepsilon$, com $p = (k+1)(k+2)/2$ parâmetros (6 para $k=2$, 10 para $k=3$).
+
+**Forma quadrática:** $\hat y(\mathbf{x}) = \hat\beta_0 + \mathbf{x}'\mathbf{b} + \mathbf{x}'\mathbf{B}\mathbf{x}$, com $$\mathbf{b} = \begin{pmatrix}\hat\beta_1\\ \vdots \\ \hat\beta_k\end{pmatrix}, \qquad \mathbf{B} = \begin{pmatrix}\hat\beta_{11} & \hat\beta_{12}/2 & \cdots \\ \hat\beta_{12}/2 & \hat\beta_{22} & \cdots \\ \vdots & & \ddots\end{pmatrix} \ (\text{simétrica}).$$
+
+**Regressão:** $\mathbf{y} = \mathbf{X}\boldsymbol\beta + \boldsymbol\varepsilon$, em que cada linha de $\mathbf{X}$ é $(1,\ x_1,\ x_2,\ x_1^2,\ x_2^2,\ x_1x_2)$ para $k=2$. É um **modelo linear** nos parâmetros: `lm()` com `I(x1^2)` resolve, sem pacote especial.
+
+**Exigência do desenho:** $\mathbf{X}$ precisa ter posto $p$. Com 2 níveis, a coluna $x_1^2$ é a coluna de uns (posto deficiente); com 3 níveis ou com pontos axiais, não. É daí que vem o desenho composto central.
+
+---
+
+## Delineamento composto central (CCD)
+
+O CCD (*central composite design*; Box & Wilson, 1951) **aumenta** um fatorial já rodado, em vez de começar do zero:
+
+| Tipo de ponto | Quantos | Coordenadas | Para que serve |
+|:--|:--:|:--:|:--|
+| **Fatorial** | $2^k$ (ou $2^{k-p}$, res. V) | $(\pm1, \dots, \pm1)$ | efeitos lineares e interações $\beta_{ij}$ |
+| **Axial** ("estrela") | $2k$ | $(\pm\alpha, 0, \dots, 0)$, … | separar os $\beta_{ii}$ entre si |
+| **Central** | $n_C$ (3 a 6) | $(0, \dots, 0)$ | erro puro, teste de curvatura, precisão no centro |
+
+- $N = 2^k + 2k + n_C$: com $k = 2$, $n_C = 5$: `r 4 + 4 + 5` corridas para 6 parâmetros; com $k=3$, $n_C = 6$: `r 8 + 6 + 6` corridas para 10.
+- **Rotacionalidade:** $\alpha = (n_F)^{1/4}$ ($\sqrt2 \approx$ `r fmt(sqrt(2), 3)` para $k=2$; `r fmt(8^(1/4), 3)` para $k=3$) faz a variância da predição depender **só da distância ao centro**, não da direção — desejável quando não se sabe onde está o ótimo.
+- **Face centrada** ($\alpha = 1$): só 3 níveis por fator (útil quando $\pm\alpha$ é inviável), e é um **subconjunto do $3^k$**.
+
+---
+
+## O CCD em 3 fatores: gire o cubo
+
+```{r ccd-3d, echo=FALSE}
+a3 <- 8^(1/4)
+ccd3 <- bind_rows(
+  grade_fatorial(c(-1, 1)) %>% mutate(grupo = "Fatorial (2³ = 8)"),
+  tibble(x1 = c(-a3, a3, 0, 0, 0, 0), x2 = c(0, 0, -a3, a3, 0, 0), x3 = c(0, 0, 0, 0, -a3, a3),
+         grupo = "Axial (2k = 6, α = 1,682)"),
+  tibble(x1 = 0, x2 = 0, x3 = 0, grupo = "Central (n_C repetições)"))
+ccd3$info <- ifelse(ccd3$grupo == "Central (n_C repetições)", "rodado 6 vezes", "")
+plano3d(ccd3, nomes = c("x1", "x2", "x3"), altura = 380,
+        conectar = list(c(9, 10), c(11, 12), c(13, 14)))
+```
+
+Gire: o **cubo** (fatorial) com uma **estrela** atravessando o centro (os tracejados ligam os pares axiais). Os axiais ficam **fora** do cubo, a distância $\alpha =$ `r fmt(a3, 3)` do centro, um pouco menos que os vértices ($\sqrt3 \approx$ `r fmt(sqrt(3), 3)`): o critério é a rotacionalidade, não pôr todos os pontos na mesma esfera. Cada eixo é visitado em 5 níveis: $-\alpha, -1, 0, 1, \alpha$.
+
+---
+
+## Rotacionalidade, vista: a variância da predição
+
+```{r rotac, echo=FALSE, fig.width=10, fig.height=3.9, out.width="95%"}
+var_pred <- function(alfa, nc = 5) {
+  d <- bind_rows(expand_grid(x1 = c(-1, 1), x2 = c(-1, 1)),
+                 tibble(x1 = c(-alfa, alfa, 0, 0), x2 = c(0, 0, -alfa, alfa)),
+                 tibble(x1 = rep(0, nc), x2 = 0))
+  X <- model.matrix(~ x1 + x2 + I(x1^2) + I(x2^2) + x1:x2, d); XtXi <- solve(crossprod(X))
+  g <- expand_grid(x1 = seq(-1.6, 1.6, length.out = 81), x2 = seq(-1.6, 1.6, length.out = 81))
+  Xg <- model.matrix(~ x1 + x2 + I(x1^2) + I(x2^2) + x1:x2, g)
+  g$v <- nrow(d) * rowSums((Xg %*% XtXi) * Xg)
+  list(g = g, d = d)
+}
+pl <- function(alfa, tit) {
+  r <- var_pred(alfa)
+  ggplot(r$g, aes(x1, x2, z = v)) + geom_contour_filled(breaks = c(0, 2, 3, 4, 5, 6, 8, 12, 50)) +
+    geom_point(data = r$d, aes(x1, x2), inherit.aes = FALSE, color = "white", size = 2.5) +
+    coord_equal() + labs(title = tit, fill = "N·Var(ŷ)/σ²") + tema
+}
+plot_grid(pl(sqrt(2), "CCD rotacionável (α = √2)"), pl(1, "CCD de face centrada (α = 1)"))
+```
+
+$N\,\mathrm{Var}(\hat y(\mathbf{x}))/\sigma^2 = N\,\mathbf{x}'(\mathbf{X}'\mathbf{X})^{-1}\mathbf{x}$, com $\mathbf{x}$ a linha de regressores. **Esquerda:** contornos **circulares** — a precisão só depende da distância ao centro. **Direita:** contornos "quadrados", pior nas diagonais; é o preço de ficar em 3 níveis.
+
+---
+
+## Ponto estacionário e análise canônica
+
+**Ponto estacionário.** $\nabla\hat y = \mathbf{b} + 2\mathbf{B}\mathbf{x} = \mathbf{0}$ dá $$\mathbf{x}_s = -\tfrac{1}{2}\mathbf{B}^{-1}\mathbf{b}, \qquad \hat y_s = \hat\beta_0 + \tfrac{1}{2}\mathbf{x}_s'\mathbf{b}$$ (pois $\mathbf{B}\mathbf{x}_s = -\mathbf{b}/2$ implica $\mathbf{x}_s'\mathbf{B}\mathbf{x}_s = -\tfrac12\mathbf{x}_s'\mathbf{b}$).
+
+**Forma canônica.** Com $\mathbf{B} = \mathbf{V}\boldsymbol\Lambda\mathbf{V}'$ ($\mathbf{V}$ ortogonal, autovetores nas colunas) e a rotação $\mathbf{w} = \mathbf{V}'(\mathbf{x} - \mathbf{x}_s)$: $$\hat y = \hat y_s + \sum_{i=1}^k \lambda_i w_i^2 .$$ O termo cruzado some: nos eixos $w_i$ a superfície é uma soma de parábolas independentes.
+
+**Natureza** (a Hessiana é $2\mathbf{B}$; mesmos sinais de autovalores):
+
+- todos $\lambda_i < 0$ → **máximo**; todos $\lambda_i > 0$ → **mínimo**; sinais opostos → **sela**;
+- algum $\lambda_i \approx 0$ → **crista** (*ridge*): uma faixa de combinações quase equivalentes ao longo de $w_i$;
+- $|\lambda_i|$ grande = a resposta muda depressa nessa direção; e se $\mathbf{x}_s$ cair **fora** da região experimental, não se confia nele (extrapolação).
 
 ---
 
@@ -189,102 +906,498 @@ class: inverse, center, middle
 
 ---
 
-## Energia de corte: os dados
+## Aplicação 1: e se o biodiesel tivesse sido uma meia fração?
 
-```{r energia-load}
-energia <- read_csv("../Livro/data/energia.csv", show_col_types = FALSE)
+**Contexto (dados reais, Cap. 6 do livro):** rendimento de biodiesel (%) num $2^4$ com duas repetições (32 corridas): $A$ = razão molar álcool:óleo, $B$ = catalisador, $C$ = temperatura, $D$ = agente de purificação. Sabemos, pelo experimento completo, o que é verdade.
+
+**Pergunta:** se a equipe tivesse rodado só a **meia fração** $I = ABCD$ (8 tratamentos × 2 repetições = 16 corridas), o que teria concluído? Quais conclusões estariam certas, e quais seriam artefatos do alias?
+
+```{r bio-load}
+bio <- read_csv("../Livro/data/biodiesel.csv", show_col_types = FALSE) %>%
+  rename(A = Relacion, B = Catalizador, C = Temperatura, D = Agente, y = Rendimiento)
+bio_frac <- bio %>% filter(A * B * C * D == 1)   # fração principal: 8 tratamentos, 2 repetições
+nrow(bio_frac)
 ```
 
-```{r energia-dados, echo=FALSE}
-energia %>% group_by(Velocidad, angulo) %>%
-  summarise(media = mean(energia), dp = sd(energia), n = n(), .groups = "drop") %>%
-  mutate(celula = paste0(formatC(media, format = "f", digits = 4, decimal.mark = ","),
-                         " (", formatC(dp, format = "f", digits = 4, decimal.mark = ","), ")")) %>%
-  select(Velocidad, angulo, celula) %>%
-  pivot_wider(names_from = angulo, values_from = celula, names_prefix = "Ângulo ") %>%
-  kable(format = "html", align = "cccc", col.names = c("Velocidade", "Ângulo 20°", "Ângulo 40°", "Ângulo 60°")) %>%
-  kable_styling(font_size = 16, full_width = FALSE)
-```
-
-Fatorial $3^2$ (velocidade de corte × ângulo de saída) com 4 repetições por combinação, 36 corridas. Cada célula: energia média (desvio-padrão). Três níveis por fator é o mínimo para estimar curvatura.
-
+A fração **é planejada**: os 8 tratamentos são escolhidos pela relação definidora antes de qualquer dado, e a ordem das 16 corridas é sorteada. Os aliases são conhecidos de antemão — é a diferença entre confusão planejada e acidental.
 
 ---
 
-## Quem escolheu as condições de corte?
+## Os dados da fração, antes do modelo
+
+```{r bio-frac-dados, echo=FALSE}
+bio_frac %>% group_by(A, B, C, D) %>% mutate(rep = row_number()) %>% ungroup() %>%
+  pivot_wider(names_from = rep, values_from = y, names_prefix = "Rep. ") %>%
+  mutate(`Trat.` = yates_rotulo(A, B, C, letras = c("a", "b", "c")),
+         `Trat.` = paste0(ifelse(`Trat.` == "(1)", "", `Trat.`), ifelse(D > 0, "d", "")),
+         `Trat.` = ifelse(`Trat.` == "", "(1)", `Trat.`),
+         `Média` = (`Rep. 1` + `Rep. 2`) / 2, ABC = A * B * C) %>%
+  arrange(D, C, B, A) %>%
+  dplyr::select(`Trat.`, A, B, C, D, ABC, `Rep. 1`, `Rep. 2`, `Média`) %>%
+  mutate(across(A:ABC, ~ ifelse(.x > 0, "+", "−"))) %>%
+  tab(fs = 14, align = "c") %>% column_spec(5:6, background = "#fff3c4")
+```
+
+As colunas destacadas são **idênticas**: na fração, a coluna de $D$ é a coluna de $ABC$ (é o gerador $D = ABC$). Qualquer coisa que o dado diga sobre "$D$" diz, na mesma medida, sobre "$ABC$".
+
+---
+
+## Hasse esquemático da meia fração replicada
+
+.pull-left[
+```{r hasse-frac, echo=FALSE, out.width="100%"}
+knitr::include_graphics(
+  hasse_svg(
+    tibble(termo = c("Média ≡ ABCD", "A≡BCD, B≡ACD\nC≡ABD, D≡ABC", "AB≡CD, AC≡BD\nAD≡BC", "Erro\n(repetições)"),
+           gl    = c(1, 4, 3, 8),
+           papel = c("media", "tratamento", "interacao", "erro")),
+    tibble(de   = c("Média ≡ ABCD", "A≡BCD, B≡ACD\nC≡ABD, D≡ABC", "AB≡CD, AC≡BD\nAD≡BC"),
+           para = c("A≡BCD, B≡ACD\nC≡ABD, D≡ABC", "AB≡CD, AC≡BD\nAD≡BC", "Erro\n(repetições)")),
+    arquivo = "../Livro/figuras/hasse/slide-14-frac-2-4-1.svg",
+    titulo = "2^(4-1), I = ABCD, 2 repetições (N = 16)", tamanho = c(4.4, 4.2), compacto = TRUE)
+)
+```
+]
+.pull-right[
+- **$1 + 4 + 3 + 8 = 16 = N$.** Os 8 tratamentos dão 8 gl (média + 7 contrastes); as repetições, 8 gl de erro puro.
+- Cada nó carrega **dois rótulos** por contraste: a fração não tem gl para separá-los. Até a média vem "somada" a $ABCD$.
+- Compare com o $2^4$ completo replicado: 16 gl de tratamento, cada efeito com seu próprio nó. **Metade das corridas, metade dos lugares** no diagrama.
+]
+
+---
+class: compacto
+
+## O ajuste na fração: saída completa
+
+```{r bio-frac-fit}
+m_frac <- lm(y ~ A + B + C + D + A:B + A:C + A:D, data = bio_frac)   # 7 contrastes estimáveis
+summary(m_frac)
+```
+
+O R não sabe dos aliases: chama de "`D`" o coeficiente que, na fração, é o da coluna $D = ABC$. Rótulos de saída **não** são interpretação.
+
+---
+
+## Lendo a saída da fração... e conferindo com o experimento completo
+
+```{r bio-compara, echo=FALSE}
+m_comp <- lm(y ~ A * B * C * D, data = bio)
+ef_c <- 2 * coef(m_comp)[-1]; names(ef_c) <- gsub(":", "", names(ef_c))
+ef_f <- 2 * coef(m_frac)[-1]; names(ef_f) <- gsub(":", "", names(ef_f))
+p_f  <- summary(m_frac)$coefficients[-1, 4]
+cmp <- tibble(`Rótulo do R` = names(ef_f), Alias = map_chr(names(ef_f), mult_palavra, q = "ABCD")) %>%
+  mutate(`Efeito na fração` = ef_f, `p (fração)` = p_f,
+         `Efeito (completo)` = ef_c[`Rótulo do R`], `Alias (completo)` = ef_c[Alias],
+         `Soma no completo` = `Efeito (completo)` + `Alias (completo)`)
+cmp %>% mutate(across(where(is.double), ~ fmt(.x, 2)), `p (fração)` = fmt(p_f, 3)) %>%
+  tab(fs = 13, align = "c") %>% row_spec(which(cmp$`Rótulo do R` %in% c("D", "AC")), background = "#fde6c8")
+```
+
+Efeito $= 2\hat\beta$. A coluna "Efeito na fração" é **idêntica** à "Soma no completo": não é aproximação, é álgebra ($\ell_A = A + BCD$ exatamente, porque as 16 corridas da fração estão dentro das 32 do completo).
+
+- **"$D$"** sai com efeito `r fmt(ef_f["D"])` e $p$ `r fmtp(p_f["D"])`: a fração diria "o agente de purificação importa muito". O completo mostra que $D$ sozinho vale `r fmt(ef_c["D"])`; quase tudo é a **tripla $ABC$** (`r fmt(ef_c["ABC"])`).
+- **"$AC$"** sai `r fmt(ef_f["AC"])` ($p$ `r fmtp(p_f["AC"])`): parece nada, mas é $AC$ (`r fmt(ef_c["AC"])`) **mais** $BD$ (`r fmt(ef_c["BD"])`) — dois efeitos reais que se **cancelam**.
+
+---
+
+## O que a meia fração permite e não permite afirmar
+
+- **Certo:** "$C$" (temperatura) sai com efeito `r fmt(ef_f["C"])`, e no completo $C$ = `r fmt(ef_c["C"])` com $ABD$ = `r fmt(ef_c["ABD"])`: a direção está certa, o tamanho está **inflado** pela tripla.
+- **Errado por alias:** atribuir ao agente de purificação ($D$) o que é uma interação tripla. A resolução IV protege os principais **das duplas**, não das **triplas** — e aqui a tripla $ABC$ é o maior efeito do processo, violando a hierarquia dos efeitos.
+- **Errado por cancelamento:** concluir "razão × temperatura não interagem". Ausência de efeito no contraste $AC + BD$ não é ausência de $AC$.
+- **Causal, mas sobre somas:** a aleatorização garante que cada contraste estima **sem viés** a soma do seu grupo de alias (efeito causal médio da combinação de colunas). O que falta não é aleatorização — é **identificação** dos termos individuais.
+
+**Lição:** um fracionado é uma aposta explícita ("as triplas são desprezíveis"). Quando a aposta parece duvidosa (um "efeito principal" enorme e sem explicação física), a resposta é a **dobra**.
+
+---
+
+## A dobra na prática: rodar a outra metade
+
+```{r bio-dobra}
+bio_alt <- bio %>% filter(A * B * C * D == -1)            # fração alternativa: I = -ABCD
+m_alt <- lm(y ~ A + B + C + D + A:B + A:C + A:D, data = bio_alt)
+l  <- 2 * coef(m_frac)[c("D", "A:C")]; l2 <- 2 * coef(m_alt)[c("D", "A:C")]
+rbind(`fração principal (soma)`    = l,  `fração alternativa (diferença)` = l2,
+      `(l + l')/2 -> D e AC`         = (l + l2) / 2, `(l - l')/2 -> ABC e BD` = (l - l2) / 2)
+```
+
+Com as duas metades: $(\ell_D + \ell_D')/2 =$ `r fmt((l[1] + l2[1])/2)` é o efeito de $D$ e $(\ell_D - \ell_D')/2 =$ `r fmt((l[1] - l2[1])/2)` o de $ABC$, os mesmos valores do $2^4$ completo. Juntar as duas metades **é** o fatorial completo; rodá-las em dois blocos confunde só $ABCD$ com o bloco — a confusão da aula passada.
+
+---
+
+## Aplicação 2 (simulada): secagem de fruta, do primeiro fatorial ao ótimo
+
+**Contexto:** uma planta de desidratação quer a temperatura (°C) e o tempo (h) que **maximizam a retenção de vitamina C** (%). Opera hoje em torno de 45 °C e 3,5 h, e suspeita que está longe do ótimo.
+
+**Pergunta causal:** se as mesmas fatias fossem secas em outra combinação $(\xi_1, \xi_2)$, quanto mudaria a retenção? A superfície $\eta(\xi_1,\xi_2) = \mathrm{E}[Y(\xi_1,\xi_2)]$ é a **média dos resultados potenciais** em cada condição; corridas em ordem sorteada a estimam sem viés.
+
+```{r vitc-verdade, echo=FALSE}
+# Superfície VERDADEIRA (desconhecida pela equipe): um "morro" que, longe do topo, é quase um plano
+eta_vitc <- function(Temp, h) {
+  x1 <- (Temp - 45) / 5; x2 <- (h - 3.5) / 0.5
+  38 + 50 * exp(-((x1 - 4.4)^2 + (x2 - 5.4)^2 - 0.3 * (x1 - 4.4) * (x2 - 5.4)) / (2 * 3.2^2))
+}
+otimo_verdadeiro <- optim(c(65, 6), function(p) -eta_vitc(p[1], p[2]))$par
+```
+
+**Primeiro experimento:** $2^2$ em $\xi_1 \in \{40, 50\}$ °C e $\xi_2 \in \{3, 4\}$ h, com **5 pontos centrais** (45 °C; 3,5 h), em ordem aleatória. Codificação: $x_1 = (\xi_1 - 45)/5$, $x_2 = (\xi_2 - 3{,}5)/0{,}5$.
+
+Como os dados são simulados, conhecemos a verdade — o ótimo verdadeiro está em `r fmt(otimo_verdadeiro[1], 1)` °C e `r fmt(otimo_verdadeiro[2], 2)` h — e poderemos conferir aonde o método nos leva.
+
+---
+
+## Fase 1: os dados do $2^2$ com pontos centrais
+
+.pull-left[
+```{r vitc-fase1}
+set.seed(1414); sigma <- 0.8
+fase1 <- bind_rows(
+  expand_grid(x2 = c(-1, 1), x1 = c(-1, 1)) %>%
+    mutate(tipo = "Fatorial"),
+  tibble(x1 = 0, x2 = 0, tipo = rep("Central", 5))) %>%
+  mutate(Temp = 45 + 5 * x1, h = 3.5 + 0.5 * x2,
+         y = eta_vitc(Temp, h) + rnorm(n(), 0, sigma))
+```
+]
+.pull-right[
+```{r vitc-fase1-tab, echo=FALSE}
+fase1 %>% transmute(Tipo = tipo, x1, x2, `Temp. (°C)` = Temp, `Tempo (h)` = fmt(h, 1), `Retenção (%)` = fmt(y, 2)) %>%
+  tab(fs = 14, align = "c")
+```
+]
+
+Os quatro cantos variam de `r fmt(min(fase1$y[1:4]), 1)`% a `r fmt(max(fase1$y[1:4]), 1)`%; os cinco centrais, entre `r fmt(min(fase1$y[5:9]), 1)`% e `r fmt(max(fase1$y[5:9]), 1)`% — essa dispersão no centro é o **erro puro**.
+
+---
+class: compacto
+
+## Fase 1: ajuste de primeira ordem
+
+```{r vitc-m1}
+m1 <- lm(y ~ x1 + x2, data = fase1)
+summary(m1)
+```
+
+```{r vitc-m1-num, include=FALSE}
+b1 <- coef(m1); s1 <- summary(m1)$coefficients
+```
+
+- $\hat\beta_1 =$ `r fmt(b1["x1"])` e $\hat\beta_2 =$ `r fmt(b1["x2"])`: por meia-amplitude, o **tempo** (0,5 h) rende mais que a temperatura (5 °C). Ambos com $p$ `r fmtp(max(s1[2:3, 4]))` ou menor.
+- O intercepto `r fmt(b1[1])` é a retenção prevista no centro atual. O modelo explica $R^2 =$ `r fmt(summary(m1)$r.squared, 3)` da variação.
+- Gradiente estimado $\mathbf{b} = ($ `r fmt(b1["x1"])` ; `r fmt(b1["x2"])` $)'$: a direção de subida em unidades codificadas.
+
+---
+
+## Fase 1: o plano basta? Teste de curvatura
+
+```{r vitc-curv}
+yF <- mean(fase1$y[fase1$tipo == "Fatorial"]); yC <- mean(fase1$y[fase1$tipo == "Central"])
+sC <- sd(fase1$y[fase1$tipo == "Central"]); nF <- 4; nC <- 5
+SQ_curv <- nF * nC * (yF - yC)^2 / (nF + nC)
+t_curv  <- (yF - yC) / (sC * sqrt(1 / nF + 1 / nC))
+c(yF = yF, yC = yC, diferenca = yF - yC, SQ_curv = SQ_curv, t = t_curv,
+  p = 2 * pt(-abs(t_curv), df = nC - 1))
+```
+
+- $\bar y_F - \bar y_C =$ `r fmt(yF - yC, 3)`, estimativa de $\beta_{11} + \beta_{22}$; erro puro $s_C =$ `r fmt(sC, 3)` com `r nC - 1` gl.
+- $t =$ `r fmt(t_curv, 2)`, $p$ `r fmtp(2 * pt(-abs(t_curv), df = nC - 1))`: **nenhuma evidência de curvatura**. Nesta região pequena e longe do topo, o plano descreve bem a superfície: é hora de **subir**, não de modelar curvatura.
+- (Não provar curvatura não prova que ela não existe; prova que, **nesta escala**, ela é pequena perto do gradiente — que é o que importa para escolher a direção.)
+
+---
+
+## Fase 2: o caminho de máxima subida, passo a passo
+
+```{r vitc-caminho}
+passo_x2 <- 1                                     # referência: o fator de maior |beta| anda 1 unidade
+delta <- c(x1 = unname(b1["x1"] / b1["x2"]) * passo_x2, x2 = passo_x2)
+caminho <- tibble(passo = 0:9) %>%
+  mutate(x1 = passo * delta["x1"], x2 = passo * delta["x2"],
+         Temp = 45 + 5 * x1, h = 3.5 + 0.5 * x2,
+         y = eta_vitc(Temp, h) + rnorm(n(), 0, sigma))   # cada passo é uma CORRIDA NOVA
+k_max <- caminho$passo[which.max(caminho$y)]
+```
+
+```{r vitc-caminho-tab, echo=FALSE}
+caminho %>% transmute(Passo = passo, x1 = fmt(x1, 2), x2 = fmt(x2, 0), `Temp. (°C)` = fmt(Temp, 1),
+                      `Tempo (h)` = fmt(h, 1), `Retenção observada (%)` = fmt(y, 1)) %>%
+  transpor(prefixo = "") %>% dplyr::select(-1) %>%
+  mutate(` ` = c("Passo", "x1", "x2", "Temp. (°C)", "Tempo (h)", "Retenção (%)"), .before = 1) %>%
+  slice(-1) %>% tab(fs = 12.5, align = "c", col.names = c("Passo", 0:9))
+```
+
+Cada passo: $\Delta x_2 = 1$ (0,5 h) e $\Delta x_1 = \hat\beta_1/\hat\beta_2 =$ `r fmt(delta["x1"], 3)` (`r fmt(5 * delta["x1"], 2)` °C). A retenção sobe até o passo **`r k_max`** (`r fmt(max(caminho$y), 1)`%) e depois cai: passamos perto do topo.
+
+---
+
+## O caminho, visto
+
+```{r vitc-caminho-graf, echo=FALSE, fig.width=10, fig.height=3.9, out.width="100%"}
+gv <- expand_grid(Temp = seq(35, 80, length.out = 120), h = seq(2.5, 8.5, length.out = 120)) %>%
+  mutate(eta = eta_vitc(Temp, h))
+pa <- ggplot(gv, aes(Temp, h)) +
+  geom_contour(aes(z = eta), color = "grey75", bins = 14) +
+  geom_point(data = fase1, size = 2.5, color = "#c46a00") +
+  geom_path(data = caminho, color = "#1f6fb2", linewidth = 1) +
+  geom_point(data = caminho, aes(color = y), size = 3) +
+  annotate("point", x = otimo_verdadeiro[1], y = otimo_verdadeiro[2], shape = 4, size = 4, stroke = 1.5) +
+  scale_color_viridis_c(name = "Retenção (%)") +
+  labs(x = "Temperatura (°C)", y = "Tempo (h)", subtitle = "Cinza: superfície verdadeira (desconhecida); X: ótimo verdadeiro") + tema
+pb <- ggplot(caminho, aes(passo, y)) + geom_line(color = "grey40") +
+  geom_point(aes(color = y), size = 3) + scale_color_viridis_c(guide = "none") +
+  geom_vline(xintercept = k_max, linetype = "dashed") +
+  scale_x_continuous(breaks = 0:9) + labs(x = "Passo", y = "Retenção observada (%)") + tema
+plot_grid(pa, pb, rel_widths = c(1.25, 1))
+```
+
+**Esquerda:** o fatorial inicial (laranja) num canto onde as curvas de nível são quase retas paralelas — por isso o plano bastou. O caminho atravessa as curvas de nível quase perpendicularmente e passa perto do X. **Direita:** a resposta por passo; a queda depois do passo `r k_max` é o sinal para parar. Note que a direção, estimada **longe** do topo, não aponta exatamente para ele: a próxima fase corrige isso.
+
+---
+
+## Fase 3: um CCD centrado onde o caminho parou
+
+```{r vitc-ccd}
+T0 <- round(caminho$Temp[k_max + 1]); h0 <- caminho$h[k_max + 1]   # novo centro
+alfa <- sqrt(2)                                                     # rotacionável para k = 2
+ccd <- bind_rows(
+  expand_grid(u2 = c(-1, 1), u1 = c(-1, 1)) %>% mutate(tipo = "Fatorial"),
+  tibble(u1 = c(-alfa, alfa, 0, 0), u2 = c(0, 0, -alfa, alfa), tipo = "Axial"),
+  tibble(u1 = 0, u2 = 0, tipo = rep("Central", 5))) %>%
+  mutate(Temp = T0 + 5 * u1, h = h0 + 0.5 * u2,
+         y = eta_vitc(Temp, h) + rnorm(n(), 0, sigma))
+```
+
+```{r vitc-ccd-tab, echo=FALSE}
+ccd %>% transmute(Tipo = tipo, u1 = fmt(u1, 3), u2 = fmt(u2, 3), `Temp. (°C)` = fmt(Temp, 1),
+                  `Tempo (h)` = fmt(h, 2), `Retenção (%)` = fmt(y, 1)) %>%
+  transpor() %>% tab(fs = 11, align = "c", col.names = c("Corrida", seq_len(nrow(ccd))))
+```
+
+Centro novo: `r T0` °C e `r fmt(h0, 1)` h; codificação $u_1 = (\xi_1 - `r T0`)/5$, $u_2 = (\xi_2 - `r sub(",", "{,}", fmt(h0, 1), fixed = TRUE)`)/0{,}5$. São `r nrow(ccd)` corridas: 4 fatoriais, 4 axiais a $\alpha = \sqrt2$ e 5 centrais.
+
+---
+class: compacto
+
+## Fase 3: ajuste de segunda ordem com `lm`
+
+```{r vitc-m2}
+m2 <- lm(y ~ u1 + u2 + I(u1^2) + I(u2^2) + u1:u2, data = ccd)
+summary(m2)
+```
+
+```{r vitc-m2-num, include=FALSE}
+c2 <- coef(m2); p2 <- summary(m2)$coefficients[, 4]
+```
+
+Os dois termos quadráticos são **negativos** (`r fmt(c2["I(u1^2)"])` e `r fmt(c2["I(u2^2)"])`, $p$ `r fmtp(p2["I(u1^2)"])` e $p$ `r fmtp(p2["I(u2^2)"])`): a superfície **curva para baixo** nas duas direções — candidato a máximo. A interação ($p$ `r fmtp(p2["u1:u2"])`) é pequena.
+
+---
+
+## Fase 3: falta de ajuste com o erro puro dos pontos centrais
+
+```{r vitc-lof}
+m_cel <- lm(y ~ factor(paste(round(u1, 3), round(u2, 3))), data = ccd)  # uma média por ponto distinto
+anova(m2, m_cel)
+```
+
+- O modelo de "médias por ponto" tem um parâmetro por ponto distinto do desenho (9); seu resíduo é só o **erro puro** dos 5 centrais (4 gl).
+- A diferença (3 gl) é a **falta de ajuste** do modelo quadrático: $p$ `r fmtp(anova(m2, m_cel)$"Pr(>F)"[2])`. `r ifelse(anova(m2, m_cel)$"Pr(>F)"[2] < 0.05, "Há evidência de que a quadrática não descreve toda a forma — esperado, pois a superfície verdadeira não é um polinômio; mesmo assim ela aproxima bem o topo.", "Não há evidência de que a quadrática seja inadequada nesta região — mesmo a superfície verdadeira não sendo um polinômio, localmente a aproximação basta.")`
+- Esse é o papel dos pontos centrais: sem repetições, não haveria como separar "erro" de "modelo errado".
+
+---
+
+## Fase 3: análise canônica — onde está o topo?
+
+```{r vitc-canonica}
+b_v <- c2[c("u1", "u2")]
+B_v <- matrix(c(c2["I(u1^2)"], c2["u1:u2"] / 2, c2["u1:u2"] / 2, c2["I(u2^2)"]), 2)
+xs_v <- -0.5 * solve(B_v, b_v)                       # ponto estacionário (codificado)
+ys_v <- c2[1] + 0.5 * sum(xs_v * b_v)                # resposta prevista nele
+eig_v <- eigen(B_v)
+list(x_s = xs_v, natural = c(Temp = T0 + 5 * xs_v[1], h = h0 + 0.5 * xs_v[2]),
+     y_s = unname(ys_v), lambda = eig_v$values)
+```
+
+- Autovalores `r fmt(eig_v$values[1], 3)` e `r fmt(eig_v$values[2], 3)`: **ambos negativos → máximo**.
+- Ponto estacionário: `r fmt(T0 + 5 * xs_v[1], 1)` °C e `r fmt(h0 + 0.5 * xs_v[2], 2)` h, com retenção prevista `r fmt(ys_v, 1)`%. Está **dentro** da região do CCD ($\lVert\mathbf{x}_s\rVert =$ `r fmt(sqrt(sum(xs_v^2)), 2)` $< \alpha$): pode-se confiar.
+- O verdadeiro (só sabemos porque simulamos): `r fmt(otimo_verdadeiro[1], 1)` °C e `r fmt(otimo_verdadeiro[2], 2)` h. Três experimentos pequenos, `r nrow(fase1) + nrow(caminho) - 1 + nrow(ccd)` corridas no total, levaram de 45% para perto do topo.
+
+---
+
+## A superfície ajustada do CCD: gire
+
+```{r vitc-3d, echo=FALSE}
+f_v <- function(a, b) predict(m2, newdata = data.frame(u1 = a, u2 = b))
+superficie3d(f_v, faixa = c(-1.5, 1.5), nomes = c("u1 (temperatura)", "u2 (tempo)", "Retenção prevista"),
+             pontos = bind_rows(ccd %>% transmute(x1 = u1, x2 = u2, y, grupo = paste("Corridas:", tipo)),
+                                tibble(x1 = xs_v[1], x2 = xs_v[2], y = ys_v, grupo = "Ponto estacionário (máximo)")),
+             altura = 430)
+```
+
+Gire para ver de lado: uma **cúpula** — cai em toda direção a partir do ponto estacionário (λ's negativos). Compare, adiante, com a **sela** da energia de corte.
+
+---
+
+## Aplicação 3: energia de corte — quem escolheu as condições?
 
 **O pesquisador:** três velocidades × três ângulos, cada combinação 4 vezes. As duas variáveis variam **independentemente**, e por isso a curvatura em cada direção pode ser estimada.
 
 **A versão não controlada:** registros da oficina, em que o operador usa ângulo maior quando aumenta a velocidade (para não queimar a ferramenta). Os pontos cairiam sobre uma faixa estreita, velocidade e ângulo estariam fortemente correlacionados e o ponto de sela, que o desenho revela, ficaria invisível.
 
----
+**Objetivo agora:** a energia é **custo** — queremos a combinação que a **minimiza**. Já vimos (Bloco 1) os dados, o gráfico exploratório e a ANOVA decomposta: ângulo linear e quadrático importam, velocidade quase nada. Agora o modelo de **segunda ordem** contínuo, que permite interpolar entre os níveis e localizar o ótimo.
 
-## Energia de corte: a superfície de segunda ordem
+---
+class: compacto
+
+## Codificação e a matriz do modelo
+
+```{r energia-cod}
+c_v <- mean(range(energia$Velocidad)); s_v <- diff(range(energia$Velocidad)) / 2   # 3,4 e 1,1
+c_a <- mean(range(energia$angulo));    s_a <- diff(range(energia$angulo)) / 2      # 40 e 20
+energia <- energia %>% mutate(z1 = (Velocidad - c_v) / s_v, z2 = (angulo - c_a) / s_a)
+modelo_rsm_cod <- lm(energia ~ z1 + z2 + I(z1^2) + I(z2^2) + z1:z2, data = energia)
+X <- model.matrix(modelo_rsm_cod)
+unique(X)                                       # as 9 linhas distintas de X (o desenho 3^2)
+```
+
+$\mathbf{X}$ tem 36 linhas (cada linha distinta acima aparece 4 vezes) e $p = 6$ colunas: $(1, z_1, z_2, z_1^2, z_2^2, z_1z_2)$. As colunas $z_1^2$ e $z_2^2$ **não** são constantes porque há o nível 0 — é o terceiro nível que dá posto 6 à matriz.
+
+---
+class: compacto
+
+## Primeira ordem, segunda ordem, modelo de médias: qual basta?
+
+```{r energia-lof}
+m_1a  <- lm(energia ~ z1 + z2, data = energia)
+m_cel_e <- lm(energia ~ factor(i) * factor(j), data = energia)    # 9 médias: só erro puro sobra
+anova(m_1a, modelo_rsm_cod, m_cel_e)
+```
+
+```{r energia-lof-num, include=FALSE}
+av <- anova(m_1a, modelo_rsm_cod, m_cel_e)
+```
+
+- **1ª → 2ª ordem:** $F =$ `r fmt(av$F[2], 2)`, $p$ `r fmtp(av$"Pr(>F)"[2])`. Os termos quadráticos e de interação melhoram o ajuste: o plano **não** basta.
+- **2ª ordem → médias** (falta de ajuste, 3 gl): $p$ `r fmtp(av$"Pr(>F)"[3])`. A quadrática não deixa estrutura sistemática para trás. Esses 3 gl são exatamente $V_LA_Q + V_QA_L + V_QA_Q$ da decomposição do Bloco 1: SQ `r fmt(av$"Sum of Sq"[3]*1e4, 3)` contra `r fmt(sum(sq[c("VL:AQ", "VQ:AL", "VQ:AQ")])*1e4, 3)` $\times 10^{-4}$ lá.
+
+---
+class: compacto
+
+## O modelo de segunda ordem: saída completa
 
 ```{r energia-fit}
-modelo_rsm <- lm(energia ~ Velocidad + angulo + I(Velocidad^2) + I(angulo^2) +
-                    Velocidad:angulo, data = energia)
-round(summary(modelo_rsm)$coefficients[, c("Estimate", "Pr(>|t|)")], 4)
+summary(modelo_rsm_cod)
 ```
 
-O termo $\hat\beta_{\text{ângulo}^2}$ é altamente significativo — evidência real de curvatura.
-
----
-
-## A superfície ajustada em 3D
-
-```{r superficie-3d, echo=FALSE, fig.width=7, fig.height=6}
-grade <- expand_grid(
-  Velocidad = seq(min(energia$Velocidad), max(energia$Velocidad), length.out = 40),
-  angulo    = seq(min(energia$angulo), max(energia$angulo), length.out = 40)
-)
-grade$pred <- predict(modelo_rsm, newdata = grade)
-Z <- matrix(grade$pred, nrow = 40, ncol = 40)
-
-persp(x = seq(min(energia$Velocidad), max(energia$Velocidad), length.out = 40),
-      y = seq(min(energia$angulo), max(energia$angulo), length.out = 40),
-      z = Z, theta = -35, phi = 20, expand = 0.6, col = "#cfe8ef",
-      xlab = "Velocidade", ylab = "Ângulo", zlab = "Energia predita",
-      ticktype = "detailed", main = "Superfície de resposta: energia de corte")
+```{r energia-fit-num, include=FALSE}
+cf <- coef(modelo_rsm_cod); pf <- summary(modelo_rsm_cod)$coefficients[, 4]
 ```
 
 ---
 
-## Curvas de nível e o ponto estacionário
+## Lendo cada coeficiente (unidades codificadas)
 
-```{r contorno-otimo, echo=FALSE, fig.width=7, fig.height=5.5}
-b <- coef(modelo_rsm)
-A_hess <- matrix(c(2*b["I(Velocidad^2)"], b["Velocidad:angulo"],
-                    b["Velocidad:angulo"], 2*b["I(angulo^2)"]), 2, 2)
-rhs <- c(-b["Velocidad"], -b["angulo"])
-estacionario <- solve(A_hess, rhs)
+- **Intercepto** `r fmt(cf[1], 4)`: energia prevista no centro (3,4 m/s; 40°).
+- **$z_2$ (ângulo)** `r fmt(cf["z2"], 4)`, $p$ `r fmtp(pf["z2"])`: subir o ângulo de 40° para 60° (uma meia-amplitude) **reduz** a energia em cerca de `r fmt(abs(cf["z2"]), 4)` — o efeito dominante.
+- **$z_2^2$** `r fmt(cf["I(z2^2)"], 4)`, $p$ `r fmtp(pf["I(z2^2)"])`: curvatura **positiva** no ângulo — a queda desacelera e a curva tende a um mínimo.
+- **$z_1$ e $z_1^2$ (velocidade)**: `r fmt(cf["z1"], 4)` ($p$ `r fmtp(pf["z1"])`) e `r fmt(cf["I(z1^2)"], 4)` ($p$ `r fmtp(pf["I(z1^2)"])`): pequenos; a curvatura na velocidade, se existir, é **negativa**.
+- **$z_1z_2$** `r fmt(cf["z1:z2"], 4)` ($p$ `r fmtp(pf["z1:z2"])`): pouca interação.
+- $R^2 =$ `r fmt(summary(modelo_rsm_cod)$r.squared, 3)` e $R^2$ ajustado `r fmt(summary(modelo_rsm_cod)$adj.r.squared, 3)`; desvio-padrão residual `r fmt(summary(modelo_rsm_cod)$sigma, 4)`.
+
+Curvatura de sinais **opostos** nas duas direções ($z_1^2 < 0$, $z_2^2 > 0$) já anuncia o que a análise canônica vai confirmar: uma **sela**.
+
+---
+
+## Diagnóstico dos resíduos
+
+```{r energia-resid, echo=FALSE, fig.width=10, fig.height=3.6, out.width="100%"}
+dr <- tibble(ajustado = fitted(modelo_rsm_cod), resid = rstandard(modelo_rsm_cod), angulo = factor(energia$angulo))
+r1 <- ggplot(dr, aes(ajustado, resid, color = angulo)) + geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(size = 2.3) + scale_color_brewer(palette = "Dark2") +
+  labs(x = "Valor ajustado", y = "Resíduo padronizado", color = "Ângulo (°)") + tema + theme(legend.position = "top")
+r2 <- ggplot(dr, aes(sample = resid)) + stat_qq(size = 2) + stat_qq_line() +
+  labs(x = "Quantil teórico normal", y = "Resíduo padronizado") + tema
+plot_grid(r1, r2)
+```
+
+```{r energia-resid-num, include=FALSE}
+vars_ang <- tapply(residuals(modelo_rsm_cod), energia$angulo, var)
+```
+
+- **Esquerda:** a dispersão cresce com o valor ajustado — os resíduos do ângulo 20° (energias maiores) variam mais: variância `r fmt(vars_ang["20"]*1e4, 2)` contra `r fmt(vars_ang["60"]*1e4, 2)` $\times10^{-4}$ em 60°. Heterocedasticidade moderada: os testes $t$ ficam aproximados; um log da energia seria a correção natural (Cap. 3).
+- **Direita:** caudas próximas da normal. Nada que mude a forma da superfície, mas os $p$-valores devem ser lidos com essa ressalva.
+
+---
+class: compacto
+
+## Análise canônica da energia de corte
+
+```{r energia-canonica}
+b_e <- cf[c("z1", "z2")]
+B_e <- matrix(c(cf["I(z1^2)"], cf["z1:z2"] / 2, cf["z1:z2"] / 2, cf["I(z2^2)"]), 2)
+xs_e <- -0.5 * solve(B_e, b_e)
+ys_e <- cf[1] + 0.5 * sum(xs_e * b_e)
+eig_e <- eigen(B_e)
+list(x_s = xs_e, natural = c(V = c_v + s_v * xs_e[1], angulo = c_a + s_a * xs_e[2]),
+     y_s = unname(ys_e), lambda = eig_e$values, V = eig_e$vectors)
+```
+
+- $\lambda_1 =$ `r fmt(eig_e$values[1], 4)` $> 0$ e $\lambda_2 =$ `r fmt(eig_e$values[2], 4)` $< 0$: **sela**. O ponto estacionário ($V \approx$ `r fmt(c_v + s_v * xs_e[1], 2)` m/s, ângulo $\approx$ `r fmt(c_a + s_a * xs_e[2], 1)`°) não é mínimo nem máximo.
+- O 1º autovetor é quase o eixo do **ângulo** (energia **sobe** ao se afastar de $\mathbf{x}_s$ nessa direção); o 2º, quase o da **velocidade** (energia **desce**). $|\lambda_1/\lambda_2| \approx$ `r fmt(abs(eig_e$values[1]/eig_e$values[2]), 1)`: a curvatura no ângulo domina.
+
+---
+
+## Curvas de nível, ponto estacionário e direção de descida
+
+```{r contorno-otimo, echo=FALSE, fig.width=9, fig.height=4.4, out.width="84%"}
+grade <- expand_grid(Velocidad = seq(min(energia$Velocidad), max(energia$Velocidad), length.out = 60),
+                     angulo    = seq(min(energia$angulo), max(energia$angulo), length.out = 60)) %>%
+  mutate(z1 = (Velocidad - c_v) / s_v, z2 = (angulo - c_a) / s_a)
+grade$pred <- predict(modelo_rsm_cod, newdata = grade)
 minimo_grade <- grade[which.min(grade$pred), ]
-
+dir_desc <- -b_e / sqrt(sum(b_e^2)) * 0.9          # direção de máxima DESCIDA, a partir do centro
 ggplot(grade, aes(Velocidad, angulo, z = pred)) +
-  geom_contour_filled(alpha = 0.85) +
-  geom_point(data = energia, color = "white", size = 1.3, inherit.aes = FALSE,
-             aes(Velocidad, angulo)) +
-  geom_point(aes(x = estacionario[1], y = estacionario[2]), color = "red", size = 4,
-             shape = 4, stroke = 1.5, inherit.aes = FALSE) +
-  geom_point(data = minimo_grade, aes(Velocidad, angulo), color = "blue", size = 4,
-             shape = 1, stroke = 1.5, inherit.aes = FALSE) +
-  labs(x = "Velocidade", y = "Ângulo", fill = "Energia\npredita",
-       title = "X vermelho = ponto estacionário | círculo azul = mínimo na região") +
+  geom_contour_filled(alpha = 0.85, bins = 10) +
+  geom_point(data = energia, color = "white", size = 1.3, inherit.aes = FALSE, aes(Velocidad, angulo)) +
+  annotate("segment", x = c_v, y = c_a, xend = c_v + s_v * dir_desc[1], yend = c_a + s_a * dir_desc[2],
+           arrow = arrow(length = unit(0.25, "cm")), linewidth = 1.2, color = "white") +
+  annotate("point", x = c_v + s_v * xs_e[1], y = c_a + s_a * xs_e[2], color = "red", size = 4, shape = 4, stroke = 1.8) +
+  annotate("point", x = minimo_grade$Velocidad, y = minimo_grade$angulo, color = "blue", size = 4, shape = 1, stroke = 1.8) +
+  labs(x = "Velocidade (m/s)", y = "Ângulo (°)", fill = "Energia\nprevista",
+       title = "X vermelho = ponto estacionário (sela) | círculo azul = mínimo na região | seta = máxima descida") +
   theme_minimal(base_size = 12)
 ```
+
+A seta parte do centro na direção $-\mathbf{b}$ (codificada): quase só **aumentar o ângulo**. As curvas de nível se abrem em "X" em torno do ponto vermelho — a assinatura da sela.
+
+---
+
+## A superfície da energia de corte: gire
+
+```{r energia-3d, echo=FALSE}
+f_e <- function(a, b) predict(modelo_rsm_cod, newdata = data.frame(z1 = a, z2 = b))
+superficie3d(f_e, faixa = c(-1, 1), nomes = c("z1 (velocidade)", "z2 (ângulo)", "Energia prevista"),
+             pontos = bind_rows(energia %>% transmute(x1 = z1, x2 = z2, y = energia, grupo = "Corridas (4 por célula)"),
+                                tibble(x1 = xs_e[1], x2 = xs_e[2], y = ys_e, grupo = "Ponto estacionário (sela)")),
+             altura = 400)
+```
+
+Gire olhando ao longo de $z_2$ (ângulo): a superfície é um **vale** (sobe dos dois lados, λ₁ > 0). Olhando ao longo de $z_1$ (velocidade): um **morro** suave (λ₂ < 0). O ponto laranja está no "selim". As repetições espalhadas em torno da superfície mostram o erro.
 
 ---
 
 ## Interpretando: um ponto de sela, não um mínimo
 
 ```{r classifica-estacionario}
-eigen(A_hess / 2)$values   # sinais opostos => ponto de sela
+eigen(B_e)$values   # sinais opostos => ponto de sela
+minimo_grade %>% dplyr::select(Velocidad, angulo, pred)
 ```
 
-O ponto estacionário ($V\approx3{,}28$, ângulo $\approx56{,}4°$) é uma **sela**: a superfície sobe
-em uma direção e desce em outra. O mínimo de energia **na região estudada** fica no canto
-($V=4{,}5$, ângulo $\approx59{,}0°$, energia $\approx0{,}027$) — a busca pelo ótimo prático deve
+O ponto estacionário ($V\approx$ `r fmt(c_v + s_v * xs_e[1], 2)`, ângulo $\approx$ `r fmt(c_a + s_a * xs_e[2], 1)`°) é uma **sela**: a superfície sobe
+em uma direção e desce em outra. O mínimo de energia **na região estudada** fica na borda
+($V=$ `r fmt(minimo_grade$Velocidad, 1)`, ângulo $\approx$ `r fmt(minimo_grade$angulo, 1)`°, energia $\approx$ `r fmt(minimo_grade$pred, 3)`) — a busca pelo ótimo prático deve
 seguir para a **fronteira** da região experimental, não parar no ponto estacionário interior.
+
+**Próximo experimento sugerido:** um novo desenho centrado em ângulo maior (a seta), aceitando que fora de 20°–60° o modelo atual é extrapolação — a mesma lógica sequencial da secagem de fruta.
 
 ---
 
@@ -324,6 +1437,27 @@ cnc7$est %>% group_by(regime) %>% summarise(erro_mediano = median(estimativa), e
 
 ---
 
+## O mesmo argumento em resultados potenciais
+
+- Para cada lote $u$ e cada condição contínua $\mathbf{x}$ (temperatura, tempo), existe um resultado potencial $Y_u(\mathbf{x})$. A **superfície de resposta** é $\eta(\mathbf{x}) = \mathrm{E}[Y_u(\mathbf{x})]$: a média, sobre os lotes, do que **aconteceria** se todos fossem processados em $\mathbf{x}$.
+- **No experimento**, o pesquisador fixa $\mathbf{x}$ e sorteia qual lote vai para qual corrida: $\mathbf{x}$ é independente de qualquer característica do lote, e $\mathrm{E}[Y \mid \mathbf{x}] = \eta(\mathbf{x})$. O gradiente estimado é **causal**: "se eu mudar $\mathbf{x}$ nessa direção, a retenção sobe".
+- **Nos registros**, o operador escolhe $\mathbf{x}$ olhando o lote (fruta mais úmida → mais tempo). Então $\mathrm{E}[Y \mid \mathbf{x}] \neq \eta(\mathbf{x})$: a regressão mistura o efeito de $\mathbf{x}$ com o de "que lotes recebem esse $\mathbf{x}$". Além do VIF, há **viés**.
+- **Fracionado × histórico:** os dois deixam efeitos misturados. Mas no fracionado a mistura é **conhecida antes dos dados** ($D = ABC$, por construção) e pode ser desfeita com uma dobra; no histórico, os pesos de alias dependem dos hábitos dos operadores e ninguém os escolheu (a matriz de aliases da aula 13).
+
+---
+
+## Três conclusões desta aula, e seus limites
+
+| Exemplo | O que se pode afirmar | O que **não** se pode |
+|:--|:--|:--|
+| **Biodiesel, meia fração** | a soma "$D + ABC$" tem efeito causal grande | que o agente de purificação ($D$) sozinho importa |
+| **Secagem (CCD)** | há um máximo perto de `r fmt(T0 + 5 * xs_v[1], 0)` °C e `r fmt(h0 + 0.5 * xs_v[2], 1)` h, dentro da região | que a superfície tem a forma quadrática longe dali |
+| **Energia de corte** | o ângulo reduz a energia com curvatura; o ponto estacionário é sela | que ângulo de 70° reduziria ainda mais (extrapolação) |
+
+Em todos, a aleatorização garante que o que foi estimado é causal **para as condições rodadas**. O delineamento decide **o que** é estimável; a extrapolação e os aliases são escolhas ou limites do desenho, não da análise.
+
+---
+
 ## Perguntas para a turma
 
 1. Por que um fatorial $2^2$ nos mesmos dois fatores (velocidade, ângulo) jamais revelaria essa
@@ -336,16 +1470,18 @@ cnc7$est %>% group_by(regime) %>% summarise(erro_mediano = median(estimativa), e
 3. Em um fracionado de resolução III, um efeito principal pode estar aliasado com uma interação
    dupla. Que tipo de conhecimento prévio do processo tornaria essa perda aceitável?
 
-4. Retrospectiva do curso: cite uma decisão de desenho (repetição, aleatorização, blocagem,
-   fatorial, resolução) que você tomaria diferente hoje, comparado ao que faria na Aula 01.
+4. No biodiesel, a fração $I = ABCD$ atribuiu a $D$ o efeito de $ABC$. Que outra relação definidora você escolheria **sabendo** que $ABC$ é grande? E sem saber?
 
+5. Retrospectiva do curso: cite uma decisão de desenho (repetição, aleatorização, blocagem,
+   fatorial, resolução) que você tomaria diferente hoje, comparado ao que faria na Aula 01.
 
 ---
 
 ## Perguntas para a turma: controlado × não controlado
 
 1. Por que um histórico de dez anos de um processo pode ser menos útil para otimizar do que 13 corridas de um CCD (delineamento composto central)?
-2. Ao fim do curso: em cada um dos delineamentos que vimos (DCA, completamente aleatorizado; DBCA, em blocos completos aleatorizados; quadrado latino, fatorial, $2^k$, superfície de resposta), o que o pesquisador controla? Responda numa linha por delineamento.
+2. No $3^3$ em 3 blocos, sacrificamos $ABC$ de propósito. Num histórico de produção, em que "dia" e "lote" variam junto com as condições, o que é sacrificado — e quem escolheu?
+3. Ao fim do curso: em cada um dos delineamentos que vimos (DCA, completamente aleatorizado; DBCA, em blocos completos aleatorizados; quadrado latino, fatorial, $2^k$, superfície de resposta), o que o pesquisador controla? Responda numa linha por delineamento.
 
 ---
 
@@ -354,16 +1490,100 @@ class: inverse, center, middle
 # Bloco 4 — Uso do R
 
 ---
+class: mini
 
-## Do gradiente ao ponto estacionário, na mão
+## Álgebra das palavras: relação definidora, resolução, aliases
+
+```{r ref.label="funcoes-palavras", eval=FALSE}
+```
+
+---
+
+## Usando as funções
+
+```{r uso-palavras}
+mult_palavra("A", "ABCD")                  # A · ABCD = BCD
+relacao_definidora(c("ABD", "ACE"))        # inclui a interação generalizada BCDE
+resolucao(c("ABCE", "BCDF"))               # 2^(6-2): resolução IV
+aliases_de("AB", c("ABD", "ACE"))          # AB · I = D, BCE, ACDE
+```
+
+- `mult_palavra()` é a **diferença simétrica** dos conjuntos de letras — a tradução direta de $A^2 = I$.
+- `grupos_alias()` faz o mesmo a partir da **matriz do desenho** (colunas $\pm1$): agrupa efeitos com a mesma coluna de sinais. Serve para qualquer conjunto de corridas, inclusive a dobra ou um histórico irregular — onde não há relação definidora.
+
+---
+
+## Construir uma fração, sua alternativa e a dobra
+
+```{r uso-fracao}
+# 2^(4-1) com gerador D = ABC: escreve-se o 2^3 completo em A, B, C e define-se D
+fr <- expand_grid(A = c(-1, 1), B = c(-1, 1), C = c(-1, 1)) %>% mutate(D = A * B * C)
+fr_alt   <- fr %>% mutate(D = -D)             # fração alternativa (I = -ABCD)
+fr_dobra <- -fr                               # dobra completa (todos os sinais)
+set.seed(14); fr[sample(nrow(fr)), ]          # ordem de execução SORTEADA
+```
+
+O sorteio da ordem é o que garante que deriva do equipamento não se confunda com nenhuma coluna. Para escolher **outra** fração do biodiesel: `bio %>% filter(A * B * C * D == -1)`.
+
+---
+
+## Blocos de um $3^k$ e os gráficos 3D
+
+```{r uso-3k-blocos, eval=FALSE}
+# 3^3 em 3 blocos confundindo ABC: L = (i + j + k) mod 3, níveis i, j, k em {0, 1, 2}
+t33 <- crossing(i = 0:2, j = 0:2, k = 0:2) %>% mutate(bloco = (i + j + k) %% 3)
+# confundindo AB^2C em vez disso:            mutate(bloco = (i + 2*j + k) %% 3)
+
+# Gráficos 3D interativos (Livro/planos3d_helpers.R), em unidades codificadas -1, 0, +1
+source("../Livro/planos3d_helpers.R")
+plano3d(grade_fatorial(c(-1, 0, 1),
+                       grupo = function(a, b, c) paste("Bloco", ((a+1) + (b+1) + (c+1)) %% 3)))
+plano3d(grade_fatorial(c(-1, 1), grupo = function(a, b, c) ifelse(a*b*c > 0, "I = +ABC", "I = -ABC")))
+```
+
+- `grade_fatorial()` gera todas as combinações de 3 fatores; `grupo` pinta blocos ou frações.
+- `plano3d()` aceita `conectar = list(c(i, j))` para ligar pontos (os braços do CCD) e colunas `rotulo` e `info` (texto no mouse).
+- `superficie3d(f, pontos = ...)` desenha uma superfície ajustada `f(x1, x2)` com os pontos observados.
+
+---
+
+## Um CCD e a análise canônica, sem pacote
+
+```{r uso-ccd}
+ccd_codificado <- function(k, nc = 5, alfa = (2^k)^(1/4)) {
+  fat <- as_tibble(expand.grid(rep(list(c(-1, 1)), k))) %>% setNames(paste0("x", 1:k))
+  ax  <- map_dfr(1:k, function(j) { m <- matrix(0, 2, k); m[, j] <- c(-alfa, alfa)
+                                      as_tibble(m, .name_repair = ~ paste0("x", 1:k)) })
+  cen <- as_tibble(matrix(0, nc, k, dimnames = list(NULL, paste0("x", 1:k))))
+  bind_rows(fat %>% mutate(tipo = "fatorial"), ax %>% mutate(tipo = "axial"), cen %>% mutate(tipo = "central"))
+}
+canonica <- function(fit, vars) {                 # fit: lm com I(x^2) e x1:x2
+  cf <- coef(fit); k <- length(vars); b <- cf[vars]; B <- diag(cf[paste0("I(", vars, "^2)")], k)
+  for (i1 in 1:(k - 1)) for (i2 in (i1 + 1):k)
+    B[i1, i2] <- B[i2, i1] <- cf[paste0(vars[i1], ":", vars[i2])] / 2
+  xs <- -0.5 * solve(B, b); e <- eigen(B)
+  list(x_s = xs, y_s = unname(cf[1] + 0.5 * sum(xs * b)), lambda = e$values,
+       natureza = if (all(e$values < 0)) "máximo" else if (all(e$values > 0)) "mínimo" else "sela")
+}
+nrow(ccd_codificado(3, nc = 6)); canonica(m2, c("u1", "u2"))$natureza
+```
+
+---
+
+## Do gradiente ao ponto estacionário, na mão (unidades naturais)
 
 ```{r uso-r-1}
+modelo_rsm <- lm(energia ~ Velocidad + angulo + I(Velocidad^2) + I(angulo^2) +
+                    Velocidad:angulo, data = energia)
 b <- coef(modelo_rsm)
 A_hess <- matrix(c(2*b["I(Velocidad^2)"], b["Velocidad:angulo"],
-                    b["Velocidad:angulo"], 2*b["I(angulo^2)"]), 2, 2)
+                    b["Velocidad:angulo"], 2*b["I(angulo^2)"]), 2, 2)   # Hessiana = 2B
 rhs     <- c(-b["Velocidad"], -b["angulo"])
-solve(A_hess, rhs)          # ponto estacionário (V, ângulo)
+solve(A_hess, rhs)          # ponto estacionário (V, ângulo): o mesmo das unidades codificadas
+canonica(modelo_rsm_cod, c("z1", "z2"))$natureza
 ```
+
+O ponto estacionário **não depende** da codificação (a mesma sela em unidades naturais); os coeficientes sim. A codificação importa para o **caminho de máxima subida** e para o raio: em unidades naturais, "um passo" em m/s e em graus não são comparáveis.
 
 ---
 
@@ -378,8 +1598,7 @@ grade_fina$pred <- predict(modelo_rsm, newdata = grade_fina)
 grade_fina %>% slice_min(pred, n = 1)
 ```
 
-O mesmo raciocínio de varrer uma grade fina e tomar o mínimo/máximo é a base de algoritmos mais
-sofisticados de busca (subida/descida mais íngreme), fora do escopo deste curso introdutório.
+Varrer uma grade fina **dentro** da região e tomar o mínimo é a forma mais honesta de otimizar quando o ponto estacionário é sela ou cai fora da região. A análise de *ridge* (Cap. 7 do livro) refina isso: o melhor ponto em cada raio a partir do centro.
 
 ---
 
@@ -393,7 +1612,7 @@ sofisticados de busca (subida/descida mais íngreme), fora do escopo deste curso
 .pull-right[
 **Cap. 4:** blocos, quadrados latinos e greco-latinos.
 
-**Cap. 5–6:** fatoriais A×B/A×B×C, $2^k$, confusão, fracionamento, superfície de resposta.
+**Cap. 5–7:** fatoriais A×B/A×B×C, $2^k$, confusão, $3^k$, fracionamento, superfície de resposta.
 ]
 
 --
@@ -405,16 +1624,18 @@ da análise posterior — determina se essa pergunta pode ser respondida com con
 
 ## Resumo da aula
 
-- $3^k$ generaliza $2^k$ para fatores de 3 níveis; confusão via contrastes $AB^2$ de grau único.
-- Fracionados $2^{k-p}$ trocam corridas por aliasamento controlado; a resolução resume o custo.
-- Superfície de resposta estima curvatura via termos quadráticos; o ponto estacionário pode ser
-  máximo, mínimo **ou sela** — só os autovalores da Hessiana decidem.
-- Fim do curso: desenhar bem é o que torna a análise posterior quase dispensável.
+- **$3^k$:** três níveis estimam curvatura. Cada efeito principal (2 gl) = linear + quadrático; a interação $A{\times}B$ (4 gl) = $AB + AB^2$ (módulo 3), ou 4 componentes polinomiais. Blocos de tamanho $3^{k-1}$ confundem **um** componente de 2 gl (ex.: $ABC$ no $3^3$).
+- **Fracionados $2^{k-p}$:** geradores → relação definidora ($2^p - 1$ palavras) → aliases por multiplicação de palavras. Resolução III/IV/V diz quem se mistura com quem. No biodiesel, a meia fração atribuiu a $D$ o efeito de $ABC$; a **dobra** desfaz.
+- **Superfície de resposta:** primeira ordem + caminho de máxima subida longe do ótimo; teste de curvatura com pontos centrais para mudar de fase; CCD (fatorial + axial + central, $\alpha = n_F^{1/4}$) e modelo de segunda ordem perto dele; análise canônica: $\mathbf{x}_s = -\frac12\mathbf{B}^{-1}\mathbf{b}$, autovalores → máximo, mínimo ou sela.
 - **Controlado × não controlado:** otimizar exige mover as variáveis de propósito; os dados de acaso de um processo bem operado não têm a variação necessária e podem apontar a direção errada.
 
 ---
 
 ## Referências
 
-- Montgomery, D. C. (2017). *Design and Analysis of Experiments* (9ª ed.). John Wiley & Sons.
+- Box, G. E. P. (1966). Use and abuse of regression. *Technometrics*, 8(4), 625–629.
 - Box, G. E. P., Hunter, J. S. & Hunter, W. G. (2005). *Statistics for Experimenters: Design, Innovation, and Discovery* (2ª ed.). John Wiley & Sons.
+- Box, G. E. P. & Wilson, K. B. (1951). On the experimental attainment of optimum conditions. *Journal of the Royal Statistical Society, Series B*, 13(1), 1–45.
+- Finney, D. J. (1945). The fractional replication of factorial arrangements. *Annals of Eugenics*, 12(1), 291–301.
+- Montgomery, D. C. (2017). *Design and Analysis of Experiments* (9ª ed.). John Wiley & Sons.
+- Myers, R. H., Montgomery, D. C. & Anderson-Cook, C. M. (2016). *Response Surface Methodology: Process and Product Optimization Using Designed Experiments* (4ª ed.). John Wiley & Sons.

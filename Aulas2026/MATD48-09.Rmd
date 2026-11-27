@@ -1,11 +1,13 @@
 ---
 title: "Delineamento em Blocos Completos Aleatorizados (DBCA)"
-subtitle: "Modelo, ANOVA, dados faltantes e eficiência relativa"
+subtitle: "Gradiente, modelo, ANOVA, aditividade, dados faltantes e eficiência relativa"
 author: "Raydonal Ospina"
 output:
   xaringan::moon_reader:
     css: ["default", "metropolis", "metropolis-fonts", "assets/custom-styles.css"]
     lib_dir: libs
+    includes:
+      after_body: [assets/widgets-resize.html, assets/zoom-slides.html]
     nature:
       highlightStyle: github
       highlightLines: true
@@ -23,9 +25,16 @@ suppressPackageStartupMessages({
   library(kableExtra)
   library(broom)
   library(sf)
+  library(emmeans)
+  library(car)
+  library(patchwork)
 })
 source("../Livro/controle_helpers.R")   # fio condutor: controlado x não controlado (Bloco 3)
+source("../Livro/hasse_helpers.R")      # diagramas de Hasse coloridos
 options(cnc.slide = TRUE)                # legenda dos gráficos em cima, numa linha
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d, decimal.mark = ",")
+fmtp <- function(p) if (p < 0.001) "< 0,001" else fmt(p, 3)
+pal_blocos <- c("#2a78d6", "#eb6834", "#1baf7a")
 ```
 
 class: inverse, center, middle
@@ -50,6 +59,10 @@ O DBCA (delineamento em blocos completos aleatorizados) junta **duas formas de c
 - **Sorteio dentro do bloco:** decide qual unidade de cada bloco recebe cada tratamento, e controla o que **não** foi registrado.
 
 Bloco sem sorteio é só estratificação; sorteio sem bloco é o DCA (delineamento completamente aleatorizado). Um estudo observacional pode imitar a primeira forma de controle (ajustar pelo bloco depois), nunca a segunda.
+
+--
+
+**Roteiro da aula.** (1) Por que blocar: o gradiente do campo. (2) De onde vem o modelo: população conceitual, identidade algébrica, aditividade. (3) Modelo escalar e matricial, ANOVA (análise de variância) com esperanças dos quadrados médios. (4) Dois exemplos completos (pepino e algodão), com comparações múltiplas, resíduos, teste de não aditividade de Tukey, eficiência relativa e dado faltante. (5) Simulação: quanto o bloco rende.
 
 ---
 
@@ -90,9 +103,123 @@ identificável. **Isso não é uma falha de estimação, é uma falha de delinea
 
 ---
 
+## Um campo que não é uniforme
+
+Queremos comparar 4 adubos (A, B, C, D) em 24 parcelas. O campo tem um **gradiente de fertilidade**:
+mais umidade e matéria orgânica à direita (perto de um córrego, digamos). Ninguém controla o gradiente, mas **todos sabem que ele existe**.
+
+```{r campo-grade, echo=FALSE, fig.width=9, fig.height=2.6}
+campo <- expand_grid(coluna = 1:12, linha = 1:2) %>%
+  mutate(fertilidade = 10 + 2 * coluna,                  # gradiente linear, esquerda -> direita
+         bloco = factor((coluna - 1) %/% 2 + 1))
+ggplot(campo, aes(coluna, linha, fill = fertilidade)) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  scale_fill_gradient(low = "khaki1", high = "olivedrab", name = "Fertilidade\nnatural") +
+  coord_equal() + theme_void(base_size = 12) +
+  labs(title = "Campo experimental: 12 colunas x 2 linhas de parcelas")
+```
+
+A resposta de uma parcela = efeito do adubo **+ fertilidade natural da posição** + ruído. Se um adubo
+cair, por azar, nas parcelas da direita, levará o crédito do córrego.
+
+---
+
+## Sorteio completo (DCA) nesse campo
+
+```{r campo-dca, echo=FALSE, fig.width=9, fig.height=2.6}
+set.seed(31)
+campo$trat_dca <- sample(rep(LETTERS[1:4], 6))
+ggplot(campo, aes(coluna, linha, fill = fertilidade)) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(aes(label = trat_dca), size = 6, fontface = "bold") +
+  scale_fill_gradient(low = "khaki1", high = "olivedrab", guide = "none") +
+  coord_equal() + theme_void(base_size = 12) +
+  labs(title = "Um sorteio DCA: os 24 rótulos embaralhados no campo inteiro")
+fert_dca <- tapply(campo$fertilidade, campo$trat_dca, mean)
+```
+
+Fertilidade natural média das parcelas que cada adubo recebeu neste sorteio:
+`r paste(sprintf("%s = %s", names(fert_dca), fmt(fert_dca, 1)), collapse = "; ")`.
+
+--
+
+O adubo `r names(which.max(fert_dca))` começou com `r fmt(max(fert_dca) - min(fert_dca), 1)` unidades
+de fertilidade de vantagem sobre o `r names(which.min(fert_dca))` **antes de qualquer efeito de adubo**.
+O sorteio não é viesado (na média de todos os sorteios a vantagem é zero), mas **neste** sorteio ela
+existe e entra inteira no erro e na diferença observada.
+
+---
+
+## A solução: blocos perpendiculares ao gradiente
+
+Cortamos o campo em **6 faixas verticais** de 2 colunas (4 parcelas): dentro de cada faixa a
+fertilidade quase não varia. Em cada faixa, **sorteamos** A, B, C e D — um de cada.
+
+```{r campo-dbca, echo=FALSE, fig.width=9, fig.height=2.9}
+set.seed(31)
+campo$trat_dbca <- as.vector(replicate(6, sample(LETTERS[1:4])))   # um sorteio por bloco
+fert_dbca <- tapply(campo$fertilidade, campo$trat_dbca, mean)
+ggplot(campo, aes(coluna, linha, fill = fertilidade)) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(aes(label = trat_dbca), size = 6, fontface = "bold") +
+  geom_vline(xintercept = seq(2.5, 10.5, by = 2), linewidth = 1.6) +
+  annotate("text", x = seq(1.5, 11.5, by = 2), y = 2.75, label = paste("Bloco", 1:6), size = 4) +
+  scale_fill_gradient(low = "khaki1", high = "olivedrab", guide = "none") +
+  coord_equal(clip = "off") + theme_void(base_size = 12) +
+  labs(title = "DBCA: um sorteio independente dentro de cada faixa")
+```
+
+Fertilidade média por adubo agora: `r paste(sprintf("%s = %s", names(fert_dbca), fmt(fert_dbca, 1)), collapse = "; ")` —
+a diferença máxima caiu de `r fmt(max(fert_dca) - min(fert_dca), 1)` para `r fmt(max(fert_dbca) - min(fert_dbca), 1)`.
+Cada adubo foi testado **uma vez em cada nível de fertilidade**.
+
+---
+
+## Não foi sorte: 5 000 sorteios de cada tipo
+
+```{r campo-sorteios, echo=FALSE, fig.width=8.5, fig.height=3.4}
+set.seed(2026)
+amp <- function(tr) diff(range(tapply(campo$fertilidade, tr, mean)))
+amp_dca  <- replicate(5000, amp(sample(rep(LETTERS[1:4], 6))))
+amp_dbca <- replicate(5000, amp(as.vector(replicate(6, sample(LETTERS[1:4])))))
+tibble(delineamento = rep(c("DCA (sorteio completo)", "DBCA (sorteio dentro do bloco)"), each = 5000),
+       amplitude = c(amp_dca, amp_dbca)) %>%
+  ggplot(aes(amplitude, fill = delineamento)) +
+  geom_histogram(binwidth = 0.5, boundary = 0, alpha = 0.75, position = "identity") +
+  scale_fill_manual(values = c("#2a78d6", "#eb6834"), name = NULL) +
+  labs(x = "Maior diferença de fertilidade média entre adubos", y = "Sorteios") +
+  theme_minimal(base_size = 13) + theme(legend.position = "top")
+```
+
+No DCA, a maior diferença de fertilidade entre adubos tem mediana `r fmt(median(amp_dca), 1)` e passa
+de 5 unidades em `r fmt(100 * mean(amp_dca > 5), 0)`% dos sorteios. No DBCA, ela nunca passa de
+`r fmt(max(amp_dbca), 1)`: só sobra a diferença **dentro** da faixa (uma coluna = 2 unidades).
+
+---
+
+## Por que funciona: o bloco se cancela na comparação
+
+Modelo de trabalho: $y_{ij} = \mu + \tau_i + \beta_j + \varepsilon_{ij}$, com o adubo $i$ aparecendo **uma vez** em cada bloco $j=1,\dots,b$.
+
+A média do adubo $i$ é
+
+$$\bar y_{i\cdot} = \mu + \tau_i + \frac{1}{b}\sum_{j=1}^b \beta_j + \bar\varepsilon_{i\cdot}$$
+
+--
+
+O termo $\frac1b\sum_j\beta_j$ é **o mesmo para todos os adubos** (todos passaram por todos os blocos). Na diferença ele desaparece:
+
+$$\bar y_{i\cdot}-\bar y_{i'\cdot} = (\tau_i-\tau_{i'}) + (\bar\varepsilon_{i\cdot}-\bar\varepsilon_{i'\cdot}), \qquad \mathrm{Var}(\bar y_{i\cdot}-\bar y_{i'\cdot}) = \frac{2\sigma^2}{b}$$
+
+--
+
+No DCA, cada adubo carrega a média da fertilidade **das suas** parcelas sorteadas, que difere de adubo para adubo; essa diferença não some — vira variância extra. O bloco a remove **por construção**, não por estimação.
+
+---
+
 ## O antídoto: blocos, não confusão
 
-O DBCA (delineamento em blocos completos aleatorizados) é o oposto desse erro: ele **agrupa** unidades por uma variável de ruído em blocos, mas
+O DBCA é o oposto do erro dos bairros: ele **agrupa** unidades por uma variável de ruído em blocos, mas
 **sorteia** os tratamentos dentro de cada bloco — todo tratamento aparece em todo nível de ruído.
 
 ```{r confundido-mapa, echo=FALSE, fig.width=6, fig.height=3.9}
@@ -117,8 +244,15 @@ própria característica da região.
 Na Aula 01 vimos o princípio do **controle local**: agrupar unidades heterogêneas em blocos
 homogêneos e sortear tratamentos *dentro* de cada bloco.
 
-O **DBCA** formaliza isso para $t$ tratamentos e $b$ blocos completos (todo tratamento aparece
-uma vez em cada bloco):
+Condições para um DBCA com $N = tb$ unidades experimentais (UEs):
+
+1. É possível formar $b$ **blocos** de $t$ UEs cada, **homogêneas dentro** do bloco e **heterogêneas entre** blocos (a heterogeneidade vem de um fator de ruído conhecido).
+2. Em cada bloco, os $t$ tratamentos são sorteados entre as $t$ UEs — **um sorteio independente por bloco**.
+3. Cada tratamento aparece **exatamente uma vez** por bloco (bloco **completo**).
+
+--
+
+O modelo resultante, que vamos **deduzir** nos próximos slides:
 
 $$Y_{ij} = \mu + \tau_i + \beta_j + \varepsilon_{ij}, \qquad i=1,\dots,t;\ j=1,\dots,b$$
 
@@ -129,7 +263,7 @@ efeito de um tratamento é o mesmo (a menos de erro) em todo bloco.
 
 ## Como se sorteia um DBCA
 
-No DCA (delineamento completamente aleatorizado, Aula 04), um único sorteio distribuía os tratamentos entre **todas** as unidades experimentais (UEs). No DBCA
+No DCA (Aula 04), um único sorteio distribuía os tratamentos entre **todas** as UEs. No DBCA
 há **um sorteio por bloco**: dentro de cada bloco, os $t$ tratamentos são distribuídos ao acaso
 entre as $t$ UEs daquele bloco.
 
@@ -141,26 +275,194 @@ plano_dbca %>% pivot_wider(names_from = parcela, values_from = tratamento, names
 ```
 
 Todo tratamento aparece **exatamente uma vez** em cada bloco (bloco completo). O que muda de bloco
-para bloco é só a posição.
+para bloco é só a posição. Equivale a rodar $b$ DCAs **sem repetição**, um dentro de cada bloco.
+
+---
+
+## A população conceitual de respostas de um DBCA
+
+```{r fig-quadro-blocos-09, echo=FALSE, out.width="50%"}
+knitr::include_graphics("assets/images/quadro5Blocos.png")
+```
+
+$Y_{ijk}$ = resultado **potencial** do tratamento $k$ na $j$-ésima UE do bloco $i$ ($i=1,\dots,b$; $j,k=1,\dots,t$).
+Antes do sorteio, cada UE tem $t$ respostas potenciais, uma por tratamento: a população conceitual
+tem $b\cdot t\cdot t$ valores. O sorteio revela **um** por UE.
+
+---
+
+## A estrutura da população conceitual (Hasse)
+
+```{r hasse-populacao-09, echo=FALSE, out.width="80%"}
+knitr::include_graphics(
+  hasse_svg(
+    tibble(termo   = c("Média", "Bloco", "Tratamento", "UE(Bloco)", "Bloco × Tratamento", "ε"),
+           classes = c(1, 3, 4, 12, 12, 48),
+           papel   = c("media", "bloco", "tratamento", "unidade", "interacao", "erro")),
+    tibble(de   = c("Média", "Média", "Bloco", "Bloco", "Tratamento", "UE(Bloco)", "Bloco × Tratamento"),
+           para = c("Bloco", "Tratamento", "UE(Bloco)", "Bloco × Tratamento", "Bloco × Tratamento", "ε", "ε")),
+    arquivo  = "../Livro/figuras/hasse/slide-09-populacao.svg",
+    titulo   = "População conceitual de um DBCA: b = 3 blocos, t = 4 tratamentos (b·t·t = 48 respostas)",
+    destacar = c("Bloco × Tratamento"),
+    legenda  = TRUE, tamanho = c(8.5, 4.3))
+)
+```
+
+UE está **aninhada** no bloco (a UE 2 do bloco 1 não tem nada a ver com a UE 2 do bloco 2); tratamento é **cruzado** com bloco e com UE. Gl calculado das classes: $\text{gl}(v)=\text{classes}(v)-\sum_{u\prec v}\text{gl}(u)$ — UE(Bloco): $12-1-2=9=b(t-1)$; Bloco × Tratamento: $12-1-2-3=6$; ε: $48-21=27=b(t-1)^2$. Em dourado, o termo que a aditividade vai anular.
+
+---
+
+## Identidade algébrica termo a termo
+
+Cada nó do diagrama vira um termo da decomposição de $Y_{ijk}$ (um ponto no índice = média sobre ele):
+
+$$\begin{aligned} Y_{ijk} = {} & \bar Y_{\cdot\cdot\cdot} + (\bar Y_{i\cdot\cdot}-\bar Y_{\cdot\cdot\cdot}) + (\bar Y_{\cdot\cdot k}-\bar Y_{\cdot\cdot\cdot}) \\ & + (\bar Y_{i\cdot k}-\bar Y_{i\cdot\cdot}-\bar Y_{\cdot\cdot k}+\bar Y_{\cdot\cdot\cdot}) + (\bar Y_{ij\cdot}-\bar Y_{i\cdot\cdot}) \\ & + (Y_{ijk}-\bar Y_{i\cdot k}-\bar Y_{ij\cdot}+\bar Y_{i\cdot\cdot}) \end{aligned}$$
+
+É uma **identidade**: soma e subtrai os mesmos termos, vale sempre, não supõe nada. Elevando ao quadrado e somando sobre a população, os termos são ortogonais e a variação total se reparte em seis pedaços, um por nó do diagrama.
+
+---
+
+## Lendo cada termo da identidade
+
+| Termo | Nó do diagrama | Significado |
+|:--|:--|:--|
+| $\bar Y_{\cdot\cdot\cdot}$ | Média | nível geral |
+| $\bar Y_{i\cdot\cdot}-\bar Y_{\cdot\cdot\cdot}$ | Bloco | quanto o bloco $i$ está acima da média |
+| $\bar Y_{\cdot\cdot k}-\bar Y_{\cdot\cdot\cdot}$ | Tratamento | efeito médio do tratamento $k$ |
+| $\bar Y_{i\cdot k}-\dots$ | Bloco × Tratamento | o tratamento $k$ age **diferente** no bloco $i$ |
+| $\bar Y_{ij\cdot}-\bar Y_{i\cdot\cdot}$ | UE(Bloco) | a UE $j$ é melhor/pior que a média do seu bloco |
+| $Y_{ijk}-\dots$ | ε | a UE $j$ reage de modo próprio ao tratamento $k$ |
+
+Os dois termos que envolvem **tratamento junto com outra coisa** (Bloco × Tratamento e ε) são os que medem heterogeneidade do efeito. O próximo slide pergunta o que acontece se eles forem nulos.
+
+---
+
+## Aditividade no sentido estrito
+
+A análise padrão do DBCA **supõe** que dois termos são nulos:
+
+- **Bloco × Tratamento** ($\bar Y_{i\cdot k}-\bar Y_{i\cdot\cdot}-\bar Y_{\cdot\cdot k}+\bar Y_{\cdot\cdot\cdot}=0$): a diferença entre dois tratamentos é a mesma em todo bloco. É a suposição forte, e é a que o **teste de não aditividade de Tukey** examina.
+- **Termo de ordem 3** ($Y_{ijk}-\bar Y_{i\cdot k}-\bar Y_{ij\cdot}+\bar Y_{i\cdot\cdot}=0$): cada UE responde a todos os tratamentos com o **mesmo deslocamento** em relação ao seu bloco — a UE "boa" é boa sob qualquer tratamento.
+
+--
+
+Sobra
+
+$$Y_{ijk} = \bar Y_{\cdot\cdot\cdot} + (\bar Y_{i\cdot\cdot}-\bar Y_{\cdot\cdot\cdot}) + (\bar Y_{\cdot\cdot k}-\bar Y_{\cdot\cdot\cdot}) + (\bar Y_{ij\cdot}-\bar Y_{i\cdot\cdot})$$
+
+Em linguagem causal: o efeito da unidade e o efeito do tratamento **somam-se**, sem interagir — o efeito do tratamento $k$ é o mesmo para toda UE (efeito de tratamento constante, a hipótese de aditividade de Neyman/Fisher). É uma suposição sobre **a população**, não sobre a amostra.
+
+---
+
+## O modelo deduzido: o sorteio cria o erro
+
+Seja $\delta_{ij}^k = 1$ se o sorteio pôs o tratamento $k$ na UE $j$ do bloco $i$ (e 0 caso contrário). A resposta **observada** é
+
+$$y_{ik} = \sum_{j=1}^t \delta_{ij}^k\, Y_{ijk}$$
+
+Substituindo a identidade sob aditividade e usando $\sum_j\delta^k_{ij}=1$:
+
+$$y_{ik} = \underbrace{\bar Y_{\cdot\cdot\cdot}}_{\mu} + \underbrace{(\bar Y_{i\cdot\cdot}-\bar Y_{\cdot\cdot\cdot})}_{\beta_i} + \underbrace{(\bar Y_{\cdot\cdot k}-\bar Y_{\cdot\cdot\cdot})}_{\tau_k} + \underbrace{\sum_j \delta_{ij}^k(\bar Y_{ij\cdot}-\bar Y_{i\cdot\cdot})}_{\omega_{ik}}$$
+
+--
+
+- $\mu,\beta_i,\tau_k$ são **constantes** da população; a única coisa aleatória é $\delta$, o sorteio.
+- $\omega_{ik}$ é o desvio da UE que **o sorteio** escolheu para o tratamento $k$ no bloco $i$. Como cada UE do bloco tem a mesma chance $1/t$, $\mathbb E(\omega_{ik}) = \frac1t\sum_j(\bar Y_{ij\cdot}-\bar Y_{i\cdot\cdot}) = 0$.
+- Sorteios em blocos diferentes são independentes ⇒ $\omega$ de blocos diferentes não se correlacionam. Dentro do bloco, $\mathrm{Cov}(\omega_{ik},\omega_{ik'})=-\sigma^2_\omega/(t-1)$ (as UEs "se esgotam"), o que não afeta as comparações entre tratamentos (Hinkelmann & Kempthorne, 2008).
+
+---
+
+## Do erro de aleatorização ao modelo usual
+
+A estrutura de covariância de $\omega$ satisfaz a condição de Zyskind: o estimador de mínimos quadrados (MQ) **coincide** com o melhor estimador linear não viesado (BLUE, *best linear unbiased estimator*) para contrastes de tratamento. Acrescentando erro de medida, chega-se ao modelo de trabalho
+
+$$y_{ij} = \mu + \tau_i + \beta_j + \varepsilon_{ij}, \qquad \mathbb E(\varepsilon_{ij})=0,\ \mathrm{Var}(\varepsilon_{ij})=\sigma^2,\ \mathrm{Cov}(\varepsilon_{ij},\varepsilon_{i'j'})=0$$
+
+(de agora em diante, $i$ indexa tratamento e $j$ bloco, como no resto do curso).
+
+--
+
+| Premissa | De onde vem |
+|:--|:--|
+| $\mathbb E(\varepsilon)=0$ | **deduzida**: do sorteio dentro do bloco |
+| Sem interação tratamento × bloco | **suposta** (aditividade) — testável (Tukey) |
+| Variância constante | aproximadamente deduzida do sorteio; conferida nos resíduos |
+| Normalidade | **suposta**; o teste $F$ é aproximação da distribuição de aleatorização |
 
 ---
 
 ## Notação matricial: $Y = X\beta + \varepsilon$
 
-$$X = \big[\,\mathbf 1 \mid X_{trat} \mid X_{bloco}\,\big]$$
+$$X = \big[\,\mathbf 1_{tb} \mid X_{trat} \mid X_{bloco}\,\big], \qquad X_{trat}=I_t\otimes\mathbf 1_b,\quad X_{bloco}=\mathbf 1_t\otimes I_b$$
 
-Sem colunas de produto tratamento × bloco — é isso, na matriz, que é a suposição de
-aditividade.
+(observações ordenadas por tratamento e, dentro dele, por bloco). Sem colunas de produto
+tratamento × bloco — é isso, na matriz, que é a suposição de aditividade.
 
 ```{r dbca-matriz-toy}
-dados_toy <- expand_grid(bloco = factor(1:2), tratamento = factor(1:3))
+dados_toy <- expand_grid(tratamento = factor(1:3), bloco = factor(1:2))
 model.matrix(~ tratamento + bloco, data = dados_toy)
 ```
 
 --
 
-$\hat\beta=(X'X)^{-1}X'Y$, $H=X(X'X)^{-1}X'$: a ANOVA (análise de variância) que segue é só uma forma de organizar
-$\|Y-\hat Y\|^2$ pelos blocos de colunas de $X$ (Capítulo 2).
+$\hat\beta=(X'X)^{-1}X'Y$, $H=X(X'X)^{-1}X'$: a ANOVA que segue é só uma forma de organizar
+$\|Y-\hat Y\|^2$ pelos blocos de colunas de $X$ (Capítulo 2 do livro).
+
+---
+
+## Posto de $X$ e restrições
+
+Com **todas** as indicadoras, $X$ tem $1+t+b$ colunas, mas as de tratamento somam $\mathbf 1$ e as de bloco também: duas dependências lineares.
+
+```{r dbca-posto}
+X_cheia <- cbind(1, model.matrix(~ 0 + tratamento, dados_toy),
+                    model.matrix(~ 0 + bloco, dados_toy))
+c(colunas = ncol(X_cheia), posto = qr(X_cheia)$rank)
+```
+
+--
+
+$$\text{posto}(X) = 1 + (t-1) + (b-1) = t + b - 1$$
+
+Para ter solução única, impomos duas restrições: $\sum_i\tau_i=0$ e $\sum_j\beta_j=0$ (soma zero, usada na teoria) **ou** $\tau_1=\beta_1=0$ (casela de referência, o padrão do R — `model.matrix` acima simplesmente apaga as colunas `tratamento1` e `bloco1`). As restrições mudam os $\hat\beta$, **não** mudam $\hat Y$, os contrastes $\tau_i-\tau_{i'}$ nem a ANOVA: $\hat Y=HY$ só depende do espaço-coluna de $X$.
+
+---
+
+## Estimadores de mínimos quadrados
+
+Sob $\sum_i\tau_i=\sum_j\beta_j=0$, as equações normais $X'X\hat\beta=X'Y$ têm solução fechada:
+
+$$\hat\mu=\bar y_{\cdot\cdot}, \qquad \hat\tau_i=\bar y_{i\cdot}-\bar y_{\cdot\cdot}, \qquad \hat\beta_j=\bar y_{\cdot j}-\bar y_{\cdot\cdot}$$
+
+$$\hat y_{ij}=\bar y_{i\cdot}+\bar y_{\cdot j}-\bar y_{\cdot\cdot}, \qquad e_{ij}=y_{ij}-\bar y_{i\cdot}-\bar y_{\cdot j}+\bar y_{\cdot\cdot}$$
+
+--
+
+Para um contraste $\sum_i c_i\tau_i$ com $\sum_i c_i=0$:
+
+$$\widehat{\textstyle\sum_i c_i\tau_i}=\sum_i c_i\bar y_{i\cdot}, \qquad \mathrm{Var}\Big(\sum_i c_i\bar y_{i\cdot}\Big)=\frac{\sigma^2}{b}\sum_i c_i^2$$
+
+Mesma fórmula do DCA com $r=b$ repetições — mas com $\sigma^2$ **do DBCA**, que exclui a variação entre blocos. Todo o ganho do delineamento está em $\sigma^2$, não na fórmula.
+
+---
+
+## Por que a ordem `tratamento + bloco` não importa
+
+Centrando as colunas, $\tilde X_{trat}=(I_t-\tfrac1tJ_t)\otimes\mathbf 1_b$ e $\tilde X_{bloco}=\mathbf 1_t\otimes(I_b-\tfrac1bJ_b)$. Pelo produto de Kronecker,
+
+$$\tilde X_{trat}'\tilde X_{bloco}=(I_t-\tfrac1tJ_t)\mathbf 1_t\otimes\mathbf 1_b'(I_b-\tfrac1bJ_b)=\mathbf 0\otimes\mathbf 0=\mathbf 0$$
+
+pois $(I-\tfrac1nJ)\mathbf 1=\mathbf 0$. Os espaços de tratamento e de bloco são **ortogonais** (depois de tirar a média).
+
+```{r dbca-ortogonal}
+Xt <- scale(model.matrix(~ 0 + tratamento, dados_toy), scale = FALSE)
+Xb <- scale(model.matrix(~ 0 + bloco, dados_toy), scale = FALSE)
+crossprod(Xt, Xb)
+```
+
+--
+
+Consequência: $SQ_{Trat}$ (soma de quadrados de tratamento) é a mesma ajustada ou não por bloco, e a ANOVA sequencial não depende da ordem. **Isso se perde quando falta uma observação** — veremos no exemplo do dado faltante.
 
 ---
 
@@ -169,30 +471,54 @@ $\|Y-\hat Y\|^2$ pelos blocos de colunas de $X$ (Capítulo 2).
 Modelo causal de Neyman-Rubin (Neyman, 1923; Rubin, 1974; Imbens & Rubin, 2015):
 $Y_u(i)$ = resultado potencial da unidade $u$ sob tratamento $i$.
 
-- **DCA:** sorteio *completo* entre todas as unidades.
-- **DBCA:** sorteio *restrito* — dentro de cada bloco, separadamente (aleatorização
-  estratificada).
+- **DCA:** sorteio *completo* entre todas as unidades: $\frac{(tb)!}{(b!)^t}$ alocações possíveis.
+- **DBCA:** sorteio *restrito* — dentro de cada bloco, separadamente (aleatorização estratificada): $(t!)^b$ alocações.
+
+```{r contagem-alocacoes}
+c(DCA = factorial(24) / factorial(6)^4, DBCA = factorial(4)^6)  # t = 4, b = 6 (o campo acima)
+```
 
 --
 
-Ambos são não viesados para $\mathbb E[Y_u(i)-Y_u(i')]$. A diferença é **variância**: blocar por
-uma variável correlacionada com a resposta reduz o erro-padrão, exatamente como estratificar em
-amostragem reduz a variância de uma média — a mesma lógica da eficiência relativa, adiante.
+O DBCA **proíbe** os sorteios desequilibrados (como o adubo que caiu todo na direita do campo) e mantém só os balanceados por bloco. Ambos são não viesados para o efeito causal médio $\frac1N\sum_u[Y_u(i)-Y_u(i')]$: em cada bloco, a comparação é um DCA sem repetição, não viesado para o efeito **daquele** bloco; como os blocos têm o mesmo tamanho, a média simples dos efeitos por bloco é o efeito da população. A diferença é **variância**: estratificar por uma variável correlacionada com a resposta reduz o erro-padrão, como em amostragem estratificada.
 
 ---
 
-## Tabela de ANOVA
+## Da identidade amostral à partição das somas de quadrados
+
+Na **amostra** observada (uma resposta por casela), a identidade fica
+
+$$y_{ij}=\bar y_{\cdot\cdot}+(\bar y_{i\cdot}-\bar y_{\cdot\cdot})+(\bar y_{\cdot j}-\bar y_{\cdot\cdot})+(y_{ij}-\bar y_{i\cdot}-\bar y_{\cdot j}+\bar y_{\cdot\cdot})$$
+
+Passando $\bar y_{\cdot\cdot}$ para a esquerda, elevando ao quadrado e somando em $i,j$, **os produtos cruzados se anulam** (cada termo soma zero nas linhas e/ou colunas — é a ortogonalidade do slide anterior):
+
+$$\underbrace{\sum_{ij}(y_{ij}-\bar y_{\cdot\cdot})^2}_{SQ_{Total}}=\underbrace{b\sum_i(\bar y_{i\cdot}-\bar y_{\cdot\cdot})^2}_{SQ_{Trat}}+\underbrace{t\sum_j(\bar y_{\cdot j}-\bar y_{\cdot\cdot})^2}_{SQ_{Bloco}}+\underbrace{\sum_{ij}(y_{ij}-\bar y_{i\cdot}-\bar y_{\cdot j}+\bar y_{\cdot\cdot})^2}_{SQ_{Erro}}$$
+
+--
+
+Na forma matricial, com projetores $P_1=\tfrac1NJ$, $P_T$, $P_B$ sobre os espaços de média, tratamento e bloco: $SQ_{Trat}=Y'(P_T-P_1)Y$, $SQ_{Bloco}=Y'(P_B-P_1)Y$, $SQ_{Erro}=Y'(I-H)Y$, e os graus de liberdade (gl) são os postos: $t-1$, $b-1$, $tb-t-b+1=(t-1)(b-1)$.
+
+---
+
+## Tabela de ANOVA com esperanças dos quadrados médios
+
+Quadrado médio (QM) = SQ/gl. Com blocos **fixos** e $\sum\tau_i=\sum\beta_j=0$:
 
 ```{r tabela-anova-dbca, echo=FALSE}
 tibble(
   Fonte = c("Tratamento", "Bloco", "Erro", "Total"),
-  gl    = c("t-1", "b-1", "(t-1)(b-1)", "tb-1")
+  gl    = c("$t-1$", "$b-1$", "$(t-1)(b-1)$", "$tb-1$"),
+  SQ    = c("$b\\sum_i(\\bar y_{i\\cdot}-\\bar y_{\\cdot\\cdot})^2$",
+            "$t\\sum_j(\\bar y_{\\cdot j}-\\bar y_{\\cdot\\cdot})^2$",
+            "$\\sum_{ij}e_{ij}^2$", "$\\sum_{ij}(y_{ij}-\\bar y_{\\cdot\\cdot})^2$"),
+  `E[QM]` = c("$\\sigma^2+\\frac{b}{t-1}\\sum_i\\tau_i^2$", "$\\sigma^2+\\frac{t}{b-1}\\sum_j\\beta_j^2$",
+              "$\\sigma^2$", ""),
+  F = c("$QM_{Trat}/QM_{Erro}$", "(não se usa)", "", "")
 ) %>%
-  kable(format = "html") %>% kable_styling(font_size = 20, full_width = FALSE)
+  kable(format = "html", escape = FALSE, align = "lcccc") %>% kable_styling(font_size = 18, full_width = FALSE)
 ```
 
-$SQ_{Trat}=b\sum_i(\bar y_{i\cdot}-\bar y_{\cdot\cdot})^2$, $SQ_{Bloco}=t\sum_j(\bar y_{\cdot j}-\bar y_{\cdot\cdot})^2$,
-$SQ_{Erro}=\sum_{i,j}(y_{ij}-\bar y_{i\cdot}-\bar y_{\cdot j}+\bar y_{\cdot\cdot})^2$. Teste de interesse: $F_0 = QM_{Trat}/QM_{Erro}$.
+E[QM] = esperança do quadrado médio. Sob $H_0:\tau_1=\dots=\tau_t=0$, numerador e denominador do $F$ têm a mesma esperança $\sigma^2$; sob $H_1$, o numerador cresce com $b\sum\tau_i^2$ — **mais blocos, mais poder** para o mesmo efeito.
 
 --
 
@@ -202,11 +528,25 @@ foram *fixados pelo delineamento*, não sorteados; sua função é reduzir o err
 
 ---
 
+## De onde vem o $\mathbb E[QM_{Trat}]$ (esboço)
+
+Sob o modelo, $\bar y_{i\cdot}-\bar y_{\cdot\cdot}=\tau_i+(\bar\varepsilon_{i\cdot}-\bar\varepsilon_{\cdot\cdot})$ — os $\beta_j$ somem (cada tratamento passa por todos os blocos). Então
+
+$$\mathbb E[SQ_{Trat}]=b\sum_i\tau_i^2+b\,\mathbb E\sum_i(\bar\varepsilon_{i\cdot}-\bar\varepsilon_{\cdot\cdot})^2=b\sum_i\tau_i^2+b\,(t-1)\frac{\sigma^2}{b}$$
+
+usando que $\bar\varepsilon_{i\cdot}$ são $t$ variáveis independentes de variância $\sigma^2/b$, e $\mathbb E\sum_i(Z_i-\bar Z)^2=(t-1)\mathrm{Var}(Z)$. Dividindo por $t-1$:
+
+$$\mathbb E[QM_{Trat}]=\sigma^2+\frac{b}{t-1}\sum_i\tau_i^2$$
+
+--
+
+O mesmo argumento, trocando os papéis, dá $\mathbb E[QM_{Bloco}]$. Para o erro, $SQ_{Erro}=\varepsilon'(I-H)\varepsilon$ (os efeitos fixos estão no espaço-coluna e somem), logo $\mathbb E[SQ_{Erro}]=\sigma^2\,\mathrm{tr}(I-H)=\sigma^2(t-1)(b-1)$.
+
+---
+
 ## De onde vem o ganho da blocagem
 
 Analise os **mesmos** dados como DCA (ignorando o bloco) e como DBCA:
-
-Em somas de quadrados (SQ) e graus de liberdade (gl):
 
 $$\underbrace{SQ_{Erro}^{\,DCA}}_{t(b-1)\ \text{gl}} \;=\; \underbrace{SQ_{Bloco}}_{b-1\ \text{gl}} \;+\; \underbrace{SQ_{Erro}^{\,DBCA}}_{(t-1)(b-1)\ \text{gl}}$$
 
@@ -229,20 +569,61 @@ Sob $\sum_i\tau_i=0$, $\sum_j\beta_j=0$:
 $$\mathbb E[QM_{Trat}] = \sigma^2 + \frac{b}{t-1}\sum_i \tau_i^2, \qquad \mathbb E[QM_{Bloco}] = \sigma^2 + \frac{t}{b-1}\sum_j \beta_j^2$$
 
 $\mathbb E[QM_{Erro}]=\sigma^2$ em ambos os casos — a matemática do teste $QM_{Bloco}/QM_{Erro}$
-é perfeitamente válida.
+é válida **sob o modelo**.
 
 --
 
-O problema é a **pergunta**: $H_0:\beta_1=\dots=\beta_b=0$ não interessa aqui, porque os blocos
-não foram sorteados de uma população de blocos — foram *escolhidos* por já se saber que eram
-heterogêneos. A pergunta que importa é a eficiência relativa, adiante.
+Há dois problemas, e nenhum é de álgebra:
+
+1. **A pergunta.** $H_0:\beta_1=\dots=\beta_b=0$ não interessa: os blocos foram *escolhidos* por já se saber que eram heterogêneos.
+2. **A justificativa.** O $F$ do tratamento é justificado pelo **sorteio** (a distribuição de aleatorização aproxima a $F$). Blocos **não** foram sorteados para as UEs; para eles não existe essa justificativa, só o modelo normal suposto. Por isso há autores que dizem que, num DBCA, não há teste $F$ "definido" para blocos.
+
+A pergunta que importa é: **valeu a pena blocar?** Resposta: eficiência relativa.
+
+---
+
+## E se o bloco for aleatório?
+
+Se os blocos são uma **amostra** de uma população de blocos (pacientes, lotes de matéria-prima, dias), o modelo passa a ser misto: $\beta_j\sim N(0,\sigma^2_\beta)$ independentes de $\varepsilon$.
+
+```{r hasse-aleatorio-09, echo=FALSE, out.width="52%"}
+knitr::include_graphics(
+  hasse_svg(
+    tibble(termo = c("Média", "Tratamento", "Bloco", "Erro"), classes = c(1, 5, 3, 15),
+           papel = c("media", "tratamento", "bloco", "erro"),
+           aleatorio = c(FALSE, FALSE, TRUE, FALSE)),
+    tibble(de = c("Média", "Média", "Tratamento", "Bloco"), para = c("Tratamento", "Bloco", "Erro", "Erro")),
+    arquivo = "../Livro/figuras/hasse/slide-09-bloco-aleatorio.svg",
+    titulo  = "DBCA com bloco aleatório (t = 5, b = 3)", legenda = TRUE, tamanho = c(6.5, 3.4))
+)
+```
+
+Mesmos nós, mesmos gl (as classes não mudam): muda **o que cada nó representa**. A borda tracejada marca o efeito aleatório: $\mathbb E[QM_{Bloco}]=\sigma^2+t\,\sigma^2_\beta$.
+
+---
+
+## Bloco fixo × bloco aleatório: o que muda
+
+| | Bloco fixo | Bloco aleatório |
+|:--|:--|:--|
+| $\mathbb E[QM_{Bloco}]$ | $\sigma^2+\frac{t}{b-1}\sum_j\beta_j^2$ | $\sigma^2+t\,\sigma^2_\beta$ |
+| $F$ do tratamento | $QM_{Trat}/QM_{Erro}$ | **o mesmo** (balanceado) |
+| $\mathrm{Var}(\bar y_{i\cdot}-\bar y_{i'\cdot})$ | $2\sigma^2/b$ | **a mesma**: $2\sigma^2/b$ |
+| $\mathrm{Var}(\bar y_{i\cdot})$ | $\sigma^2/b$ | $(\sigma^2_\beta+\sigma^2)/b$ |
+| Inferência vale para | estes $b$ blocos | a população de blocos |
+| Estima-se | $\beta_j$ | $\hat\sigma^2_\beta=(QM_{Bloco}-QM_{Erro})/t$ |
+
+--
+
+- **Comparações** de tratamento (o objetivo do experimento) não mudam: o bloco se cancela nas diferenças, seja fixo ou aleatório.
+- **Médias** de tratamento sim: com bloco aleatório, a incerteza de "quanto o tratamento $i$ produz numa área qualquer" inclui a variação entre áreas.
+- Com bloco aleatório, testar $\sigma^2_\beta=0$ volta a fazer sentido como pergunta (há uma população de blocos) — mas continua não sendo motivo para tirar o bloco do modelo. No Bloco 4, a versão com `lmer()`.
 
 ---
 
 ## Dados faltantes: fórmula de Yates
 
-Uma observação perdida na célula (tratamento $i^*$, bloco $j^*$) pode ser estimada por
-(Yates, 1936):
+Uma observação perdida na célula (tratamento $i^*$, bloco $j^*$) quebra o balanceamento: o bloco deixa de se cancelar e a ortogonalidade some. A solução clássica (Yates, 1933) é **estimar** o valor que falta:
 
 $$\hat y_{i^*j^*} = \frac{t\,T'_{i^*} + b\,B'_{j^*} - G'}{(t-1)(b-1)}$$
 
@@ -250,30 +631,88 @@ $T'$, $B'$, $G'$: totais de tratamento, bloco e geral, **excluindo** a observaç
 
 --
 
-Duas ressalvas ao prosseguir com a ANOVA:
+Duas ressalvas ao prosseguir com a ANOVA usual:
 
-1. Reduza $gl_{Erro}$ em 1 (a observação estimada não é informação nova).
-2. $SQ_{Trat}$ fica levemente viesada para cima; correção aproximada:
+1. Reduza $gl_{Erro}$ (e $gl_{Total}$) em 1: a observação estimada não é informação nova.
+2. $SQ_{Trat}$ fica viesada para cima; correção:
 
-$$SQ_{Trat}^{ajustada} = SQ_{Trat}^{ingênua} - \frac{\left[B'_{j^*}-(t-1)\hat y_{i^*j^*}\right]^2}{t(t-1)}$$
+$$SQ_{Trat}^{ajustada} = SQ_{Trat}^{\text{ingênua}} - \frac{\left[B'_{j^*}-(t-1)\hat y_{i^*j^*}\right]^2}{t(t-1)}$$
+
+---
+
+## De onde vem a fórmula de Yates
+
+**Ideia:** escolha para a célula vazia o valor $x$ que **minimiza** $SQ_{Erro}$ — o valor que o modelo aditivo ajustaria ali, de modo que seu resíduo seja zero e ele não contribua para o erro.
+
+Com $x$ no lugar da observação, $T_{i^*}=T'+x$, $B_{j^*}=B'+x$, $G=G'+x$ e
+
+$$SQ_{Erro}(x)=\sum y^2-\frac1b\sum_i T_i^2-\frac1t\sum_j B_j^2+\frac{G^2}{tb}$$
+
+--
+
+Derivando e igualando a zero:
+
+$$2x-\frac2b(T'+x)-\frac2t(B'+x)+\frac{2(G'+x)}{tb}=0 \;\Longrightarrow\; x\Big(1-\frac1b-\frac1t+\frac1{tb}\Big)=\frac{T'}b+\frac{B'}t-\frac{G'}{tb}$$
+
+Multiplicando por $tb$: $x\,(t-1)(b-1)=t\,T'+b\,B'-G'$. $\blacksquare$
+
+--
+
+Como $x$ tem resíduo zero, $SQ_{Erro}$ com $x$ é **exatamente** a $SQ_{Erro}$ do ajuste por MQ sem a observação — por isso só o gl precisa de correção. Já $SQ_{Trat}$, calculada como se o dado fosse real, ignora que os blocos deixaram de ser ortogonais: daí o viés.
 
 ---
 
 ## Eficiência relativa do DBCA frente ao DCA
 
-Valeu a pena blocar? (Montgomery, 2017; Cochran & Cox, 1957):
+Valeu a pena blocar? Que $\sigma^2$ teria tido um DCA com o **mesmo material**? Estimativa (Cochran & Cox, 1957; Montgomery, 2017):
 
-A eficiência relativa (ER) do DBCA frente ao DCA:
+$$\hat\sigma^2_{DCA}=\frac{(b-1)\,QM_{Bloco}+b(t-1)\,QM_{Erro}}{tb-1}$$
 
-$$ER(DBCA,DCA) = \frac{(gl_B+1)(gl_{E,DCA}+3)\,QM_{Bloco} + gl_{E,DCA}(gl_B+3)\,QM_{Erro}} {(gl_{E,DCA}+1)(gl_B+3)\,QM_{Erro}}$$
-
-com $gl_B=b-1$ e $gl_{E,DCA}=gl_{Erro}+gl_B$ (graus de liberdade do erro que um DCA teria tido com
-o mesmo número de unidades).
+(a variação entre blocos volta para o erro; os $t-1$ gl de tratamento entram com $QM_{Erro}$, como num ensaio de uniformidade).
 
 --
 
-$ER>1$: o DBCA foi mais eficiente — seria preciso aumentar as repetições do DCA por um fator $ER$
-para igualar a precisão do DBCA. **$ER$ só é grande quando os blocos capturam heterogeneidade real.**
+A eficiência relativa (ER), com correção pelos gl de cada estimativa do erro ($f_1=(t-1)(b-1)$ no DBCA, $f_2=t(b-1)$ no DCA):
+
+$$ER(DBCA,DCA)=\frac{(f_1+1)(f_2+3)}{(f_1+3)(f_2+1)}\cdot\frac{\hat\sigma^2_{DCA}}{QM_{Erro}}$$
+
+--
+
+- $ER>1$: o DBCA foi mais eficiente; um DCA precisaria de $r=b\cdot ER$ repetições por tratamento para a mesma precisão.
+- O fator de gl (Fisher) é $<1$: penaliza o DBCA pelos $b-1$ gl que ele gasta com blocos. **ER só é grande quando os blocos capturam heterogeneidade real.** Regra de bolso comum: blocar "compensou" quando $ER\gtrsim1{,}25$.
+
+---
+
+## Não aditividade: dá para testar com uma observação por casela?
+
+A interação **completa**, de $(t-1)(b-1)$ gl, realmente não se separa do erro: ocupa o mesmo espaço. Mas daí **não** segue que aditividade seja intestável.
+
+--
+
+**Teste de Tukey (1949).** Abra mão de estimar $(t-1)(b-1)$ parâmetros e postule a forma **multiplicativa**, com um único parâmetro: $(\tau\beta)_{ij}=\eta\,\tau_i\beta_j$. Sobra **1 gl** — e 1 gl cabe folgado dentro do erro.
+
+$$SQ_N=\frac{\Big[\sum_i\sum_j y_{ij}(\bar y_{i\cdot}-\bar y_{\cdot\cdot})(\bar y_{\cdot j}-\bar y_{\cdot\cdot})\Big]^2}{\sum_i(\bar y_{i\cdot}-\bar y_{\cdot\cdot})^2 \;\sum_j(\bar y_{\cdot j}-\bar y_{\cdot\cdot})^2}, \qquad 1\text{ gl}$$
+
+$$F_0=\frac{SQ_N}{\big(SQ_{Erro}-SQ_N\big)/[(t-1)(b-1)-1]} \;\sim\; F_{1,\,(t-1)(b-1)-1}$$
+
+Em palavras: parte-se o erro em **não aditividade (1 gl)** e **resto**, e pergunta-se se a primeira é grande demais para ser ruído.
+
+---
+
+## O teste de Tukey como modelo auxiliar
+
+Por que "multiplicativa"? Se o efeito real é multiplicativo, $y_{ij}\approx\mu(1+\tau_i/\mu)(1+\beta_j/\mu)$, a expansão gera o termo $\tau_i\beta_j/\mu$ — e $\hat y_{ij}^2$ contém justamente $2\hat\tau_i\hat\beta_j$. Daí um algoritmo equivalente, que dispensa a fórmula:
+
+1. Ajuste o modelo aditivo e guarde os ajustados $\hat y_{ij}$.
+2. Crie a covariável $q_{ij}=\hat y_{ij}^2$.
+3. Ajuste $y_{ij}=\mu+\tau_i+\beta_j+\gamma\,q_{ij}+\varepsilon_{ij}$ (**um** coeficiente a mais).
+4. O teste $F$ sequencial de $\gamma$ (1 e $(t-1)(b-1)-1$ gl) **é** o teste de Tukey; sua SQ é $SQ_N$.
+
+--
+
+O passo 3 é só regressão parcial (Frisch-Waugh-Lovell): o que conta de $q$ é o resíduo dele depois de tirar tratamento e bloco — a parte "curva" de $\hat y^2$ que efeitos aditivos não explicam.
+
+**Ressalva:** o teste só tem poder contra a forma multiplicativa. Uma interação "em xadrez" (bloco 1 favorece A, bloco 2 favorece B) passa despercebida. Por outro lado, quando $\eta\neq0$, a transformação $y^p$ com $p\approx1-\hat\eta\,\bar y_{\cdot\cdot}$ costuma restaurar a aditividade (Snedecor & Cochran, 1989) — diagnóstico **construtivo**.
 
 ---
 
@@ -283,7 +722,7 @@ class: inverse, center, middle
 
 ---
 
-## Irrigação, silício e altura de pepineiros
+## Exemplo 1: irrigação, silício e altura de pepineiros
 
 **Pergunta:** oito combinações de irrigação (0,5 / 1,0) e dose de silício (0/500/1000/1500 ml)
 diferem quanto à altura de plantas de pepino?
@@ -296,6 +735,7 @@ diferem quanto à altura de plantas de pepino?
 
 24 unidades experimentais no total: $t=8$, $b=3$.
 
+**Pergunta causal:** para uma planta deste viveiro, quanto a altura mudaria se trocássemos a combinação irrigação/silício que ela recebeu por outra? O sorteio dentro de cada área é o que permite ler as diferenças de médias como efeitos causais.
 
 ---
 
@@ -314,155 +754,548 @@ Os blocos (áreas do campo) foram definidos **antes**, pela heterogeneidade conh
 ```{r dbca-pepino}
 pepino <- read_csv("../Livro/data/pepino.csv", show_col_types = FALSE) %>%
   mutate(
-    tratamento = factor(paste0("riego", riego, "_", silicio)),
+    silicio    = factor(silicio, levels = c("0 ml", "500 ml", "1000 ml", "1500 ml")),
+    tratamento = factor(paste0("I", riego, "/Si", parse_number(as.character(silicio))),
+                        levels = paste0("I", rep(c(0.5, 1), each = 4), "/Si",
+                                        rep(c(0, 500, 1000, 1500), 2))),
     bloco      = factor(bloque)
   )
 glimpse(pepino)
 ```
 
-`bloco` não é uma variável de interesse científico — só identifica a área do viveiro. Não faz
+`I0.5/Si500` = irrigação 0,5 com 500 ml de silício. `bloco` não é uma variável de interesse científico — só identifica a área do viveiro. Não faz
 sentido perguntar "o bloco 2 é significativo?"; ele só existe para ser neutralizado.
 
 ---
 
-## DCA ou DBCA? A mesma tabela, significados diferentes
+## Os dados no formato do experimento: tratamento × bloco
 
 ```{r pepino-larga-09, echo=FALSE}
-pepino %>% dplyr::select(tratamento, bloco, altura) %>%
-  pivot_wider(names_from = bloco, values_from = altura, names_prefix = "bloco ") %>%
-  kable(format = "html", digits = 2) %>% kable_styling(font_size = 14, full_width = FALSE)
+larga <- pepino %>% dplyr::select(tratamento, bloco, altura) %>%
+  pivot_wider(names_from = bloco, values_from = altura, names_prefix = "Bloco ") %>%
+  mutate(`Média trat.` = rowMeans(across(starts_with("Bloco"))))
+medias_bloco <- tapply(pepino$altura, pepino$bloco, mean)
+larga %>%
+  bind_rows(tibble(tratamento = "Média bloco", `Bloco 1` = medias_bloco[1], `Bloco 2` = medias_bloco[2],
+                   `Bloco 3` = medias_bloco[3], `Média trat.` = mean(pepino$altura))) %>%
+  kable(format = "html", digits = 2, col.names = c("Tratamento", "Bloco 1", "Bloco 2", "Bloco 3", "Média")) %>%
+  kable_styling(font_size = 13, full_width = FALSE) %>% row_spec(9, bold = TRUE) %>% column_spec(5, bold = TRUE)
+med_trat <- tapply(pepino$altura, pepino$tratamento, mean)
 ```
 
-Parece a tabela tratamento × réplica da Aula 04, mas **as colunas agora significam algo**: o
-"bloco 2" é a **mesma** área do viveiro para os 8 tratamentos. Por isso existe efeito de coluna
-($\beta_j$), e por isso **não** se pode embaralhar valores dentro de uma linha, ao contrário do DCA.
-Continua não sendo tabela de contingência: cada célula é uma altura medida.
+Cada célula é **uma** planta. As colunas são áreas reais (não réplicas arbitrárias como no DCA): por isso existe $\beta_j$ e **não** se pode embaralhar valores dentro de uma linha.
+
+As médias de tratamento vão de `r fmt(min(med_trat))` (`r names(which.min(med_trat))`) a `r fmt(max(med_trat))` cm (`r names(which.max(med_trat))`); as de bloco, só de `r fmt(min(medias_bloco))` a `r fmt(max(medias_bloco))` cm. **Já se vê** que o viveiro era bem mais homogêneo do que se temia.
 
 ---
 
-## A população conceitual de respostas de um DBCA
+## Primeiro olhar: cada planta, colorida pelo bloco
 
-```{r fig-quadro-blocos-09, echo=FALSE, out.width="55%"}
-knitr::include_graphics("assets/images/quadro5Blocos.png")
+```{r pepino-pontos, echo=FALSE, fig.width=9, fig.height=4.2}
+ggplot(pepino, aes(tratamento, altura)) +
+  stat_summary(fun = mean, geom = "crossbar", width = 0.5, color = "grey40", linewidth = 0.4) +
+  geom_point(aes(color = bloco), size = 3.2, position = position_dodge(width = 0.35)) +
+  scale_color_manual(values = pal_blocos, name = "Bloco") +
+  labs(x = "Tratamento (irrigação / silício, ml)", y = "Altura (cm)",
+       title = "Barra cinza = média do tratamento nos 3 blocos") +
+  theme_minimal(base_size = 13) + theme(legend.position = "top")
 ```
 
-$Y_{ijk}$ = resultado (potencial) do tratamento $k$ na $j$-ésima unidade experimental (UE) do bloco $i$. Como cada bloco
-tem uma UE por tratamento, depois do sorteio sobra um índice a menos e voltamos a $Y_{ij}$: uma tabela
-bloco $\times$ tratamento, não um vetor solto de 24 números — é essa estrutura que o
-`aov(altura ~ tratamento + bloco)` a seguir está de fato ajustando.
+As diferenças **entre tratamentos** (as barras) são visivelmente maiores que o espalhamento **dentro** de cada tratamento; e as cores (blocos) não se ordenam de forma sistemática — nenhum bloco fica sempre em cima.
 
 ---
 
-## Ajustando o DBCA
+## Visualizando aditividade: gráfico de perfis
+
+```{r plot-dbca, echo=FALSE, fig.width=9, fig.height=4.1}
+ggplot(pepino, aes(x = tratamento, y = altura, group = bloco, color = bloco)) +
+  geom_line(linewidth = 0.9, alpha = 0.85) +
+  geom_point(size = 2.6) +
+  scale_color_manual(values = pal_blocos, name = "Bloco") +
+  labs(x = NULL, y = "Altura (cm)",
+       title = "Altura por tratamento, uma linha por bloco") +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1), legend.position = "top")
+```
+
+Sob **aditividade**, as três linhas seriam **paralelas** (deslocadas por $\beta_j$), a menos de ruído. Aqui elas **cruzam-se** em vários pontos. Isso é sinal de não aditividade, ou é ruído? O gráfico levanta a suspeita — mas não responde. O teste de Tukey, adiante, responde.
+
+---
+
+## O modelo para estes dados
+
+Escalar: $y_{ij}=\mu+\tau_i+\beta_j+\varepsilon_{ij}$, $i=1,\dots,8$ (tratamentos), $j=1,2,3$ (áreas), $\varepsilon_{ij}\sim N(0,\sigma^2)$ independentes.
+
+Matricial: $Y_{24\times1}=X\beta+\varepsilon$, com
+
+$$X_{24\times 12}=\big[\mathbf 1_{24}\mid X_{trat}\ (24\times8)\mid X_{bloco}\ (24\times3)\big], \qquad \text{posto}(X)=1+7+2=10$$
+
+No R (casela de referência: `I0.5/Si0` e bloco 1 absorvidos pelo intercepto), $X$ tem as 10 colunas linearmente independentes:
 
 ```{r dbca-pepino-mod}
-mod_dbca <- aov(altura ~ tratamento + bloco, data = pepino)
+mod_dbca <- lm(altura ~ tratamento + bloco, data = pepino)
 X <- model.matrix(mod_dbca)
-dim(X)  # 24 x 10: 1 + 7 (tratamento) + 2 (bloco), sem colunas cruzadas
+c(linhas = nrow(X), colunas = ncol(X), posto = qr(X)$rank)
 ```
 
-```{r dbca-pepino-tab, echo=FALSE}
-anova(mod_dbca) %>% broom::tidy() %>%
-  kable(digits = 4, format = "html") %>% kable_styling(font_size = 18, full_width = FALSE)
+$gl_{Erro}=N-\text{posto}(X)=24-10=14=(t-1)(b-1)$.
+
+---
+
+class: compacto
+
+## A matriz de delineamento completa
+
+.saida-longa[
+```{r dbca-pepino-X, R.options=list(width=130)}
+Xc <- X; colnames(Xc) <- sub("tratamento", "", colnames(X))   # nomes curtos
+Xc[c(1:3, 9:11, 17:19), ]   # 3 plantas de cada bloco (das 24 linhas)
+```
+]
+
+Cada linha é uma planta (mostradas 3 de cada bloco). Uma coluna de tratamento vale 1 nas 3 plantas que receberam aquele tratamento (uma por bloco); `bloco2`/`bloco3` valem 1 nas 8 plantas da área. Nenhuma coluna é produto tratamento × bloco: a aditividade **está escrita** na matriz.
+
+---
+
+## A ANOVA do DBCA
+
+```{r dbca-pepino-anova}
+anova(mod_dbca)
 ```
 
-Evidência forte de efeito de tratamento ($F_{7,14}=5{,}25$, $p=0{,}004$); efeito de bloco pequeno
-neste conjunto de dados ($p=0{,}89$).
+```{r dbca-pepino-num, include=FALSE}
+tab <- anova(mod_dbca)
+F_tr <- tab["tratamento", "F value"]; p_tr <- tab["tratamento", "Pr(>F)"]
+QMT <- tab["tratamento", "Mean Sq"]; QMB <- tab["bloco", "Mean Sq"]; QME <- tab["Residuals", "Mean Sq"]
+SQT <- tab["tratamento", "Sum Sq"];  SQB <- tab["bloco", "Sum Sq"];  SQE <- tab["Residuals", "Sum Sq"]
+gl_tr <- tab["tratamento", "Df"]; gl_b <- tab["bloco", "Df"]; gl_e <- tab["Residuals", "Df"]
+F_crit <- qf(0.95, gl_tr, gl_e)
+```
+
+--
+
+- **Tratamento:** $SQ_{Trat}=`r fmt(SQT, 3)`$ com `r gl_tr` gl, $QM_{Trat}=`r fmt(QMT, 4)`$; $F_{`r gl_tr`,`r gl_e`}=`r fmt(F_tr, 2)`$, bem acima do valor crítico de 5% (`r fmt(F_crit, 2)`), $p=`r fmtp(p_tr)`$. Evidência forte de que **ao menos uma** combinação muda a altura média.
+- **Erro:** $QM_{Erro}=`r fmt(QME, 4)`$ estima $\sigma^2$; $\hat\sigma=`r fmt(sqrt(QME), 3)`$ cm é o desvio-padrão de uma planta em torno do que o modelo aditivo prevê.
+- **Bloco:** $QM_{Bloco}=`r fmt(QMB, 4)`$ é **menor** que $QM_{Erro}$ ($F=`r fmt(tab["bloco", "F value"], 3)`$). Como $\mathbb E[QM_{Bloco}]\ge\sigma^2$, isso diz que as áreas eram praticamente iguais. Não tiramos o bloco do modelo por isso (o delineamento manda), mas a ER vai registrar o custo.
+
+---
+
+## Lendo a ANOVA pelas E[QM]
+
+Igualando QM observados às suas esperanças (método dos momentos):
+
+- $\hat\sigma^2=QM_{Erro}=`r fmt(QME, 4)`$.
+- $\frac{b}{t-1}\sum_i\hat\tau_i^2 \approx QM_{Trat}-QM_{Erro}=`r fmt(QMT - QME, 4)`$, logo $\sum_i\hat\tau_i^2\approx`r fmt((QMT - QME) * gl_tr / 3, 4)`$: em média, cada tratamento se afasta da média geral cerca de $`r fmt(sqrt((QMT - QME) * gl_tr / 3 / 8), 3)`$ cm — **`r fmt(sqrt((QMT - QME) * gl_tr / 3 / 8) / sqrt(QME), 1)` vezes** $\hat\sigma$.
+- $QM_{Bloco}-QM_{Erro}=`r fmt(QMB - QME, 4)`<0$: a estimativa de momentos de $\sum\beta_j^2$ é negativa, isto é, **nenhum** sinal de diferença entre áreas.
+
+--
+
+Partição da variação total ($SQ_{Total}=`r fmt(SQT + SQB + SQE, 3)`$):
+
+```{r pepino-particao, echo=FALSE}
+tibble(Fonte = c("Tratamento", "Bloco", "Erro"), SQ = c(SQT, SQB, SQE)) %>%
+  mutate(`% da SQ total` = 100 * SQ / sum(SQ)) %>%
+  kable(format = "html", digits = c(0, 4, 1)) %>% kable_styling(font_size = 16, full_width = FALSE)
+```
 
 ---
 
 ## O diagrama de Hasse deste DBCA
 
-Tratamento e Bloco aparecem no **mesmo nível** — nenhum refina o outro, a assinatura de fatores
-**cruzados** — e só se reencontram no Erro, que sobra depois de descontar ambos.
-
-```{r hasse-dbca-09, echo=FALSE}
-source("../Livro/hasse_helpers.R")
-
+```{r hasse-dbca-09, echo=FALSE, out.width="60%"}
 knitr::include_graphics(
   hasse_svg(
     tibble(termo   = c("Média", "Tratamento", "Bloco", "Erro"),
-           classes = c(1, 8, 3, 24)),
+           classes = c(1, 8, 3, 24),
+           papel   = c("media", "tratamento", "bloco", "erro")),
     tibble(de   = c("Média", "Média", "Tratamento", "Bloco"),
            para = c("Tratamento", "Bloco", "Erro", "Erro")),
     arquivo = "../Livro/figuras/hasse/slide-dbca.svg",
-    titulo  = "DBCA pepino: t=8, b=3 (N=24)",
-    tamanho = c(4.2, 2.9))
+    titulo  = "DBCA pepino: t = 8, b = 3 (N = 24)",
+    legenda = TRUE, tamanho = c(6.2, 3.5))
 )
 ```
 
-$1+7+2+14=24=N$ — os 14 gl de Erro batem com `dim(X)` do slide anterior: $24-1-7-2=14$, a mesma
-regra de subtração do Cap. 2/4 do livro-texto, agora aplicada a dois fatores cruzados em vez de
-um só.
+Tratamento e Bloco no **mesmo nível** — nenhum refina o outro, a assinatura de fatores **cruzados** — e só se reencontram no Erro. Comparado ao diagrama da população, sumiram UE(Bloco) e Bloco × Tratamento: **depois do sorteio**, com uma planta por casela, a UE e a interação ficam fundidas no Erro. $1+7+2+14=24=N$, e os 14 gl de Erro batem com $24-\text{posto}(X)$.
 
 ---
 
-## Simulando um dado faltante
+## Médias ajustadas por tratamento
 
-```{r dbca-missing}
-alvo <- which(pepino$riego == 1 & pepino$silicio == "1000 ml" & pepino$bloque == 2)
-valor_real <- pepino$altura[alvo]
-
-pepino_miss <- pepino
-pepino_miss$altura[alvo] <- NA
-
-t <- nlevels(pepino$tratamento); b <- nlevels(pepino$bloco)
-Tlinha <- sum(pepino_miss$altura[pepino_miss$tratamento == pepino$tratamento[alvo]], na.rm = TRUE)
-Blinha <- sum(pepino_miss$altura[pepino_miss$bloco == pepino$bloco[alvo]], na.rm = TRUE)
-Glinha <- sum(pepino_miss$altura, na.rm = TRUE)
-
-y_hat <- (t * Tlinha + b * Blinha - Glinha) / ((t - 1) * (b - 1))
-c(valor_real = valor_real, estimado = round(y_hat, 3), erro = round(y_hat - valor_real, 3))
+```{r pepino-emm}
+emm <- emmeans(mod_dbca, ~ tratamento)
+emm
 ```
 
-O valor real era $5{,}12$; a fórmula de Yates estimou $4{,}69$ — erro de $0{,}43$ cm.
+--
+
+Num DBCA completo, a média ajustada é a própria média aritmética do tratamento (o bloco se cancela). Todos os erros-padrão são iguais a $\sqrt{QM_{Erro}/b}=\sqrt{`r fmt(QME, 4)`/3}=`r fmt(sqrt(QME / 3), 4)`$ cm, com `r gl_e` gl — o "custo" de estimar a média de um tratamento com 3 plantas.
 
 ---
 
-## Eficiência relativa
+class: mini
+
+## Comparações múltiplas: Tukey HSD (saída completa)
+
+Tukey HSD (*honestly significant difference*, diferença honestamente significativa) controla a FWER (*familywise error rate*, probabilidade de ao menos um falso positivo entre as $\binom82=28$ comparações).
+
+.saida-longa[
+```{r pepino-tukey}
+comp <- pairs(emm, adjust = "tukey")
+comp
+```
+]
+
+```{r pepino-tukey-num, include=FALSE}
+comp_df <- as.data.frame(comp)
+n_sig <- sum(comp_df$p.value < 0.05)
+dms <- qtukey(0.95, 8, gl_e) * sqrt(QME / 3)
+maior <- comp_df[which.max(abs(comp_df$estimate)), ]
+```
+
+---
+
+## O que o Tukey HSD diz
+
+- O erro-padrão de **toda** diferença é $\sqrt{2\,QM_{Erro}/b}=`r fmt(sqrt(2 * QME / 3), 4)`$ cm (balanceado). A diferença mínima significativa a 5% é $q_{0{,}05;\,8,\,`r gl_e`}\sqrt{QM_{Erro}/b}=`r fmt(qtukey(0.95, 8, gl_e), 3)`\times`r fmt(sqrt(QME / 3), 4)`=`r fmt(dms, 3)`$ cm.
+- Das 28 comparações, **`r n_sig`** têm $p<0{,}05$ ajustado. A maior diferença é `r maior$contrast`: `r fmt(maior$estimate, 3)` cm ($p=`r fmtp(maior$p.value)`$).
+
+```{r pepino-cld, echo=FALSE}
+letras <- multcomp::cld(emm, Letters = letters, adjust = "tukey") %>% as.data.frame() %>%
+  arrange(tratamento) %>% dplyr::select(tratamento, emmean, SE, .group)
+letras %>% kable(format = "html", digits = 3, col.names = c("Tratamento", "Média", "EP", "Grupo")) %>%
+  kable_styling(font_size = 14, full_width = FALSE)
+```
+
+Tratamentos que **compartilham letra** não diferem a 5% (ajustado). EP = erro-padrão.
+
+---
+
+## As médias com intervalos simultâneos
+
+```{r pepino-emm-plot, echo=FALSE, fig.width=9, fig.height=4}
+ic <- confint(emm, adjust = "tukey") %>% as.data.frame()
+ggplot(ic, aes(tratamento, emmean)) +
+  geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL), width = 0.2, color = "#2a78d6", linewidth = 0.9) +
+  geom_point(size = 3.2, color = "#2a78d6") +
+  geom_text(data = letras, aes(y = emmean, label = trimws(.group)), nudge_x = 0.3, size = 4.5) +
+  labs(x = "Tratamento (irrigação / silício, ml)", y = "Altura média ajustada (cm)",
+       title = "Médias ajustadas com IC de 95% ajustado por Tukey; letras = grupos do HSD") +
+  theme_minimal(base_size = 12)
+```
+
+Os intervalos de confiança (IC) aqui são de **médias**; para decidir se dois tratamentos diferem, use a tabela de pares (o IC da diferença é mais estreito que a sobreposição visual sugere). Lembre: 3 plantas por tratamento — mesmo com $F$ forte, poucas diferenças **par a par** sobrevivem ao ajuste de 28 comparações. A Aula 12 recupera poder decompondo o efeito em irrigação, silício e interação.
+
+---
+
+## Diagnóstico: resíduos em quatro gráficos
+
+```{r pepino-diag, echo=FALSE, fig.width=10, fig.height=5}
+diag <- pepino %>% mutate(ajustado = fitted(mod_dbca), res = rstandard(mod_dbca))
+th <- theme_minimal(base_size = 11)
+g1 <- ggplot(diag, aes(ajustado, res)) + geom_hline(yintercept = 0, linetype = 2) +
+  geom_point(aes(color = bloco), size = 2.6) + scale_color_manual(values = pal_blocos, guide = "none") +
+  labs(x = "Ajustado (cm)", y = "Resíduo padronizado", title = "(a) Resíduo × ajustado") + th
+g2 <- ggplot(diag, aes(sample = res)) + stat_qq(size = 2.2) + stat_qq_line(color = "#eb6834") +
+  labs(x = "Quantil normal", y = "Resíduo padronizado", title = "(b) Q-Q normal") + th
+g3 <- ggplot(diag, aes(bloco, res, color = bloco)) + geom_hline(yintercept = 0, linetype = 2) +
+  geom_jitter(width = 0.08, size = 2.6) + scale_color_manual(values = pal_blocos, guide = "none") +
+  labs(x = "Bloco", y = "Resíduo padronizado", title = "(c) Por bloco") + th
+g4 <- ggplot(diag, aes(tratamento, res)) + geom_hline(yintercept = 0, linetype = 2) +
+  geom_point(aes(color = bloco), size = 2.4) + scale_color_manual(values = pal_blocos, guide = "none") +
+  labs(x = NULL, y = "Resíduo padronizado", title = "(d) Por tratamento") + th +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+(g1 + g2) / (g3 + g4)
+```
+
+Cores = blocos (azul 1, laranja 2, verde 3).
+
+---
+
+## Lendo o diagnóstico
+
+```{r pepino-diag-testes}
+shapiro.test(residuals(mod_dbca))
+leveneTest(altura ~ tratamento, data = pepino)
+```
+
+--
+
+- **(a)** Sem funil nem curva: variância aproximadamente constante ao longo dos ajustados. **(b)** Pontos próximos da reta; Shapiro-Wilk $p=`r fmt(shapiro.test(residuals(mod_dbca))$p.value, 3)`$. **(c)** Espalhamento parecido nos três blocos. **(d)** Nenhum tratamento com resíduos muito mais dispersos; Levene $p=`r fmt(leveneTest(altura ~ tratamento, data = pepino)[1, "Pr(>F)"], 3)`$.
+- **Limites honestos:** com 24 resíduos e 3 por tratamento, esses testes têm pouco poder; e os resíduos de um DBCA **não** são independentes (somam zero em cada linha e coluna, $\mathrm{Var}(e)=\sigma^2(I-H)$). Por isso o gráfico pesa mais que o $p$. Nada aqui contraria o modelo.
+
+---
+
+## Teste de não aditividade de Tukey nos dados do pepino
+
+```{r tukey-nonadd}
+mu_g <- mean(pepino$altura)
+ef_t <- tapply(pepino$altura, pepino$tratamento, mean) - mu_g
+ef_b <- tapply(pepino$altura, pepino$bloco,      mean) - mu_g
+
+num  <- sum(pepino$altura * ef_t[as.character(pepino$tratamento)] *
+                            ef_b[as.character(pepino$bloco)])
+SQ_N <- num^2 / (sum(ef_t^2) * sum(ef_b^2))
+F_0  <- SQ_N / ((SQE - SQ_N) / (gl_e - 1))
+c(SQ_N = SQ_N, F = F_0, p = pf(F_0, 1, gl_e - 1, lower.tail = FALSE))
+```
+
+--
+
+$SQ_N=`r fmt(SQ_N, 5)`$ de uma $SQ_{Erro}$ de `r fmt(SQE, 4)` (só `r fmt(100 * SQ_N / SQE, 2)`%): $F_{1,`r gl_e - 1`}=`r fmt(F_0, 3)`$, $p=`r fmt(pf(F_0, 1, gl_e - 1, lower.tail = FALSE), 3)`$. **Nenhuma evidência de não aditividade** multiplicativa. O cruzamento das linhas era ruído — coerente com o bloco explicar pouquíssima variação neste experimento.
+
+**O gráfico levantou a suspeita; o teste a descartou.** É essa a divisão de trabalho, e é por isso que o diagnóstico visual nunca dispensa o formal.
+
+---
+
+## O mesmo teste pelo modelo auxiliar
+
+```{r tukey-aux-pepino}
+pepino$q <- fitted(mod_dbca)^2                         # passo 2: ajustados ao quadrado
+mod_aux  <- lm(altura ~ tratamento + bloco + q, data = pepino)   # passo 3
+anova(mod_aux)                                         # passo 4: linha "q"
+```
+
+A linha `q` reproduz $SQ_N=`r fmt(anova(mod_aux)["q", "Sum Sq"], 5)`$ e $F=`r fmt(anova(mod_aux)["q", "F value"], 3)`$ com 1 e `r anova(mod_aux)["Residuals", "Df"]` gl: o resto do erro perdeu exatamente 1 gl. Dois caminhos, o mesmo número — a fórmula é o modelo auxiliar escrito à mão.
+
+---
+
+## Eficiência relativa: blocar valeu a pena aqui?
 
 ```{r dbca-re}
-tab <- anova(mod_dbca)
-MSB <- tab["bloco", "Mean Sq"];      MSE      <- tab["Residuals", "Mean Sq"]
-gl_b <- tab["bloco", "Df"];          gl_e_dbca <- tab["Residuals", "Df"]
-gl_e_dca <- gl_e_dbca + gl_b
-
-ER <- ((gl_b + 1) * (gl_e_dca + 3) * MSB + gl_e_dca * (gl_b + 3) * MSE) /
-      ((gl_e_dca + 1) * (gl_b + 3) * MSE)
-round(ER, 3)
+b <- nlevels(pepino$bloco); n_t <- nlevels(pepino$tratamento)
+s2_dca <- ((b - 1) * QMB + b * (n_t - 1) * QME) / (n_t * b - 1)   # sigma^2 que um DCA teria
+f1 <- (n_t - 1) * (b - 1); f2 <- n_t * (b - 1)                    # gl do erro: DBCA e DCA
+fator_gl <- (f1 + 1) * (f2 + 3) / ((f1 + 3) * (f2 + 1))
+ER <- fator_gl * s2_dca / QME
+c(s2_DCA = s2_dca, razao = s2_dca / QME, fator_gl = fator_gl, ER = ER)
 ```
 
-$ER\approx1{,}02$: ganho de eficiência muito modesto — coerente com $QM_{Bloco} < QM_{Erro}$ na
-tabela de ANOVA. A blocagem por área do viveiro quase não capturou heterogeneidade real aqui.
+--
+
+$\hat\sigma^2_{DCA}=`r fmt(s2_dca, 4)`$ é **menor** que $QM_{Erro}=`r fmt(QME, 4)`$ (razão `r fmt(s2_dca / QME, 3)`), e o fator de gl (`r fmt(fator_gl, 3)`) ainda penaliza o DBCA: $ER=`r fmt(ER, 3)`<1$. Um DCA com `r fmt(b * ER, 2)` plantas por tratamento teria dado a mesma precisão que o DBCA com 3. **Neste viveiro, blocar custou `r fmt(100 * (1 - ER), 0)`% de eficiência**: as áreas não diferiam e os 2 gl gastos com blocos não compraram nada.
+
+Isso **não** quer dizer que blocar foi errado: a decisão é tomada **antes** dos dados, com o que se sabe do terreno. O seguro não pagou porque não houve sinistro.
 
 ---
 
-## Uma armadilha: comparar QM_Erro diretamente
+## Uma armadilha: comparar $QM_{Erro}$ diretamente
 
-```{r dbca-re-plot, echo=FALSE, fig.width=6, fig.height=4}
-QME_dbca <- MSE
-QME_dca  <- (tab["Residuals","Sum Sq"] + tab["bloco","Sum Sq"]) / gl_e_dca
-
+```{r dbca-re-plot, echo=FALSE, fig.width=6, fig.height=3.6}
+QME_dca_ingenuo <- (SQE + SQB) / (gl_e + gl_b)
 df_re <- tibble(
-  Delineamento = factor(c("DBCA", "DCA (hipotético)"), levels = c("DBCA", "DCA (hipotético)")),
-  QM_Erro = c(QME_dbca, QME_dca)
+  Delineamento = factor(c("DBCA", "Mesmos dados como DCA"), levels = c("DBCA", "Mesmos dados como DCA")),
+  QM_Erro = c(QME, QME_dca_ingenuo)
 )
-
 ggplot(df_re, aes(x = Delineamento, y = QM_Erro, fill = Delineamento)) +
   geom_col(width = 0.55) +
-  geom_text(aes(label = sprintf("%.4f", QM_Erro)), vjust = -0.5, size = 4.2) +
+  geom_text(aes(label = fmt(QM_Erro, 4)), vjust = -0.5, size = 4.2) +
   scale_fill_manual(values = c("#2a78d6", "#eb6834"), guide = "none") +
   labs(x = NULL, y = expression(QM[Erro])) +
   ylim(0, max(df_re$QM_Erro) * 1.2) +
   theme_minimal(base_size = 13)
 ```
 
+Reanalisando os **mesmos** dados como DCA, $QM_{Erro}=(SQ_{Erro}+SQ_{Bloco})/`r gl_e + gl_b`=`r fmt(QME_dca_ingenuo, 4)`$, menor que o do DBCA ($`r fmt(QME, 4)`$). Mas isso **não** prova que o DCA seria melhor em geral: o número muda de sorteio para sorteio, e quando os blocos diferem ele explode. E o DCA tem `r gl_e + gl_b` gl contra `r gl_e` — o que, por si só, já dá estimativas mais estáveis. Comparar $QM_{Erro}$ cru engana; a $ER$ põe as duas coisas na mesma balança.
+
+---
+
+## Dado faltante: perdemos uma planta
+
+```{r dbca-missing}
+alvo <- which(pepino$riego == 1 & pepino$silicio == "1000 ml" & pepino$bloque == 2)
+valor_real <- pepino$altura[alvo]
+pepino_miss <- pepino
+pepino_miss$altura[alvo] <- NA
+
+Tlinha <- sum(pepino_miss$altura[pepino_miss$tratamento == pepino$tratamento[alvo]], na.rm = TRUE)
+Blinha <- sum(pepino_miss$altura[pepino_miss$bloco == pepino$bloco[alvo]], na.rm = TRUE)
+Glinha <- sum(pepino_miss$altura, na.rm = TRUE)
+y_hat <- (n_t * Tlinha + b * Blinha - Glinha) / ((n_t - 1) * (b - 1))
+c(T = Tlinha, B = Blinha, G = Glinha, valor_real = valor_real, estimado = y_hat)
+```
+
 --
 
-$QM_{Erro}$(DCA hipotético) $=0{,}0493$ é **menor** que $QM_{Erro}$(DBCA)$=0{,}0554$! Isso não
-significa que o DCA seria melhor: a estimativa do DCA tem mais graus de liberdade (16 vs. 14), o
-que por si só a torna mais confiável — exatamente o que a fórmula de $ER$ pondera. Comparar
-$QM_{Erro}$ cru engana; $ER$ não.
+Com $t=`r n_t`$ e $b=`r b`$: $\hat y=\dfrac{`r n_t`\times`r fmt(Tlinha, 2)`+`r b`\times`r fmt(Blinha, 2)`-`r fmt(Glinha, 2)`}{`r n_t - 1`\times`r b - 1`}=`r fmt(y_hat, 3)`$ cm. O valor real era $`r fmt(valor_real, 2)`$: erro de $`r fmt(y_hat - valor_real, 2)`$ cm, cerca de `r fmt(abs(y_hat - valor_real) / sqrt(QME), 1)` $\hat\sigma$. A fórmula não "adivinha" a planta: dá o que o modelo aditivo prevê para aquela casela, a partir das outras 23.
+
+---
+
+## Dado faltante: a ANOVA com o valor estimado
+
+```{r dbca-missing-anova}
+pepino_fill <- pepino_miss; pepino_fill$altura[alvo] <- y_hat
+tab_fill <- anova(lm(altura ~ tratamento + bloco, data = pepino_fill))
+tab_fill
+```
+
+```{r dbca-missing-corr, include=FALSE}
+gl_e_corr  <- tab_fill["Residuals", "Df"] - 1
+QME_corr   <- tab_fill["Residuals", "Sum Sq"] / gl_e_corr
+vies       <- (Blinha - (n_t - 1) * y_hat)^2 / (n_t * (n_t - 1))
+SQT_corr   <- tab_fill["tratamento", "Sum Sq"] - vies
+F_corr     <- (SQT_corr / (n_t - 1)) / QME_corr
+```
+
+O R não sabe que um valor foi inventado: mostra `r tab_fill["Residuals", "Df"]` gl de erro. As correções à mão:
+
+- $gl_{Erro}=`r tab_fill["Residuals", "Df"]`-1=`r gl_e_corr`$ e $QM_{Erro}=`r fmt(tab_fill["Residuals", "Sum Sq"], 4)`/`r gl_e_corr`=`r fmt(QME_corr, 4)`$.
+- Viés de $SQ_{Trat}$: $\dfrac{[`r fmt(Blinha, 2)`-`r n_t - 1`\times`r fmt(y_hat, 3)`]^2}{`r n_t`\times`r n_t - 1`}=`r fmt(vies, 5)`$, logo $SQ_{Trat}^{ajustada}=`r fmt(tab_fill["tratamento", "Sum Sq"], 4)`-`r fmt(vies, 5)`=`r fmt(SQT_corr, 4)`$.
+- $F=\dfrac{`r fmt(SQT_corr, 4)`/`r n_t - 1`}{`r fmt(QME_corr, 4)`}=`r fmt(F_corr, 2)`$ com (`r n_t - 1`, `r gl_e_corr`) gl, $p=`r fmtp(pf(F_corr, n_t - 1, gl_e_corr, lower.tail = FALSE))`$.
+
+---
+
+## Dado faltante: o jeito moderno dá o mesmo
+
+Sem inventar nada: ajuste por MQ aos 23 dados, com o bloco **antes** do tratamento (a $SQ_{Trat}$ sequencial fica ajustada por bloco).
+
+```{r dbca-missing-lm}
+anova(lm(altura ~ bloco + tratamento, data = pepino_miss))
+```
+
+```{r dbca-missing-lm-num, include=FALSE}
+tab_na <- anova(lm(altura ~ bloco + tratamento, data = pepino_miss))
+```
+
+--
+
+$SQ_{Trat}$ ajustada $=`r fmt(tab_na["tratamento", "Sum Sq"], 4)`$ e $SQ_{Erro}=`r fmt(tab_na["Residuals", "Sum Sq"], 4)`$ com `r tab_na["Residuals", "Df"]` gl: **idênticos** às correções de Yates. A fórmula de 1933 era o jeito de fazer, à mão, o ajuste por MQ de um delineamento desbalanceado. Hoje basta `lm()` — com a ordem certa (troque para `tratamento + bloco` e a $SQ_{Trat}$ volta a ser a "ingênua": a ortogonalidade se perdeu com a planta). `emmeans()` sobre esse modelo dá as médias ajustadas corretas, com erro-padrão maior para `I1/Si1000`.
+
+---
+
+## Exemplo 2: potássio e resistência da fibra de algodão
+
+Experimento clássico, reproduzido em John & Quenouille (1977): **5 doses de potássio** (K₂O: 36, 54, 72, 108 e 144 libras por acre) aplicadas a algodão em **3 blocos**; resposta = índice de Pressley de resistência da fibra.
+
+```{r k2o-dados}
+k2o <- tibble(
+  resistencia = c(7.62, 8.14, 7.76, 7.17, 7.46,  8.00, 8.15, 7.73, 7.57, 7.68,
+                  7.93, 7.87, 7.74, 7.80, 7.21),
+  bloco = factor(rep(1:3, each = 5)),
+  dose  = factor(rep(c(36, 54, 72, 108, 144), times = 3))
+)
+```
+
+---
+
+## Algodão: os dados no formato tratamento × bloco
+
+```{r k2o-larga, echo=FALSE}
+k2o %>% pivot_wider(names_from = bloco, values_from = resistencia, names_prefix = "Bloco ") %>%
+  mutate(Média = rowMeans(across(starts_with("Bloco")))) %>%
+  kable(format = "html", digits = 3, col.names = c("K₂O (lb/acre)", "Bloco 1", "Bloco 2", "Bloco 3", "Média")) %>%
+  kable_styling(font_size = 15, full_width = FALSE)
+```
+
+**Pergunta causal:** aumentar a dose de potássio muda a resistência da fibra? Aqui $t=5$, $b=3$, $N=15$, $gl_{Erro}=8$.
+
+---
+
+## Algodão: perfis por bloco e tendência com a dose
+
+```{r k2o-plot, echo=FALSE, fig.width=9, fig.height=3.8}
+med_k <- k2o %>% group_by(dose) %>% summarise(m = mean(resistencia))
+ggplot(k2o, aes(dose, resistencia, group = bloco, color = bloco)) +
+  geom_line(linewidth = 0.9, alpha = 0.8) + geom_point(size = 2.8) +
+  geom_line(data = med_k, aes(dose, m, group = 1), inherit.aes = FALSE, linewidth = 1.6, color = "black") +
+  scale_color_manual(values = pal_blocos, name = "Bloco") +
+  labs(x = "K₂O (libras por acre)", y = "Índice de Pressley", title = "Linhas coloridas = blocos; linha preta = média da dose") +
+  theme_minimal(base_size = 13) + theme(legend.position = "top")
+```
+
+A média (preta) **cai** com a dose a partir de 54 lb/acre. As linhas de bloco se cruzam bastante — em particular, o bloco 3 desce menos que os outros nas doses altas. A dose é quantitativa: a Aula 08 (contrastes polinomiais) permitiria testar a tendência linear diretamente; aqui seguimos com o $F$ global.
+
+---
+
+## Algodão: ANOVA
+
+```{r k2o-anova}
+mod_k <- lm(resistencia ~ dose + bloco, data = k2o)
+tab_k <- anova(mod_k); tab_k
+```
+
+```{r k2o-num, include=FALSE}
+QME_k <- tab_k["Residuals", "Mean Sq"]; QMB_k <- tab_k["bloco", "Mean Sq"]
+SQE_k <- tab_k["Residuals", "Sum Sq"]
+```
+
+- Dose: $F_{4,8}=`r fmt(tab_k["dose", "F value"], 2)`$, $p=`r fmtp(tab_k["dose", "Pr(>F)"])`$ — evidência (moderada, com só 8 gl de erro) de que a dose muda a resistência.
+- $\hat\sigma=\sqrt{`r fmt(QME_k, 5)`}=`r fmt(sqrt(QME_k), 3)`$ unidades de Pressley.
+- Bloco: $QM_{Bloco}=`r fmt(QMB_k, 4)`$, pouco acima de $QM_{Erro}$ (razão `r fmt(QMB_k / QME_k, 2)`): blocos quase iguais. A ER vai confirmar.
+
+---
+
+## Algodão: teste de Tukey passo a passo (1–3)
+
+**Passo 1.** Ajustar o modelo aditivo (feito: `mod_k`) e guardar resíduos $r$ e ajustados $p$.
+
+**Passo 2.** Elevar os ajustados ao quadrado: $p_2=p^2$.
+
+**Passo 3.** Ajustar o **mesmo** modelo aditivo a $p_2$ e guardar os resíduos $r_2$ — a "curvatura" de $p^2$ que efeitos aditivos não explicam.
+
+```{r k2o-tukey-1}
+r  <- residuals(mod_k)
+p2 <- fitted(mod_k)^2
+r2 <- residuals(lm(p2 ~ dose + bloco, data = k2o))
+k2o %>% mutate(ajustado = fitted(mod_k), r = r, r2 = r2) %>%
+  mutate(across(where(is.double), ~ round(.x, 4))) %>% head(6)   # primeiras 6 linhas
+```
+
+---
+
+## Algodão: teste de Tukey (passo 4) e a tabela final
+
+**Passo 4.** Regressão de $r$ em $r_2$ sem intercepto: $r=\gamma\,r_2+e$. A SQ da regressão é $SQ_N$.
+
+```{r k2o-tukey-2}
+fit_g <- lm(r ~ 0 + r2)
+SQ_N_k <- sum(fitted(fit_g)^2)
+F_N_k  <- SQ_N_k / ((SQE_k - SQ_N_k) / (8 - 1))      # denominador: resto do erro, 7 gl
+c(SQ_N = SQ_N_k, F = F_N_k, p = pf(F_N_k, 1, 7, lower.tail = FALSE))
+```
+
+**Cuidado:** `anova(fit_g)` usaria $14$ gl no denominador (ele não sabe que $r$ já gastou 6 gl em dose e bloco). O denominador correto é $(SQ_{Erro}-SQ_N)/7$.
+
+```{r k2o-tukey-tab, echo=FALSE}
+tibble(Fonte = c("Dose", "Bloco", "Erro", "   Não aditividade", "   Resto", "Total"),
+       gl = c(4, 2, 8, 1, 7, 14),
+       SQ = c(tab_k["dose", "Sum Sq"], tab_k["bloco", "Sum Sq"], SQE_k, SQ_N_k, SQE_k - SQ_N_k, sum(tab_k[, "Sum Sq"])),
+       QM = c(tab_k["dose", "Mean Sq"], QMB_k, QME_k, SQ_N_k, (SQE_k - SQ_N_k) / 7, NA),
+       F  = c(NA, NA, NA, F_N_k, NA, NA)) %>%
+  kable(format = "html", digits = c(0, 0, 5, 5, 3)) %>% kable_styling(font_size = 13, full_width = FALSE) %>%
+  row_spec(4:5, italic = TRUE)
+```
+
+---
+
+## Algodão: o mesmo com `agricolae::nonadditivity()`
+
+```{r k2o-agricolae}
+na_k <- with(k2o, agricolae::nonadditivity(resistencia, bloco, dose,
+                                           df = 8, MSerror = QME_k))
+```
+
+--
+
+O pacote reproduz $SQ_N=`r fmt(SQ_N_k, 5)`$, $F_{1,7}=`r fmt(F_N_k, 3)`$, $p=`r fmt(pf(F_N_k, 1, 7, lower.tail = FALSE), 3)`$. **Não há evidência de interação multiplicativa:** os cruzamentos do gráfico de perfis são compatíveis com ruído, e a ANOVA aditiva é adequada. (`P` na saída é a estimativa de $\hat\eta$; ela é quase zero.)
+
+Note que, com só 7 gl de resto, o teste tem pouco poder: "não rejeitar" aqui é ausência de evidência, não prova de aditividade.
+
+---
+
+## Algodão: eficiência relativa
+
+```{r k2o-er}
+b_k <- 3; t_k <- 5
+s2_dca_k <- ((b_k - 1) * QMB_k + b_k * (t_k - 1) * QME_k) / (t_k * b_k - 1)
+f1_k <- (t_k - 1) * (b_k - 1); f2_k <- t_k * (b_k - 1)
+ER_k <- (f1_k + 1) * (f2_k + 3) / ((f1_k + 3) * (f2_k + 1)) * s2_dca_k / QME_k
+c(razao_sem_correcao = s2_dca_k / QME_k, ER = ER_k)
+```
+
+--
+
+Sem a correção de gl, $\hat\sigma^2_{DCA}/QM_{Erro}=`r fmt(s2_dca_k / QME_k, 3)`$: um ganho de `r fmt(100 * (s2_dca_k / QME_k - 1), 1)`% — que é o que se costuma reportar. Com a correção pelos gl (8 no DBCA contra 10 num DCA), $ER=`r fmt(ER_k, 3)`$: **o ganho some**. Um DCA com `r fmt(b_k * ER_k, 2)` repetições teria feito o mesmo. Nos dois exemplos, os blocos não capturaram heterogeneidade suficiente para pagar os gl que custaram. Quando é que pagam? A simulação do Bloco 3 responde.
 
 ---
 
@@ -494,27 +1327,180 @@ res4 %>% mutate(across(where(is.numeric), ~ .fmt(.x, 2))) %>%
   kable_styling(font_size = 16)
 ```
 
+DP = desvio-padrão; REQM = raiz do erro quadrático médio ($\sqrt{\text{viés}^2+\text{DP}^2}$).
+
 - **Ajustar pela área** (o que foi medido) reduz o viés de `r .fmt(res4$vies[2])` para `r .fmt(res4$vies[3])` cm: é o máximo que dados observacionais oferecem.
 - O que sobra vem da drenagem: **nenhum modelo** remove o efeito do que não está na planilha.
-- O DBCA tem viés ≈ 0 **e** o menor DP (desvio-padrão): o bloco tira a variação entre áreas do erro (precisão); o sorteio impede a drenagem de decidir o tratamento (sem viés).
+- O DBCA tem viés ≈ 0 **e** o menor DP: o bloco tira a variação entre áreas do erro (precisão); o sorteio impede a drenagem de decidir o tratamento (sem viés).
+
+---
+
+## Quanto o bloco rende? DCA × DBCA na mesma simulação
+
+O campo do início, agora em faixa: 24 parcelas em fila, gradiente linear de fertilidade de amplitude $A$ (em unidades de $\sigma$; $A=0$ = campo uniforme). 4 tratamentos com efeitos $(-0{,}9;\,0;\,0;\,0{,}9)\sigma$, 6 blocos de 4 parcelas vizinhas. Para cada $A$, 4 000 experimentos de cada tipo:
+
+- **DCA:** sorteio completo, análise `y ~ tratamento`.
+- **DBCA:** sorteio dentro do bloco, análise `y ~ tratamento + bloco`.
+
+Mesmo campo, mesmos efeitos, mesmos ruídos. Só muda o delineamento.
+
+```{r sim-dca-dbca, echo=FALSE}
+sim_dca_dbca <- function(amplitudes = c(0, 2, 4, 8), t = 4, b = 6, tau = c(-1, 0, 0, 1) * 0.9,
+                         sigma = 1, n_rep = 4000, seed = 909) {
+  set.seed(seed)
+  n <- t * b; x <- 1:n; bl <- rep(1:b, each = t)
+  sq_dentro <- function(y, g) sum(y^2) - sum(rowsum(y, g)^2 / tabulate(g))
+  map_dfr(amplitudes, function(A) {
+    fert <- A * (x - 1) / (n - 1) - A / 2               # gradiente linear de -A/2 a +A/2
+    res <- replicate(n_rep, {
+      e <- rnorm(n, 0, sigma)
+      tr1 <- sample(rep(1:t, b)); y1 <- fert + tau[tr1] + e              # DCA
+      sqe1 <- sq_dentro(y1, tr1); sqt1 <- sum((y1 - mean(y1))^2) - sqe1
+      F1 <- (sqt1 / (t - 1)) / (sqe1 / (n - t))
+      tr2 <- as.vector(replicate(b, sample(1:t))); y2 <- fert + tau[tr2] + e   # DBCA
+      sqtr <- sum(rowsum(y2, tr2)^2) / b - n * mean(y2)^2
+      sqbl <- sum(rowsum(y2, bl)^2) / t - n * mean(y2)^2
+      gle2 <- (t - 1) * (b - 1); sqe2 <- sum((y2 - mean(y2))^2) - sqtr - sqbl
+      F2 <- (sqtr / (t - 1)) / (sqe2 / gle2)
+      c(sqe1 / (n - t), pf(F1, t - 1, n - t, lower.tail = FALSE),
+        sqe2 / gle2,     pf(F2, t - 1, gle2, lower.tail = FALSE))
+    })
+    tibble(amplitude = A, delineamento = rep(c("DCA", "DBCA"), each = n_rep),
+           QME = c(res[1, ], res[3, ]), p = c(res[2, ], res[4, ]))
+  })
+}
+sim <- sim_dca_dbca()
+res_sim <- sim %>% group_by(amplitude, delineamento) %>%
+  summarise(QME = mean(QME), poder = mean(p < 0.05), .groups = "drop")
+qv <- function(A, d, v) res_sim[[v]][res_sim$amplitude == A & res_sim$delineamento == d]
+```
+
+---
+
+## O $QM_{Erro}$ do DCA explode; o do DBCA quase não se mexe
+
+```{r sim-qme-plot, echo=FALSE, fig.width=9, fig.height=4}
+sim %>% mutate(amplitude = factor(paste("A =", amplitude), levels = paste("A =", c(0, 2, 4, 8))),
+               delineamento = factor(delineamento, levels = c("DCA", "DBCA"))) %>%
+  ggplot(aes(delineamento, QME, fill = delineamento)) +
+  geom_hline(yintercept = 1, linetype = 2, color = "grey40") +
+  geom_violin(alpha = 0.55, color = NA, scale = "width") +
+  geom_boxplot(width = 0.15, outlier.shape = NA) +
+  facet_wrap(~ amplitude, nrow = 1) +
+  scale_fill_manual(values = c(DCA = "#eb6834", DBCA = "#2a78d6"), guide = "none") +
+  scale_y_log10() +
+  labs(x = NULL, y = expression(QM[Erro]~"(escala log)"),
+       title = "Distribuição do QM do erro em 4 000 experimentos; tracejado = verdadeiro σ² = 1") +
+  theme_minimal(base_size = 12)
+```
+
+Com $A=8$, o $QM_{Erro}$ médio do DCA é `r fmt(qv(8, "DCA", "QME"), 2)` (o gradiente inteiro foi para o erro); o do DBCA é `r fmt(qv(8, "DBCA", "QME"), 2)` — sobra só o gradiente **dentro** de cada faixa de 4 parcelas.
+
+---
+
+## E o poder do teste $F$ acompanha
+
+```{r sim-poder-plot, echo=FALSE, fig.width=8, fig.height=3.6}
+ggplot(res_sim, aes(amplitude, poder, color = delineamento)) +
+  geom_line(linewidth = 1.2) + geom_point(size = 3) +
+  scale_color_manual(values = c(DCA = "#eb6834", DBCA = "#2a78d6"), name = NULL) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(x = "Amplitude do gradiente (em desvios-padrão do erro)", y = "Poder (5%)") +
+  theme_minimal(base_size = 13) + theme(legend.position = "top")
+```
+
+```{r sim-tab, echo=FALSE}
+res_sim %>% pivot_wider(names_from = delineamento, values_from = c(QME, poder)) %>%
+  dplyr::select(amplitude, QME_DCA, QME_DBCA, poder_DCA, poder_DBCA) %>%
+  kable(format = "html", digits = 3, col.names = c("Amplitude", "QME DCA", "QME DBCA", "Poder DCA", "Poder DBCA")) %>%
+  kable_styling(font_size = 14, full_width = FALSE)
+```
+
+---
+
+## O que a simulação ensina
+
+- **Campo uniforme ($A=0$):** os dois $QM_{Erro}$ estimam $\sigma^2=1$ (`r fmt(qv(0, "DCA", "QME"), 3)` e `r fmt(qv(0, "DBCA", "QME"), 3)`), mas o DCA tem 20 gl de erro contra 15: poder `r fmt(100 * qv(0, "DCA", "poder"), 0)`% contra `r fmt(100 * qv(0, "DBCA", "poder"), 0)`%. É o pequeno **custo** do bloco inútil — exatamente o que vimos no pepino e no algodão ($ER<1$).
+- **Gradiente moderado ($A=4$):** poder `r fmt(100 * qv(4, "DCA", "poder"), 0)`% (DCA) contra `r fmt(100 * qv(4, "DBCA", "poder"), 0)`% (DBCA).
+- **Gradiente forte ($A=8$):** o DCA praticamente não detecta o efeito (`r fmt(100 * qv(8, "DCA", "poder"), 0)`%), o DBCA ainda detecta em `r fmt(100 * qv(8, "DBCA", "poder"), 0)`%.
+
+--
+
+**Assimetria da decisão:** blocar à toa custa pouco; não blocar quando havia gradiente custa muito. Por isso se bloca **na dúvida**, usando o que se sabe do material — e por isso o $p$ do bloco depois do experimento não é argumento para desfazer a decisão. Note também que nenhum dos dois é viesado: o DCA perde **precisão**, não validade.
+
+---
+
+## Teste de aleatorização: o sorteio como distribuição de referência
+
+Sob $H_0$ **forte** de Fisher (nenhuma planta reage a nenhum tratamento), as alturas estão fixas e só o rótulo muda. Refazendo o **mesmo tipo de sorteio** do experimento — permutar rótulos **dentro de cada bloco** — obtém-se a distribuição exata de $F$ sob $H_0$.
+
+```{r pepino-permutacao, echo=FALSE, fig.width=8, fig.height=3.1}
+set.seed(2909)
+F_obs <- F_tr
+F_perm <- replicate(5000, {
+  d <- pepino %>% group_by(bloco) %>% mutate(tratamento = sample(tratamento)) %>% ungroup()
+  anova(lm(altura ~ tratamento + bloco, data = d))["tratamento", "F value"]
+})
+p_perm <- mean(F_perm >= F_obs)
+ggplot(tibble(F = F_perm), aes(F)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 50, fill = "#2a78d6", alpha = 0.6) +
+  stat_function(fun = df, args = list(df1 = gl_tr, df2 = gl_e), color = "#eb6834", linewidth = 1.1) +
+  geom_vline(xintercept = F_obs, linetype = 2, linewidth = 1) +
+  labs(x = "F de tratamento sob 5 000 sorteios dentro dos blocos", y = "Densidade",
+       title = "Histograma = aleatorização; curva laranja = F(7, 14); tracejado = F observado") +
+  theme_minimal(base_size = 12)
+```
+
+$p$ de aleatorização $=`r fmt(p_perm, 4)`$ contra $p=`r fmtp(p_tr)`$ da tabela $F$: a curva $F$ é uma boa aproximação da distribuição que **o próprio sorteio** gera. A inferência causal vem do sorteio; a normalidade só fornece um atalho.
+
+---
+
+## Quando a aditividade falha: efeito multiplicativo
+
+```{r multiplicativo, echo=FALSE}
+tukey_na <- function(y, tr, bl) {
+  mu <- mean(y); et <- tapply(y, tr, mean) - mu; eb <- tapply(y, bl, mean) - mu
+  num <- sum(y * et[as.character(tr)] * eb[as.character(bl)])
+  eta <- num / (sum(et^2) * sum(eb^2)); SQN <- num^2 / (sum(et^2) * sum(eb^2))
+  a <- anova(lm(y ~ tr + bl)); SQE <- a["Residuals", "Sum Sq"]; gl <- a["Residuals", "Df"]
+  F <- SQN / ((SQE - SQN) / (gl - 1))
+  c(eta = eta, F = F, p = pf(F, 1, gl - 1, lower.tail = FALSE), potencia = 1 - eta * mu)
+}
+set.seed(1909)
+mult <- expand_grid(bloco = factor(1:6), trat = factor(LETTERS[1:5])) %>%
+  mutate(y = exp(3 + c(-0.3, -0.1, 0, 0.15, 0.3)[trat] + seq(-0.8, 0.8, length.out = 6)[bloco] +
+                   rnorm(n(), 0, 0.05)))
+tk_y <- tukey_na(mult$y, mult$trat, mult$bloco); tk_log <- tukey_na(log(mult$y), mult$trat, mult$bloco)
+```
+
+Simulação: 5 tratamentos, 6 blocos, efeitos que **multiplicam** a resposta (y = rendimento; o tratamento aumenta a resposta numa **porcentagem** fixa do que o bloco já produz).
+
+```{r multiplicativo-plot, echo=FALSE, fig.width=9, fig.height=3.1}
+(ggplot(mult, aes(trat, y, group = bloco, color = bloco)) + geom_line() + geom_point() +
+   labs(title = "Escala original: leque", x = "Tratamento", y = "y") + guides(color = "none") +
+ ggplot(mult, aes(trat, log(y), group = bloco, color = bloco)) + geom_line() + geom_point() +
+   labs(title = "Escala log: paralelas", x = "Tratamento", y = "log y") + guides(color = "none")) &
+  theme_minimal(base_size = 12)
+```
+
+- Escala original: Tukey $F=`r fmt(tk_y["F"], 1)`$, $p=`r fmtp(tk_y["p"])`$ — não aditividade detectada; potência sugerida $p\approx1-\hat\eta\bar y=`r fmt(tk_y["potencia"], 2)`$, perto de **0 (logaritmo)**.
+- Após o log: $F=`r fmt(tk_log["F"], 3)`$, $p=`r fmt(tk_log["p"], 3)`$. A transformação **restaurou** a aditividade, e a ANOVA do DBCA volta a valer na escala log (efeitos lidos como razões).
 
 ---
 
 ## Perguntas para a turma
 
-1. Se $QM_{Bloco}$ tivesse sido bem maior que $QM_{Erro}$ neste experimento, o que isso indicaria
-   sobre a decisão original de blocar por área do viveiro?
+1. No pepino, $QM_{Bloco}<QM_{Erro}$ e $ER<1$. Isso significa que o pesquisador errou ao blocar? Que informação ele tinha **antes** do experimento, e que custo ele aceitou?
 
 2. O modelo do DBCA não inclui interação tratamento × bloco. É razoável supor que a diferença
-   entre duas doses de silício seja a mesma nos três blocos? Como você verificaria essa suposição
-   informalmente com um gráfico?
+   entre duas doses de silício seja a mesma nos três blocos? O teste de Tukey a descartou — contra **que tipo** de interação ele protege, e contra qual não protege?
 
 3. Por que não se deve decidir remover o termo de bloco do modelo com base no teste $F$ de blocos
-   não ser significativo?
+   não ser significativo? Use a simulação para argumentar.
 
-4. Se, em vez de uma observação, tivessem faltado duas plantas em blocos e tratamentos diferentes,
-   a fórmula de Yates ainda se aplicaria diretamente? O que mudaria?
+4. Se tivessem faltado **duas** plantas em blocos e tratamentos diferentes, a fórmula de Yates ainda se aplicaria? (Dica: minimizar $SQ_{Erro}$ em $(x_1,x_2)$ dá um sistema; ou iterar a fórmula até convergir. E com `lm()`?)
 
+5. **Prove:** num DBCA, $\mathrm{Var}(\bar y_{i\cdot}-\bar y_{i'\cdot})=2\sigma^2/b$ tanto com bloco fixo quanto aleatório. Por que a variância de $\bar y_{i\cdot}$ sozinha muda?
 
 ---
 
@@ -522,6 +1508,7 @@ res4 %>% mutate(across(where(is.numeric), ~ .fmt(.x, 2))) %>%
 
 1. Num estudo observacional, "ajustar por bloco" na análise produz o mesmo que blocar no desenho? O que falta?
 2. Em medidas repetidas (bloco = paciente), o que o sorteio da **ordem** dos tratamentos controla que o bloco não controla?
+3. No campo com gradiente, um técnico propõe "pôr cada adubo numa faixa inteira, para facilitar a aplicação". O que acontece com tratamento e bloco? (Volte ao exemplo dos bairros do Recife.)
 
 ---
 
@@ -534,105 +1521,131 @@ class: inverse, center, middle
 ## Do desenho ao código
 
 ```{r uso-r-1}
-# tratamento e bloco precisam ser fatores explícitos antes do aov()
+# tratamento e bloco precisam ser fatores explícitos antes do lm()/aov()
 pepino$tratamento <- factor(pepino$tratamento)
 pepino$bloco      <- factor(pepino$bloque)
 
 # a ordem tratamento + bloco (e não bloco + tratamento) não muda os testes-F
 # de um DBCA balanceado, porque as somas de quadrados são ortogonais aqui
-mod_a <- aov(altura ~ tratamento + bloco, data = pepino)
-mod_b <- aov(altura ~ bloco + tratamento, data = pepino)
+mod_a <- lm(altura ~ tratamento + bloco, data = pepino)
+mod_b <- lm(altura ~ bloco + tratamento, data = pepino)
 all.equal(anova(mod_a)["tratamento", "F value"], anova(mod_b)["tratamento", "F value"])
 ```
 
+Com **desbalanceamento** (dado faltante), use `bloco + tratamento` (SQ sequencial ajustada) ou `car::Anova(mod, type = 2)`.
+
 ---
 
-## Visualizando aditividade: gráfico de perfis
+## Sorteando o plano com `agricolae::design.rcbd()`
 
-```{r plot-dbca, echo=FALSE, fig.width=8, fig.height=4.2}
-pal_blocos <- c("#2a78d6", "#eb6834", "#1baf7a")
-
-ggplot(pepino, aes(x = tratamento, y = altura, group = bloco, color = bloco)) +
-  geom_line(linewidth = 0.9, alpha = 0.85) +
-  geom_point(size = 2.6) +
-  scale_color_manual(values = pal_blocos, name = "Bloco") +
-  labs(x = NULL, y = "Altura (cm)",
-       title = "Altura por tratamento, uma linha por bloco") +
-  theme_minimal(base_size = 12) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```{r uso-r-sorteio}
+plano <- agricolae::design.rcbd(trt = levels(pepino$tratamento), r = 3, seed = 2026, serie = 1)
+livro <- plano$book; names(livro)[3] <- "trat"
+livro %>% mutate(posicao = paste0("pos", plots %% 10)) %>%
+  pivot_wider(id_cols = block, names_from = posicao, values_from = trat)
 ```
 
---
-
-As linhas **cruzam-se** em vários pontos. Isso é sinal de não aditividade, ou é ruído? O gráfico levanta a suspeita — mas não responde.
+Cada linha é um bloco (área), cada coluna uma posição dentro dela. Guarde a **semente** e o plano: ele é parte do protocolo, e é o que permite refazer o teste de aleatorização depois.
 
 ---
 
-## Dá para testar aditividade com uma observação por casela?
+## Uma função para o teste de não aditividade de Tukey
 
-A interação **completa**, de $(t-1)(b-1)$ gl, realmente não se separa do erro: ocupa o mesmo espaço. Mas daí **não** segue que aditividade seja intestável.
-
---
-
-**Teste de Tukey (1949).** Abra mão de estimar $(t-1)(b-1)$ parâmetros e postule a forma **multiplicativa**, com um único parâmetro: $(\tau\beta)_{ij}=\eta\,\tau_i\beta_j$. Sobra **1 gl** — e 1 gl cabe folgado dentro do erro.
-
-$$SQ_N=\frac{\Big[\sum_i\sum_j y_{ij}(\bar y_{i\cdot}-\bar y_{\cdot\cdot})(\bar y_{\cdot j}-\bar y_{\cdot\cdot})\Big]^2}{\sum_i(\bar y_{i\cdot}-\bar y_{\cdot\cdot})^2 \;\sum_j(\bar y_{\cdot j}-\bar y_{\cdot\cdot})^2}, \qquad 1\text{ gl}$$
-
-$$F_0=\frac{SQ_N}{\big(SQ_{Erro}-SQ_N\big)/[(t-1)(b-1)-1]} \;\sim\; F_{1,\,(t-1)(b-1)-1}$$
-
-Em palavras: parte-se o erro em **não aditividade (1 gl)** e **resto**, e pergunta-se se a primeira é grande demais para ser ruído.
-
----
-
-## O teste de Tukey nos dados do pepino
-
-```{r tukey-nonadd}
-mu_g <- mean(pepino$altura)
-ef_t <- tapply(pepino$altura, pepino$tratamento, mean) - mu_g
-ef_b <- tapply(pepino$altura, pepino$bloco,      mean) - mu_g
-
-num  <- sum(pepino$altura * ef_t[as.character(pepino$tratamento)] *
-                            ef_b[as.character(pepino$bloco)])
-SQ_N <- num^2 / (sum(ef_t^2) * sum(ef_b^2))
-
-tab  <- summary(mod_dbca)[[1]]
-SQ_E <- tab["Residuals", "Sum Sq"]; gl_E <- tab["Residuals", "Df"]
-F_0  <- SQ_N / ((SQ_E - SQ_N) / (gl_E - 1))
-c(SQ_N = SQ_N, F = F_0, p = pf(F_0, 1, gl_E - 1, lower.tail = FALSE))
+```{r uso-r-tukey}
+tukey_nao_aditividade <- function(y, trat, bloco) {
+  trat <- factor(trat); bloco <- factor(bloco)
+  mod  <- lm(y ~ trat + bloco)
+  q    <- fitted(mod)^2                       # covariável de 1 gl
+  aux  <- anova(lm(y ~ trat + bloco + q))     # SQ sequencial de q = SQ_N
+  c(SQ_N = aux["q", "Sum Sq"], F = aux["q", "F value"],
+    gl_resto = aux["Residuals", "Df"], p = aux["q", "Pr(>F)"])
+}
+rbind(pepino  = tukey_nao_aditividade(pepino$altura, pepino$tratamento, pepino$bloco),
+      algodao = tukey_nao_aditividade(k2o$resistencia, k2o$dose, k2o$bloco))
 ```
 
---
+Sem pacote extra: dois `lm()` e a ANOVA sequencial. Confere com a fórmula e com o `agricolae`.
 
-$F_{1,13}$ praticamente zero, $p\approx0{,}86$: **nenhuma evidência de não aditividade**. O cruzamento das linhas era ruído — coerente com o bloco explicar pouquíssima variação neste experimento.
+---
 
-**O gráfico levantou a suspeita; o teste a descartou.** É essa a divisão de trabalho, e é por isso que o diagnóstico visual nunca dispensa o formal.
+## Uma função para a eficiência relativa
 
---
+```{r uso-r-er}
+eficiencia_relativa <- function(mod, bloco = "bloco") {
+  a <- anova(mod)
+  b <- a[bloco, "Df"] + 1
+  t <- (a["Residuals", "Df"] / (b - 1)) + 1           # (t-1)(b-1) = gl_erro
+  QMB <- a[bloco, "Mean Sq"]; QME <- a["Residuals", "Mean Sq"]
+  s2_dca <- ((b - 1) * QMB + b * (t - 1) * QME) / (t * b - 1)
+  f1 <- (t - 1) * (b - 1); f2 <- t * (b - 1)
+  c(razao = s2_dca / QME, ER = (f1 + 1) * (f2 + 3) / ((f1 + 3) * (f2 + 1)) * s2_dca / QME)
+}
+rbind(pepino = eficiencia_relativa(mod_dbca), algodao = eficiencia_relativa(mod_k))
+```
 
-.footnote[Ressalva: o teste só tem poder contra a forma **multiplicativa**. Em compensação, quando $\eta$ é significativo, isso costuma indicar que uma **transformação** da resposta restauraria a aditividade — diagnóstico construtivo, não só veredito.]
+Vale só para DBCA **balanceado** com um termo de bloco (o $t$ é recuperado dos gl).
+
+---
+
+## Bloco aleatório com `lmer()` (algodão)
+
+```{r uso-r-lmer}
+mod_misto <- lmerTest::lmer(resistencia ~ dose + (1 | bloco), data = k2o)
+lme4::VarCorr(mod_misto)
+anova(mod_misto)
+```
+
+```{r uso-r-lmer-num, include=FALSE}
+vc <- as.data.frame(lme4::VarCorr(mod_misto))
+```
+
+$F$ da dose: `r fmt(anova(mod_misto)["dose", "F value"], 3)` com (4, `r fmt(anova(mod_misto)["dose", "DenDF"], 0)`) gl — **idêntico** ao do modelo com bloco fixo. $\hat\sigma^2_\beta=`r fmt(vc$vcov[1], 5)`$ $=(QM_{Bloco}-QM_{Erro})/t=(`r fmt(QMB_k, 5)`-`r fmt(QME_k, 5)`)/5$: as áreas quase não variam. Com $QM_{Bloco}<QM_{Erro}$ (pepino), a estimativa REML (máxima verossimilhança restrita) seria 0 e o `lmer()` avisaria de ajuste singular.
+
+---
+
+## Roteiro completo de um DBCA no R
+
+```{r uso-r-roteiro, eval=FALSE}
+# 1. Dados no formato tratamento x bloco (olhe antes de modelar)
+dados %>% pivot_wider(names_from = bloco, values_from = y)
+# 2. Gráfico de perfis: linhas paralelas = aditividade
+ggplot(dados, aes(trat, y, group = bloco, color = bloco)) + geom_line() + geom_point()
+# 3. Modelo e ANOVA
+mod <- lm(y ~ trat + bloco, data = dados); anova(mod)
+# 4. Médias ajustadas e comparações
+emm <- emmeans(mod, ~ trat); pairs(emm, adjust = "tukey"); multcomp::cld(emm, Letters = letters)
+# 5. Resíduos
+plot(mod, which = 1:2); shapiro.test(residuals(mod))
+# 6. Aditividade e eficiência
+tukey_nao_aditividade(dados$y, dados$trat, dados$bloco); eficiencia_relativa(mod)
+# 7. Dado faltante: lm() com NA e ordem bloco + trat (ou car::Anova(type = 2))
+anova(lm(y ~ bloco + trat, data = dados))
+```
 
 ---
 
 ## Resumo da aula
 
-- Sem controle, um fator de ruído pode ficar completamente **confundido** com o tratamento; o DBCA
-  evita isso sorteando dentro de blocos, não fixando o tratamento por bloco.
-- DBCA: um sorteio por bloco; na tabela tratamento × bloco as colunas são blocos reais (no DCA,
-  réplicas arbitrárias). $SQ_{Erro}^{DCA}=SQ_{Bloco}+SQ_{Erro}^{DBCA}$: o ganho vem daí.
-- ANOVA decompõe $SQ_{Total}$ em tratamento + bloco + erro; a
-  esperança dos quadrados médios explica formalmente por que não se testa o bloco.
-- Valor perdido: fórmula de Yates, com ajuste em $gl_{Erro}$ e em $SQ_{Trat}$.
-- Eficiência relativa quantifica se blocar valeu a pena — não é automático.
-- Próxima aula: teste de Friedman (alternativa não paramétrica) e blocos incompletos balanceados.
+- **Por que blocar:** um gradiente conhecido (fertilidade, paciente, máquina) vira variância — ou, num sorteio azarado, vantagem de um tratamento. O DBCA corta o material em blocos homogêneos e **sorteia dentro** de cada um; nos bairros do Recife, o erro oposto (tratamento fixado pela região) tornava o efeito inidentificável.
+- **De onde vem o modelo:** população conceitual ($b\cdot t\cdot t$ respostas potenciais) → identidade algébrica → aditividade estrita anula Bloco × Tratamento e o termo de ordem 3 → $y_{ij}=\mu+\tau_i+\beta_j+\varepsilon_{ij}$, com o erro **criado pelo sorteio**.
+- **Matricial:** $X=[\mathbf 1\mid X_{trat}\mid X_{bloco}]$, posto $t+b-1$; ortogonalidade ⇒ a ordem não importa e $\mathrm{Var}(\bar y_{i\cdot}-\bar y_{i'\cdot})=2\sigma^2/b$.
+- **ANOVA:** $SQ_{Erro}^{DCA}=SQ_{Bloco}+SQ_{Erro}^{DBCA}$; E[QM] explica o $F$ do tratamento e por que não se decide pelo $F$ do bloco. Bloco aleatório: mesmas comparações, outra interpretação das médias.
+- **Ferramentas:** Tukey HSD sobre médias ajustadas; resíduos; não aditividade de Tukey (1 gl, modelo auxiliar); ER com correção de gl; dado faltante por Yates = ajuste por MQ com `lm()`.
+- **Nos dados:** pepino e algodão — efeito de tratamento claro, aditividade não rejeitada, $ER<1$: blocos inúteis aqui; a simulação mostra quando eles valem muito.
 - **Controlado × não controlado:** o bloco controla a fonte de variação conhecida; o sorteio dentro do bloco, todo o resto. Dados observacionais ajustados por bloco corrigem só a primeira parte.
+- Próxima aula: teste de Friedman (alternativa não paramétrica) e blocos incompletos balanceados.
 
 ---
 
 ## Referências
 
-- Splawa-Neyman, J. (1923). On the Application of Probability Theory to Agricultural Experiments. Essay on Principles. Section 9. *Statistical Science*, 5(4), 465–472.
-- Rubin, D. B. (1974). Estimating Causal Effects of Treatments in Randomized and Nonrandomized Studies. *Journal of Educational Psychology*, 66(5), 688–701.
-- Imbens, G. W. & Rubin, D. B. (2015). *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press.
-- Yates, F. (1936). Incomplete randomized blocks. *Annals of Eugenics*, 7(2), 121–140.
-- Montgomery, D. C. (2017). *Design and Analysis of Experiments* (9ª ed.). John Wiley & Sons.
 - Cochran, W. G. & Cox, G. M. (1957). *Experimental Designs* (2ª ed.). John Wiley & Sons.
+- Hinkelmann, K. & Kempthorne, O. (2008). *Design and Analysis of Experiments, Vol. 1: Introduction to Experimental Design* (2ª ed.). John Wiley & Sons.
+- Imbens, G. W. & Rubin, D. B. (2015). *Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction*. Cambridge University Press.
+- John, J. A. & Quenouille, M. H. (1977). *Experiments: Design and Analysis* (2ª ed.). Griffin.
+- Montgomery, D. C. (2017). *Design and Analysis of Experiments* (9ª ed.). John Wiley & Sons.
+- Rubin, D. B. (1974). Estimating Causal Effects of Treatments in Randomized and Nonrandomized Studies. *Journal of Educational Psychology*, 66(5), 688–701.
+- Snedecor, G. W. & Cochran, W. G. (1989). *Statistical Methods* (8ª ed.). Iowa State University Press.
+- Splawa-Neyman, J. (1923). On the Application of Probability Theory to Agricultural Experiments. Essay on Principles. Section 9. *Statistical Science*, 5(4), 465–472.
+- Tukey, J. W. (1949). One degree of freedom for non-additivity. *Biometrics*, 5(3), 232–242.
+- Yates, F. (1933). The analysis of replicated experiments when the field results are incomplete. *Empire Journal of Experimental Agriculture*, 1, 129–142.
